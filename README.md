@@ -37,6 +37,7 @@
   - [All Geared Up Derivative](#all-geared-up-derivative)
   - [The Ultimate Dodge Mod](#the-ultimate-dodge-mod)
   - [Less Intrusive HUD](#less-intrusive-hud)
+  - [Simple Offense Suppression](#Simple-Offense-Suppression
   - [SmoothCam](#smoothcam)
 - [Creating your Character](#creating-your-character)
 - [FAQ](#faq)
@@ -345,6 +346,9 @@ Everything not listed below is already configured for you. Feel free to peruse t
  
  ## Less Intrusive HUD
  - Turn on Show Alternate Sneak Crosshair. This allows your crosshair to remain while you're sneaking.
+
+## Simple Offense Suppression
+ - Turn it on.
 
 ## SmoothCam
 - Presets
