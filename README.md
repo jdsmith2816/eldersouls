@@ -37,7 +37,7 @@
   - [All Geared Up Derivative](#all-geared-up-derivative)
   - [The Ultimate Dodge Mod](#the-ultimate-dodge-mod)
   - [Less Intrusive HUD](#less-intrusive-hud)
-  - [Simple Offense Suppression](#Simple-Offense-Suppression
+  - [Simple Offense Suppression](#Simple-Offense-Suppression)
   - [SmoothCam](#smoothcam)
 - [Creating your Character](#creating-your-character)
 - [FAQ](#faq)
