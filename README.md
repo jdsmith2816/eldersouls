@@ -113,6 +113,11 @@ Start the game and exit once you're in the main menu.
 
 Grab the latest release of Wabbajack from [here](https://github.com/wabbajack-tools/wabbajack/releases) and place the `Wabbajack.exe` file in a blank folder on the root of your drive such as C:/Wabbajack. This is your _working folder_ when the term is used again.
 
+Go to (NSFW warning) https://www.Loverslab.com and register an account in order to download the mods that come from this website.
+
+Go to (NSFW warning) https://www.loverslab.com/files/file/6203-dark-souls-3-weapon-pack/ and register for a Lovers Lab account so you can download the file DS3WeaponPack1.1.3.rar. This file should be placed in the downloads folder you use for the installation of the list. Yes it is the LE version of the mod, don't worry about it. This is a temporary workaround till the SE version comes back. 
+
+
 Let's get to the actual installation. Grab the latest release of Elder Souls by running Wabbajack and selecting Browse Modlists.
 
 If Downloading From Browse Modlists
