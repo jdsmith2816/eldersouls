@@ -1,6 +1,10 @@
 # Changelog
 
 - [Changelog](#changelog)
+  - [1.5.3: Hygiene Update](#153-hygiene-updatesavefile-safe)
+    - [Mods Updated](#mods-updated)
+    - [Mods Removed](#mods-removed)
+    - [Tools Updated](#tools-updated)
   - [1.5: Fixes and Updates](#15-fixes-and-updates)
   - [1.4: Fixes and Updates](#14-fixes-and-updates)
   - [1.3.0: Changed All The Things](#130-changed-all-the-things)
@@ -22,6 +26,71 @@
   - [1.0.1: Minor update due to mod changes](#101-minor-update-due-to-mod-changes)
   - [1.0.0: Initial Release](#100-initial-release)
 
+## 1.5.3: [Hygiene Update](Savefile Safe)
+
+The goal of this release is to restore functionality to the installer 
+and update several stale mods.
+
+This release should be savefile safe.
+
+### Mods Updated
+
+- Aetherius [2.4.1](23 GAMEPLAY OVERHAULS)
+- Adamant [4.2.8](23 GAMEPLAY OVERHAULS)
+- Arena [1.1](23 GAMEPLAY OVERHAULS)
+- Assorted Mesh Fixes [0.17](01 ESSENTIAL MODS)
+- Blackreach Railroad [1.7c](30 CONTENT ADDON)
+- Blade and Blunt [1.3.1](23 GAMEPLAY OVERHAULS)
+- Bug Fixes [3.0](02 FIXES)
+- Castle Volkihar Rebuilt [2.0.6](11 VANILLA LOCATIONS)
+- Copy and Paste in Console [1.0.1](34 UTILITIES)
+- Custom Skills - VIGILANT [1.1](23 GAMEPLAY OVERHAULS)
+- Custom Skills - VIGILANT - English Translation [1.1](23 GAMEPLAY OVERHAULS)
+- Dynamic Volumetric Lighting and Sun Shadows [1.0.2](06 WEATHER)
+- Eyes and Staves of Magnus HD [1.2](20 UNIQUE ARTIFACTS)
+- Flinching [1.36](28 MISCELLANEOUS)
+- Guard Dialogue Overhaul [2.16](24 NON PLAYER CHARACTERS)
+- High Poly Blackreach Mushrooms [1.1](09 TREES & PLANTS)
+- Improved Dwemer Glass [1.1](14 MISC STRUCTURES)
+- Improved Sparks [3.0](08 VISUAL FX)
+- Landscape Fixes For Grass Mods [4.8](02 FIXES)
+- Lightweight Smithing Tweaks [2.3](27 BALANCING)
+- Lucien [1.6.2](30 CONTENT ADDON)
+- Manbeast [1.1](23 GAMEPLAY OVERHAULS)
+- More to Say [7.0.6](24 NON PLAYER CHARACTERS)
+- Mundus [1.5.1](23 GAMEPLAY OVERHAULS)
+- Mysticism - A Magic Overhaul [1.1.6](23 GAMEPLAY OVERHAULS)
+- NPC AI Process Position Fix [4.03c](02 FIXES)
+- OnHit Animations Framework [1.15](28 MISCELLANEOUS)
+- Papyrus Extended [4.3.5](34 UTILITIES)
+- Rally's Raven Rock [1.1](13 ARCHITECTURE)
+- Reliquary of Myth - Artifact Overhaul [3.8](27 BALANCING)
+- Royal Armory - New Artifacts Plugin Replacer [1.3.2](29 NEW GEAR)
+- Serana Dialogue Addon [2.4.3](24 NON PLAYER CHARACTERS)
+- Skyrim Landscape and Water Fixes [6.0](02 FIXES)
+- Skyrim Souls RE [2.2](04 INTERFACE)
+- Smooth Windhelm Ground Meshes [1.3.1](10 LANDSCAPE)
+- SmoothCam - Modern Camera PReset [1.3.2](04 INTERFACE)
+- Spell Perk Item Distributor [4.4](34 UTILITIES)
+- Stagger Direction Fix [2.02a](02 FIXES)
+- Storm Lightning [1.4.9](06 WEATHER)
+- Teldryn Serious Patch [1.1.2](25 IMPROVED VANILLA QUESTS)
+- The Tools of Kagrenac [1.5.8](30 CONTENT ADDON)
+- The Wheels of Lull [5.0.1](30 CONTENT ADDON)
+- VIGILANT - Armors Retexture [0.11](30 CONTENT ADDON)
+- WACCF - Armor and Clothing Extension [1.2](29 NEW GEAR)
+
+### Mods Removed
+
+- High Poly Project [4.8](05 GRAPHICS BASELINE)
+- Simple Offence Suppression [1.1](24 NON PLAYER CHARACTERS)
+
+### Tools Updated
+
+- DynDOLOD
+- ENB Series
+- Mod Organizer 2
+- xEdit
 ## 1.5: Fixes and Updates
 
 **Released at**: `30.01.2020`
@@ -40,18 +109,6 @@ You ***must*** copy Game Folder Files again.
 You ***must*** start a new game!!
 
 **Changes**:
-
-- Regenerated
-  - ALLGUD Meshes
-  - ALLGUD Meshes - Dynamic
-  - ALLGUD Skeletons
-  - Elder Souls - FaceGen
-  - DynDOLOD Output
-  - Grass Cache
-  - Nemesis Output
-  - NPC Retextures Merged
-  - TexGen Output
-  - xLODGen Output
 
 - Issues - Fixed
   
