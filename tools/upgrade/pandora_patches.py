@@ -1,11 +1,14 @@
 """Generate Classic's Pandora compatibility overlay from installed mod files.
 
 Run: python tools/upgrade/pandora_patches.py
+Run again after Pandora to refresh FNIS trigger overrides from its OAR slot map.
 Does not launch Pandora, change profiles, or modify the source mods.
 """
 from __future__ import annotations
 
+import json
 import re
+import struct
 import sys
 import zlib
 from collections import Counter
@@ -19,6 +22,170 @@ TARGET = MODS / "Elder Souls - Pandora Patches"
 TEMPLATE = MODS / "Pandora Behaviour Engine+" / "Pandora_Engine/Skyrim/Template"
 CacheEntry = tuple[int, int, int]
 SetKey = tuple[str, str]
+OAR = Path("meshes/actors/character/animations/OpenAnimationReplacer")
+FNIS_TRIGGERS = "Elder Souls - FNIS Triggers"
+
+
+def annotate_hkx(source: bytes, triggers: list[tuple[str, str]]) -> bytes:
+    """Append FNIS T events without reserializing animation or motion data."""
+    if source[:8] != bytes.fromhex("57e0e05710c0c010") or source[16] != 8:
+        raise ValueError("Expected a 64-bit hk_2010 Havok animation")
+    sections = {}
+    for index in range(struct.unpack_from("<I", source, 20)[0]):
+        header = 64 + index * 48
+        name = source[header:header + 20].split(b"\0", 1)[0].decode("ascii")
+        sections[name] = (header, struct.unpack_from("<7I", source, header + 20))
+    header, (start, local, global_, virtual, exports, imports, end) = sections["__data__"]
+    if start + end != len(source):
+        raise ValueError("Animation data must be the final packfile section")
+    class_start = sections["__classnames__"][1][0]
+    animations = []
+    for offset in range(start + virtual, start + exports - 11, 12):
+        obj, _, name = struct.unpack_from("<III", source, offset)
+        if obj == 0xFFFFFFFF:
+            continue
+        begin = class_start + name
+        cls = source[begin:source.index(b"\0", begin)]
+        if cls in (b"hkaSplineCompressedAnimation", b"hkaInterleavedUncompressedAnimation"):
+            animations.append(obj)
+    if len(animations) != 1:
+        raise ValueError(f"Expected one supported animation, found {len(animations)}")
+    obj = animations[0]
+    duration = struct.unpack_from("<f", source, start + obj + 20)[0]
+    fixups = {}
+    for offset in range(start + local, start + global_ - 7, 8):
+        src, dest = struct.unpack_from("<II", source, offset)
+        if src != 0xFFFFFFFF:
+            fixups[src] = dest
+    data = bytearray(source[start:start + local])
+
+    def append(payload: bytes) -> int:
+        data.extend(b"\0" * (-len(data) % 16))
+        offset = len(data)
+        data.extend(payload)
+        return offset
+
+    tracks = struct.unpack_from("<I", data, obj + 48)[0]
+    if tracks:
+        track = fixups[obj + 40]
+    else:
+        track = append(bytes(24))
+        fixups[obj + 40] = track
+        struct.pack_into("<II", data, obj + 48, 1, 0x80000001)
+    count = struct.unpack_from("<I", data, track + 16)[0]
+    old = fixups.get(track + 8)
+    if count and old is None:
+        raise ValueError("Missing animation annotation-array fixup")
+    entries = bytearray(source[start + old:start + old + count * 16]) if count else bytearray()
+    # Negative FNIS times, including -0.0, are relative to the clip's end.
+    for event, time in triggers:
+        value = duration + float(time) if time.startswith("-") else float(time)
+        entries.extend(struct.pack("<f4xQ", value, 0))
+    array = append(entries)
+    for index in range(count):
+        fixups[array + index * 16 + 8] = fixups[old + index * 16 + 8]
+    for index, (event, _) in enumerate(triggers, count):
+        fixups[array + index * 16 + 8] = append(event.encode("ascii") + b"\0")
+    fixups[track + 8] = array
+    struct.pack_into("<II", data, track + 16, count + len(triggers),
+                     0x80000000 | (count + len(triggers)))
+    data.extend(b"\0" * (-len(data) % 16))
+    new_local = len(data)
+    for src, dest in sorted(fixups.items()):
+        data.extend(struct.pack("<II", src, dest))
+    data.extend(b"\xff" * (-len(data) % 16))
+    new_global = len(data)
+    data.extend(source[start + global_:start + end])
+    delta = new_global - global_
+    result = bytearray(source[:start]) + data
+    struct.pack_into("<7I", result, header + 20, start, new_local, new_global,
+                     virtual + delta, exports + delta, imports + delta, end + delta)
+    return bytes(result)
+
+
+def fnis_event_files() -> dict[Path, bytes]:
+    """Register events that Nemesis added while compiling NAR's T overrides."""
+    fx = [f"AttackPower{direction}_FXstart"
+          for direction in ("Backward", "Forward", "Left", "Right", "Standing")]
+    graphs = {
+        "0_master": ("#0106", "#0108", fx),
+        "1hm_behavior": ("#0085", "#0087", ["AttackPowerRight_FXstart"]),
+        "bashbehavior": ("#0056", "#0058",
+                         ["AttackPowerStanding_FXstart", "PowerAttackStop", "weaponLeftSwing"]),
+    }
+    result = {}
+    for graph, (strings, data, events) in graphs.items():
+        for node, cls, field, children in (
+            (strings, "hkbBehaviorGraphStringData", "eventNames",
+             "".join(f"<hkcstring>{event}</hkcstring>" for event in events)),
+            (data, "hkbBehaviorGraphData", "eventInfos",
+             '<hkobject><hkparam name="flags">0</hkparam></hkobject>' * len(events)),
+        ):
+            xml = (f'<hkobject name="{node}" class="{cls}">'
+                   f'<hkparam name="{field}" numelements="{len(events)}">'
+                   f'<!-- MOD_CODE ~nemesis~ OPEN -->{children}<!-- CLOSE -->'
+                   '</hkparam></hkobject>\n')
+            result[Path("Nemesis_Engine/mod/nemesis") / graph / f"{node}_fnis.txt"] = xml.encode()
+    return result
+
+
+def fnis_trigger_files(mods: Path) -> dict[Path, bytes]:
+    """Override only T-listed OAR clips, using Pandora's actual FNIS slot bases."""
+    result = {}
+    output = mods / "Elder Souls - Pandora Output" / OAR
+    providers = {
+        "NAR": "Animated Armoury",
+        "XPMSE": "XP32 Maximum Skeleton Special Extended",
+    }
+    for namespace, provider in providers.items():
+        source = mods / provider / "meshes/actors/character/animations" / namespace
+        lines = (source / f"FNIS_{namespace}_List.txt").read_text(encoding="latin-1").splitlines()
+        prefix = next(line.split()[1].lower() for line in lines if line.startswith("AAprefix "))
+        triggers = {}
+        for line in lines:
+            fields = line.split()
+            if not fields or fields[0] != "T":
+                continue
+            if len(fields) < 4 or len(fields) % 2:
+                raise ValueError(f"Malformed FNIS trigger line: {line}")
+            triggers[fields[1].lower()] = list(zip(fields[2::2], fields[3::2]))
+        matched = set()
+        for config_path in sorted((output / namespace).glob("*/config.json")):
+            group = config_path.parent.name
+            slot = int(group.rsplit("_", 1)[1]) - 1
+            config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+            dest = OAR / FNIS_TRIGGERS / group
+            clips = {}
+            for clip in sorted(config_path.parent.rglob("*.hkx")):
+                name = f"{prefix}{slot}_{clip.name}".lower()
+                if name not in triggers:
+                    continue
+                original = source / name
+                # Do not base generated patches on previously modified output bytes.
+                if clip.read_bytes() != original.read_bytes():
+                    raise ValueError(f"Pandora OAR clip differs from its FNIS source: {clip}")
+                clips[dest / clip.relative_to(config_path.parent)] = annotate_hkx(
+                    original.read_bytes(), triggers[name])
+                matched.add(name)
+            if not clips:
+                continue
+            config["name"] = f"Classic FNIS triggers - {group}"
+            config["description"] = "FNIS T timings, including end-relative events."
+            # Pandora starts at INT_MAX - 1. These clips must win over its copies.
+            config["priority"] = 2147483647
+            config["triggersFromAnnotationsOnly"] = True
+            config["ignoreDontConvertAnnotationsToTriggersFlag"] = True
+            result[dest / "config.json"] = (json.dumps(config, indent=2) + "\n").encode()
+            result.update(clips)
+        if missing := triggers.keys() - matched:
+            print(f"FNIS {namespace} trigger clips not in Pandora output; rerun this generator "
+                  f"after Pandora: {', '.join(sorted(missing))}")
+    if result:
+        result[OAR / FNIS_TRIGGERS / "config.json"] = (
+            json.dumps({"name": FNIS_TRIGGERS,
+                        "description": "Preserves the 1.5.3 FNIS alternate-animation triggers."},
+                       indent=2) + "\n").encode()
+    return result
 
 
 def animation_crc(value: str) -> int:
@@ -146,7 +313,8 @@ def tudm_files(mods: Path, template: Path) -> dict[Path, bytes]:
 
 
 def generate(mods: Path = MODS, target: Path = TARGET, template: Path = TEMPLATE) -> int:
-    files = wolf_files(mods) | nar_files(mods) | tudm_files(mods, template)
+    files = (wolf_files(mods) | nar_files(mods) | tudm_files(mods, template)
+             | fnis_event_files() | fnis_trigger_files(mods))
     files[Path("meta.ini")] = (
         "[General]\ngameName=SkyrimSE\nmodid=0\nversion=1.0\n"
         "installationFile=\nrepository=\n"
