@@ -686,3 +686,14 @@ why = "Available BeastHHBB 3.8 source. tools/fix/groupb.py installs its loose as
 mod = "Cathedral Player and NPC Overhaul - HMB II"
 paths = ["textures/actors/character/argonianfemale/argonianfemalehair.dds", "textures/actors/character/argonianmale/argonianhair.dds", "textures/actors/character/argonianmale/argonianhair_n.dds"]
 why = "The deleted alternate-feathers package has no successor. Use the standard Argonian hair textures."
+
+# FaceGen loose provider removals (tools/facegen/providers.py)
+[[remove]]
+mod = "Song of the Green"
+paths = [
+  "meshes/actors/character/facegendata/facegeom/018Auri.esp/00000D63.NIF",
+  "textures/actors/character/facegendata/facetint/018Auri.esp/00000D63.dds",
+]
+why = "Another plugin provides this NPC's winning appearance, so the generated FaceGen must show; loose files override archives."
+
+# End FaceGen loose provider removals
