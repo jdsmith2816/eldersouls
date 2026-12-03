@@ -57,6 +57,7 @@ class CloseTests(unittest.TestCase):
 
         with ExitStack() as stack:
             stack.enter_context(patch.object(lane, "require_instance"))
+            stack.enter_context(patch.object(lane, "close_tools"))
             stack.enter_context(patch.object(lane, "instance_processes", side_effect=snapshot))
             stack.enter_context(patch.object(lane, "devbench_quit", side_effect=devbench))
             stack.enter_context(patch.object(lane, "process_action", side_effect=action))

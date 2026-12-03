@@ -425,7 +425,42 @@ def devbench_quit(target: Path) -> None:
         print(f"DevBench quit unavailable ({error}); using window close.")
 
 
+def tool_processes(target: Path) -> list[dict]:
+    command = (
+        "$ErrorActionPreference='Stop'; @("
+        "Get-CimInstance Win32_Process | "
+        "Select-Object Name,ProcessId,ExecutablePath) | ConvertTo-Json -Compress"
+    )
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                            capture_output=True, text=True, check=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    processes = json.loads(result.stdout.strip() or "[]")
+    if isinstance(processes, dict):
+        processes = [processes]
+    return [process for process in processes
+            if process.get("ExecutablePath")
+            and process["Name"].casefold() not in {"modorganizer.exe", "skyrimse.exe"}
+            and Path(process["ExecutablePath"]).resolve().is_relative_to(target.resolve())]
+
+
+def close_tools(target: Path, timeout: float = 15) -> None:
+    tools = tool_processes(target)
+    for process in tools:
+        post_close(process["ProcessId"])
+    deadline = time.monotonic() + timeout
+    while tools:
+        tools = tool_processes(target)
+        if not tools:
+            return
+        if time.monotonic() >= deadline:
+            descriptions = ", ".join(f"{p['Name']} (PID {p['ProcessId']}): {p['ExecutablePath']}" for p in tools)
+            raise ValueError(f"Lane tools did not exit within {timeout:g} seconds; leaving them, Skyrim, and MO2 running: {descriptions}")
+        time.sleep(0.25)
+
+
 def close_instance(target: Path) -> None:
+    close_processes(target, "SkyrimSE.exe")
+    close_tools(target)
     if close_processes(target, "SkyrimSE.exe"):
         devbench_quit(target)
         if not wait_closed(target, "SkyrimSE.exe", 5):
