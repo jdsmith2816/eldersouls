@@ -20,14 +20,14 @@ from paths import DOWNLOADS
 
 REPO = "jdsmith2816/eldersouls"
 TAG = "classic-assets-2026-12-03"
-# Original archives whose authors permit uploads to other sites with credit (.scratch/wj_blockers.md).
+# Original archives whose authors permit uploads to other sites with credit; README.md credits them.
 REHOST = {
     "BriDO - Cannibal Draugr Patch-26188-3-0-1604498185.7z": "Briraka; Cannibal Draugr meshes by opusGlass",
     "Sovngarde HD 2K-15891-3-0-1543961316.7z": "LoD7995",
-    "Dwemer Gates Don't Reset-26331-1-2-5-1608318950.7z": "author of Dwemer Gates Don't Reset",
+    "Dwemer Gates Don't Reset-26331-1-2-5-1608318950.7z": "tarlazo",
     "Forceful Tongue - Dragonborn Perk Tree-41950-1-2-1611346630.7z": "Delta",
-    "Nilheim-39498-1-0-0-1597663397.7z": "Tarlazo",
-    "Skyrim_Particle_Patch_for_ENB-SSE-27-04-2020.zip": "Skyrim Particle Patch author",
+    "Nilheim-39498-1-0-0-1597663397.7z": "tarlazo",
+    "Skyrim_Particle_Patch_for_ENB-SSE-27-04-2020.zip": "mindflux",
 }
 # The original file is still served by Nexus under another game domain (byte-identical).
 NEXUS = {"Awesome Apiaries v2.7z": ("Skyrim", 66263, 1000199093)}

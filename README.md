@@ -413,6 +413,16 @@ You can just remove the MO2 folder and be done with it. SKSE and ENB files will 
 - Total - Being a really helpful guy.
 - Halgari and everyone the WJ Team - Wabbajack is awesome and so are you
 
+Elder Souls Classic hosts these files on its own GitHub release because their original downloads are gone and their authors permit uploads with credit:
+
+- BriDO - Cannibal Draugr Patch by Briraka, with Cannibal Draugr meshes by opusGlass
+- Sovngarde HD by LoD7995
+- Dwemer Gates Don't Reset by tarlazo
+- Forceful Tongue - Dragonborn Perk Tree by Delta
+- Nilheim by tarlazo
+- Skyrim Particle Patch for ENB by mindflux
+- Markarth HD and Windhelm HD by elecgs
+
 # Contact
 
 While I'm always available on the [Wabbajack Discord](https://discord.gg/wabbajack), I would advise checking the [Issues](https://github.com/jdsmith2816/eldersouls/issues) (open **and** closed ones) on GitHub first if you have any problems. The same goes for _Enhancements_ or _Feature/Mod Requests_. **DO NOT DM ME ON DISCORD. I WILL NOT PROVIDE SUPPORT FOR YOU IN DMS AND I WILL BLOCK YOU**.
