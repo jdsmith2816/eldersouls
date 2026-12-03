@@ -45,7 +45,7 @@ def assets_for(instance: Path, apiaries_failed: bool) -> list[Asset]:
     enabled = [line[1:] for line in profile.read_text(encoding="utf-8-sig").splitlines()
                if line.startswith("+")]
     for name in enabled:
-        if "facegen" in name.casefold() and "output" in name.casefold():
+        if name.casefold().startswith("elder souls - facegen"):
             rows.append(Asset(name, instance / "mods" / name, "host-facegen"))
     manifest = tomllib.loads((ROOT / "tools" / "upgrade" / "manifest.toml").read_text(encoding="utf-8"))
     for mod in manifest.get("mod", []):
@@ -223,8 +223,8 @@ def main() -> int:
     for asset in assets:
         files = files_for(asset.source)
         if args.pack and asset.policy == "host-facegen" and not any(
-                p.suffix.casefold() == ".nif" for p in files):
-            raise ValueError(f"FaceGen output has no NIF files: {asset.source}")
+                p.suffix.casefold() in (".nif", ".bsa") for p in files):
+            raise ValueError(f"FaceGen mod has no NIF or BSA files: {asset.source}")
         if unresolved is not None:
             files = [file for file in files if file.relative_to(MO2).as_posix().casefold() in unresolved]
             covered.update(file.relative_to(MO2).as_posix().casefold() for file in files)
