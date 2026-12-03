@@ -72,6 +72,19 @@ Recreated DLLs and the list's own generated outputs are published as GitHub rele
 - Check that no repo file names a workstation path: `python tools\check_paths.py`.
 - Rebuild the legacy in-game test profiles `Dev - Original` and `Dev - Recreation` after a plugin build: `python tools\dev\dev_profiles.py` (MO2 closed). For Classic, use `ES_MO2=lanes/classic python tools\dev\dev_profiles.py --classic`. This builds only `Dev - Classic` from the release profile plus DevBench and the dev window, enables development Papyrus logs, and imports missing release and main-instance `Dev - Original` saves without overwriting existing dev saves.
 
+
+### Classic archive and patch order
+
+Close MO2, Skyrim, and DynDOLOD before changing Classic. Do not close a running session someone else started to free the lane.
+
+1. Install the available source archives with `ES_MO2=lanes/classic python tools\upgrade\apply.py`. This disables their 1.5.3 predecessors without deleting the originals.
+2. Apply the plugin repairs with `python tools\fix\update_esm_collisions.py --apply`, then `python tools\fix\groupb.py --apply`. The Group B pass runs RoM, Serana, Soulmancer, and BeastHHBB in that order and threads the General Patch and Synthesis outputs between them. Without `--apply`, it stages and verifies under `.scratch\groupb\combined`; `--dry-run` also prints the installation plan without changing the lane. Replaced files are backed up under `.scratch\groupb\backup`.
+3. Regenerate behaviors, FaceGen, grass, and LOD only after those repaired plugins are installed. Generated outputs must reflect the final load order.
+
+`groupb.py` preserves its installed-original plugin inputs under `.scratch\groupb\combined\originals` before the first run. Keep that directory for repeatable rebuilds. The old mod folders remain read-only sources, not release providers. Do not compile or launch Classic between archive installation and the patch pass.
+
+Run `python tools\fix\groupb.py --audit-only` to audit every active plugin's typed references and master order without rebuilding. It writes `.scratch\groupb\combined\applied-references.json` and exits nonzero if any issue exists. The staged pass records the original issues separately and refuses to apply if the replacements introduce another issue; it does not repair unrelated existing references.
+
 ### Lanes
 
 - Create an independent full copy with shared downloads: `python tools\dev\lane.py create classic [--from MO2]`.

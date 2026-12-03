@@ -622,3 +622,60 @@ why = "Own dialogue SWF; keeps EZ2C Dialogue Menu - ES Config enabled at its hig
 mod = "Dark Souls 3 Weapon Pack"
 paths = ["optional/DS3 Weapon Pack New Armoury Patch.esp", "textures/xerperious/ds3/wp_a_1013_n.dds"]
 why = "Curator-approved omission of two unavailable original outputs. The optional New Armoury patch is not loaded, and the original DS3 meshes do not reference this normal map. Neither is reproducible from the available 1.1.5 archive plus the original binary patches."
+
+# Available sources for rebuilt gameplay and appearance integrations -----------------------------------
+
+[[mod]]
+name = "Reliquary of Myth - Artifact Overhaul (1.6.1170)"
+nexus = { mod = 31612, file = 610458 } # 4.8.3, including the separate Dragon Priest Masks option
+replaces = ["Reliquary of Myth - Artifact Overhaul"]
+why = "Available 4.8.3 source for the original core and mask selections. Run tools/fix/groupb.py after installation to restore Classic's mechanics and repair its dependent plugins."
+[mod.files]
+"01 ROM - Core Files" = ""
+"01 ROM - DPM Files" = ""
+"02 ROM - SPID Patch" = ""
+"02 ROM - SPID DPM Patch" = ""
+"02 ROM - ISC Patch/RoM - ISC Patch.esp" = "optional/RoM - ISC Patch.esp"
+"02 ROM - WIN Patch/RoM - Wintersun Patch.esp" = "optional/RoM - Wintersun Patch.esp"
+"02 ROM - WMA DPM Patch/RoM - WMA Patch.esp" = "optional/RoM - WMA Patch.esp"
+"02 ROM - REB Patch/Meshes/Reliquary/Ebonyblade/reliquary_weapon_1stpersonebonyblade1h.nif" = "Meshes/Reliquary/Ebonyblade/reliquary_weapon_1stpersonebonyblade1h.nif"
+"02 ROM - REB Patch/Meshes/Reliquary/Ebonyblade/reliquary_weapon_ebonyblade1h.nif" = "Meshes/Reliquary/Ebonyblade/reliquary_weapon_ebonyblade1h.nif"
+
+[[mod]]
+name = "Serana Dialogue Add-On (1.6.1170)"
+nexus = { mod = 32161, file = 815283 } # 4.4.1
+replaces = ["Serana Dialogue Add-On"]
+why = "Replace the deleted 2.4.3 package whole, without retaining its obsolete loose DA10 script. tools/fix/groupb.py rebases the General Patch onto 4.4.1."
+
+[[mod]]
+name = "Wintersun - Serana Dialogue Add-On Patch (1.6.1170)"
+nexus = { mod = 32161, file = 237148 } # 4.0WintersunPatch
+files = { "SDA Wintersun Patch.esp" = "Wintersun - Faiths of Skyrim - SeranaDialogAddon Patch.esp", "Scripts" = "Scripts" }
+replaces = ["Wintersun - Serana Dialogue Add-On Patch"]
+why = "The SDA author's update removes the obsolete DA10 override and keeps the original marriage-favor records and tracker script. Retain the list's plugin filename."
+
+[[mod]]
+name = "Soulmancer Music Merge (1.6.1170)"
+nexus = { mod = 22551, file = 691233 } # 4.11
+files = { "Soulmancer Soundtrack/music" = "music", "Soulmancer Soundtrack/Soulmancer Soundtrack - NoVindDun.esp" = "" }
+replaces = ["Soulmancer Music Merge"]
+why = "Available source replacing deleted 3.75. tools/fix/groupb.py removes the General Patch's references to deleted silent tracks. Omit the optional SPID distribution, which 1.5.3 did not use."
+
+[[mod]]
+name = "Soulmancer Music Merge - Bruma AddOn (1.6.1170)"
+nexus = { mod = 22551, file = 691235 } # 3.86, non-Bruma option
+files = { "Soulmancer Soundtrack Bruma Expansion/music" = "music", "Soulmancer Soundtrack Bruma Expansion/Soul Music Bruma Expansion.esp" = "" }
+replaces = ["Soulmancer Music Merge - Bruma AddOn"]
+why = "Available matching add-on replacing deleted 1.46. Keep its original priority so the Unofficial High Definition Audio Project still wins its three Bruma files."
+
+[[mod]]
+name = "Beast Hair Horn Beard and Brow (1.6.1170)"
+nexus = { mod = 38480, file = 467776 } # 3.8
+files = { "data/BeastHHBB.esp" = "optional/BeastHHBB.esp" }
+replaces = ["Beast Hair Horn Beard and Brow"]
+why = "Available BeastHHBB 3.8 source. tools/fix/groupb.py installs its loose assets and rebuilds its contribution to the existing NPC merge. Keep the source plugin optional and disabled."
+
+[[remove]]
+mod = "Cathedral Player and NPC Overhaul - HMB II"
+paths = ["textures/actors/character/argonianfemale/argonianfemalehair.dds", "textures/actors/character/argonianmale/argonianhair.dds", "textures/actors/character/argonianmale/argonianhair_n.dds"]
+why = "The deleted alternate-feathers package has no successor. Use the standard Argonian hair textures."
