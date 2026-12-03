@@ -3,7 +3,8 @@
 # [[mod]] installs into MO2/mods/<name> and enables it in every profile. Keys:
 #   nexus = { mod, file }   the Nexus file; its archive lives in MO2/downloads (fetched with a .meta if missing)
 #   source = "plugins/..."  or a local build in the repo (recreations; built by plugins\build.cmd)
-#   http = { url, sha256, filename? }  a hash-pinned HTTP archive; filename avoids reused upstream basenames
+#   http = { url, sha256, filename?, headers? }  a hash-pinned HTTP archive; filename avoids reused upstream
+#                           basenames; headers are "Name:value" strings the host requires
 #   above = "Mod"           placed directly above Mod in modlist.txt, so it wins; Mod stays enabled (it keeps
 #                           providing files the successor lacks, such as configs or assets)
 #   replaces = ["Mod", ...] placed directly above the first one; every listed mod is disabled
@@ -473,6 +474,11 @@ nexus = { mod = 37956, file = 218999 }    # 3.3.3
 above = "Bright Waterfall Fix"
 files = { "meshes/effects/fxwaterfallbodytall02.nif" = "meshes/effects", "meshes/water/dlc2oceanwavecurveouter.nif" = "meshes/water", "meshes/water/dlc2oceanwavesstraight.nif" = "meshes/water" }
 why = "The original 3.2 download was deleted and its permissions forbid rehosting. These are the only three winning meshes changed by the newest same-page file. They change water rendering only; the original DynDOLOD and other installed choices stay."
+
+[[root]]
+http = { url = "http://enbdev.com/enbseries_skyrimse_v0499.zip", sha256 = "1479b31f8fa1f0f95174631a039edd2dbbfdf0737bc4c0f40f6286ec02c26819", headers = ["Referer:http://enbdev.com/download_mod_tesskyrimse.htm"] }
+files = { "WrapperVersion/d3d11.dll" = "", "WrapperVersion/d3dcompiler_46e.dll" = "" }
+why = "ENBSeries 0.499 as enbdev.com serves it now (a May 2024 rebuild of the installed 0.499). enbdev.com answers only with its download page as Referer."
 
 [[root]]
 nexus = { mod = 27333, file = 230841 }    # Ominous ENB 3.0

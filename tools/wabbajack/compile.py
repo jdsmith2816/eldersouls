@@ -10,21 +10,48 @@ import json
 import re
 import subprocess
 import sys
+import zipfile
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import DOWNLOADS, MO2, OUTPUTS, ROOT, WJ_CLI, editor_deployment, instance_processes
+from paths import DOWNLOADS, MO2, OUTPUTS, ROOT, WABBAJACK, WJ_CLI, editor_deployment, instance_processes
 
 PROFILE = "1. Elder Souls"
 DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)",
             "Elder Souls Recreations (dev)", "FaceGen - Authoring Loaders (do not ship)")
 EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll",
                    "vmm-x64.dll", "skyrim64_test.ini")
+# Run-time leftovers in the game folder: ENB's shader cache, screenshots, editor crash logs.
+GAME_LEFTOVERS = ("enbcache", "logs", "screenshot")
+# Classic's own compiled outputs inside third-party mod folders that no archive can source.
+AUTHORED_INLINE = ("Reliquary of Myth - Artifact Overhaul (1.6.1170)",)
+# The list's zMerge outputs, whose sources changed since 1.5.3, and list outputs whose 1.5.3 hosted
+# archives are gone. About 16 MB in total.
+INLINE_FILES = (
+    "mods\\Monsters Merged\\Monsters Merged.esp", "mods\\NPC Retextures Merged\\NPC Retextures Merged.esp",
+    "mods\\New Equippables Merged\\New Equippables Merged.esp", "mods\\Weathers Merged\\Weathers Merged.esp",
+    "mods\\Elder Souls - Death\\meshes\\ElderSoulsDeath\\DeathMarker.nif",
+    "mods\\Elder Souls - ALLGUD Output\\AllGUD - Alternate Textures Patch.esp",
+    "mods\\Dark Souls 3 Weapon Pack\\textures\\xerperious\\ds3\\wp_a_1013_a.dds",
+    "mods\\Dark Souls 3 Weapon Pack\\textures\\xerperious\\ds3\\wp_a_1013_r.dds",
+)
 
 
-def settings_for(source: Path, downloads: Path, output: Path, version: str) -> dict:
+def inlined_folders(source: Path) -> list[str]:
+    """Files 1.5.3 shipped inside its .wabbajack (other than mod meta.ini), plus Classic's own outputs.
+    Exact paths keep any other unmatched file an error."""
+    with zipfile.ZipFile(WABBAJACK) as archive:
+        directives = json.loads(archive.read("modlist"))["Directives"]
+    paths = {d["To"] for d in directives if d["$type"].startswith("InlineFile") and d["To"].startswith("mods\\")
+             and not d["To"].casefold().endswith("\\meta.ini") and (source / d["To"]).is_file()}
+    paths.update(f"mods\\{name}" for name in AUTHORED_INLINE if (source / "mods" / name).is_dir())
+    paths.update(path for path in INLINE_FILES if (source / path).is_file())
+    return sorted(paths)
+
+
+def settings_for(source: Path, downloads: Path, output: Path, version: str, inline: list[str] = ()) -> dict:
     profile = source / "profiles" / PROFILE
     if not (profile / "modlist.txt").is_file():
         raise ValueError(f"Missing release profile: {profile}")
@@ -42,7 +69,8 @@ def settings_for(source: Path, downloads: Path, output: Path, version: str) -> d
     for base in (source / "Stock Game", source / "Stock Game" / "Data"):
         if base.is_dir():
             ignores += [str(p.relative_to(source)).replace("/", "\\") for p in base.iterdir()
-                        if p.name.casefold().startswith(EDITOR_PREFIXES)]
+                        if p.name.casefold().startswith(EDITOR_PREFIXES)
+                        or (base.name == "Stock Game" and p.name.casefold().startswith(GAME_LEFTOVERS))]
     for name in enabled:
         mod = source / "mods" / name
         if mod.is_dir():
@@ -52,7 +80,7 @@ def settings_for(source: Path, downloads: Path, output: Path, version: str) -> d
         "Source": str(source), "Downloads": str(downloads), "OutputFile": str(output),
         "Game": "SkyrimSpecialEdition", "OtherGames": [], "UseGamePaths": True,
         "UseTextureRecompression": False, "Profile": PROFILE, "AdditionalProfiles": [],
-        "AlwaysEnabled": [], "Include": [], "NoMatchInclude": [],
+        "AlwaysEnabled": [], "Include": [], "NoMatchInclude": list(inline),
         "Ignore": sorted(set(ignores)), "Version": version,
         "ModListName": "Elder Souls Classic", "ModListAuthor": "jdsmith2816",
         "ModListDescription": "Elder Souls Classic for Skyrim Special Edition 1.6.1170.",
@@ -94,7 +122,7 @@ def main() -> int:
         summary = summarize(args.summarize)
     else:
         output = out / "eldersouls-classic.wabbajack"
-        settings = settings_for(MO2, args.downloads.resolve(), output, args.version)
+        settings = settings_for(MO2, args.downloads.resolve(), output, args.version, inlined_folders(MO2))
         settings_path = out / "eldersouls-classic.compiler_settings"
         settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         print(f"Settings: {settings_path}")

@@ -132,9 +132,9 @@ class Nexus:
         raise RuntimeError("download_link 429 after retries")
 
 
-def fetch(url, out):
+def fetch(url, out, headers=None):
     part = out.with_suffix(out.suffix + ".part")
-    with requests.get(url, stream=True, timeout=120, headers={"User-Agent": UA}) as r:
+    with requests.get(url, stream=True, timeout=120, headers={"User-Agent": UA, **(headers or {})}) as r:
         r.raise_for_status()
         with open(part, "wb") as f:
             for chunk in r.iter_content(1 << 20):

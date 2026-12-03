@@ -45,8 +45,8 @@ def load_manifest() -> dict:
         if sum(key in entry for key in ("nexus", "source", "http")) != 1 or ("above" in entry) == ("replaces" in entry) or "why" not in entry:
             sys.exit(f"manifest: {name} needs one of nexus/source/http, one of above/replaces, and why")
     for entry in manifest.get("root", []):
-        if not {"nexus", "files", "why"} <= entry.keys():
-            sys.exit(f"manifest: [[root]] {entry.get('nexus')} needs nexus, files and why")
+        if sum(key in entry for key in ("nexus", "http")) != 1 or not {"files", "why"} <= entry.keys():
+            sys.exit(f"manifest: [[root]] {entry.get('nexus', entry.get('http'))} needs nexus or http, files and why")
     for pin in manifest.get("pin", []):
         if pin.get("profile") not in {"Skyrim.ini", "SkyrimPrefs.ini"} or not {"set", "why"} <= pin.keys():
             sys.exit("manifest: [[pin]] needs profile = Skyrim.ini or SkyrimPrefs.ini, set and why")
@@ -95,8 +95,10 @@ def fetch_archive(mod: int, file: int, game: str) -> Path:
     return archive
 
 
-def fetch_http_archive(url: str, sha256: str, *, filename: str | None = None, dry: bool = False) -> Path | None:
-    """Fetch a pinned HTTP archive and its Wabbajack meta; dry runs only verify existing bytes."""
+def fetch_http_archive(url: str, sha256: str, *, filename: str | None = None, headers: list[str] | None = None,
+                       dry: bool = False) -> Path | None:
+    """Fetch a pinned HTTP archive and its Wabbajack meta; dry runs only verify existing bytes.
+    headers are "Name:value" strings that the host requires, such as enbdev.com's Referer."""
     name = filename or Path(unquote(urlsplit(url).path)).name
     if not name or Path(name).name != name or not re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
         raise ValueError("HTTP archives need a basename and a SHA-256 digest")
@@ -105,14 +107,15 @@ def fetch_http_archive(url: str, sha256: str, *, filename: str | None = None, dr
         if dry:
             print(f"fetch     http {url}")
             return None
-        download.fetch(url, archive)
+        download.fetch(url, archive, dict(h.split(":", 1) for h in headers or []))
     with archive.open("rb") as stream:
         actual = hashlib.file_digest(stream, "sha256").hexdigest()
     if actual != sha256.lower():
         raise ValueError(f"SHA-256 mismatch for {name}: expected {sha256}, got {actual}")
     if not dry:
+        extra = f"directURLHeaders={'|'.join(headers)}\n" if headers else ""
         archive.with_name(archive.name + ".meta").write_text(
-            f"[General]\ngameName=SkyrimSE\ndirectURL={url}\n"
+            f"[General]\ngameName=SkyrimSE\ndirectURL={url}\n{extra}"
             "installed=true\nuninstalled=false\nremoved=false\n", encoding="utf-8")
     return archive
 
