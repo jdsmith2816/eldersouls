@@ -59,15 +59,23 @@ def main() -> None:
         transcript.append({"inputContract": capabilities})
         call("console", command="coc QASmoke", capture=True)
         time.sleep(2)
-        call("console", command="000A2C94.moveto player", capture=True)
-        call("console", command="000A2C94.startconversation player", capture=True)
+        wait_for(lambda: call("inspect", kind="player").get("playerLoaded")
+                 and "Loading Menu" not in call("menu", action="list")["openMenus"], "QASmoke to load", 120)
+        # A fresh coc game has not reached the quest that enables Lydia.
+        call("papyrus", action="call", script="ObjectReference", function="Enable",
+             args=[False], self={"form": "0x000A2C94"})
+        call("console", command="prid 000A2C94", capture=True)
+        call("console", command="moveto player", capture=True)
+        time.sleep(1)
+        call("papyrus", action="call", script="ObjectReference", function="Activate",
+             args=[{"form": "0x14"}, False], self={"form": "0x000A2C94"})
         time.sleep(2)
         # This symbol and the CFG status distinguish our artifact from vanilla/EZ2C.
         assert gfx("get", "cfgStatus") == "loaded", "CFG did not load through GFx's virtual filesystem"
         wait_for(lambda: gfx("get", "menuState") == "list", "Lydia's topic list")
         entries = gfx("get", "entries", depth=3, limit=1000)
         assert isinstance(entries, list) and entries, "NPC supplied no topics"
-        call("capture", kind="auto")
+        call("capture", kind="auto", allowNative=True)
         tap(207)  # DirectInput End, not Flash VK_END.
         assert gfx("get", "selectedIndex") == len(entries)-1
         tap(199)  # Home.
@@ -80,16 +88,16 @@ def main() -> None:
         tap(209)  # Page Down.
         tap(201)  # Page Up.
         selected = gfx("get", "selectedIndex")
-        chosen = entries[selected]
+        chosen = entries[int(selected)]
         transcript.append({"expectedTopicActivation": chosen})
-        call("capture", kind="auto")
+        call("capture", kind="auto", allowNative=True)
         # Wait for the real NotifyVoiceReady guard. Do not inject callbacks or topic IDs.
         time.sleep(1)
         tap(28)  # Enter activates the highlighted real topic.
         # The game can respond and repopulate immediately. Preserve both state and text.
         gfx("get", "menuState")
         gfx("get", "SubtitleText.text")
-        call("capture", kind="auto")
+        call("capture", kind="auto", allowNative=True)
         time.sleep(1)
         tap(15)  # Tab. During a greeting it skips text; otherwise it exits.
         transcript.append({"result": "Navigation assertions passed. Inspect the capture and spoken reply against expectedTopicActivation before recording activation parity."})
