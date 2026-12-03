@@ -12,7 +12,9 @@ usage: python download.py [--workers N] [--retry-failed]
 """
 import argparse
 import base64
+import contextlib
 import json
+import msvcrt
 import os
 import re
 import subprocess
@@ -32,15 +34,37 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 lock = threading.Lock()
 
 
+REFRESH_LOCK = CLI.parent / "nexus-oauth-refresh.lock"
+REFRESH_MARGIN = 300
+
+
+@contextlib.contextmanager
+def refresh_lock():
+    """Serialize decrypt-refresh-encrypt with every process sharing Wabbajack's token store: the refresh token
+    rotates on use, so two concurrent refreshes would leave the store holding a dead one."""
+    with open(REFRESH_LOCK, "a+b") as f:
+        while True:
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                time.sleep(0.5)
+        try:
+            yield
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def nexus_token():
-    with tempfile.TemporaryDirectory(prefix="wj-nexus-") as tmp:
+    with refresh_lock(), tempfile.TemporaryDirectory(prefix="wj-nexus-") as tmp:
         out = Path(tmp) / "oauth.json"
         subprocess.run([str(CLI), "decrypt", "-n", "nexus-oauth-info", "-o", str(out)],
                        capture_output=True, cwd=CLI.parent, check=True)
         data = json.loads(out.read_text())
         oauth = data["oauth"]
         received_at = oauth["_received_at"] / 10_000_000 - 11644473600
-        if time.time() >= received_at + oauth["expires_in"]:
+        if time.time() >= received_at + oauth["expires_in"] - REFRESH_MARGIN:
             reply = requests.post("https://users.nexusmods.com/oauth/token", data={
                 "grant_type": "refresh_token",
                 "refresh_token": oauth["refresh_token"],
