@@ -228,6 +228,12 @@ def resolve(se: Image, ae: Image, se_id: int, offset: int = 0) -> str:
     rva = se.ids.get(se_id)
     if rva is None:
         return f"{se_id}: not in SE database"
+    if se_id in vtable_ids():
+        ae_id = vtable_ids()[se_id]
+        if ae_id not in ae.ids:
+            return f"{se_id}: vtable AE ID {ae_id} is missing"
+        return (f"{se_id}+{offset:#x} (SE vtable {rva + offset:#x}) -> "
+                f"AE ID {ae_id}+{offset:#x} (AE {ae.ids[ae_id] + offset:#x}) via CommonLib vtable pair")
     func = se.function_at(rva)
     if func is None:
         return f"{se_id} (SE {rva:#x}): not inside a known function"

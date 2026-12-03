@@ -1,9 +1,15 @@
 function(es_add_plugin TARGET)
-	cmake_parse_arguments(PARSE_ARGV 1 ES "" "NAME;OUTPUT;VERSION" "SOURCES")
+	cmake_parse_arguments(PARSE_ARGV 1 ES "" "NAME;PLUGIN_NAME;OUTPUT;VERSION;AUTHOR" "SOURCES")
+	if(NOT ES_AUTHOR)
+		set(ES_AUTHOR "jdsmith2816")
+	endif()
+	if(NOT ES_PLUGIN_NAME)
+		set(ES_PLUGIN_NAME "${ES_NAME}")
+	endif()
 
 	add_commonlibsse_plugin(${TARGET}
-		NAME "${ES_NAME}"
-		AUTHOR "jdsmith2816"
+		NAME "${ES_PLUGIN_NAME}"
+		AUTHOR "${ES_AUTHOR}"
 		VERSION ${ES_VERSION}
 		USE_ADDRESS_LIBRARY
 		SOURCES ${ES_SOURCES})

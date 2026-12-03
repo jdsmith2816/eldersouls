@@ -8,6 +8,8 @@ For each RELOCATION_ID(se, ae) pair:
 For each `RELOCATION_ID(se, ae), seOff, aeOff, {se bytes}, {ae bytes}` table row, the bytes
 must be present at both addresses in the local executables. A call-site table must hit
 one target pair and list every direct call or jump to it.
+A `RELOCATION_ID(se, ae), seSlot, aeSlot` vtable row must identify a CommonLib
+vtable pair whose slots point to matched functions on both runtimes.
 
 Verdicts are VERIFIED, MISMATCH or INCONCLUSIVE; exit status 1 on any MISMATCH.
 Usage: python tools/re/audit_ids.py [plugin-dir ...]
@@ -33,6 +35,7 @@ PAIR_OFFSET = re.compile(rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*REL::
 BYTES_ROW = re.compile(
     rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*{INT}\s*,\s*{INT}\s*,\s*\{{([^}}]*)\}}\s*,\s*\{{([^}}]*)\}}")
 CALL_ROW = re.compile(rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*{INT}\s*,\s*{INT}\s*,\s*(0xE8|0xE9)\s*\}}")
+VTABLE_ROW = re.compile(rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*{INT}\s*,\s*{INT}\s*\}}")
 MAX_REFS = 8
 
 
@@ -95,6 +98,9 @@ def check_pair(se: addrlib.Image, ae: addrlib.Image, se_id: int, ae_id: int, se_
     se_rva, ae_rva = se.ids.get(se_id), ae.ids.get(ae_id)
     if se_rva is None or ae_rva is None:
         return "MISMATCH", f"missing from database (SE {se_rva}, AE {ae_rva})"
+    if se_id in addrlib.vtable_ids():
+        ok = addrlib.vtable_ids()[se_id] == ae_id and se_off == ae_off
+        return ("VERIFIED" if ok else "MISMATCH"), "CommonLib vtable pair"
     se_rva, ae_rva = se_rva + se_off, ae_rva + ae_off
     if not any(lo <= se_rva < hi for lo, hi in se.code):
         return check_data(se, ae, se_rva, ae_rva)
@@ -120,6 +126,7 @@ def main(argv: list[str]) -> int:
     pairs: dict[tuple[int, int, int, int], set[str]] = defaultdict(set)
     rows: list[tuple[str, int, int, int, int, bytes, bytes]] = []
     calls: list[tuple[str, int, int, int, int, int]] = []
+    vtables: list[tuple[str, int, int, int, int]] = []
     for d in dirs:
         for src in sorted((d / "src").rglob("*")):
             if src.suffix not in (".cpp", ".h", ".hpp"):
@@ -139,6 +146,9 @@ def main(argv: list[str]) -> int:
             for m in CALL_ROW.finditer(text):
                 calls.append((f"{d.name}/{src.name}:{text.count(chr(10), 0, m.start()) + 1}",
                               int(m[1]), int(m[2]), int(m[3], 0), int(m[4], 0), int(m[5], 0)))
+            for m in VTABLE_ROW.finditer(text):
+                vtables.append((f"{d.name}/{src.name}:{text.count(chr(10), 0, m.start()) + 1}",
+                                int(m[1]), int(m[2]), int(m[3], 0), int(m[4], 0)))
 
     se = addrlib.Image(addrlib.SE_EXE, addrlib.SE_DB)
     ae = addrlib.Image(addrlib.AE_EXE, addrlib.AE_DB)
@@ -166,6 +176,21 @@ def main(argv: list[str]) -> int:
         print(f"{'VERIFIED' if ok else 'MISMATCH':<12} bytes {where}  SE {se_id}+{so:#x}"
               f"{'' if got_se == sb else f' got {got_se.hex()}'}  AE {ae_id}+{ao:#x}{'' if got_ae == ab else f' got {got_ae.hex()}'}")
 
+    for where, se_id, ae_id, ss, ats in vtables:
+        if se_id not in se.ids or ae_id not in ae.ids:
+            mismatches += 1
+            print(f"MISMATCH     vtable {where}: missing ID")
+            continue
+        st = struct.unpack_from("<Q", se.mem, se.ids[se_id] + ss * 8)[0] - se.base
+        at = struct.unpack_from("<Q", ae.mem, ae.ids[ae_id] + ats * 8)[0] - ae.base
+        found = addrlib.match_function(se, ae, st)
+        ok = (addrlib.vtable_ids().get(se_id) == ae_id and
+              found is not None and found[0] == at)
+        mismatches += not ok
+        print(f"{'VERIFIED' if ok else 'MISMATCH':<12} vtable {where}  SE {se_id}[{ss:#x}] -> {st:#x}"
+              f"  AE {ae_id}[{ats:#x}] -> {at:#x}"
+              f"  {found[1] if found else 'no matched function'}")
+
     per_target: dict[tuple[int | None, int | None], int] = defaultdict(int)
     for where, se_id, ae_id, so, ao, op in calls:
         st = branch_target(se, se.ids[se_id] + so, op)
@@ -184,7 +209,8 @@ def main(argv: list[str]) -> int:
         print(f"{'VERIFIED' if ok else 'MISMATCH':<12} call sites of SE {st:#x} / AE {at:#x}: "
               f"listed {listed}, SE has {se_all}, AE has {ae_all}")
 
-    print(f"\n{len(pairs)} pairs, {len(rows)} byte rows, {len(calls)} call rows, {mismatches} mismatches")
+    print(f"\n{len(pairs)} pairs, {len(rows)} byte rows, {len(calls)} call rows, "
+          f"{len(vtables)} vtable rows, {mismatches} mismatches")
     return 1 if mismatches else 0
 
 
