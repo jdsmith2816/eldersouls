@@ -70,7 +70,7 @@ These steps are only needed if you install this Modlist for the first time. If y
 
 ### Installing Microsoft Visual C++ Redistributable Package
 
-I doubt you need to do this since you likely already have this installed. The package is required for MO2 and you can download it from [Microsoft](https://support.microsoft.com/en-us/help/2977003/the-latest-supported-visual-c-downloads). Download the x64 version under "Visual Studio 2015, 2017 and 2019". [Direct link](https://aka.ms/vs/16/release/vc_redist.x64.exe) if you can't find it.
+I doubt you need to do this since you likely already have this installed. The package is required for MO2 and you can download it from [Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist). Download the x64 version under "Visual Studio 2015, 2017 and 2019". [Direct link](https://aka.ms/vs/16/release/vc_redist.x64.exe) if you can't find it.
 
 ### Steam Config
 
@@ -162,7 +162,7 @@ Wabbajack will not work with a pirated version of the game. If you own the game 
 
 ### Copy Game Folder Files
 
-Download the latest ENB Series from [here](http://enbdev.com/download_mod_tesskyrimse.htm) and copy `d3d11.dll` and `d3dcompiler_46e.dll` from it to your game folder.
+Download the latest ENB Series from [here](http://enbdev.com/download_mod_tesskyrimse.html) and copy `d3d11.dll` and `d3dcompiler_46e.dll` from it to your game folder.
 
 Inside of your Elder Souls installation folder is a folder named 'Game Folder Files.' Copy the all of the files from the 'Game Folder Files' directory into your Skyrim Special Edition folder. If you see skse64+loader.exe in the folder, you're in the right folder.
 

@@ -15,7 +15,7 @@ Contributing to the Modlist itself is straight forward. You can have a [Feature 
 
 ### Feature Requests
 
-Head over to the GitHub [Issues](https://github.com/jdsmith286/eldersouls/issues?utf8=%E2%9C%93&q=is%3Aissue) page and check if your request was already made by someone else. If you found no similar posts, create a new request by clicking the green `New issues` button in the top right corner. Select `Feature request` and fill out the document.
+Head over to the GitHub [Issues](https://github.com/jdsmith2816/eldersouls/issues?utf8=%E2%9C%93&q=is%3Aissue) page and check if your request was already made by someone else. If you found no similar posts, create a new request by clicking the green `New issues` button in the top right corner. Select `Feature request` and fill out the document.
 
 ### Issues
 
