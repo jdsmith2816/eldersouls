@@ -618,6 +618,13 @@ replaces = ["EZ2C Dialogue Menu"]
 files = { "Interface/dialoguemenu.swf" = "Interface" }
 why = "Own dialogue SWF; keeps EZ2C Dialogue Menu - ES Config enabled at its higher priority. Build with python tools/recreate/ezmenu/build.py --ffdec <ffdec.jar>. Static artifact checks pass; native dialogue rendering and input still require the separate in-game validation."
 
+[[mod]]
+name = "Dear Diary - Custom Skills Fix"
+source = "tools/recreate/csf-ui/dist"
+above = "Dear Diary"
+files = { "interface/statsmenu.swf" = "interface" }
+why = "Preserve Dear Diary's Extended UI and Wood and Paper skin while hiding absent custom-skill labels. Build with ES_MO2 set and python tools/recreate/csf-ui/build.py --ffdec <ffdec.jar>."
+
 [[remove]]
 mod = "Dark Souls 3 Weapon Pack"
 paths = ["optional/DS3 Weapon Pack New Armoury Patch.esp", "textures/xerperious/ds3/wp_a_1013_n.dds"]
