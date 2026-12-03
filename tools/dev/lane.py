@@ -251,8 +251,23 @@ def swap(a: Path, b: Path) -> None:
 
 def close_processes(target: Path, name: str) -> list[dict]:
     processes = instance_processes(target)
-    if any(not process.get("ExecutablePath") for process in processes):
-        raise ValueError("Cannot read an MO2 or Skyrim process path; refusing to affect an unknown instance.")
+    unknown = [process["ProcessId"] for process in processes if not process.get("ExecutablePath")]
+    if unknown:
+        # CIM can return a pathless row for a process that exited during enumeration.
+        # Recheck existence without reading its path before treating it as an unknown instance.
+        query = " OR ".join(f"ProcessId={int(pid)}" for pid in unknown)
+        command = (
+            "$ErrorActionPreference='Stop'; @("
+            f"Get-CimInstance Win32_Process -Filter \"{query}\" | "
+            "Select-Object -ExpandProperty ProcessId) | ConvertTo-Json -Compress"
+        )
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                                capture_output=True, text=True, check=True,
+                                creationflags=subprocess.CREATE_NO_WINDOW)
+        live = json.loads(result.stdout.strip() or "[]")
+        if live:
+            raise ValueError("Cannot read an MO2 or Skyrim process path; refusing to affect an unknown instance.")
+        processes = [process for process in processes if process.get("ExecutablePath")]
     return [process for process in processes if process["Name"].casefold() == name.casefold()]
 
 

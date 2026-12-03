@@ -1,11 +1,14 @@
-"""Build the two in-game test profiles from the release profile. Rerun after every plugin build.
+"""Build in-game test profiles from the selected instance's release profile.
 
 - "Dev - Original": the release profile plus DevBench. The 1.5.97 originals load.
 - "Dev - Recreation": the same, plus the mod "Elder Souls Recreations (dev)" at top priority
   holding plugins/dist. The three NetScriptFramework originals are disabled, as on 1.6.1170;
   their config files stay in place (Better Stealing's is copied into the dev mod).
 
-Both profiles also get "Elder Souls Dev Window (dev)": the list's Display Tweaks config with a
+--classic builds only "Dev - Classic": the release profile plus DevBench and the dev window,
+without the aggregate recreation mod or changes to the release mod selection.
+
+All profiles also get "Elder Souls Dev Window (dev)": the list's Display Tweaks config with a
 small, unstretched, unlocked window.
 
 The release profile is never written, and existing dev saves are kept. MO2 must be closed.
@@ -13,12 +16,14 @@ The release profile is never written, and existing dev saves are kept. MO2 must 
 
 from __future__ import annotations
 
+import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import MO2, ROOT  # noqa: E402
+from paths import MO2, ROOT, instance_processes  # noqa: E402
 
 RELEASE = MO2 / "profiles" / "1. Elder Souls"
 DEVBENCH = "DevBench (dev only)"
@@ -45,9 +50,8 @@ def build_dev_mod() -> None:
 
 def build_window_mod() -> None:
     mod = MO2 / "mods" / WINDOW_MOD
-    shutil.rmtree(mod, ignore_errors=True)
     dst = mod / Path(*Path(DISPLAY_TWEAKS).parts[1:])
-    dst.parent.mkdir(parents=True)
+    dst.parent.mkdir(parents=True, exist_ok=True)
     lines = []
     for line in (MO2 / "mods" / DISPLAY_TWEAKS).read_text(encoding="utf-8").splitlines():
         key = line.split("=", 1)[0].strip()
@@ -56,15 +60,22 @@ def build_window_mod() -> None:
     (mod / "meta.ini").write_text(DEV_META)
 
 
-def make_profile(name: str, recreation: bool) -> None:
+def make_profile(name: str, recreation: bool, classic: bool = False) -> None:
     dst = MO2 / "profiles" / name
-    if not (dst / "saves").is_dir():
-        shutil.copytree(RELEASE / "saves", dst / "saves")
+    saves = dst / "saves"
+    saves.mkdir(parents=True, exist_ok=True)
+    origins = [RELEASE / "saves"]
+    if classic:
+        origins.append(ROOT / "MO2/profiles/Dev - Original/saves")
+    for origin in origins:
+        for source in origin.glob("*"):
+            if source.is_file() and source.suffix.lower() in {".ess", ".skse"} and not (saves / source.name).exists():
+                shutil.copy2(source, saves / source.name)
     for item in RELEASE.iterdir():
         if item.is_file() and ".20" not in item.name:
             shutil.copy2(item, dst / item.name)
     out = []
-    for line in (RELEASE / "modlist.txt").read_text(encoding="utf-8").splitlines():
+    for line in (RELEASE / "modlist.txt").read_text(encoding="utf-8-sig").splitlines():
         mod = line[1:]
         if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD):
             continue
@@ -74,14 +85,29 @@ def make_profile(name: str, recreation: bool) -> None:
     first_mod = next(i for i, l in enumerate(out) if not l.startswith("#"))
     out[first_mod:first_mod] = ["+" + DEVBENCH, "+" + WINDOW_MOD] + (["+" + DEV_MOD] if recreation else [])
     (dst / "modlist.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    if classic:
+        ini = dst / "Skyrim.ini"
+        text = ini.read_text(encoding="utf-8-sig")
+        text = re.sub(r"(?m)^(bEnableLogging|bEnableTrace|bLoadDebugInformation)[ \t]*=[ \t]*0[ \t]*$", r"\1=1", text)
+        ini.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
-    build_dev_mod()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--classic", action="store_true", help="build only Dev - Classic for the selected Classic instance")
+    classic = parser.parse_args().classic
+    if instance_processes(MO2):
+        sys.exit(f"Close MO2 and Skyrim in {MO2} first.")
+    if not classic:
+        build_dev_mod()
     build_window_mod()
-    make_profile("Dev - Original", recreation=False)
-    make_profile("Dev - Recreation", recreation=True)
-    print(f"built {DEV_MOD}, {WINDOW_MOD}, and profiles Dev - Original, Dev - Recreation in {MO2}")
+    if classic:
+        make_profile("Dev - Classic", recreation=False, classic=True)
+        print(f"built {WINDOW_MOD} and profile Dev - Classic in {MO2}")
+    else:
+        make_profile("Dev - Original", recreation=False)
+        make_profile("Dev - Recreation", recreation=True)
+        print(f"built {DEV_MOD}, {WINDOW_MOD}, and profiles Dev - Original, Dev - Recreation in {MO2}")
 
 
 if __name__ == "__main__":

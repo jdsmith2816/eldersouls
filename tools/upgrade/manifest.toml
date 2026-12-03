@@ -13,6 +13,8 @@
 #                           (or of `mod`); JSON keys are dotted object paths
 #   why                     the reason, for review
 # [[root]] copies archive files into Stock Game (the game folder) and deletes the files in `remove`.
+# [[pin]] sets keys in a profile INI in every profile: profile = "Skyrim.ini" or "SkyrimPrefs.ini".
+#   set = { "Section.key" = value }; why explains the release setting.
 # [[disable]] turns a 1.5.3 mod off in every profile; its folder stays for reference.
 # Successors of a mod on the same Nexus page are named "<old name> (1.6.1170)"; recreations "<old name> (Recreation)".
 
@@ -41,6 +43,11 @@ name = "Elder Souls - Nemesis Output"
 why = "Its archive is gone; Elder Souls - Pandora Output replaces it."
 
 # Infrastructure ---------------------------------------------------------------------------------------
+
+[[pin]]
+profile = "SkyrimPrefs.ini"
+set = { "General.bFreebiesSeen" = 1 }
+why = "The 1.6 first-run Creations/Download prompt has been seen; do not ask to download and activate content outside Classic."
 
 [[root]]
 nexus = { mod = 30379, file = 462377 }    # SKSE64 2.2.6 (Steam 1.6.1170)
@@ -311,7 +318,39 @@ name = "No Grass In Objects (1.6.1170)"
 nexus = { mod = 42161, file = 848975 }    # NGIO - NG 2.3.1
 replaces = ["No Grass In Objects - ES Config", "No Grass In Objects"]
 why = "Same page, NG port that reads GrassControl.ini; the ES Config (.NET format) is carried over as pins, and the NG's new placement features are turned off (grass cliffs, capsule ray casts, smooth and threaded placement, collision preloading, fade-in override). The grass cache must be regenerated."
-pins = [{ file = "SKSE/Plugins/GrassControl.ini", set = { "GrassConfig.Use-grass-cache" = true, "GrassConfig.Extend-grass-distance" = true, "GrassConfig.Ensure-max-grass-types-setting" = 15, "GrassConfig.Overwrite-grass-distance" = 12000, "GrassConfig.Overwrite-grass-fade-range" = 6000, "GrassConfig.Overwrite-min-grass-size" = 50, "GrassConfig.Only-load-from-cache" = true, "GrassConfig.DynDOLOD-Grass-Mode" = 1, "GrassConfig.Skip-pregenerate-world-spaces" = "DLC2ApocryphaWorld;DLC01Boneyard;WindhelmPitWorldspace;DLC1ForebearsHoldout;DLC1VampireCastleCourtyard;CWSiegeTestWorld;TestDLC1PlantWorld;TestMeganWorld;TestSnow;JaphetsFollyWorld;FXLightWorldSpace;KarthspireRedoubtWorld;FallowstoneCaveWorldStart;LabyrinthianWorld03;ShadowgreenCavernWorld;CWTestHold;3DNPCGabaniasWorld;SnowThroatWorld;TOKMountainPassWorld;zAoMVigilantWorld;zAoMWitchWorld;zCHColosseumWorld;zCHWasteland;zCHWhaleGraceyardWorld;zCOCursedWorld", "GrassConfig.Smooth-grass-placement" = false, "GrassConfig.Threaded-grass-placement" = false, "GrassConfig.Collision-preload-grid" = 0, "GrassConfig.Overwrite-grass-fade-in-time" = -1, "RayCastConfig.Grass-cliffs-enabled" = false, "RayCastConfig.Ray-cast-mode" = 0 } }]
+[[mod.pins]]
+file = "SKSE/Plugins/GrassControl.ini"
+[mod.pins.set]
+"GrassConfig.Use-grass-cache" = true
+"GrassConfig.Extend-grass-distance" = true
+"GrassConfig.Ensure-max-grass-types-setting" = 15
+"GrassConfig.Overwrite-grass-distance" = 12000
+"GrassConfig.Overwrite-grass-fade-range" = 6000
+"GrassConfig.Overwrite-min-grass-size" = 50
+"GrassConfig.Only-load-from-cache" = true
+"GrassConfig.DynDOLOD-Grass-Mode" = 1
+"GrassConfig.Skip-pregenerate-world-spaces" = "DLC2ApocryphaWorld;DLC01Boneyard;WindhelmPitWorldspace;DLC1ForebearsHoldout;DLC1VampireCastleCourtyard;CWSiegeTestWorld;TestDLC1PlantWorld;TestMeganWorld;TestSnow;JaphetsFollyWorld;FXLightWorldSpace;KarthspireRedoubtWorld;FallowstoneCaveWorldStart;LabyrinthianWorld03;ShadowgreenCavernWorld;CWTestHold;3DNPCGabaniasWorld;SnowThroatWorld;TOKMountainPassWorld;zAoMVigilantWorld;zAoMWitchWorld;zCHColosseumWorld;zCHWasteland;zCHWhaleGraceyardWorld;zCOCursedWorld"
+"GrassConfig.Smooth-grass-placement" = false
+"GrassConfig.Threaded-grass-placement" = false
+"GrassConfig.Collision-preload-grid" = 0
+"GrassConfig.Overwrite-grass-fade-in-time" = -1
+"GrassConfig.Super-dense-grass" = false
+"GrassConfig.Super-dense-mode" = 8
+"GrassConfig.Extend-grass-count" = true
+"GrassConfig.Global-grass-scale" = 1.0
+"GrassConfig.Only-pregenerate-world-spaces" = ""
+"GrassConfig.Updating-Cache" = false
+"GrassConfig.Load-from-BSA" = false
+"GrassConfig.Profiler-report" = false
+"RayCastConfig.Grass-cliffs-enabled" = false
+"RayCastConfig.Ray-cast-mode" = 0
+"RayCastConfig.Ray-cast-enabled" = true
+"RayCastConfig.Ray-cast-height" = 150
+"RayCastConfig.Ray-cast-depth" = 5
+"RayCastConfig.Ray-cast-collision-layers" = "1 2 13 20 31"
+"RayCastConfig.Ray-cast-ignore-forms" = ""
+"RayCastConfig.Ray-cast-texture-forms" = ""
+"RayCastConfig.Ray-cast-ignore-grass-forms" = ""
 
 # Native plugins: NG ports by another author ------------------------------------------------------------
 

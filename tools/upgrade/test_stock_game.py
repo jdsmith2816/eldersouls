@@ -30,6 +30,14 @@ class AssemblyTests(unittest.TestCase):
         for rel in ("enbseries.ini", "skse64_loader.exe", "tbb.dll", "Data/from-game.esm"):
             self.put(self.game / rel, "old " + rel)
         self.put(self.game / "junk.xxHash", "junk")
+        self.editor = (
+            "CreationKit.exe", "CreationKit.ini", "CreationKitCustom.ini", "CreationKit/Editor.dll",
+            "CK64Fixes/CK64Fixes.ini", "CK64Fixes.dll", "CKPE/patch.dll", "CKPE.ini",
+            "WINHTTP.dll", "vmm-x64.dll", "skyrim64_test.ini", "Data/CreationKit - Textures.bsa",
+        )
+        for rel in self.editor:
+            self.put(self.stock / rel, "Steam editor payload")
+            self.put(self.game / rel, "list-owned editor payload")
         self.put(self.payload / "skse64_loader.exe", "new loader")
         self.put(self.payload / "skse64_1_6_1170.dll", "new DLL")
         with zipfile.ZipFile(self.archive, "w") as archive:
@@ -40,6 +48,8 @@ class AssemblyTests(unittest.TestCase):
                     {"To": "Stock Game\\skse64_loader.exe", "ArchiveHashPath": ["mod"]},
                     {"To": "Stock Game\\tbb.dll", "ArchiveHashPath": ["mod"]},
                     {"To": "Stock Game\\Data\\from-game.esm", "ArchiveHashPath": ["game"]},
+                    *({"To": "Game Folder Files/" + rel, "ArchiveHashPath": ["editor"]}
+                      for rel in self.editor),
                 ],
             }))
         self.manifest = {"root": [{"source": str(self.payload), "files": {
@@ -73,6 +83,16 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(result["changed"], [])
         self.assertEqual(result["removed"], [])
         self.assertEqual(result["cleaned_changed"], [])
+
+    def test_list_owned_editor_payload_is_excluded_even_when_missing(self):
+        (self.game / "WINHTTP.dll").unlink()
+        report = self.root / "report.json"
+        stock_game.assemble(self.stock, self.cleaned, self.archive, report)
+        for rel in self.editor:
+            self.assertFalse((self.game / rel).exists(), rel)
+        result = json.loads(report.read_text())
+        self.assertEqual(set(result["excluded_editor"]), set(self.editor))
+        self.assertFalse(set(result["kept"]) & set(self.editor))
 
     def test_running_instance_is_untouched(self):
         self.running.return_value = [{"Name": "ModOrganizer.exe", "ProcessId": 1, "ExecutablePath": None}]

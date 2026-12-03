@@ -35,6 +35,17 @@ VANILLA_ROOT = {
     "skyrimse.exe", "skyrimselauncher.exe", "skyrim_default.ini", "steam_api64.dll", "ultra.ini",
 }
 
+# CK64Fixes and CKPE use WinHTTP proxies. Skyrim 1.6.1170 imports WINHTTP itself,
+# so editor payload must never survive even when the original list owned the path.
+EDITOR_PAYLOAD = (
+    "creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll", "vmm-x64.dll",
+    "skyrim64_test.ini", "data/creationkit", "data/creation kit", "data/ck64fixes", "data/ckpe",
+)
+
+
+def editor_file(rel: str) -> bool:
+    return rel.replace("\\", "/").casefold().startswith(EDITOR_PAYLOAD)
+
 
 def vanilla_files(stock: Path) -> dict[str, Path]:
     """Relative path -> source file, excluding Steam's editor and creation tooling."""
@@ -44,6 +55,8 @@ def vanilla_files(stock: Path) -> dict[str, Path]:
             continue
         rel = path.relative_to(stock).as_posix()
         low = rel.casefold()
+        if editor_file(rel):
+            continue
         if (low in VANILLA_ROOT or low == "skyrim/skyrimprefs.ini"
                 or low.startswith("data/video/")
                 or (path.parent == stock / "Data" and path.suffix.casefold() in {".bsa", ".esm"}
@@ -132,14 +145,15 @@ def assemble(stock: Path, cleaned: Path, wabbajack: Path, report: Path | None) -
         superseded = {rel.casefold() for rel in replacements}
         superseded.update(name.replace("\\", "/").casefold() for entry in roots for name in entry.get("remove", []))
         vanilla_names = {rel.casefold() for rel in vanilla}
-        kept = sorted(rel for rel in extras if rel.casefold() not in superseded | vanilla_names)
+        kept = sorted(rel for rel in extras
+                      if rel.casefold() not in superseded | vanilla_names and not editor_file(rel))
         for rel in kept:
             if not (game / rel).is_file():
                 sys.exit(f"Missing list-owned extra: {game / rel}")
         sources = {**vanilla, **{rel: game / rel for rel in kept}, **replacements}
         # Root removals also apply to any obsolete vanilla path.
         sources = {rel: path for rel, path in sources.items()
-                   if rel.casefold() not in superseded or rel in replacements}
+                   if not editor_file(rel) and (rel.casefold() not in superseded or rel in replacements)}
         changed, removed = sync_files(sources, game, prune=True)
     clean_changed, _ = sync_files(masters, clean_target, prune=False)
     result = {
@@ -147,6 +161,7 @@ def assemble(stock: Path, cleaned: Path, wabbajack: Path, report: Path | None) -
         "vanilla": sorted(vanilla),
         "kept": kept,
         "replaced_or_removed": sorted(rel for rel in extras if rel.casefold() in superseded),
+        "excluded_editor": sorted(rel for rel in extras | set(replacements) if editor_file(rel)),
         "root_installed": sorted(replacements),
         "dropped_junk": sorted(rel for rel in removed if rel.casefold() not in superseded),
         "excluded_stock_input": sorted(p.relative_to(stock).as_posix() for p in stock.rglob("*")

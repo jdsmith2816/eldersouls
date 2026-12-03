@@ -47,6 +47,9 @@ def load_manifest() -> dict:
     for entry in manifest.get("root", []):
         if not {"nexus", "files", "why"} <= entry.keys():
             sys.exit(f"manifest: [[root]] {entry.get('nexus')} needs nexus, files and why")
+    for pin in manifest.get("pin", []):
+        if pin.get("profile") not in {"Skyrim.ini", "SkyrimPrefs.ini"} or not {"set", "why"} <= pin.keys():
+            sys.exit("manifest: [[pin]] needs profile = Skyrim.ini or SkyrimPrefs.ini, set and why")
     return manifest
 
 
@@ -401,7 +404,9 @@ def main() -> None:
     for entry in manifest.get("root", []):
         install_root(entry, dry)
     apply_overlay(dry)
+    profile_pins = [{"file": pin["profile"], "set": pin["set"]} for pin in manifest.get("pin", [])]
     for modlist in sorted((MO2 / "profiles").glob("*/modlist.txt")):
+        apply_pins({"name": modlist.parent.name, "pins": profile_pins}, modlist.parent, dry)
         update_modlist(modlist, mods, disabled, dry)
 
 

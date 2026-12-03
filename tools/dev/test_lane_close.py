@@ -11,7 +11,7 @@ import lane
 
 
 class CloseTests(unittest.TestCase):
-    def run_close(self, exit_at, unknown=False, restart=False):
+    def run_close(self, exit_at, unknown=False, restart=False, vanished=False):
         target = Path("main").resolve()
         other = Path("gt").resolve()
         processes = [
@@ -19,7 +19,7 @@ class CloseTests(unittest.TestCase):
             {"Name": "ModOrganizer.exe", "ProcessId": 2, "ExecutablePath": str(target / "ModOrganizer.exe")},
             {"Name": "SkyrimSE.exe", "ProcessId": 3, "ExecutablePath": str(other / "Stock Game/SkyrimSE.exe")},
         ]
-        if unknown:
+        if unknown or vanished:
             processes.append({"Name": "SkyrimSE.exe", "ProcessId": 4, "ExecutablePath": None})
         events = []
         ticks = iter(range(1000))
@@ -50,12 +50,18 @@ class CloseTests(unittest.TestCase):
             events.append(("dialog", [pid]))
             processes[:] = [p for p in processes if p["ProcessId"] != pid]
 
+        def recheck(*args, **kwargs):
+            if vanished:
+                processes[:] = [p for p in processes if p["ProcessId"] != 4]
+            return unittest.mock.Mock(stdout="[4]" if unknown else "[]")
+
         with ExitStack() as stack:
             stack.enter_context(patch.object(lane, "require_instance"))
             stack.enter_context(patch.object(lane, "instance_processes", side_effect=snapshot))
             stack.enter_context(patch.object(lane, "devbench_quit", side_effect=devbench))
             stack.enter_context(patch.object(lane, "process_action", side_effect=action))
             stack.enter_context(patch.object(lane, "answer_exit_dialog", side_effect=dialog))
+            stack.enter_context(patch.object(lane.subprocess, "run", side_effect=recheck))
             stack.enter_context(patch.object(lane.time, "monotonic", side_effect=lambda: next(ticks)))
             stack.enter_context(patch.object(lane.time, "sleep"))
             stack.enter_context(redirect_stdout(io.StringIO()))
@@ -82,6 +88,17 @@ class CloseTests(unittest.TestCase):
 
     def test_unreadable_paths_refuse_all_actions(self):
         self.assertEqual(self.run_close("devbench", unknown=True), [])
+
+    def test_vanished_pathless_process_does_not_block_close(self):
+        self.assertEqual(self.run_close("devbench", vanished=True), [("devbench", [1]), ("close", [2])])
+
+    def test_failed_liveness_query_refuses_before_actions(self):
+        process = {"Name": "SkyrimSE.exe", "ProcessId": 4, "ExecutablePath": None}
+        with patch.object(lane, "instance_processes", return_value=[process]), \
+                patch.object(lane.subprocess, "run", side_effect=lane.subprocess.CalledProcessError(1, "query")), \
+                patch.object(lane, "devbench_quit") as quit_game, self.assertRaises(lane.subprocess.CalledProcessError):
+            lane.close_instance(Path("main").resolve())
+        quit_game.assert_not_called()
 
     def test_restarted_game_prevents_dialog_answer(self):
         self.assertEqual(self.run_close("devbench", restart=True), [("devbench", [1]), ("close", [2])])

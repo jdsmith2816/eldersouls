@@ -8,7 +8,7 @@ Name = "Vigilant of Stendarr"
 #------------------------------------------------------------------
 # Skill description
 #------------------------------------------------------------------
-Description = "Vigil can learn how to fight Undead, Vampire, Ghost and Daedra."
+Description = "Vigilant of Stendarr is trained in fighting the undead, vampires, ghosts and Daedra."
 
 #------------------------------------------------------------------
 # Skydome model path
