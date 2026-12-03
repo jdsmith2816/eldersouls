@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import DOWNLOADS, MO2, OUTPUTS, ROOT, WJ_CLI, instance_processes
+from paths import DOWNLOADS, MO2, OUTPUTS, ROOT, WJ_CLI, editor_deployment, instance_processes
 
 PROFILE = "1. Elder Souls"
 DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)",
@@ -37,7 +37,8 @@ def settings_for(source: Path, downloads: Path, output: Path, version: str) -> d
     ignores += [f"profiles\\{p.name}" for p in (source / "profiles").iterdir()
                 if p.is_dir() and p.name != PROFILE]
     ignores += ["Game Folder Files", "lane.toml", "tools", "dump_running_process.bat"]
-    # CK temporarily lives in Stock Game during FaceGen. Do not ship its proxies.
+    # The Creation Kit stays installed in Stock Game for authoring. Never ship it or old editor proxies.
+    ignores += ["Stock Game\\" + rel.replace("/", "\\") for rel in editor_deployment(source)]
     for base in (source / "Stock Game", source / "Stock Game" / "Data"):
         if base.is_dir():
             ignores += [str(p.relative_to(source)).replace("/", "\\") for p in base.iterdir()

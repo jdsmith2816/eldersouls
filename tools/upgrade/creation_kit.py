@@ -1,6 +1,6 @@
 """Deploy the Steam Creation Kit and pinned CKPE into a closed authoring lane.
 
-Run stock_game.py assemble after authoring to remove this editor-only payload.
+The deployment stays installed: stock_game.py assemble keeps it and compile.py never ships it.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import apply
 from install_tools import update_executables
-from paths import GAME, MO2, ROOT, instance_processes, local_path
+from paths import EDITOR_DEPLOYMENT, GAME, MO2, ROOT, instance_processes, local_path
 
 CKPE = {
     834144: "0a37f827127ca9c604922a8f106bb48951736aeb53b44b548094d9c7ba8d3731",
@@ -44,7 +44,7 @@ def main() -> None:
     if not ctypes.windll.kernel32.IsProcessorFeaturePresent(40):
         raise SystemExit("The pinned CKPE AVX2 build requires an AVX2-capable CPU.")
     steam = local_path("steam_game")
-    backup = ROOT / ".scratch" / "facegen" / "editor-deployment" / MO2.relative_to(ROOT)
+    backup = EDITOR_DEPLOYMENT / MO2.relative_to(ROOT)
     backup.mkdir(parents=True, exist_ok=True)
     marker = backup / "manifest.json"
     manifest = json.loads(marker.read_text()) if marker.exists() else {"files": {}}

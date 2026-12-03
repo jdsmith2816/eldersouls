@@ -45,10 +45,9 @@ try
     var astrid = (INpcGetter)winners[FormKey.Factory("04D6D0:Skyrim.esm")];
     var beastPlan = JsonSerializer.Deserialize<Beast[]>(File.ReadAllText(Path.Combine(root, ".scratch", "groupb", "beast", "facegen-plan.json")), json)!;
     var beastKeys = beastPlan.Select(b => { var p = b.Key.Split('|'); return FormKey.Factory(p[1] + ":" + p[0]); }).ToHashSet();
-    var missingBeasts = beastKeys.Where(k => !loader.Npcs.ContainsKey(k)).ToArray();
-    // The curated beast pass includes trait-template actors excluded by the generic patcher.
-    foreach (var key in missingBeasts) loader.Npcs.Set(((INpcGetter)winners[key]).DeepCopy());
     var draba = FormKey.Factory("1C3B8A:OCW_Obscure's_CollegeofWinterhold.esp");
+    var player = FormKey.Factory("000007:Skyrim.esm");
+    var statsOnlyPoacher = FormKey.Factory("C3F89B:Heritage.esp");
     loader.Npcs.Remove(draba);
     var customChildren = loader.Npcs.Where(n =>
         ((IRaceGetter)winners[n.Race.FormKey]).EditorID?.Contains("Child", StringComparison.OrdinalIgnoreCase) == true).ToArray();
@@ -71,21 +70,58 @@ try
         foreach (var link in winner.EnumerateFormLinks()) todo.Enqueue(link.FormKey);
     }
     var accepted = new List<object>();
+    var generatedKeys = new HashSet<FormKey>();
+    var excludedTraits = beastKeys.Where(k => ((INpcGetter)winners[k]).Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits)).ToHashSet();
     Write(loader, "SynthNPCsWithFaces", loader.Npcs.Cast<INpcGetter>().ToArray(), "adult");
     Write(loader, "FaceGenChildren", kids, "children");
     Write(loader, "FaceGenAstridEnd", [astrid], "astrid");
+    var traitChains = excludedTraits.Select(k => (INpcGetter)winners[k])
+        .Select(n => {
+            var chain = new List<FormKey> { n.FormKey };
+            var current = n;
+            while (current.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits))
+            {
+                if (current.Template.IsNull || !winners.TryGetValue(current.Template.FormKey, out var parent) || parent is not INpcGetter next)
+                    throw new InvalidDataException($"Missing NPC trait template for {current.FormKey}");
+                if (chain.Contains(next.FormKey)) throw new InvalidDataException($"Trait template cycle at {next.FormKey}");
+                chain.Add(next.FormKey);
+                current = next;
+            }
+            if (!generatedKeys.Contains(current.FormKey))
+                throw new InvalidDataException($"Trait template endpoint is not a generation target: {current.FormKey}");
+            return new { npc = n.FormKey.ToString(), chain = chain.Select(k => k.ToString()).ToArray(), target = current.FormKey.ToString() };
+        }).ToArray();
+    File.WriteAllText(Path.Combine(state, "trait-template-chains.json"), JsonSerializer.Serialize(traitChains, json));
     File.WriteAllText(Path.Combine(state, "loader-audit.json"), JsonSerializer.Serialize(new {
         pinnedNpcFaceFieldsMatchWinners = true, addedWinningOverrides = overrides,
-        curatedBeastTemplatesAdded = missingBeasts.Select(k => k.ToString()),
+        excludedTraitTemplates = excludedTraits.Select(k => k.ToString()),
+        excludedPlayer = player.ToString(),
+        excludedNonRenderingTemplates = new[] { statsOnlyPoacher.ToString() },
         preservedDraba = draba.ToString(), children = kids.Select(k => new { key = k.FormKey.ToString(), edid = k.EditorID }),
         outputs = accepted
     }, json));
-    Console.WriteLine($"Audited generation loaders for adults, children, and AstridEnd; excluded chargen presets and copied {overrides.Count} missing winning face overrides.");
+    Console.WriteLine($"Audited generation loaders for adults, children, and AstridEnd; excluded Player and chargen presets and copied {overrides.Count} missing winning face overrides.");
 
     void Write(SkyrimMod source, string name, INpcGetter[] npcs, string pass)
     {
         var presets = npcs.Where(n => n.Configuration.Flags.HasFlag(NpcConfiguration.Flag.IsCharGenFacePreset)).ToArray();
-        npcs = npcs.Except(presets).ToArray();
+        var traits = npcs.Where(n => ((INpcGetter)winners[n.FormKey]).Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits)).ToArray();
+        excludedTraits.UnionWith(traits.Select(n => n.FormKey));
+        var defaultRaceWithoutHeadParts = npcs.Where(n => n.HeadParts.Count == 0 &&
+            ((IRaceGetter)winners[n.Race.FormKey]).EditorID == "DefaultRace").ToArray();
+        var headlessInvisible = npcs.Where(n => n.HeadParts.Count == 0 &&
+            ((IRaceGetter)winners[n.Race.FormKey]).EditorID is
+                "InvisibleRace" or "InvisibleRaceArmoredRoH" or "InvisibleRaceArmosRoH" or "InvisibleRaceGhostlyRoH").ToArray();
+        var nonFaceGenMales = npcs.Where(n => n.HeadParts.Count == 0 &&
+            !n.Configuration.Flags.HasFlag(NpcConfiguration.Flag.Female) &&
+            ((IRaceGetter)winners[n.Race.FormKey]).EditorID is
+                "_SRE_PhantomRace" or "000AntiquarianRace" or "aaaLucDweWarriorRace" or
+                "AKNordRaceCuno" or "AKNordRaceCunoMaid" or "HPSManakinRace" or "ManakinRace" or "XJKSkelLordRace").ToArray();
+        var excludedKeys = presets.Concat(traits).Concat(defaultRaceWithoutHeadParts).Concat(headlessInvisible).Concat(nonFaceGenMales).Select(n => n.FormKey).ToHashSet();
+        excludedKeys.Add(player);
+        excludedKeys.Add(statsOnlyPoacher);
+        npcs = npcs.Where(n => !excludedKeys.Contains(n.FormKey)).ToArray();
+        generatedKeys.UnionWith(npcs.Select(n => n.FormKey));
         var output = new SkyrimMod(ModKey.FromNameAndExtension(name + ".esp"), SkyrimRelease.SkyrimSE);
         foreach (var record in FaceRecords(source).Where(r => r is not INpcGetter)) Copy(output, record);
         foreach (var npc in npcs) output.Npcs.Set(npc.DeepCopy());
@@ -113,6 +149,10 @@ try
         File.WriteAllText(Path.Combine(state, name + "-targets.json"), JsonSerializer.Serialize(rows, json));
         accepted.Add(new { plugin = name + ".esp", count = npcs.Length, records = written.EnumerateMajorRecords().Count(),
             excludedCharGenFacePresets = presets.Select(n => n.FormKey.ToString()).ToArray(),
+            excludedTraitTemplates = traits.Select(n => n.FormKey.ToString()).ToArray(),
+            excludedDefaultRaceWithoutHeadParts = defaultRaceWithoutHeadParts.Select(n => n.FormKey.ToString()).ToArray(),
+            excludedHeadlessInvisible = headlessInvisible.Select(n => n.FormKey.ToString()).ToArray(),
+            excludedNonFaceGenMales = nonFaceGenMales.Select(n => n.FormKey.ToString()).ToArray(),
             masters = masters.Select(k => k.ToString()).ToArray(), mastersClean = true, winningFaceRecordsEqual = true });
     }
 }

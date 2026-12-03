@@ -39,7 +39,7 @@ class ToolCloseTests(unittest.TestCase):
         with patch.object(lane, "close_processes", return_value=[]), \
                 patch.object(lane, "tool_processes", return_value=[self.tool]), \
                 patch.object(lane, "post_close") as close, \
-                patch.object(lane.time, "monotonic", side_effect=[0, 16]), \
+                patch.object(lane.time, "monotonic", side_effect=[0, 61]), \
                 patch.object(lane, "process_action") as action, \
                 patch.object(lane, "devbench_quit") as quit_game:
             with self.assertRaisesRegex(ValueError, "Synthesis.exe.*PID 10"):

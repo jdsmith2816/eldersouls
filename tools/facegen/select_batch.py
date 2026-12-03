@@ -38,14 +38,28 @@ class LVFINDINFO(ctypes.Structure):
                 ("lParam", ctypes.c_ssize_t), ("pt", wintypes.POINT), ("vkDirection", wintypes.UINT)]
 
 
+class TVITEM(ctypes.Structure):
+    _fields_ = [("mask", wintypes.UINT), ("hItem", wintypes.HANDLE),
+                ("state", wintypes.UINT), ("stateMask", wintypes.UINT),
+                ("pszText", ctypes.c_void_p), ("cchTextMax", ctypes.c_int),
+                ("iImage", ctypes.c_int), ("iSelectedImage", ctypes.c_int),
+                ("cChildren", ctypes.c_int), ("lParam", ctypes.c_ssize_t)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("window", type=int, help="The CK Object Window HWND")
     parser.add_argument("--race")
+    parser.add_argument("--races", nargs="+", help="Merge audited races of one sex, up to 500 targets")
     parser.add_argument("--sex", choices=["female", "male"])
     parser.add_argument("--pass-name", choices=["adult", "children", "astrid"], default="adult")
+    parser.add_argument("--edid", action="append", help="Limit a diagnostic batch to these exact audited EditorIDs")
+    parser.add_argument("--form-key", action="append", help="Select exact audited origin keys, including mixed-sex batches")
     parser.add_argument("--focus", action="store_true", help="Focus the actor list; this can activate CK")
     args = parser.parse_args()
+    if args.races and (args.race or (args.sex is None and not args.form_key)):
+        parser.error("--races requires --sex or exact --form-key targets and cannot be combined with --race")
+    races = args.races or ([args.race] if args.race else [])
     u = ctypes.WinDLL("user32", use_last_error=True)
     k = ctypes.WinDLL("kernel32", use_last_error=True)
     u.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_ssize_t]
@@ -66,6 +80,7 @@ def main() -> None:
     k.WriteProcessMemory.argtypes = k.ReadProcessMemory.argtypes
     k.CloseHandle.argtypes = [wintypes.HANDLE]
     children = []
+    trees = []
     callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     @callback
@@ -73,6 +88,7 @@ def main() -> None:
         name = ctypes.create_unicode_buffer(256)
         u.GetClassNameW(hwnd, name, len(name))
         if name.value == "SysListView32": children.append(hwnd)
+        if name.value == "SysTreeView32": trees.append(hwnd)
         return True
 
     u.EnumChildWindows(args.window, visit, 0)
@@ -97,25 +113,76 @@ def main() -> None:
                 raise ctypes.WinError(ctypes.get_last_error())
             return buffer.value
 
+        if races:
+            if len(trees) != 1:
+                raise SystemExit(f"Expected one category TreeView, found {len(trees)}")
+            tree = trees[0]
+
+            def siblings(parent):
+                node = u.SendMessageW(tree, 0x110A, 4 if parent else 0, parent)
+                while node:
+                    label = exchange(0x113E, 0, TVITEM(mask=1, hItem=node,
+                                     pszText=remote + 1024, cchTextMax=2048), tree)
+                    yield node, label
+                    node = u.SendMessageW(tree, 0x110A, 1, node)
+
+            parent = 0
+            category = ("actors", "Actor", "actor")
+            if len(races) == 1:
+                category += (races[0],) + ((args.sex.capitalize(),) if args.sex else ())
+            for label in category:
+                matches = [node for node, text in siblings(parent) if text.casefold() == label.casefold()]
+                if len(matches) != 1:
+                    raise SystemExit(f"Expected one category {label!r}, found {len(matches)}")
+                parent = matches[0]
+                u.SendMessageW(tree, 0x1102, 2, parent)
+            u.SendMessageW(tree, 0x110B, 9, parent)
+            if u.SendMessageW(tree, 0x110A, 9, 0) != parent:
+                raise SystemExit("The race category did not become selected.")
+
         header = u.SendMessageW(view, 0x101F, 0, 0)
         column_count = u.SendMessageW(header, 0x1200, 0, 0)
         columns = [exchange(0x120B, col, HDITEM(mask=2, pszText=remote + 1024, cchTextMax=2048), header)
                    for col in range(column_count)]
         count = u.SendMessageW(view, 0x1004, 0, 0)
         print(json.dumps({"window": args.window, "view": view, "rows": count, "columns": columns}))
-        if args.race is None: return
+        if not races: return
         for label in ["Editor ID", "Form ID", "Race", "Female"]:
             if label not in columns: raise SystemExit(f"Missing actor column: {label}")
         index = {label: columns.index(label) for label in ["Editor ID", "Form ID", "Race", "Female"]}
+        column_rect = wintypes.RECT()
+        k.WriteProcessMemory(process, remote, ctypes.byref(column_rect), ctypes.sizeof(column_rect), None)
+        if not u.SendMessageW(header, 0x1207, index["Editor ID"], remote):
+            raise SystemExit("The Editor ID header column has no clickable rectangle.")
+        k.ReadProcessMemory(process, remote, ctypes.byref(column_rect), ctypes.sizeof(column_rect), None)
+        click_point = ((column_rect.top + column_rect.bottom) // 2 << 16) | ((column_rect.left + column_rect.right) // 2)
+        u.SendMessageW(header, 0x0201, 1, click_point)
+        u.SendMessageW(header, 0x0202, 0, click_point)
+        displayed_ids = [exchange(0x1073, row, LVITEM(iSubItem=index["Editor ID"],
+                         pszText=remote + 1024, cchTextMax=2048), view).casefold() for row in range(count)]
+        if displayed_ids not in (sorted(displayed_ids), sorted(displayed_ids, reverse=True)):
+            raise SystemExit("The Editor ID column did not sort the displayed actors.")
         stem = {"adult": "SynthNPCsWithFaces", "children": "FaceGenChildren", "astrid": "FaceGenAstridEnd"}[args.pass_name]
         state = ROOT / ".scratch" / "facegen"
         targets = json.loads((state / (stem + "-targets.json")).read_text())
-        targets = [t for t in targets if t["race"] == args.race and (args.sex is None or t["sex"] == args.sex)]
+        targets = [t for t in targets if t["race"] in races and (args.sex is None or t["sex"] == args.sex)]
         if not targets: raise SystemExit("The audited batch is empty.")
-        expected = Counter((t["edid"], int(t["formId"], 16)) for t in targets)
+        if args.edid:
+            wanted = set(args.edid)
+            targets = [t for t in targets if t["edid"] in wanted]
+            if {t["edid"] for t in targets} != wanted:
+                raise SystemExit("A requested diagnostic EditorID is not in the audited race/sex batch.")
+        if args.form_key:
+            wanted_keys = {key.casefold() for key in args.form_key}
+            targets = [t for t in targets if t["key"].casefold() in wanted_keys]
+            if {t["key"].casefold() for t in targets} != wanted_keys:
+                raise SystemExit("A requested FormID key is not in the audited race/sex batch.")
+        if args.races and len(targets) > 500:
+            raise SystemExit("A merged export must contain at most 500 audited targets.")
+        expected = Counter((t["edid"], int(t["formId"], 16), t["sex"]) for t in targets)
         selected = []
         observed = Counter()
-        for edid, form_id in expected:
+        for edid, form_id, expected_sex in expected:
             search = ctypes.create_unicode_buffer(edid)
             if not k.WriteProcessMemory(process, remote + 4096, search, ctypes.sizeof(search), None):
                 raise ctypes.WinError(ctypes.get_last_error())
@@ -129,10 +196,10 @@ def main() -> None:
                 values = {label: exchange(0x1073, row, LVITEM(iSubItem=col, pszText=remote + 1024, cchTextMax=2048), view)
                           for label, col in index.items()}
                 sex = "female" if values["Female"] == "Yes" else "male"
-                if (values["Race"] == args.race and (args.sex is None or sex == args.sex)
+                if (values["Race"] in races and sex == expected_sex
                         and int(values["Form ID"], 16) & 0xFFFFFF == form_id):
                     selected.append((row, edid))
-                    observed[(edid, form_id)] += 1
+                    observed[(edid, form_id, sex)] += 1
         if expected != observed:
             raise SystemExit(f"Displayed batch differs from audited targets: missing={expected-observed}, extra={observed-expected}")
         item = LVITEM(stateMask=3, state=0)
@@ -171,11 +238,14 @@ def main() -> None:
         u.ClientToScreen(view, ctypes.byref(point))
         window_rect = wintypes.RECT()
         u.GetWindowRect(args.window, ctypes.byref(window_rect))
-        evidence = {"race": args.race, "sex": args.sex, "selected": actual, "expected": len(targets),
+        evidence = {"races": races, "sex": args.sex, "selected": actual, "expected": len(targets),
                     "rows": selected, "selectionMatchesAuditedTargets": True,
                     "firstSelectedPoint": [point.x - window_rect.left, point.y - window_rect.top]}
+        evidence["raceCategorySelected"] = races[0] if len(races) == 1 else None
+        evidence["sexCategorySelected"] = args.sex if len(races) == 1 else None
+        evidence["sortedColumn"] = "Editor ID"
         (state / "current-selection.json").write_text(json.dumps(evidence, indent=2) + "\n")
-        print(f"Selected {actual} audited {args.race} {args.sex or 'both sexes'} actors.")
+        print(f"Selected {actual} audited {', '.join(races)} {args.sex or 'both sexes'} actors.")
     finally:
         k.VirtualFreeEx(process, remote, 0, 0x8000)
         k.CloseHandle(process)

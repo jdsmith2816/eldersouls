@@ -53,6 +53,7 @@ REPORTS = OUTPUTS / "reports"
 WABBAJACK = OUTPUTS / "wabbajack output" / "eldersouls.wabbajack"
 DATA = Path(__file__).resolve().parent / "data"
 STATE_DIR = ROOT / ".scratch" / "reconstruct"
+EDITOR_DEPLOYMENT = ROOT / ".scratch" / "facegen" / "editor-deployment"
 _LOCAL_FILE = ROOT / "tools" / "local.toml"
 _LOCAL = tomllib.loads(_LOCAL_FILE.read_text(encoding="utf-8")) if _LOCAL_FILE.exists() else {}
 
@@ -66,3 +67,14 @@ def local_path(key: str) -> Path:
     if key not in _LOCAL:
         raise SystemExit(f"Set '{key}' in {_LOCAL_FILE} (template: tools/local.example.toml).")
     return Path(_LOCAL[key])
+
+
+def editor_deployment(instance: Path) -> dict[str, str]:
+    """Creation Kit files that tools/upgrade/creation_kit.py deployed into an instance's game folder,
+    as game-relative POSIX path -> SHA-256. Empty when the instance has no editor deployment."""
+    if not instance.resolve().is_relative_to(ROOT):
+        return {}
+    marker = EDITOR_DEPLOYMENT / instance.resolve().relative_to(ROOT) / "manifest.json"
+    if not marker.is_file():
+        return {}
+    return {rel: row["deployed"] for rel, row in json.loads(marker.read_text())["files"].items()}

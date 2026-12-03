@@ -443,7 +443,7 @@ def tool_processes(target: Path) -> list[dict]:
             and Path(process["ExecutablePath"]).resolve().is_relative_to(target.resolve())]
 
 
-def close_tools(target: Path, timeout: float = 15) -> None:
+def close_tools(target: Path, timeout: float = 60) -> None:
     tools = tool_processes(target)
     for process in tools:
         post_close(process["ProcessId"])

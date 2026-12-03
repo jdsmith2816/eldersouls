@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import MO2, ROOT, WABBAJACK, instance_processes, local_path  # noqa: E402
+from paths import MO2, ROOT, WABBAJACK, editor_deployment, instance_processes, local_path  # noqa: E402
 
 import apply as upgrade  # noqa: E402
 
@@ -36,7 +36,8 @@ VANILLA_ROOT = {
 }
 
 # CK64Fixes and CKPE use WinHTTP proxies. Skyrim 1.6.1170 imports WINHTTP itself,
-# so editor payload must never survive even when the original list owned the path.
+# so editor payload from Steam or the original list is never installed. A Creation Kit
+# that creation_kit.py deployed into the instance is kept unchanged.
 EDITOR_PAYLOAD = (
     "creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll", "vmm-x64.dll",
     "skyrim64_test.ini", "data/creationkit", "data/creation kit", "data/ck64fixes", "data/ckpe",
@@ -90,10 +91,11 @@ def list_extras(wabbajack: Path) -> set[str]:
     return extras
 
 
-def sync_files(sources: dict[str, Path], target: Path, *, prune: bool) -> tuple[list[str], list[str]]:
+def sync_files(sources: dict[str, Path], target: Path, *, prune: bool,
+               keep: frozenset[str] = frozenset()) -> tuple[list[str], list[str]]:
     """Reconcile files by content; sibling temporaries are replaced atomically and pruned on retry."""
     changed = []
-    wanted = {rel.casefold() for rel in sources}
+    wanted = {rel.casefold() for rel in sources} | keep
     for rel, source in sorted(sources.items()):
         dest = target / rel
         if source.resolve() == dest.resolve():
@@ -154,7 +156,9 @@ def assemble(stock: Path, cleaned: Path, wabbajack: Path, report: Path | None) -
         # Root removals also apply to any obsolete vanilla path.
         sources = {rel: path for rel, path in sources.items()
                    if not editor_file(rel) and (rel.casefold() not in superseded or rel in replacements)}
-        changed, removed = sync_files(sources, game, prune=True)
+        # CK rewrites its own INI files, so keep the deployed paths rather than their deployed bytes.
+        deployed = frozenset(rel.casefold() for rel in editor_deployment(MO2))
+        changed, removed = sync_files(sources, game, prune=True, keep=deployed)
     clean_changed, _ = sync_files(masters, clean_target, prune=False)
     result = {
         "instance": str(MO2),

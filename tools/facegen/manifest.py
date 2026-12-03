@@ -18,13 +18,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pass_name", choices=TARGETS)
     parser.add_argument("--race")
+    parser.add_argument("--races", nargs="+", help="Verify a merged single-sex race batch")
+    parser.add_argument("--label", help="Short report label for a merged batch")
     parser.add_argument("--sex", choices=["female", "male"])
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--edid", action="append", help="Verify only these exact audited EditorIDs")
     args = parser.parse_args()
+    if args.races and (args.race or args.sex is None or not args.label):
+        parser.error("--races requires --sex and --label and cannot be combined with --race")
+    races = args.races or ([args.race] if args.race else [])
     state = ROOT / ".scratch" / "facegen"
     targets = json.loads((state / (TARGETS[args.pass_name] + "-targets.json")).read_text())
-    targets = [n for n in targets if (args.race is None or n["race"] == args.race)
+    targets = [n for n in targets if (not races or n["race"] in races)
                and (args.sex is None or n["sex"] == args.sex)]
+    if args.edid:
+        wanted = set(args.edid)
+        targets = [n for n in targets if n["edid"] in wanted]
+        if {n["edid"] for n in targets} != wanted:
+            raise SystemExit("A requested diagnostic EditorID is not in the audited race/sex batch.")
     if not targets:
         raise SystemExit("The requested race/sex batch has no targets.")
     root = args.output or MO2 / "overwrite"
@@ -50,6 +61,10 @@ def main() -> None:
                      "nifSha256": hashlib.sha256(geometry).hexdigest(),
                      "ddsSha256": hashlib.sha256(raw).hexdigest(), "provider": str(root.relative_to(ROOT))}
     label = args.pass_name + ("-" + args.race if args.race else "") + ("-" + args.sex if args.sex else "")
+    if args.label:
+        label = args.pass_name + "-" + args.label
+    if args.edid:
+        label += "-" + "-".join(sorted(set(args.edid)))
     (state / ("check-" + label + ".json")).write_text(json.dumps({"expected": len(targets), "verified": len(rows), "failures": failures}, indent=2) + "\n")
     if failures:
         raise SystemExit(f"{label}: {len(failures)} failed pairs; see check-{label}.json")
