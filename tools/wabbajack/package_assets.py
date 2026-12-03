@@ -126,7 +126,8 @@ def pack_part(asset: Asset, files: list[Path], number: int, out: Path,
         if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
             raise ValueError(f"Source changed while hashing: {file}")
     fingerprint = hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
-    slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", asset.name).strip("-.")
+    # GitHub collapses repeated dots in asset names, so the stored URL would 404.
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", asset.name).strip("-")
     name = f"{slug}-{number:03}-{fingerprint[:16]}.7z"
     archive = out / name
     receipt = out / (name + ".json")
