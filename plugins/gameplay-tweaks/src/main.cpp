@@ -118,11 +118,48 @@ namespace
 	static_assert(sizeof(Context) == 128);
 	using Callback = void (*)(Context&);
 
+	struct Continuation
+	{
+		std::uintptr_t target{};
+		bool sourceCall{};
+	};
+
+	bool Executable(std::uintptr_t address, std::size_t length, bool external = false)
+	{
+		MEMORY_BASIC_INFORMATION info{};
+		if (!VirtualQuery(reinterpret_cast<const void*>(address), &info, sizeof(info)) || info.State != MEM_COMMIT ||
+			(info.Protect & (PAGE_GUARD | PAGE_NOACCESS)) != 0 ||
+			(info.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)) == 0) return false;
+		const auto end = reinterpret_cast<std::uintptr_t>(info.BaseAddress) + info.RegionSize;
+		return address <= end && length <= end - address && (!external || reinterpret_cast<std::uintptr_t>(info.AllocationBase) != REL::Module::get().base());
+	}
+
+	Continuation ExistingHook(std::uintptr_t site)
+	{
+		const auto* code = reinterpret_cast<const std::uint8_t*>(site);
+		std::uintptr_t target{};
+		if (code[0] == 0xE8 || code[0] == 0xE9) target = site + 5 + *reinterpret_cast<const std::int32_t*>(site + 1);
+		else if (code[0] == 0xFF && code[1] == 0x25) {
+			const auto slot = site + 6 + *reinterpret_cast<const std::int32_t*>(site + 2);
+			SIZE_T read{};
+			if (!ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<const void*>(slot), &target, sizeof(target), &read) || read != sizeof(target)) return {};
+		} else return {};
+		if (code[0] != 0xE8) return Executable(target, 1, true) ? Continuation{ target } : Continuation{};
+		// The framework dispatcher looks up each hook by the source call's return address.
+		if (REL::Module::IsAE() || !GetModuleHandleW(L"NetScriptFramework.Runtime.dll") || !Executable(target, 13)) return {};
+		const auto* entry = reinterpret_cast<const std::uint8_t*>(target);
+		if (entry[0] != 0x51 || entry[1] != 0x48 || entry[2] != 0xB9 || entry[11] != 0xFF || entry[12] != 0xE1) return {};
+		const auto dispatcher = *reinterpret_cast<const std::uintptr_t*>(entry + 3);
+		if (!Executable(dispatcher, 4, true) || std::memcmp(reinterpret_cast<const void*>(dispatcher), "\x50\x52\x48\xB9", 4) != 0) return {};
+		return { target, true };
+	}
+
 	class Stub : public Xbyak::CodeGenerator
 	{
 	public:
-		Stub(std::uintptr_t site, std::size_t length, Callback callback, bool callSite = false) : CodeGenerator(1024)
+		Stub(std::uintptr_t site, std::size_t length, Callback callback, bool callSite = false, Continuation chain = {}) : CodeGenerator(1024)
 		{
+			Xbyak::Label next, sourceReturn;
 			pushfq();
 			for (int reg : { 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }) push(Xbyak::Reg64(reg));
 			mov(r12, rsp); and_(rsp, 0xFFFFFFF0u); sub(rsp, 0x80);
@@ -133,9 +170,12 @@ namespace
 			for (int reg : { 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 3, 2, 1, 0 }) pop(Xbyak::Reg64(reg));
 			popfq();
 			// A call site is rewritten as a call, so jumping to its current callee returns to the site and keeps a hook already there chained.
-			if (!callSite) db(reinterpret_cast<const std::uint8_t*>(site), length);
-			jmp(ptr[rip + "next"]);
-			L("next"); dq(callSite ? site + 5 + *reinterpret_cast<const std::int32_t*>(site + 1) : site + length); ready();
+			if (!callSite && !chain.target) db(reinterpret_cast<const std::uint8_t*>(site), length);
+			if (!callSite && chain.sourceCall) push(qword[rip + sourceReturn]);
+			jmp(ptr[rip + next]);
+			L(next); dq(chain.target ? chain.target : (callSite ? site + 5 + *reinterpret_cast<const std::int32_t*>(site + 1) : site + length));
+			if (!callSite && chain.sourceCall) { L(sourceReturn); dq(site + 5); }
+			ready();
 		}
 	};
 	std::vector<std::unique_ptr<Xbyak::CodeGenerator>> stubs;
@@ -252,6 +292,7 @@ namespace
 		std::vector<std::uint8_t> expected;
 		Callback callback{};
 		bool call{};
+		Continuation chain{};
 	};
 	bool Install()
 	{
@@ -285,9 +326,13 @@ namespace
 			sleepSite = RELOCATION_ID(51614, 52486).address() + REL::Relocate(0x1CE, 0x1D0);
 			add(RELOCATION_ID(51614, 52486), 0x1CE, 0x1D0, { 0x0F,0x2F,0x05,0x43,0x58,0xC6,0,0x0F,0x82,0x90,1,0,0 }, { 0x0F,0x2F,0x05,0x39,0x4B,0x17,1,0x0F,0x82,0x90,1,0,0 });
 		}
-		for (const auto& p : patches) if (std::memcmp(reinterpret_cast<const void*>(p.address), p.expected.data(), p.expected.size()) != 0) {
-			logger::error("Original bytes mismatch at RVA {:X}; refusing all Gameplay Tweaks patches.", p.address - REL::Module::get().base());
-			return false;
+		for (auto& p : patches) if (std::memcmp(reinterpret_cast<const void*>(p.address), p.expected.data(), p.expected.size()) != 0) {
+			if (p.callback && !p.call) p.chain = ExistingHook(p.address);
+			if (!p.chain.target) {
+				logger::error("Original bytes mismatch at RVA {:X}; refusing all Gameplay Tweaks patches.", p.address - REL::Module::get().base());
+				return false;
+			}
+			logger::info("Chaining existing {} at RVA {:X} through {:X}.", p.chain.sourceCall ? "framework call" : "branch", p.address - REL::Module::get().base(), p.chain.target);
 		}
 		for (const auto& p : patches) {
 			if (p.address == sleepSite) {
@@ -296,19 +341,20 @@ namespace
 				public:
 					explicit SleepStub(std::uintptr_t site) : CodeGenerator(256)
 					{
+						Xbyak::Label threshold, next, wait;
 						sub(rsp, 16); movdqu(ptr[rsp], xmm1); cvtss2sd(xmm1, xmm0);
-						comisd(xmm1, ptr[rip + "threshold"]); jp("normal"); jb("less");
-						L("normal"); movdqu(xmm1, ptr[rsp]); lea(rsp, ptr[rsp + 16]); jmp(ptr[rip + "next"]);
-						L("less"); movdqu(xmm1, ptr[rsp]); lea(rsp, ptr[rsp + 16]); jmp(ptr[rip + "wait"]);
-						L("threshold"); dq(std::bit_cast<std::uint64_t>(g.seconds));
-						L("next"); dq(site + 13); L("wait"); dq(site + 13 + 0x190); ready();
+						comisd(xmm1, ptr[rip + threshold]); jp("normal"); jb("less");
+						L("normal"); movdqu(xmm1, ptr[rsp]); lea(rsp, ptr[rsp + 16]); jmp(ptr[rip + next]);
+						L("less"); movdqu(xmm1, ptr[rsp]); lea(rsp, ptr[rsp + 16]); jmp(ptr[rip + wait]);
+						L(threshold); dq(std::bit_cast<std::uint64_t>(g.seconds));
+						L(next); dq(site + 13); L(wait); dq(site + 13 + 0x190); ready();
 					}
 				};
 				auto stub = std::make_unique<SleepStub>(p.address);
 				REL::safe_fill(p.address, 0x90, p.expected.size());
 				SKSE::GetTrampoline().write_branch<5>(p.address, stub->getCode()); stubs.push_back(std::move(stub));
 			} else if (p.callback) {
-				auto stub = std::make_unique<Stub>(p.address, p.expected.size(), p.callback, p.call);
+				auto stub = std::make_unique<Stub>(p.address, p.expected.size(), p.callback, p.call, p.chain);
 				if (p.call) SKSE::GetTrampoline().write_call<5>(p.address, stub->getCode());
 				else {
 					REL::safe_fill(p.address, 0x90, p.expected.size());
