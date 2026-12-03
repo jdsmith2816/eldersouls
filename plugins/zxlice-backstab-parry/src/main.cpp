@@ -305,7 +305,7 @@ namespace
 		}
 		void Damage(RE::Actor* target, bool execution)
 		{
-			const auto health = target->GetActorValue(RE::ActorValue::kHealth);
+			const auto health = target->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 			float extra{};
 			if (weapon) {
 				auto type = Type(weapon);
@@ -313,7 +313,7 @@ namespace
 				++hits; finalHit = true;
 				if (execution && (category == 0 || category == 2) && (type == 5 || type == 6)) { base >>= 1; finalHit = hits == 2; }
 				if (type >= 1 && type <= 6) {
-					auto skill = player->GetActorValue(type <= 4 ? RE::ActorValue::kOneHanded : RE::ActorValue::kTwoHanded);
+					auto skill = player->AsActorValueOwner()->GetActorValue(type <= 4 ? RE::ActorValue::kOneHanded : RE::ActorValue::kTwoHanded);
 					const float growth = 1 + skill * settings.growth;
 					const float scaled = static_cast<float>(base) * (execution ? settings.execution : settings.rear)[type - 1];
 					extra = static_cast<float>(static_cast<double>(growth) * static_cast<double>(scaled));
