@@ -52,7 +52,7 @@
 
 # Preamble
 
-![elder-souls-banner](extra/elder-souls.png)
+![elder-souls-banner](list/elder-souls.png)
 
 Elder Souls is an attempt to bring some Soulsborne flavor to Skyrim.
 

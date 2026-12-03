@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVE_PATH = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/]")
-EXEMPT = {"tools/local.example.toml"}
+EXEMPT = {"tools/local.example.toml", "README.md"}  # the player guide gives example install paths
 
 
 def repo_files() -> list[str]:

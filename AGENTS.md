@@ -8,7 +8,10 @@ The repo root holds the gitignored instance, so every path derives from one root
 
 | What | Where | Tracked |
 |---|---|---|
-| MO2 instance (portable, MO2 2.4.1rc2, release profile `1. Elder Souls`) | `MO2\` | no |
+| Player-facing install guide and release history | `README.md`, `CHANGELOG.md` | yes |
+| Wabbajack listing assets (banner image) | `list\` | yes |
+| Creation Kit reference guides | `docs\guides\creation-kit` | yes |
+| MO2 instance (portable, MO2 2.5.2, release profile `1. Elder Souls`) | `MO2\` | no |
 | Archives the instance installs from | `MO2\downloads` | no |
 | Game used by MO2 | `MO2\Stock Game` (copy of the 2021 1.5.97 install) | no |
 | Reports, Wabbajack output, the original 1.5.3 list (`wabbajack output\eldersouls.wabbajack`) | `Outputs\` | no |
@@ -18,6 +21,8 @@ The repo root holds the gitignored instance, so every path derives from one root
 | Address Library ID resolver and audit | `tools\re` | yes |
 | In-game test profiles | `tools\dev` | yes |
 | Native plugin recreations (CommonLibSSE-NG superbuild) | `plugins\<name>` | yes |
+| Markdown link check (CI) | `.github\workflows\links.yml` | yes |
+| Work tracking | GitHub issues on `jdsmith2816/eldersouls` | n/a |
 | Machine-specific tool locations (Wabbajack 4 install) | `tools\local.toml` | no |
 
 ## Boundaries
