@@ -1,0 +1,118 @@
+"""Scoped preparation tests. The real lane is never modified."""
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import package_assets as package
+
+spec = importlib.util.spec_from_file_location("classic_compile", HERE / "compile.py")
+compiler = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(compiler)
+
+
+class PreparationTests(unittest.TestCase):
+    def test_settings_exclude_authoring_and_keep_game_sources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in (compiler.PROFILE, "Dev - Classic", "FaceGen - Classic"):
+                profile = root / "profiles" / name
+                profile.mkdir(parents=True)
+                (profile / "modlist.txt").write_text("+Runtime\n-DevBench (dev only)\n")
+            mod = root / "mods" / "Runtime"
+            mod.mkdir(parents=True)
+            (mod / "symbols.pdb").write_bytes(b"debug")
+            settings = compiler.settings_for(root, root.parent / "downloads", root.parent / "out.wabbajack", "1.0.0.0")
+            self.assertEqual(settings["Profile"], compiler.PROFILE)
+            self.assertEqual(settings["AdditionalProfiles"], [])
+            self.assertTrue(settings["UseGamePaths"])
+            self.assertEqual(settings["Game"], "SkyrimSpecialEdition")
+            self.assertEqual(settings["NoMatchInclude"], [])
+            self.assertIn("mods\\DevBench (dev only)", settings["Ignore"])
+            self.assertIn("mods\\Runtime\\symbols.pdb", settings["Ignore"])
+            self.assertIn("profiles\\FaceGen - Classic", settings["Ignore"])
+            self.assertIn("Game Folder Files", settings["Ignore"])
+            (root / "profiles" / compiler.PROFILE / "modlist.txt").write_text("+DevBench (dev only)\n")
+            with self.assertRaisesRegex(ValueError, "authoring mods"):
+                compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0")
+
+    def test_unresolved_log_becomes_packaging_input(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            log = Path(temporary) / "compile.log"
+            log.write_text("[WARN]      mods\\Elder Souls - Patches\\Synthesis.esp - No Match in Stack\n"
+                           "[WARN]      Stock Game\\unknown.dll - No Match in Stack\n"
+                           "[CRITICAL] Exiting due to no way to compile these files\n")
+            report = compiler.summarize(log)
+            self.assertEqual(len(report["unresolved"]), 2)
+            self.assertEqual(report["unresolved"][0]["path"], "mods\\Elder Souls - Patches\\Synthesis.esp")
+            self.assertEqual(len(report["diagnostics"]), 1)
+
+    def test_independent_parts_meta_hashes_and_rerun(self):
+        if not package.SEVENZIP or not package.SEVENZIP.is_file():
+            self.fail("Wabbajack bundled 7z is required for the real packing test")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "input"
+            (source / "nested").mkdir(parents=True)
+            for index in range(3):
+                (source / "nested" / f"file{index}.bin").write_bytes(bytes(range(250)) * 4)
+            (source / "meta.ini").write_text("not shipped")
+            (source / "debug.pdb").write_text("not shipped")
+            out = root / "assets"
+            command = [sys.executable, str(HERE / "package_assets.py"), "--tag", "test-assets",
+                       "--source-folder", str(source), "--output-dir", str(out),
+                       "--max-archive-bytes", "1500", "--pack"]
+            first = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            before = json.loads((out / "manifest.json").read_text())
+            self.assertEqual(len(before["archives"]), 3)
+            self.assertEqual(before["raw_bytes"], 3000)
+            for row in before["archives"]:
+                self.assertLess(row["bytes"], package.LIMIT)
+                self.assertEqual(row["sha256"], package.sha256(out / row["file"]))
+                self.assertEqual(package.check_meta(out / (row["file"] + ".meta")), ("Http", row["url"]))
+                self.assertEqual(len(row["files"]), 1)
+            mtimes = [(out / row["file"]).stat().st_mtime_ns for row in before["archives"]]
+            second = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+            after = json.loads((out / "manifest.json").read_text())
+            self.assertEqual(before, after)
+            self.assertEqual(mtimes, [(out / row["file"]).stat().st_mtime_ns for row in after["archives"]])
+            (source / "nested/file0.bin").write_bytes(b"changed" * 100)
+            third = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
+            changed = json.loads((out / "manifest.json").read_text())
+            self.assertNotEqual(before["archives"][0]["file"], changed["archives"][0]["file"])
+            self.assertEqual(before["archives"][1:][0]["file"], changed["archives"][1:][0]["file"])
+
+    def test_patch_fallbacks_do_not_rehost_unapproved_mods(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            instance = Path(temporary)
+            for name in ("Elder Souls - Patches", "Dark Souls 3 Weapon Pack",
+                         "Dear Diary - Custom Skills Fix", "Third Party"):
+                (instance / "mods" / name).mkdir(parents=True)
+            rows = package.patch_fallbacks(instance, {
+                "mods/elder souls - patches/synthesis.esp",
+                "mods/dark souls 3 weapon pack/model.nif",
+                "mods/dear diary - custom skills fix/interface/statsmenu.swf",
+                "mods/third party/file.dll",
+            })
+            self.assertEqual({row.name for row in rows},
+                             {"Elder Souls - Patches", "Dark Souls 3 Weapon Pack",
+                              "Dear Diary - Custom Skills Fix"})
+
+    def test_oversize_single_file_is_not_a_broken_volume(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            file = Path(temporary) / "large.dds"
+            file.write_bytes(b"x" * 2048)
+            with self.assertRaisesRegex(ValueError, "Single file exceeds"):
+                package.partition([file], 1024)
+
+
+if __name__ == "__main__":
+    unittest.main()
