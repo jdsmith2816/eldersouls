@@ -1,0 +1,147 @@
+# Tool binaries are separate from the in-game mod manifest.
+# Run with ES_MO2 selecting a closed upgrade lane.
+
+[[tool]]
+name = "xEdit"
+version = "4.1.5f"
+old_version = "4.0.3"
+directory = "xEdit"
+nexus = { mod = 164, file = 495506 }
+files = { "SSEEdit 4.1.5f" = "", "SSEEdit 4.1.5f/Optional/SSEEdit64.exe" = "SSEEdit64.exe" }
+baseline = { mod = 164, file = 115017 }
+preserve = ["*.ini", "Edit Scripts/**", "SSEEdit Cache/**", "SSEEdit Backups/**"]
+
+[[tool]]
+name = "DynDOLOD and TexGen"
+version = "Alpha-222.1"
+old_version = "Alpha-33"
+directory = "DynDOLOD"
+nexus = { mod = 68518, file = 845098 }
+files = { "DynDOLOD" = "" }
+baseline = { mod = 32382, file = 192390 }
+baseline_root = "DynDOLOD"
+preserve = ["Edit Scripts/DynDOLOD/**"]
+
+[[tool]]
+name = "Synthesis"
+version = "0.36.6"
+old_version = "0.17.6-prerelease1"
+directory = "Synthesis"
+http = { url = "https://github.com/Mutagen-Modding/Synthesis/releases/download/0.36.6/Synthesis.zip", sha256 = "3357f5479603aa76e5fee24cf37e98129f4d956e8947464a01fe2798d0023a61", filename = "Synthesis-0.36.6.zip" }
+preserve = ["PipelineSettings.json", "GuiSettings.json", "Data/**"]
+
+[[tool]]
+name = "Bethini Pie"
+version = "4.17"
+old_version = "BethINI 3.3"
+directory = "BethINI"
+nexus = { game = "site", mod = 631, file = 6848 }
+files = { "Bethini Pie" = "" }
+preserve = []
+
+[[tool]]
+name = "zEdit and zMerge"
+version = "0.6.7"
+old_version = "0.6.5"
+directory = "zEdit"
+old_directory = "zEdit v0.6.5"
+http = { url = "https://github.com/z-edit/zedit/releases/download/0.6.7/zEdit_v0.6.7_-_Portable_x64.7z", sha256 = "5798de67080f2de660e9bd28f0d83a50883cb9c9df6ca2e33a615238ac1d5160" }
+preserve = ["profiles/**"]
+
+[[tool]]
+name = "xLODGen"
+version = "132"
+old_version = "71"
+directory = "xLODGen"
+http = { url = "https://github.com/sheson/xLODGen/releases/download/v132/xLODGen.132.7z", sha256 = "082a2fb77ac528b789535ac74dd23897cbba89e6fc535c806579c3bd45588d91" }
+files = { "xLODGen" = "" }
+preserve = ["*.ini", "SSELODGen Cache/**", "SSELODGen Backups/**"]
+
+[[tool]]
+name = "Cathedral Assets Optimizer"
+version = "5.3.15"
+old_version = "5.0.10"
+directory = "CAO"
+nexus = { mod = 23316, file = 400106 }
+baseline = { mod = 23316, file = 117182 }
+preserve = ["profiles/**"]
+
+[[executable]]
+title = "xEdit"
+binary = "{MO2}/tools/xEdit/SSEEdit64.exe"
+arguments = '-IKnowWhatImDoing -sse -D:"{GAME}/Data"'
+working_directory = "{MO2}/tools/xEdit"
+
+[[executable]]
+title = "xEdit QAC"
+binary = "{MO2}/tools/xEdit/SSEEdit64.exe"
+arguments = '-IKnowWhatImDoing -sse -quickautoclean -D:"{GAME}/Data"'
+working_directory = "{MO2}/tools/xEdit"
+
+[[executable]]
+title = "xEdit VQSC"
+binary = "{MO2}/tools/xEdit/SSEEdit64.exe"
+arguments = '-IKnowWhatImDoing -sse -veryquickshowconflicts -D:"{GAME}/Data"'
+working_directory = "{MO2}/tools/xEdit"
+
+[[executable]]
+title = "zEdit"
+binary = "{COMSPEC}"
+arguments = '/d /s /c ""{MO2}/tools/zEdit/launch.cmd" -appMode="merge" -profile="Skyrim SE""'
+working_directory = "{MO2}/tools/zEdit"
+
+[[executable]]
+title = "xLodgen"
+binary = "{MO2}/tools/xLODGen/xLODGenx64.exe"
+arguments = '-SSE -D:"{GAME}/Data" -o:"{MO2}/tools/xLODGen/Output"'
+working_directory = "{MO2}/tools/xLODGen"
+
+[[executable]]
+title = "TexGen"
+binary = "{MO2}/tools/DynDOLOD/TexGenx64.exe"
+arguments = '-SSE -D:"{GAME}/Data"'
+working_directory = "{MO2}/tools/DynDOLOD"
+
+[[executable]]
+title = "Dyndolod"
+binary = "{MO2}/tools/DynDOLOD/DynDOLODx64.exe"
+arguments = '-SSE -D:"{GAME}/Data"'
+working_directory = "{MO2}/tools/DynDOLOD"
+
+[[executable]]
+title = "Synthesis"
+binary = "{MO2}/tools/Synthesis/Synthesis.exe"
+arguments = ""
+working_directory = "{MO2}/tools/Synthesis"
+
+[[executable]]
+title = "BethINI"
+binary = "{MO2}/tools/BethINI/Bethini.exe"
+arguments = ""
+working_directory = "{MO2}/tools/BethINI"
+
+[[executable]]
+title = "Pandora"
+binary = "{MO2}/mods/Pandora Behaviour Engine+/Pandora Behaviour Engine+.exe"
+arguments = '--tesv "{GAME}" --output "{MO2}/mods/Elder Souls - Pandora Output" --auto_run --auto_close'
+working_directory = "{MO2}/mods/Pandora Behaviour Engine+"
+
+[[executable]]
+title = "Creation Kit"
+binary = "{GAME}/CreationKit.exe"
+arguments = ""
+working_directory = "{GAME}"
+
+[[executable]]
+title = "Wrye Bash"
+hide = true
+
+[[executable]]
+title = "Cathedral Assets Optimizer"
+binary = "{MO2}/tools/CAO/Cathedral_Assets_Optimizer.exe"
+arguments = ""
+working_directory = "{MO2}/tools/CAO"
+
+[[executable]]
+title = "notepad++"
+hide = true

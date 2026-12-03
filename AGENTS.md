@@ -27,7 +27,7 @@ The repo root holds the gitignored instance, so every path derives from one root
 
 ## Boundaries
 
-- Close MO2 before editing the instance; MO2 rewrites `modlist.txt`, `plugins.txt` and `loadorder.txt` when it exits. `.scratch\reconstruct\profile_backup` holds the 1.5.3 profile files.
+- Close MO2 in the instance you are editing, not in every lane; MO2 rewrites `modlist.txt`, `plugins.txt` and `loadorder.txt` when it exits. `.scratch\reconstruct\profile_backup` holds the 1.5.3 profile files.
 - Never write Wabbajack logs or output inside `MO2\`; the compiler scans the whole instance. Use `Outputs\wabbajack output`.
 - Never run a test install over the instance; install into `Validation\`.
 - Header-only dummy plugins (listed in `.scratch\reconstruct\dummies.json`, `CNAM` "RECONSTRUCTION DUMMY") stand in for missing generated plugins and must never ship.
@@ -58,17 +58,30 @@ Recreated DLLs and the list's own generated outputs are published as GitHub rele
 - Keep MO2's panes intact with placeholders: `python tools\reconstruct\placeholders.py`.
 - Reapply English DS3 names after a DS3 reinstall: `python tools\reconstruct\fix_ds3_names.py`.
 - Classify SKSE plugins by declared runtime: `python tools\reconstruct\skse_audit.py [FOLDER]`.
-- Launch MO2 through Explorer: `explorer.exe "MO2\ModOrganizer.exe"` from the repo root. MO2 started directly from an agent shell cannot spawn virtual-file-system processes ("Cannot start ...: access denied"). With that MO2 running, start any of its executables from the shell: `MO2\ModOrganizer.exe "moshortcut://:<title>"` (titles without spaces, e.g. `Pandora`, `SKSE`).
+- Launch MO2 or one of its executables with `python tools\dev\lane.py launch main [--profile "Dev - Original"] [--exe SKSE]`. This uses Explorer and a windowless VBScript to start MO2 minimized without activation; an MO2 started as a child of the calling shell can fail to spawn virtual-file-system processes ("Cannot start ...: access denied").
 - Regenerate behaviors: run the MO2 executable `Pandora`. It runs unattended with the patch selection in `MO2\mods\Elder Souls - Pandora Output\Pandora_Engine\ActiveMods.json` (recovered from the 1.5.3 Nemesis cache; `tools\reconstruct\data\behavior_patches.json`) and writes only to that mod.
-- Apply Classic's mod list changes (installs, overlays, enables and disables in every profile): `python tools\upgrade\apply.py` (MO2 closed; reads `tools\upgrade\manifest.toml`).
+- Apply Classic's mod list changes (installs, config pins, overlays, Stock Game root files, enables and disables in every profile): `python tools\upgrade\apply.py` (MO2 closed; reads `tools\upgrade\manifest.toml`). Preview without touching MO2: `--dry-run`. Report config drift between each 1.5.3 mod and its successor: `python tools\upgrade\drift.py`.
 - Write missing download `.meta` files from the 1.5.3 list's sources and report Wabbajack blockers: `python tools\reconstruct\write_metas.py` (report `.scratch\download_metas.md`); validate with `python tools\reconstruct\check_wj_meta.py`.
 - Build every SKSE plugin: `plugins\build.cmd [--target <name>]` (configures, builds, installs to `plugins\dist\<plugin>\SKSE\Plugins`). Concurrent agents serialize with `flock plugins\.build.lock`.
 - Check NG runtime-dependent base calls and upcasts before plugin builds: `python tools\re\ng_abi_lint.py [plugin-dir ...]` (exit 1 on a hit; use the suggested `As...()` accessor). Run the lint fixtures with `python tools\re\ng_abi_lint.py --self-test`; print the header-derived base/accessor list with `--list-bases`.
 - Audit every Address Library pair, patch byte row and call-site table in `plugins\*\src`: `python tools\re\audit_ids.py [plugin-dir ...]` (exit 1 on a mismatch; run after any address change).
 - Map one 1.5.97 Address Library ID to 1.6.1170: `python tools\re\addrlib.py <seId>[+offset] ...`. Both tools read `.scratch\re`: local copies of both executables (the 1.6.1170 exe is the Steam 1.7.104 exe patched with Runtime Swapper's `0032_SkyrimSE.exe_forward.hdiff` via `hpatchz`) and the 1.6.1170 Address Library database `runtime1170\versionlib-1-6-1170-0.bin`.
-- Build the 1.6.1170 Stock Game and cleaned masters from the Steam install: `python tools\upgrade\stock_game.py --boaw <dir> --boaw-clean <dir> --out <dir> --cleaned <dir>` (the extracted Skyrim Runtime Swapper "Best of All Worlds" and "BoAW-Clean" packages, Nexus 189855; patches are applied once, never at launch).
+- Build the 1.6.1170 Stock Game and cleaned masters from the Steam install: `python tools\upgrade\stock_game.py build --boaw <dir> --boaw-clean <dir> --out <dir> --cleaned <dir>` (the extracted Skyrim Runtime Swapper "Best of All Worlds" and "BoAW-Clean" packages, Nexus 189855; patches are applied once, never at launch).
+- Assemble the closed Classic lane from the verified game and cleaned-master inputs, the original list's root extras, and `manifest.toml`: `ES_MO2=lanes/classic python tools\upgrade\stock_game.py assemble --stock .scratch\stock-1170 --cleaned .scratch\cleaned-esms-1170` (removes editor files, caches and other files the list never installed; safe to rerun).
 - Check that no repo file names a workstation path: `python tools\check_paths.py`.
 - Rebuild the in-game test profiles `Dev - Original` and `Dev - Recreation` after a plugin build: `python tools\dev\dev_profiles.py` (MO2 closed).
+
+### Lanes
+
+- Create an independent full copy with shared downloads: `python tools\dev\lane.py create classic [--from MO2]`.
+- Launch a lane with `python tools\dev\lane.py launch classic --profile "Dev - Original" --exe SKSE`; omit `--exe` to open only MO2. Use `main` for `MO2`. The command disables MO2's splash screen and refuses if any MO2 or Skyrim process is running, printing its path.
+- Close a lane with `python tools\dev\lane.py launch classic --close`. It closes that instance's Skyrim first, using DevBench `qqq` after closing blocking menus, then `WM_CLOSE`, then timed termination. It then closes MO2 and answers MO2's exit dialog only after no Skyrim remains in that instance.
+- Run only one MO2 at a time, machine-wide. MO2 processes share one usvfs instance across lanes; starting a second MO2 crashed a running game. Lanes remain useful for parallel file work, builds, and Python tools. Do not close a game someone else is running to free the slot.
+- Re-mirror a lane from its recorded source: `python tools\dev\lane.py sync classic`. This discards the lane's changes.
+- Exchange two closed instances by renaming their folders: `python tools\dev\lane.py swap classic MO2`.
+- Select a lane for repo tools with `ES_MO2=lanes/classic`; in PowerShell, use `$env:ES_MO2='lanes/classic'`. Unset it to return to `MO2`.
+- Inspect lanes with `python tools\dev\lane.py list`; remove a closed lane with `python tools\dev\lane.py delete classic`.
+- Close MO2 and Skyrim only in a lane being synced, deleted, or swapped. The source can stay open during a copy.
 
 ## Toolchain
 

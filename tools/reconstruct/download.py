@@ -33,10 +33,30 @@ lock = threading.Lock()
 
 
 def nexus_token():
-    out = Path(tempfile.gettempdir()) / "nx_oauth.json"
-    subprocess.run([str(CLI), "decrypt", "-n", "nexus-oauth-info", "-o", str(out)],
-                   capture_output=True, cwd=CLI.parent, check=True)
-    return json.loads(out.read_text())["oauth"]["access_token"]
+    with tempfile.TemporaryDirectory(prefix="wj-nexus-") as tmp:
+        out = Path(tmp) / "oauth.json"
+        subprocess.run([str(CLI), "decrypt", "-n", "nexus-oauth-info", "-o", str(out)],
+                       capture_output=True, cwd=CLI.parent, check=True)
+        data = json.loads(out.read_text())
+        oauth = data["oauth"]
+        received_at = oauth["_received_at"] / 10_000_000 - 11644473600
+        if time.time() >= received_at + oauth["expires_in"]:
+            reply = requests.post("https://users.nexusmods.com/oauth/token", data={
+                "grant_type": "refresh_token",
+                "refresh_token": oauth["refresh_token"],
+                "client_id": "wabbajack",
+            }, timeout=60)
+            reply.raise_for_status()
+            refreshed = reply.json()
+            for key in ("access_token", "refresh_token", "expires_in"):
+                oauth[key] = refreshed[key]
+            oauth["_received_at"] = int((time.time() + 11644473600) * 10_000_000)
+            if "created_at" in oauth:
+                oauth["created_at"] = refreshed["created_at"]
+            out.write_text(json.dumps(data), encoding="utf-8")
+            subprocess.run([str(CLI), "encrypt", "-n", "nexus-oauth-info", "-i", str(out)],
+                           capture_output=True, cwd=CLI.parent, check=True)
+        return oauth["access_token"]
 
 
 def wj_hash_and_size(path):

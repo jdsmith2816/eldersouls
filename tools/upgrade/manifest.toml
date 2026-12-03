@@ -1,8 +1,22 @@
-# Classic's changes to the 1.5.3 mod list, applied by tools/upgrade/apply.py.
+# Classic's changes to the 1.5.3 mod list, applied by tools/upgrade/apply.py (preview: apply.py --dry-run).
 #
-# [[mod]] installs a Nexus file into MO2/mods/<name> and enables it in every profile,
-# placed directly above `above` in modlist.txt (so it wins over that mod).
+# [[mod]] installs into MO2/mods/<name> and enables it in every profile. Keys:
+#   nexus = { mod, file }   the Nexus file; its archive lives in MO2/downloads (fetched with a .meta if missing)
+#   source = "plugins/..."  or a local build in the repo (recreations; built by plugins\build.cmd)
+#   http = { url, sha256, filename? }  a hash-pinned HTTP archive; filename avoids reused upstream basenames
+#   above = "Mod"           placed directly above Mod in modlist.txt, so it wins; Mod stays enabled (it keeps
+#                           providing files the successor lacks, such as configs or assets)
+#   replaces = ["Mod", ...] placed directly above the first one; every listed mod is disabled
+#   files = { "path" = "dest" }  install only these archive folders, files or globs (FOMOD option folders),
+#                           each into dest; a single file may be renamed by giving dest a file name
+#   pins = [{ file, set = { "Section.key" = value }, mod? }]  set keys in an INI/TOML/JSON file of this mod
+#                           (or of `mod`); JSON keys are dotted object paths
+#   why                     the reason, for review
+# [[root]] copies archive files into Stock Game (the game folder) and deletes the files in `remove`.
 # [[disable]] turns a 1.5.3 mod off in every profile; its folder stays for reference.
+# Successors of a mod on the same Nexus page are named "<old name> (1.6.1170)"; recreations "<old name> (Recreation)".
+
+# Behaviors and animation replacement ------------------------------------------------------------------
 
 [[mod]]
 name = "Pandora Behaviour Engine+"
@@ -13,7 +27,7 @@ why = "Behavior engine; writes to one output mod instead of into mod folders. Ne
 [[mod]]
 name = "Open Animation Replacer"
 nexus = { mod = 92109, file = 798222 }    # 3.2.1
-above = "Dynamic Animation Replacer"
+replaces = ["Dynamic Animation Replacer"]
 why = "Reads DAR folders; Pandora emits FNIS alternate animations (XPMSE weapon styles, NAR) as OAR configs."
 
 [[mod]]
@@ -23,9 +37,390 @@ above = "Pandora Behaviour Engine+"
 why = "Implements the FNIS AA script API from Pandora's fnis_aa config; Nemesis did this with its own scripts."
 
 [[disable]]
-name = "Dynamic Animation Replacer"
-why = "Replaced by Open Animation Replacer."
-
-[[disable]]
 name = "Elder Souls - Nemesis Output"
 why = "Its archive is gone; Elder Souls - Pandora Output replaces it."
+
+# Infrastructure ---------------------------------------------------------------------------------------
+
+[[root]]
+nexus = { mod = 30379, file = 462377 }    # SKSE64 2.2.6 (Steam 1.6.1170)
+files = { "skse64_2_02_06/skse64_1_6_1170.dll" = "", "skse64_2_02_06/skse64_loader.exe" = "" }
+remove = ["skse64_1_5_97.dll", "skse64_steam_loader.dll"]
+why = "SKSE for 1.6.1170. Not 2.2.8, which rejects Address Library plugins built before 2025-05-26 without the format-5 flag."
+
+[[mod]]
+name = "SKSE Scripts (1.6.1170)"
+nexus = { mod = 30379, file = 462377 }    # SKSE64 2.2.6
+files = { "skse64_2_02_06/Data" = "" }
+replaces = ["SKSE Scripts"]
+why = "The Papyrus scripts that match the SKSE 2.2.6 loader."
+
+[[mod]]
+name = "Address Library for SKSE Plugins (1.6.1170)"
+nexus = { mod = 32444, file = 795954 }    # All in One v13
+replaces = ["Address Library for SKSE Plugins"]
+why = "All-in-one database; includes versionlib-1-6-1170-0.bin, which every AE plugin below needs."
+
+[[root]]
+nexus = { mod = 17230, file = 725261 }    # Engine Fixes 7 SKSE64 Preloader
+files = { "d3dx9_42.dll" = "" }
+remove = ["tbb.dll", "tbbmalloc.dll"]
+why = "Engine Fixes 7 links TBB statically; its preloader replaces the Part 2 d3dx9_42.dll and the TBB DLLs go."
+
+[[mod]]
+name = "Engine Fixes (1.6.1170)"
+nexus = { mod = 17230, file = 725753 }    # 7.0.20, FOMOD option "SSE v1.6.1170"
+files = { "EngineFixes FOMOD Installer/Required" = "", "EngineFixes FOMOD Installer/AE" = "" }
+replaces = ["Engine Fixes - Preset", "Engine Fixes"]
+why = "Same author, 1.6.1170 build. The 1.5.3 preset and saved sound category volumes are translated to the renamed 7.0 keys. The save-size limit stays 64 MB instead of 7.0's 128 MB; SleepWaitTime remains unmodified."
+pins = [
+  { file = "SKSE/Plugins/EngineFixes.toml", set = { "General.bCleanSKSECoSaves" = true, "Patches.iSaveGameMaxSize" = 64 } },
+  { file = "SKSE/Plugins/EngineFixes_SNCT.ini", set = { "Audio Overhaul Skyrim.esp" = { "0000AA6E" = 0.2999923825263977, "000172A1" = 0.5000076293945312, "00065871" = 0.45000380277633667, "00071E64" = 0.5000076293945312, "000876BD" = 0.800000011920929 }, "Immersive Sounds - Compendium - AOS Patch.esp" = { "00000F72" = 0.330006867647171, "0001A0BD" = 0.5000076293945312, "00064451" = 1.0, "0007F80B" = 0.5000076293945312, "000F5FFC" = 0.2999923825263977, "00181700" = 1.0 }, "StormLightning.esp" = { "000008D1" = 0.800000011920929 } } },
+]
+
+[[mod]]
+name = "Crash Logger SSE AE VR"
+nexus = { mod = 59818, file = 825684 }    # 1.27.0; 1.28.0 is quarantined on Nexus
+replaces = [".NET Script Framework"]
+why = ".NET Script Framework has no AE version; its crash logging moves to Crash Logger. Its plugins are handled one by one below."
+
+# Native plugins: same mod, 1.6.1170 build ---------------------------------------------------------------
+
+[[mod]]
+name = "Better Jumping (1.6.1170)"
+nexus = { mod = 18967, file = 808585 }    # Better Jumping NG 1.9.5
+files = { "Data" = "" }
+replaces = ["Better Jumping"]
+why = "Same author, NG build. Its config is positional, so the overlay ships it with the two new lines off: Momentum (1.8.2) and Coyote Time (1.9.0) did not exist in 1.7.1."
+
+[[mod]]
+name = "Classic Sprinting Redone (1.6.1170)"
+nexus = { mod = 20166, file = 810084 }    # 2.4, the 1.6.1170 file
+replaces = ["Classic Sprinting Redone"]
+why = "Same author, 1.6.1170 build. The DLL was renamed (ClassicSprinting.dll to ClassicSprintingRedone.dll), so the old mod must go."
+
+[[mod]]
+name = "Console Util (1.6.1170)"
+nexus = { mod = 76649, file = 793316 }   # ConsoleUtilSSE NG 1.6.1
+replaces = ["Console Util"]
+why = "NG port of the same Papyrus API. ConsoleUtilSSE 1.4.0 resolves IDs 21890 and 405935, which 1.6.1170 removed; the old AE label is not sufficient."
+
+[[mod]]
+name = "Display Enemy Level (1.6.1170)"
+nexus = { mod = 18533, file = 348054 }    # 1.1.5
+files = { "Data" = "" }
+replaces = ["Display Enemy Level"]
+why = "Same author, AE build (1.6.629 and later)."
+
+[[mod]]
+name = "Display Tweaks (1.6.1170)"
+nexus = { mod = 34705, file = 797175 }    # 0.5.25
+replaces = ["Display Tweaks"]
+why = "Same author, all-runtime build. Display Tweaks - ES Config stays above it and overrides the whole INI, so the two new framerate fixes that change gameplay at the list's 75 FPS limit are turned off there: physics damage scaling and lockpick rotation speed did not exist in 0.4.9. The other new keys are camera and UI fixes or default off."
+pins = [{ mod = "Display Tweaks - ES Config", file = "SKSE/Plugins/SSEDisplayTweaks.ini", set = { "HAVOK.PhysicsDamagePatch" = false, "Controls.LockpickRotationSpeedFix" = false } }]
+
+[[mod]]
+name = "ENB Helper (1.6.1170)"
+nexus = { mod = 23174, file = 322175 }    # 2.2.0 for 1.6.629 and up
+files = { "data" = "" }
+replaces = ["ENB Helper"]
+why = "Same author, AE build."
+
+[[mod]]
+name = "Encounter Zones Unlocked (1.6.1170)"
+nexus = { mod = 19608, file = 793058 }    # NG 1.6.1
+replaces = ["Encounter Zones Unlocked"]
+why = "Same author, NG build."
+
+[[mod]]
+name = "Enhanced Reanimation (1.6.1170)"
+nexus = { mod = 43500, file = 800692 }    # 1.5.2, FOMOD option AE1170
+files = { "Enhanced Reanimation FOMOD Installer/Required" = "", "Enhanced Reanimation FOMOD Installer/AE1170" = "" }
+replaces = ["Enhanced Reanimation"]
+why = "Same author, 1.6.1170 build."
+
+[[mod]]
+name = "Essential Favorites (1.6.1170)"
+nexus = { mod = 42997, file = 796177 }    # 2.4.2, FOMOD option AE1170
+files = { "Essential Favorites FOMOD Installer/Required" = "", "Essential Favorites FOMOD Installer/AE1170" = "" }
+replaces = ["Essential Favorites"]
+why = "Same author, 1.6.1170 build. 2.4 turned No Disarm off by default; 2.0 had it on."
+pins = [{ file = "SKSE/Plugins/po3_EssentialFavorites.ini", set = { "Settings.No Disarm" = true } }]
+
+[[mod]]
+name = "FISSES NG Patch"
+http = { url = "https://github.com/epinter/fisses-ng/releases/download/v1.4.3/FileAccess.Interface.for.Skyrim.SE.Scripts.NG-1.4.3.zip", sha256 = "1a80836e29235c807c5ca6fa3885beb876dc9d4e315a14aebd57befc825b0d5a" }
+files = { "SKSE/Plugins/FISS.dll" = "SKSE/Plugins" }
+above = "FISSES"
+why = "FISSES NG 1.4.3 fixes the removed 1.6.1130+ log-directory relocation. FISSES keeps its original ESP, scripts and INI, which A Matter of Time, Elder Souls MCM and others use."
+
+[[mod]]
+name = "Fix Note Icon for SkyUI (1.6.1170)"
+nexus = { mod = 32561, file = 318422 }    # 1.2.6 for SKSE 2.2.x
+files = { "Data" = "" }
+replaces = ["Fix Note Icon for SkyUI"]
+why = "Same author, SKSE 2.2.x build."
+
+[[mod]]
+name = "Floating Healthbars (1.6.1170)"
+nexus = { mod = 28458, file = 465100 }    # 1.3.3
+files = { "Interface/Exported" = "Interface", "SKSE" = "SKSE" }
+replaces = ["Floating Healthbars"]
+why = "Same author, 1.6.1170 build. 1.3.3 moved its unchanged swf and config to Interface/Exported, which the game reads before Interface; installed to Interface as 1.3.1 was, so Floating Healtbars - ES Config above it still overrides them."
+
+[[mod]]
+name = "Fuz Ro D-oh - Silent Voice (1.6.1170)"
+nexus = { mod = 15109, file = 464222 }    # 2.5 for 1.6.1170
+replaces = ["Fuz Ro D-oh - Silent Voice"]
+why = "Same author, 1.6.1170 build."
+
+[[mod]]
+name = "Inventory Functions (1.6.1170)"
+nexus = { mod = 13366, file = 463066 }    # 2.03.00 for SKSE 2.2.6
+replaces = ["Inventory Functions"]
+why = "Same author, 1.6.1170 build."
+
+[[mod]]
+name = "JContainers (1.6.1170)"
+nexus = { mod = 16495, file = 813180 }    # 4.3.3, the last 1.6.1170 build
+files = { "Data" = "" }
+replaces = ["JContainers"]
+why = "Same author, 1.6.1170 build."
+
+[[mod]]
+name = "More Informative Console (1.6.1170)"
+nexus = { mod = 19250, file = 835815 }    # 1.2.3.2
+replaces = ["More Informative Console"]
+why = "Same author, all-runtime build."
+
+[[mod]]
+name = "moreHUD (1.6.1170)"
+nexus = { mod = 12688, file = 845200 }    # Light Master 5.4.9.0
+files = { "Data/SKSE" = "SKSE", "Data/AHZmoreHUD.bsa" = "", "Data/AHZmoreHUD.esl" = "AHZmoreHUD.esp" }
+replaces = ["moreHUD"]
+why = "Same author, all-runtime build. The light plugin ships as .esl now; renamed to the ESL-flagged AHZmoreHUD.esp the 1.5.3 load order lists, which loads the same way."
+
+[[mod]]
+name = "moreHUD Inventory Edition (1.6.1170)"
+nexus = { mod = 18619, file = 845076 }    # Loose 2.2.5.0
+files = { "Data" = "" }
+replaces = ["moreHUD Inventory Edition"]
+why = "Same author, all-runtime build."
+
+[[mod]]
+name = "Papyrus Extender (1.6.1170)"
+nexus = { mod = 22854, file = 800720 }    # 6.5.2, FOMOD option AE1170
+files = { "powerofthree's Papyrus Extender FOMOD Installer/Required" = "", "powerofthree's Papyrus Extender FOMOD Installer/AE1170" = "" }
+replaces = ["Papyrus Extender"]
+why = "Same author, 1.6.1170 build."
+
+[[mod]]
+name = "PapyrusUtil (1.6.1170)"
+nexus = { mod = 13048, file = 462773 }    # 4.6 for 1.6.1170
+replaces = ["PapyrusUtil"]
+why = "Same author, 1.6.1170 build."
+
+[[mod]]
+name = "Race Menu (1.6.1170)"
+nexus = { mod = 19080, file = 743640 }    # 0.4.20.0, the last stable 1.6.1170 build
+replaces = ["Race Menu"]
+why = "Same author, 1.6.1170 build. 0.5.0.0 is a beta."
+
+[[mod]]
+name = "Remember Lockpick Angle (1.6.1170)"
+nexus = { mod = 26838, file = 827615 }    # 5.0.4
+replaces = ["Remember Lockpick Angle"]
+why = "Same page, all-runtime build."
+
+[[mod]]
+name = "Scaleform Translation Plus Plus (1.6.1170)"
+nexus = { mod = 77359, file = 794368 }    # Scaleform Translation Plus Plus NG 1.10
+replaces = ["Scaleform Translation Plus Plus"]
+why = "NG port of the same translation API. The same-author 1.6.0 build still calls removed logger ID 380738 during initialization."
+
+[[mod]]
+name = "Skyrim Souls RE (1.6.1170)"
+nexus = { mod = 27859, file = 474487 }    # 2.4.0, the newest build before 3.x's menu-distance changes
+replaces = ["Skyrim Souls RE"]
+why = "Keeps the original point-distance auto-close behavior and does not add Sleep/Wait bed-distance closure. The ES Config stays above it; the warning-only pin hides its outdated Engine Fixes key-name check."
+pins = [{ mod = "Skyrim Souls RE - ES Config", file = "SKSE/Plugins/SkyrimSoulsRE.ini", set = { "MESSAGES.bHideEngineFixesWarning" = true } }]
+
+[[mod]]
+name = "SmoothCam (1.6.1170)"
+nexus = { mod = 41252, file = 813109 }    # 1.8.1, FOMOD options "AE, Pre-1.7.99" and ESP
+files = { "Release_Package/00 Data/AE-Pre1799" = "SKSE/Plugins", "Release_Package/00 Data/ExtraData/*_Default.txt" = "SKSE/Plugins", "Release_Package/00 Data/SmoothCamMCM.pex" = "Scripts", "Release_Package/00 Data/SmoothCam.esp" = "" }
+replaces = ["SmoothCam"]
+why = "Same author, build for 1.6.629 to 1.6.1179. SmoothCam - Modern Camera Preset stays."
+
+[[mod]]
+name = "Spell Perk Item Distributor (1.6.1170)"
+source = "plugins/dist/Spell Perk Item Distributor"
+replaces = ["Spell Perk Item Distributor"]
+why = "Compatibility port of the original 4.4 distribution implementation. Published 6.x and 7.x builds change distribution timing and filters without a complete legacy mode."
+
+[[mod]]
+name = "Storm Lightning (1.6.1170)"
+nexus = { mod = 29243, file = 796088 }    # 1.4.25, FOMOD options "Skyrim Special Edition", 1.6.1170, ESL Flagged
+files = { "00 Data/SSE 1.6.1170" = "SKSE/Plugins", "00 Data/esl flagged/StormLightning.esp" = "", "00 Data/Scripts" = "Scripts", "00 Data/sound/Fx/Minty" = "sound/Fx/Minty", "00 Data/Credits.txt" = "Storm Lightning Credits.txt" }
+above = "Storm Lightning"
+why = "Same author, 1.6.1170 build. Only the DLL, plugin, scripts and new sounds; the 1.5.3 install stays below for the meshes and thunder sounds it chose."
+
+[[mod]]
+name = "Ultimate Dragons (1.6.1170)"
+nexus = { mod = 26374, file = 843855 }    # 2.56 for 1.6.1170
+files = { "UltimateDragonsSE" = "" }
+replaces = ["Ultimate Dragons"]
+why = "Same author, 1.6.1170 build. 2.54 to 2.56 are fixes (Bruma error, dragon HP reset) and runtime support; the 2.53 DLLs must not be carried forward."
+
+[[mod]]
+name = "Whose Quest Is It Anyway (1.6.1170)"
+nexus = { mod = 77360, file = 795839 }    # Whose Quest Is It Anyway NG 1.6
+replaces = ["Whose Quest Is It Anyway"]
+why = "NG port of the same quest-message behavior. The same-author 1.5.0 build still calls removed logger ID 380738 during initialization; the NG defaults match the original config."
+
+[[mod]]
+name = "Yes Im Sure (1.6.1170)"
+nexus = { mod = 76892, file = 802396 }    # Yes Im Sure NG 1.8
+replaces = ["Yes Im Sure"]
+why = "NG port of the same confirmation patches. The same-author 1.7.0 build still calls removed logger ID 380738 during initialization. Enchantment learned/crafted prompts stay enabled, as in the original config."
+pins = [{ file = "SKSE/Plugins/YesImSure.toml", set = { "Patches.EnchantmentLearned" = false, "Patches.EnchantmentCrafted" = false } }]
+
+[[mod]]
+name = "Actor Movement Limit Fix (1.6.1170)"
+nexus = { mod = 32349, file = 368385 }    # Actor Limit Fix AE 9 (1.6.629 and later)
+files = { "SKSE/Plugins/*.dll" = "SKSE/Plugins", "SKSE/Plugins/*.pdb" = "SKSE/Plugins", "SKSE/Plugins/*.json" = "SKSE/Plugins" }
+replaces = ["Actor Movement Limit Fix"]
+why = "Same author, rewritten as an SKSE plugin; no longer needs .NET Script Framework. Its JSON defaults equal the 1.5.3 config (mover 256, morph 128, larger static array)."
+
+[[mod]]
+name = "Bug Fixes (1.6.1170)"
+nexus = { mod = 33261, file = 368384 }    # Bug Fixes SSE AE 10 (1.6.629 and later)
+files = { "SKSE/Plugins/*.dll" = "SKSE/Plugins", "SKSE/Plugins/*.pdb" = "SKSE/Plugins", "SKSE/Plugins/*.json" = "SKSE/Plugins" }
+replaces = ["Bug Fixes - ES Config", "Bug Fixes"]
+why = "Same author, rewritten as an SKSE plugin with a JSON config. The ES Config turned the Ability Condition fix (now Magic Effect Conditions) off; the Enchanted Items speech experience fix arrived in 4 and is turned off. Movement Speed replaces the SpeedMult Updates fix the 1.5.3 list had on."
+pins = [{ file = "SKSE/Plugins/BugFixesSSE.json", set = { "fixes.magicEffectConditions" = false, "fixes.speechExperience.enchantedItems" = false } }]
+
+[[mod]]
+name = "Custom Skills Framework (1.6.1170)"
+nexus = { mod = 41780, file = 799487 }    # 3.2.0
+replaces = ["Custom Skills Framework"]
+why = "Same page, SKSE rewrite. Reads the v1 skill configs in NetScriptFramework/Plugins with the v1 keys; VigPious is re-encoded to UTF-8 by the overlay because the v3 reader cannot read UTF-16."
+
+[[mod]]
+name = "No Grass In Objects (1.6.1170)"
+nexus = { mod = 42161, file = 848975 }    # NGIO - NG 2.3.1
+replaces = ["No Grass In Objects - ES Config", "No Grass In Objects"]
+why = "Same page, NG port that reads GrassControl.ini; the ES Config (.NET format) is carried over as pins, and the NG's new placement features are turned off (grass cliffs, capsule ray casts, smooth and threaded placement, collision preloading, fade-in override). The grass cache must be regenerated."
+pins = [{ file = "SKSE/Plugins/GrassControl.ini", set = { "GrassConfig.Use-grass-cache" = true, "GrassConfig.Extend-grass-distance" = true, "GrassConfig.Ensure-max-grass-types-setting" = 15, "GrassConfig.Overwrite-grass-distance" = 12000, "GrassConfig.Overwrite-grass-fade-range" = 6000, "GrassConfig.Overwrite-min-grass-size" = 50, "GrassConfig.Only-load-from-cache" = true, "GrassConfig.DynDOLOD-Grass-Mode" = 1, "GrassConfig.Skip-pregenerate-world-spaces" = "DLC2ApocryphaWorld;DLC01Boneyard;WindhelmPitWorldspace;DLC1ForebearsHoldout;DLC1VampireCastleCourtyard;CWSiegeTestWorld;TestDLC1PlantWorld;TestMeganWorld;TestSnow;JaphetsFollyWorld;FXLightWorldSpace;KarthspireRedoubtWorld;FallowstoneCaveWorldStart;LabyrinthianWorld03;ShadowgreenCavernWorld;CWTestHold;3DNPCGabaniasWorld;SnowThroatWorld;TOKMountainPassWorld;zAoMVigilantWorld;zAoMWitchWorld;zCHColosseumWorld;zCHWasteland;zCHWhaleGraceyardWorld;zCOCursedWorld", "GrassConfig.Smooth-grass-placement" = false, "GrassConfig.Threaded-grass-placement" = false, "GrassConfig.Collision-preload-grid" = 0, "GrassConfig.Overwrite-grass-fade-in-time" = -1, "RayCastConfig.Grass-cliffs-enabled" = false, "RayCastConfig.Ray-cast-mode" = 0 } }]
+
+# Native plugins: NG ports by another author ------------------------------------------------------------
+
+[[mod]]
+name = "Console Commands Extender AE"
+nexus = { mod = 74390, file = 457109 }    # 1.12.0, the 1.6.1130+ build
+replaces = ["Console Commands Extender"]
+why = "Official AE port of the same code. 2.0.0 is for 1.7.99 and later."
+
+[[mod]]
+name = "NPC AI Process Position Fix NG"
+nexus = { mod = 69326, file = 794615 }    # 1.1.3, FOMOD option "DLL and INI file", no patches
+files = { "SKSE" = "SKSE" }
+replaces = ["NPC AI Process Position Fix"]
+why = "NG port of the same code (doodlum); the 1.5.3 install had no patch option either."
+
+[[mod]]
+name = "OnHit Animations Framework NG"
+nexus = { mod = 69298, file = 794620 }    # 1.0.2
+above = "OnHit Animations Framework"
+why = "NG port of the same code (doodlum). It reads the same Maxsu_OHAF_Config.ini, which only the 1.5.3 mod ships, so that mod stays below for the INI."
+
+[[mod]]
+name = "Stay At The System Page NG"
+nexus = { mod = 76927, file = 793823 }    # 1.7
+replaces = ["Stay At The System Page - Updated"]
+why = "NG port of the same mod; journal menu behavior only."
+
+# Native plugins: replaced by a different mod ------------------------------------------------------------
+
+[[mod]]
+name = "Barter Limit Fix"
+nexus = { mod = 77173, file = 799756 }    # 1.0.2, FOMOD option AE1170
+files = { "Barter Limit Fix FOMOD Installer/AE1170" = "" }
+replaces = ["Sales Overflow Solved"]
+why = "Same author (powerofthree); the hidden Sales Overflow Solved page points to it."
+
+[[mod]]
+name = "Enhanced Invisibility"
+nexus = { mod = 61950, file = 797985 }    # 1.4.2, FOMOD option AE1170
+files = { "Enhanced Invisibility FOMOD Installer/Required" = "", "Enhanced Invisibility FOMOD Installer/AE1170" = "" }
+replaces = ["Uninterupted Invisibility", "Uninterrupted Ethereal Form"]
+why = "Covers both Uninterrupted mods (activation no longer breaks invisibility or ethereal form, as their DontRemove = 1 did); rendering fixes off, nothing made undetectable."
+pins = [{ file = "SKSE/Plugins/po3_EnhancedInvisibility.ini", set = { "Invisibility.iUninterruptedActions" = 1, "Invisibility.iMakeUndetectable" = 0, "Ethereal Form.iUninterruptedActions" = 1, "Ethereal Form.iMakeUndetectable" = 0, "Invisibility.bRefractionShaderFix" = false, "Invisibility.bDynamicBloodRefraction" = false, "Invisibility.bDynamicAttachedArrowRefraction" = false, "Invisibility.bArmorAlphaBlendFix" = false } }]
+
+[[mod]]
+name = "EVLaS"
+nexus = { mod = 63725, file = 808721 }    # 1.4.1
+files = { "Data" = "" }
+replaces = ["Dynamic Volumetric Lighting and Sun Shadows"]
+why = "The hidden DVLaSS page points to it; visual only."
+
+[[mod]]
+name = "DynDOLOD Resources SE 3"
+nexus = { mod = 52897, file = 840833 }    # Alpha-60
+files = { "00 DynDOLOD Core Files - Required" = "" }
+replaces = ["DynDOLOD Resources"]
+why = "Runtime resources for LOD regenerated with DynDOLOD 3 Alpha-222.1. Generation tools and their output dependencies are exempt from the 1.5.3 version pin. Only required core files; no optional world changes."
+
+[[mod]]
+name = "DynDOLOD DLL NG"
+nexus = { mod = 97720, file = 802882 }    # Alpha-43 with scripts 3.00
+replaces = ["DynDOLOD Resources - DLL"]
+why = "Current DLL and scripts paired with DynDOLOD 3 Alpha-222.1 and Resources Alpha-60. Generation tools and the runtime pieces their outputs need are exempt from the 1.5.3 version pin; regenerate LOD before shipping."
+
+[[disable]]
+name = "Copy and Paste in Console"
+why = "Built into the game since 1.6.1130."
+
+# Native plugins: recreations (plugins\<name>; built by plugins\build.cmd) ---------------------------------
+
+[[mod]]
+name = "Better Stealing (Recreation)"
+source = "plugins/dist/BetterStealing"
+replaces = ["Better Stealing"]
+why = "No 1.6.1170 build. Reads NetScriptFramework/Plugins/BetterStealing.config.txt; its built-in defaults equal the file the 1.5.3 mod shipped."
+
+[[mod]]
+name = "Gameplay Tweaks (Recreation)"
+source = "plugins/dist/GamePlayTweaks"
+replaces = ["Gameplay Tweaks"]
+why = "No 1.6.1170 build. Reads the config Gameplay Tweaks - Preset provides, which stays enabled."
+
+[[mod]]
+name = "MiscFix (Recreation)"
+source = "plugins/dist/MiscFix"
+replaces = ["MiscFix"]
+why = "No 1.6.1170 build. No config."
+
+[[mod]]
+name = "Simple Lock-On (Recreation)"
+source = "plugins/dist/SimpleLockOn"
+above = "Simple Lock-On"
+why = "No 1.6.1170 build. Same DLL name; the 1.5.3 mod stays below for SimpleLockOn.swf and SimpleLockOn.ini."
+
+[[mod]]
+name = "zxlice BackStab and Parry (Recreation)"
+source = "plugins/dist/zxlice backstab and parry"
+above = "zxlice BackStab and Parry"
+why = "No 1.6.1170 build. Same DLL name; the 1.5.3 mod stays below for its Nemesis patch and behaviors."
+
+[[mod]]
+name = "zxlice hitStop (Recreation)"
+source = "plugins/dist/zxlice hitstop"
+above = "zxlice hitStop"
+why = "No 1.6.1170 build. Same DLL name; the 1.5.3 mod stays below for its Nemesis patch and hitStop.ini."
+
+[[mod]]
+name = "Stagger Direction Fix (Recreation)"
+source = "plugins/dist/MaxsuStaggerDirectionFix"
+above = "Stagger Direction Fix"
+why = "Recreates the original direction-only fix. The NG port (Nexus 69291) is hidden and unlicensed; Stagger Effect Fix also changes stagger magnitude. Same DLL name; the original mod keeps its msdf Nemesis patch."

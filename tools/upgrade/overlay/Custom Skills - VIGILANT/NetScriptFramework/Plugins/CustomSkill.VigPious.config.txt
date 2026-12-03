@@ -1,0 +1,290 @@
+# Encoded : UCS-2 LE BOM
+
+#------------------------------------------------------------------
+# Skill Name
+#------------------------------------------------------------------
+Name = "Vigilant of Stendarr"
+
+#------------------------------------------------------------------
+# Skill description
+#------------------------------------------------------------------
+Description = "Vigil can learn how to fight Undead, Vampire, Ghost and Daedra."
+
+#------------------------------------------------------------------
+# Skydome model path
+#------------------------------------------------------------------
+Skydome = "Interface/VIGILANT/intVigilantskydome.nif"
+SkydomeNormalNif = false
+
+#------------------------------------------------------------------
+# Global Valiable : Skill Level - zVigSkillLevel
+#------------------------------------------------------------------
+LevelFile = "Perk-Vigilant.esp"
+LevelId = 0xD64
+
+#------------------------------------------------------------------
+# Global Variable : Level up ratio - zVigSkillUpRatio_Dummy UNUSED
+#------------------------------------------------------------------
+RatioFile = "Perk-Vigilant.esp"
+RatioId = 0xD63
+
+#------------------------------------------------------------------
+# Global Variable : Show skill level up to X - zVigSkillShowLevelUp_Dummy UNUSED
+#------------------------------------------------------------------
+ShowLevelupFile = "Perk-Vigilant.esp"
+ShowLevelupId = 0xD62
+
+#------------------------------------------------------------------
+# Global Variable : open custome perk tree ON:1 OFF:0 - zVigSkillOpenMenu
+#------------------------------------------------------------------
+ShowMenuFile = "Perk-Vigilant.esp"
+ShowMenuId = 0xD61
+
+#------------------------------------------------------------------
+# Global Variable : Custom Perk point -> Disabled
+#------------------------------------------------------------------
+PerkPointsFile = ""
+PerkPointsId = 0
+
+#------------------------------------------------------------------
+# Global Variable :  Count of Legendary -> Disabled
+#------------------------------------------------------------------
+LegendaryFile = ""
+LegendaryId = 0
+
+#------------------------------------------------------------------
+# Global Variable :  Color of Skill name -> White
+#------------------------------------------------------------------
+ColorFile = ""
+ColorId = 0
+
+#------------------------------------------------------------------
+# Global Variable :  Realod settings in game -> Disabled
+#------------------------------------------------------------------
+DebugReloadFile = ""
+DebugReloadId = 0
+
+#------------------------------------------------------------------
+# Root Node 0 
+#------------------------------------------------------------------
+Node0.Enable = true
+Node0.Links = "1"
+
+#------------------------------------------------------------------
+# Perk Tree
+#------------------------------------------------------------------
+
+# 1 : Pious - zVigP00CriticalChance01
+#------------------------------------------------------------------
+Node1.Enable = true
+Node1.PerkFile = "Perk-Vigilant.esp"
+Node1.PerkId = 0xD65
+Node1.X = 0
+Node1.Y = 0
+Node1.GridX = 1
+Node1.GridY = 0
+Node1.Links = "2 6 10 14"
+
+# 2 : Exorcist - zVigP01AUndead01
+#------------------------------------------------------------------
+Node2.Enable = true
+Node2.PerkFile = "Perk-Vigilant.esp"
+Node2.PerkId = 0xD68
+Node2.X = 0.5
+Node2.Y = -0.75
+Node2.GridX = 2
+Node2.GridY = 1
+Node2.Links = "3 4 15"
+
+# 3 : Vampire Hunter - zVigP02AVampire01
+#------------------------------------------------------------------
+Node3.Enable = true
+Node3.PerkFile = "Perk-Vigilant.esp"
+Node3.PerkId = 0xD66
+Node3.X = 0.5
+Node3.Y = 0.5
+Node3.GridX = 3
+Node3.GridY = 1
+Node3.Links = "5 18"
+
+# 4 : Ghostbuster - zVigP02AGhost01
+#------------------------------------------------------------------
+Node4.Enable = true
+Node4.PerkFile = "Perk-Vigilant.esp"
+Node4.PerkId = 0xD67
+Node4.X = 0
+Node4.Y = 0
+Node4.GridX = 4
+Node4.GridY = 1
+Node4.Links = "5"
+
+# 5 : Daedra Banisher - zVigP03ADaedra01
+#------------------------------------------------------------------
+Node5.Enable = true
+Node5.PerkFile = "Perk-Vigilant.esp"
+Node5.PerkId = 0xD69
+Node5.X = 0.5
+Node5.Y = 0.5
+Node5.GridX = 5
+Node5.GridY = 2
+Node5.Links = "20"
+
+# 6 : Holy Water - zVigP01BResistUndead01
+#------------------------------------------------------------------
+Node6.Enable = true
+Node6.PerkFile = "Perk-Vigilant.esp"
+Node6.PerkId = 0xD6A
+Node6.X = -0.5
+Node6.Y = -0.75
+Node6.GridX = 0
+Node6.GridY = 1
+Node6.Links = "7 8 16"
+
+# 7 : Insensitivity - zVigP02BResistGhost01
+#------------------------------------------------------------------
+Node7.Enable = true
+Node7.PerkFile = "Perk-Vigilant.esp"
+Node7.PerkId = 0xD6C
+Node7.X = -2
+Node7.Y = 0
+Node7.GridX = 0
+Node7.GridY = 1
+Node7.Links = "9"
+
+# 8 : Garlic - zVigP02BResistVampire01
+#------------------------------------------------------------------
+Node8.Enable = true
+Node8.PerkFile = "Perk-Vigilant.esp"
+Node8.PerkId = 0xD6B
+Node8.X = -1.5
+Node8.Y = 0.5
+Node8.GridX = 0
+Node8.GridY = 1
+Node8.Links = "9 17"
+
+# 9 : The blessed - zVigP03BResistDaedra01
+#------------------------------------------------------------------
+Node9.Enable = true
+Node9.PerkFile = "Perk-Vigilant.esp"
+Node9.PerkId = 0xD6D
+Node9.X = -3.5
+Node9.Y = 0.5
+Node9.GridX = 0
+Node9.GridY = 2
+Node9.Links = "19"
+
+# 10 : Patience - zVigP01CPatient01
+#------------------------------------------------------------------
+Node10.Enable = true
+Node10.PerkFile = "Perk-Vigilant.esp"
+Node10.PerkId = 0xD90
+Node10.X = 1
+Node10.Y = 0
+Node10.GridX = 0
+Node10.GridY = 1
+Node10.Links = "11 12 15 16"
+
+# 11 : Soft Landing - zVigP02CLanding01
+#------------------------------------------------------------------
+Node11.Enable = true
+Node11.PerkFile = "Perk-Vigilant.esp"
+Node11.PerkId = 0xD93
+Node11.X = 0.5
+Node11.Y = 0
+Node11.GridX = 0
+Node11.GridY = 2
+Node11.Links = "13 19"
+
+# 12 : Rigidity - zVigP02CRigidity01
+#------------------------------------------------------------------
+Node12.Enable = true
+Node12.PerkFile = "Perk-Vigilant.esp"
+Node12.PerkId = 0xD97
+Node12.X = 1.5
+Node12.Y = 0
+Node12.GridX = 0
+Node12.GridY = 2
+Node12.Links = "13 20"
+
+# 13 : Keeper - zVigP03CShieldRate01
+#------------------------------------------------------------------
+Node13.Enable = true
+Node13.PerkFile = "Perk-Vigilant.esp"
+Node13.PerkId = 0xD99
+Node13.X = 1.0
+Node13.Y = 0.5
+Node13.GridX = 0
+Node13.GridY = 2
+
+# 14 : Share Knee Pain - zVigP01DGuard01
+#------------------------------------------------------------------
+Node14.Enable = true
+Node14.PerkFile = "Perk-Vigilant.esp"
+Node14.PerkId = 0xD9E
+Node14.X = 1.0
+Node14.Y = -0.25
+Node14.GridX = 0
+Node14.GridY = 0
+
+# 15 : Long Lecture - zVigP02CTurnUndead01
+#------------------------------------------------------------------
+Node15.Enable = true
+Node15.PerkFile = "Perk-Vigilant.esp"
+Node15.PerkId = 0xDA5
+Node15.X = 0.75
+Node15.Y = 0
+Node15.GridX = 1
+Node15.GridY = 1
+Node15.Links = "18"
+
+# 16 : Creaking Gate - zVigP02CWard01
+#------------------------------------------------------------------
+Node16.Enable = true
+Node16.PerkFile = "Perk-Vigilant.esp"
+Node16.PerkId = 0x800
+Node16.X = 0.25
+Node16.Y = 0
+Node16.GridX = 0
+Node16.GridY = 1
+Node16.Links = "17"
+
+# 17 : Silver Powder - zVigP03CResistVampDrain01
+#------------------------------------------------------------------
+Node17.Enable = true
+Node17.PerkFile = "Perk-Vigilant.esp"
+Node17.PerkId = 0xDA0
+Node17.X = -0.5
+Node17.Y = 0.5
+Node17.GridX = 0
+Node17.GridY = 1
+
+# 18 : Great Noon - zVigP03CSun01
+#------------------------------------------------------------------
+Node18.Enable = true
+Node18.PerkFile = "Perk-Vigilant.esp"
+Node18.PerkId = 0x807
+Node18.X = 0.5
+Node18.Y = 0.5
+Node18.GridX = 2
+Node18.GridY = 1
+
+# 19 : Blood of ANU - zVigP04BDaedricWeapon01
+#------------------------------------------------------------------
+Node19.Enable = true
+Node19.PerkFile = "Perk-Vigilant.esp"
+Node19.PerkId = 0x80C
+Node19.X = -0.5
+Node19.Y = 0
+Node19.GridX = 0
+Node19.GridY = 2
+
+# 20 : Blood of PADOMAY - zVigP04ADaedricArmor01
+#------------------------------------------------------------------
+Node20.Enable = true
+Node20.PerkFile = "Perk-Vigilant.esp"
+Node20.PerkId = 0x811
+Node20.X = 0.5
+Node20.Y = 0
+Node20.GridX = 2
+Node20.GridY = 2
+
