@@ -6,7 +6,7 @@
   their config files stay in place (Better Stealing's is copied into the dev mod).
 
 Both profiles also get "Elder Souls Dev Window (dev)": the list's Display Tweaks config with a
-small, unstretched, unlocked window, so the game can run behind other windows during tests.
+small, unstretched, unlocked window.
 
 The release profile is never written, and existing dev saves are kept. MO2 must be closed.
 """
@@ -81,7 +81,7 @@ def main() -> None:
     build_window_mod()
     make_profile("Dev - Original", recreation=False)
     make_profile("Dev - Recreation", recreation=True)
-    print(f"built {DEV_MOD} and profiles Dev - Original, Dev - Recreation")
+    print(f"built {DEV_MOD}, {WINDOW_MOD}, and profiles Dev - Original, Dev - Recreation in {MO2}")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,53 @@
 """Workspace layout shared by the repo's scripts. Everything derives from the repo root, except
 machine-specific tool locations, which come from tools/local.toml (see tools/local.example.toml)."""
+import json
+import os
+import re
+import subprocess
 import tomllib
+from configparser import ConfigParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MO2 = ROOT / "MO2"
-DOWNLOADS = MO2 / "downloads"
-GAME = MO2 / "Stock Game"
+
+
+def instance_path(instance: Path, key: str, default: Path) -> Path:
+    """Read an MO2 path without treating Qt's backslashes as Python escapes."""
+    ini = ConfigParser(interpolation=None, strict=False)
+    ini.read(instance / "ModOrganizer.ini", encoding="utf-8-sig")
+    section = "General" if key == "gamePath" else "Settings"
+    value = ini.get(section, key, fallback="").strip().strip('"')
+    if not value:
+        return default
+    if value.startswith("@ByteArray(") and value.endswith(")"):
+        value = value[11:-1]
+    value = re.sub(r"\\+", "/", value).replace("%BASE_DIR%", str(instance))
+    path = Path(value)
+    return path if path.is_absolute() else instance / path
+
+
+def instance_processes(instance: Path | None = None) -> list[dict]:
+    """Return MO2 and Skyrim processes, optionally scoped to an instance. A process whose path is unreadable
+    counts as inside every instance, so callers refuse to act rather than guess."""
+    command = (
+        "$ErrorActionPreference='Stop'; @("
+        "Get-CimInstance Win32_Process -Filter \"Name='ModOrganizer.exe' OR Name='SkyrimSE.exe'\" | "
+        "Select-Object Name,ProcessId,ExecutablePath) | ConvertTo-Json -Compress"
+    )
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                            capture_output=True, text=True, check=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    processes = json.loads(result.stdout.strip() or "[]")
+    if isinstance(processes, dict):
+        processes = [processes]
+    return [process for process in processes
+            if instance is None or not process.get("ExecutablePath")
+            or Path(process["ExecutablePath"]).resolve().is_relative_to(instance.resolve())]
+
+
+MO2 = (ROOT / os.environ.get("ES_MO2", "MO2")).resolve()
+DOWNLOADS = instance_path(MO2, "download_directory", ROOT / "MO2" / "downloads")
+GAME = instance_path(MO2, "gamePath", MO2 / "Stock Game")
 OUTPUTS = ROOT / "Outputs"
 REPORTS = OUTPUTS / "reports"
 WABBAJACK = OUTPUTS / "wabbajack output" / "eldersouls.wabbajack"
