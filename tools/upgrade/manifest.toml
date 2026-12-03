@@ -1,0 +1,31 @@
+# Classic's changes to the 1.5.3 mod list, applied by tools/upgrade/apply.py.
+#
+# [[mod]] installs a Nexus file into MO2/mods/<name> and enables it in every profile,
+# placed directly above `above` in modlist.txt (so it wins over that mod).
+# [[disable]] turns a 1.5.3 mod off in every profile; its folder stays for reference.
+
+[[mod]]
+name = "Pandora Behaviour Engine+"
+nexus = { mod = 133232, file = 813165 }   # 5.0.0-beta
+above = "Nemesis"
+why = "Behavior engine; writes to one output mod instead of into mod folders. Nemesis stays enabled as a patch source."
+
+[[mod]]
+name = "Open Animation Replacer"
+nexus = { mod = 92109, file = 798222 }    # 3.2.1
+above = "Dynamic Animation Replacer"
+why = "Reads DAR folders; Pandora emits FNIS alternate animations (XPMSE weapon styles, NAR) as OAR configs."
+
+[[mod]]
+name = "Dyn FNIS AA functions"
+nexus = { mod = 175362, file = 811875 }   # 3.1.1
+above = "Pandora Behaviour Engine+"
+why = "Implements the FNIS AA script API from Pandora's fnis_aa config; Nemesis did this with its own scripts."
+
+[[disable]]
+name = "Dynamic Animation Replacer"
+why = "Replaced by Open Animation Replacer."
+
+[[disable]]
+name = "Elder Souls - Nemesis Output"
+why = "Its archive is gone; Elder Souls - Pandora Output replaces it."

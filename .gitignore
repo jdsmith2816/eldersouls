@@ -1,0 +1,17 @@
+# The runnable MO2 instance, tool outputs and test installs live inside the repo folder but are not source.
+/MO2/
+/Outputs/
+/Validation/
+/.scratch/
+
+# Build trees of native plugin projects
+/plugins/build/
+/plugins/dist/
+/plugins/vcpkg_installed/
+/plugins/.build.lock
+
+__pycache__/
+*.pyc
+
+# Machine-specific tool locations
+/tools/local.toml

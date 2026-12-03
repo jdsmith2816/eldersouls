@@ -1,0 +1,5 @@
+# Machine-specific tool locations. Copy to tools/local.toml (gitignored) and edit.
+# Everything else derives from the repo root (tools/reconstruct/paths.py).
+
+# Wabbajack version folder; its CLI and bundled 7-Zip are used by the reconstruction tools.
+wabbajack = "C:/Wabbajack/4.3.2.2"

@@ -1,0 +1,4 @@
+{
+  "evidence": "Recovered from the 1.5.3 list: Nemesis 0.84 wrote 'Elder Souls - Nemesis Output\\Nemesis_Engine\\cache\\mod settings' as the checked patches' 'name (site)' lines, CRLF, in mod-code order. The only selection of the 24 installed patches whose bytes hash to the directive's xxHash64 pUXg+gZQbrs= (762 bytes) is the list below.",
+  "active": ["flinch", "jpbo", "msdf", "mvbo", "rthf", "tudm", "ultdr", "zbap", "zhit"]
+}

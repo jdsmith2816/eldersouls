@@ -1,0 +1,1518 @@
+{
+ "DS3 Weapon Pack.esp": {
+  "0403DC57|DNAM": {
+   "edid": "MLGSVerticalMGEF",
+   "ru": "Волна лунного света наносит <mag> ед. урона",
+   "en": "A wave of moonlight deals <mag> damage",
+   "source": "machine translation"
+  },
+  "0403DC58|DNAM": {
+   "edid": "MLGSHorizontalMGEF",
+   "ru": "Волна лунного света наносит <mag> ед. урона",
+   "en": "A wave of moonlight deals <mag> damage",
+   "source": "machine translation"
+  },
+  "0403DC5B|DNAM": {
+   "edid": "MLGSBashlMGEF",
+   "ru": "Взрыв лунного света наносит <mag> ед. урона",
+   "en": "A burst of moonlight deals <mag> damage",
+   "source": "machine translation"
+  },
+  "0402980B|FULL": {
+   "edid": "GreatbowKnockbackSpell",
+   "ru": "Большой лук ошеломления",
+   "en": "Greatbow of Stunning",
+   "source": "machine translation"
+  },
+  "04033A10|FULL": {
+   "edid": "BleedSpell",
+   "ru": "Большой лук ошеломления",
+   "en": "Greatbow of Stunning",
+   "source": "machine translation"
+  },
+  "04033A11|FULL": {
+   "edid": "BleedingDamage30",
+   "ru": "Урон от кровопотери",
+   "en": "Bleeding Damage",
+   "source": "machine translation"
+  },
+  "04033A13|FULL": {
+   "edid": "BleedingDamage33",
+   "ru": "Урон от кровопотери",
+   "en": "Bleeding Damage",
+   "source": "machine translation"
+  },
+  "04033A14|FULL": {
+   "edid": "BleedingDamage34",
+   "ru": "Урон от кровопотери",
+   "en": "Bleeding Damage",
+   "source": "machine translation"
+  },
+  "04033A15|FULL": {
+   "edid": "BleedingDamage35",
+   "ru": "Урон от кровопотери",
+   "en": "Bleeding Damage",
+   "source": "machine translation"
+  },
+  "04033A16|FULL": {
+   "edid": "BleedingDamage36",
+   "ru": "Урон от кровопотери",
+   "en": "Bleeding Damage",
+   "source": "machine translation"
+  },
+  "04033A17|FULL": {
+   "edid": "BleedingDamage43",
+   "ru": "Урон от кровопотери",
+   "en": "Bleeding Damage",
+   "source": "machine translation"
+  },
+  "04033A1E|FULL": {
+   "edid": "GreatbowStopSPELL",
+   "ru": "Большой лук ошеломления",
+   "en": "Greatbow of Stunning",
+   "source": "machine translation"
+  },
+  "04033A4E|FULL": {
+   "edid": "AvelynSpell",
+   "ru": "8 снарядов Эвелина",
+   "en": "Avelyn's 8 Projectiles",
+   "source": "machine translation"
+  },
+  "0403DC54|FULL": {
+   "edid": "MLGSSpellVertical",
+   "ru": "Волна меча лунного света",
+   "en": "Moonlight Sword Wave",
+   "source": "machine translation"
+  },
+  "0403DC59|FULL": {
+   "edid": "MLGSSpellHorizontal",
+   "ru": "Волна двуручного меча лунного света",
+   "en": "Moonlight Greatsword Wave",
+   "source": "machine translation"
+  },
+  "0403DC5A|FULL": {
+   "edid": "MLGSSpellBash",
+   "ru": "Взрыв двуручного меча лунного света",
+   "en": "Moonlight Greatsword Burst",
+   "source": "machine translation"
+  },
+  "04042D69|FULL": {
+   "edid": "RepeatingCrossbowSpell",
+   "ru": "8 снарядов скорострельного арбалета",
+   "en": "Repeating Crossbow's 8 Projectiles",
+   "source": "machine translation"
+  },
+  "04000DE2|FULL": {
+   "edid": "ValorheartShield",
+   "ru": "Храброе сердце",
+   "en": "Valorheart",
+   "source": "merge"
+  },
+  "04000D68|FULL": {
+   "edid": "MillwoodBatteAxe",
+   "ru": "Милвудская секира",
+   "en": "Millwood Battle Axe",
+   "source": "merge"
+  },
+  "04000D6B|FULL": {
+   "edid": "FollowerTorch",
+   "ru": "Факел преследователя",
+   "en": "Follower Torch",
+   "source": "merge"
+  },
+  "04000D6D|FULL": {
+   "edid": "FriedesCatalyst",
+   "ru": "Посох Фриде ",
+   "en": "Friedes Catalyst",
+   "source": "merge"
+  },
+  "04000D70|FULL": {
+   "edid": "HaraldCurvedGreatsword",
+   "ru": "Изогнутый двуручный меч Харальда",
+   "en": "Harald Curved Greatsword",
+   "source": "merge"
+  },
+  "04000D72|FULL": {
+   "edid": "FollowerSabre",
+   "ru": "Сабля преследователя",
+   "en": "Follower Sabre",
+   "source": "merge"
+  },
+  "04000D73|FULL": {
+   "edid": "MurkyHandScythe",
+   "ru": "Мрачный серп",
+   "en": "Murky Hand Scythe",
+   "source": "merge"
+  },
+  "04000D76|FULL": {
+   "edid": "EarthSeeker",
+   "ru": "Ненасытная земля",
+   "en": "Earth Seeker",
+   "source": "merge"
+  },
+  "04000D79|FULL": {
+   "edid": "QuakestoneHammer",
+   "ru": "Сотрясатель камней",
+   "en": "Quakestone Hammer",
+   "source": "merge"
+  },
+  "04000D7A|FULL": {
+   "edid": "LothricKnightLongSpear",
+   "ru": "Копье рыцаря Лотрика",
+   "en": "Lothric Knight Long Spear",
+   "source": "merge"
+  },
+  "04000D7D|FULL": {
+   "edid": "LothricWarBanner",
+   "ru": "Боевое знамя Лотрика",
+   "en": "Lothric War Banner",
+   "source": "merge"
+  },
+  "04000D7F|FULL": {
+   "edid": "FriedesGreatScythe",
+   "ru": "Большая коса Фриде",
+   "en": "Friedes Great Scythe",
+   "source": "merge"
+  },
+  "04000D83|FULL": {
+   "edid": "MurkyLongStaff",
+   "ru": "Сумрачный посох",
+   "en": "Murky Long Staff",
+   "source": "merge"
+  },
+  "04000D88|FULL": {
+   "edid": "RottenGhruCurvedSword",
+   "ru": "Ржавый изогнутый меч мозгляка",
+   "en": "Rotten Ghru Curved Sword",
+   "source": "merge"
+  },
+  "04000D89|FULL": {
+   "edid": "PontiffKnightCurvedSword",
+   "ru": "Сабля рыцаря понтифика",
+   "en": "Pontiff Knight Curved Sword",
+   "source": "merge"
+  },
+  "04000D90|FULL": {
+   "edid": "CorvianGreatKnife",
+   "ru": "Тесак ворона",
+   "en": "Corvian Great Knife",
+   "source": "merge"
+  },
+  "04000D91|FULL": {
+   "edid": "HandmaidsDagger",
+   "ru": "Кинжал служанки",
+   "en": "Handmaid's Dagger",
+   "source": "merge"
+  },
+  "04000D92|FULL": {
+   "edid": "Harpe",
+   "ru": "Серп",
+   "en": "Harpe",
+   "source": "merge"
+  },
+  "04000D93|FULL": {
+   "edid": "RottenGhruDagger",
+   "ru": "Ржавый кинжал мозгляка",
+   "en": "Rotten Ghru Dagger",
+   "source": "merge"
+  },
+  "04000D94|FULL": {
+   "edid": "ScholarsCandlestick",
+   "ru": "Канделябр ученого",
+   "en": "Scholar's Candlestick",
+   "source": "merge"
+  },
+  "04000D95|FULL": {
+   "edid": "TailboneShortSword",
+   "ru": "Костяной кинжал ",
+   "en": "Tailbone Short Sword",
+   "source": "merge"
+  },
+  "04000D97|FULL": {
+   "edid": "YhormsGreatMachete",
+   "ru": "Огромное мачете Йорма",
+   "en": "Yhorm's Great Machete",
+   "source": "merge"
+  },
+  "04000D99|FULL": {
+   "edid": "DragonslayerSwordSpear",
+   "ru": "Копье Драконоборца",
+   "en": "Dragonslayer Sword Spear",
+   "source": "merge"
+  },
+  "04000D9B|FULL": {
+   "edid": "Bloodlust",
+   "ru": "Жажда крови",
+   "en": "Bloodlust",
+   "source": "merge"
+  },
+  "04000D9E|FULL": {
+   "edid": "CorvianGreatScythe",
+   "ru": "Большая коса ворона",
+   "en": "Corvian Great Scythe",
+   "source": "merge"
+  },
+  "04000D9F|FULL": {
+   "edid": "PontiffKnightGreatScythe",
+   "ru": "Большая коса рыцаря понтифика",
+   "en": "Pontiff Knight Great Scythe",
+   "source": "merge"
+  },
+  "04000DA3|FULL": {
+   "edid": "StorytellersStaff",
+   "ru": "Посох сказителя",
+   "en": "Storyteller's Staff",
+   "source": "merge"
+  },
+  "04000DE4|FULL": {
+   "edid": "ValorheartSword",
+   "ru": "Храброе сердце",
+   "en": "Valorheart",
+   "source": "merge"
+  },
+  "04000DE5|FULL": {
+   "edid": "MorionBlade",
+   "ru": "Морионовый клинок",
+   "en": "Morion Blade",
+   "source": "merge"
+  },
+  "04000DE6|FULL": {
+   "edid": "IrithyllStraightSword",
+   "ru": "Иритилльский меч",
+   "en": "Irithyll Straight Sword",
+   "source": "merge"
+  },
+  "04000DE7|FULL": {
+   "edid": "GotthardTwinswordsRight",
+   "ru": "Мечи Готтарда (Правый)",
+   "en": "Gotthard Twinswords (Right)",
+   "source": "merge"
+  },
+  "04000DE8|FULL": {
+   "edid": "GotthardTwinswordsLeft",
+   "ru": "Мечи Готтарда (Левый)",
+   "en": "Gotthard Twinswords (Left)",
+   "source": "merge"
+  },
+  "04000DE9|FULL": {
+   "edid": "ClericsCandlestick",
+   "ru": "Канделябр клирика",
+   "en": "Cleric's Candlestick",
+   "source": "merge"
+  },
+  "0400AFED|FULL": {
+   "edid": "RingedKnightPairedGreatswordsLeft",
+   "ru": "Мечи рыцарей из города за стеной (Левый)",
+   "en": "Ringed Knight Paired Greatswords (Left)",
+   "source": "merge"
+  },
+  "0400AFEE|FULL": {
+   "edid": "RingedKnightPairedGreatswordsRight",
+   "ru": "Мечи рыцарей из города за стеной (Правый)",
+   "en": "Ringed Knight Paired Greatswords (Right)",
+   "source": "merge"
+  },
+  "0400AFF3|FULL": {
+   "edid": "DancersEnchantedSwordsLeft",
+   "ru": "Зачарованные мечи танцовщицы (Левый)",
+   "en": "Dancer's Enchanted Swords (Left)",
+   "source": "merge"
+  },
+  "0400AFF4|FULL": {
+   "edid": "DancersEnchantedSwordsRight",
+   "ru": "Зачарованные мечи танцовщицы (Правый)",
+   "en": "Dancer's Enchanted Swords (Right)",
+   "source": "merge"
+  },
+  "0400AFF5|FULL": {
+   "edid": "SellSwordTwinbladesLeft",
+   "ru": "Скимитары наемника (Левый) ",
+   "en": "Sellsword Twinblades (Left)",
+   "source": "merge"
+  },
+  "0400AFF8|FULL": {
+   "edid": "SellSwordTwinbladesRight",
+   "ru": "Скимитары наемника (Правый) ",
+   "en": "Sellsword Twinblades (Right)",
+   "source": "merge"
+  },
+  "0400AFFB|FULL": {
+   "edid": "WardenTwinbladesLeft",
+   "ru": "Клинки хранителя (Левый) ",
+   "en": "Warden Twinblades (Left)",
+   "source": "merge"
+  },
+  "0400AFFC|FULL": {
+   "edid": "WardenTwinbladesRight",
+   "ru": "Клинки хранителя (Правый) ",
+   "en": "Warden Twinblades (Right)",
+   "source": "merge"
+  },
+  "0400AFFF|FULL": {
+   "edid": "WingedKnightTwinaxesLeft",
+   "ru": "Топоры крылатого рыцаря (Левый)",
+   "en": "Winged Knight Twinaxes (Left)",
+   "source": "merge"
+  },
+  "0400B000|FULL": {
+   "edid": "WingedKnightTwinaxesRight",
+   "ru": "Топоры крылатого рыцаря (Правый)",
+   "en": "Winged Knight Twinaxes (Right)",
+   "source": "merge"
+  },
+  "0400B012|FULL": {
+   "edid": "Ubidachi",
+   "ru": "Убидаши",
+   "en": "Ubidachi",
+   "source": "merge"
+  },
+  "0400B015|FULL": {
+   "edid": "Onikiri",
+   "ru": "Оникири",
+   "en": "Onikiri",
+   "source": "merge"
+  },
+  "0400B016|FULL": {
+   "edid": "CrowQuillsRapier",
+   "ru": "Рапира \"Перья ворона\"",
+   "en": "Crow Quills Rapier",
+   "source": "merge"
+  },
+  "0400B018|FULL": {
+   "edid": "CrowQuillsClaw",
+   "ru": "Коготь \"Перья ворона\"",
+   "en": "Crow Quills Claw",
+   "source": "merge"
+  },
+  "0400B029|FULL": {
+   "edid": "BrigandTwindaggersLeft",
+   "ru": "Кинжалы разбойника (Левый)",
+   "en": "Brigand Twindaggers (Left)",
+   "source": "merge"
+  },
+  "0400B02A|FULL": {
+   "edid": "BrigandTwindaggersRight",
+   "ru": "Кинжалы разбойника (Правый)",
+   "en": "Brigand Twindaggers (Right)",
+   "source": "merge"
+  },
+  "0400B02B|FULL": {
+   "edid": "DrangHammersLeft",
+   "ru": "Доранские молоты (Левый)",
+   "en": "Drang Hammers (Left)",
+   "source": "merge"
+  },
+  "0400B02C|FULL": {
+   "edid": "DrangHammersRight",
+   "ru": "Доранские молоты (Правый)",
+   "en": "Drang Hammers (Right)",
+   "source": "merge"
+  },
+  "0400B02D|FULL": {
+   "edid": "DrangTwinspearsLeft",
+   "ru": "Доранские копья (Левый)",
+   "en": "Drang Twinspears (Left)",
+   "source": "merge"
+  },
+  "0400B02E|FULL": {
+   "edid": "DrangTwinspearsRight",
+   "ru": "Доранские копья (Правый)",
+   "en": "Drang Twinspears (Right)",
+   "source": "merge"
+  },
+  "0400B02F|FULL": {
+   "edid": "ClawLeft",
+   "ru": "Коготь (Левый)",
+   "en": "Claw (Left)",
+   "source": "merge"
+  },
+  "0400B030|FULL": {
+   "edid": "ClawRight",
+   "ru": "Коготь (Правый)",
+   "en": "Claw (Right)",
+   "source": "merge"
+  },
+  "0400B031|FULL": {
+   "edid": "CrowTalonsLeft",
+   "ru": "Коготь ворона (Левый)",
+   "en": "Crow Talons (Left)",
+   "source": "merge"
+  },
+  "0400B032|FULL": {
+   "edid": "CrowTalonsRight",
+   "ru": "Коготь ворона (Правый)",
+   "en": "Crow Talons (Right)",
+   "source": "merge"
+  },
+  "0400B033|FULL": {
+   "edid": "ManikinClawsLeft",
+   "ru": "Когти голема (Левый)",
+   "en": "Manikin Claws (Left)",
+   "source": "merge"
+  },
+  "0400B034|FULL": {
+   "edid": "ManikinClawsRight",
+   "ru": "Когти голема  (Правый)",
+   "en": "Manikin Claws (Right)",
+   "source": "merge"
+  },
+  "0400B06C|FULL": {
+   "edid": "FourProngedPlow",
+   "ru": "Четырехзубые вилы",
+   "en": "Four Pronged Plow",
+   "source": "merge"
+  },
+  "0400B06D|FULL": {
+   "edid": "FollowerJavelin",
+   "ru": "Копье преследователя",
+   "en": "Follower Javelin",
+   "source": "merge"
+  },
+  "0400B078|FULL": {
+   "edid": "OldWolfCurvedGreatsword",
+   "ru": "Изогнутый меч старого волка",
+   "en": "Old Wolf Curved Greatsword",
+   "source": "merge"
+  },
+  "0400B079|FULL": {
+   "edid": "ExileGreatsword",
+   "ru": "Двуручный меч изгнанника",
+   "en": "Exile Greatsword",
+   "source": "merge"
+  },
+  "0400B07A|FULL": {
+   "edid": "WolnirsHolyGreatsword",
+   "ru": "Двуручный меч волчьего рыцаря",
+   "en": "Wolnir's Holy Greatsword",
+   "source": "merge"
+  },
+  "0400B07B|FULL": {
+   "edid": "TwinPrincesGreatsword",
+   "ru": "Меч принцев-близнецов",
+   "en": "Twin Princes' Greatsword",
+   "source": "merge"
+  },
+  "0400B07C|FULL": {
+   "edid": "LoriansGreatsword",
+   "ru": "Двуручный меч Лориана",
+   "en": "Lorian's Greatsword",
+   "source": "merge"
+  },
+  "0400B07D|FULL": {
+   "edid": "LothricsHolySword",
+   "ru": "Священный меч Лотрика",
+   "en": "Lothric's Holy Sword",
+   "source": "merge"
+  },
+  "0400B08E|FULL": {
+   "edid": "AquamarineDagger",
+   "ru": "Аквамариновый кинжал",
+   "en": "Aquamarine Dagger",
+   "source": "merge"
+  },
+  "0400B08F|FULL": {
+   "edid": "CrucifixOfTheMadKing",
+   "ru": "Распятие безумного короля",
+   "en": "Crucifix of the Mad King",
+   "source": "merge"
+  },
+  "0400B090|FULL": {
+   "edid": "SplitleafGreatsword",
+   "ru": "Перистый двуручный меч",
+   "en": "Splitleaf Greatsword",
+   "source": "merge"
+  },
+  "0400B091|FULL": {
+   "edid": "FrayedBlade",
+   "ru": "Ветхий клинок",
+   "en": "Frayed Blade",
+   "source": "merge"
+  },
+  "0400B09B|FULL": {
+   "edid": "GaelsGreatsword",
+   "ru": "Двуручный меч Гаэла",
+   "en": "Gael's Greatsword",
+   "source": "merge"
+  },
+  "0400B0A7|FULL": {
+   "edid": "ManSerpentHatchet",
+   "ru": "Топорик человека-змеи",
+   "en": "Man Serpent Hatchet",
+   "source": "merge"
+  },
+  "0400B0A8|FULL": {
+   "edid": "HammerOfTheGreatTree",
+   "ru": "Молот великого дерева",
+   "en": "Hammer of the Great Tree",
+   "source": "merge"
+  },
+  "0400B0A9|FULL": {
+   "edid": "GreatMachete",
+   "ru": "Большое мачете",
+   "en": "Great Machete",
+   "source": "merge"
+  },
+  "0400B0AA|FULL": {
+   "edid": "SpikedMace",
+   "ru": "Шипастая булава",
+   "en": "Spiked Mace",
+   "source": "merge"
+  },
+  "0400B0AB|FULL": {
+   "edid": "ExecutionersGreatsword",
+   "ru": "Двуручный меч палача",
+   "en": "Executioner's Greatsword",
+   "source": "merge"
+  },
+  "0400B0AC|FULL": {
+   "edid": "AncientDragonHalberd",
+   "ru": "Алебарда древнего дракона",
+   "en": "Ancient Dragon Halberd",
+   "source": "merge"
+  },
+  "0400B0AD|FULL": {
+   "edid": "BlackKnightHalberd",
+   "ru": "Алебарда серного рыцаря",
+   "en": "Black Knight Halberd",
+   "source": "merge"
+  },
+  "0400B0AE|FULL": {
+   "edid": "GundyrsHalberd",
+   "ru": "Алебарда Гундира",
+   "en": "Gundyr's Halberd",
+   "source": "merge"
+  },
+  "0400B0AF|FULL": {
+   "edid": "ImmolationTinder",
+   "ru": "Жертвенный хворост",
+   "en": "Immolation Tinder",
+   "source": "merge"
+  },
+  "0400B0B0|FULL": {
+   "edid": "RedHiltedHalberd",
+   "ru": "Красная алебарда",
+   "en": "Red Hilted Halberd",
+   "source": "merge"
+  },
+  "0400B0B1|FULL": {
+   "edid": "WingedKnightHalberd",
+   "ru": "Алебарда крылатого рыцаря",
+   "en": "Winged Knight Halberd",
+   "source": "merge"
+  },
+  "0400B0B3|FULL": {
+   "edid": "GargoyleFlameSpear",
+   "ru": "Копье племенной гаргульи",
+   "en": "Gargoyle Flame Spear",
+   "source": "merge"
+  },
+  "040101DA|FULL": {
+   "edid": "CarthusCurvedSword",
+   "ru": "Картусская сабля ",
+   "en": "Carthus Curved Sword",
+   "source": "merge"
+  },
+  "040101DB|FULL": {
+   "edid": "CarthusShotel",
+   "ru": "Картусский шотел",
+   "en": "Carthus Shotel",
+   "source": "merge"
+  },
+  "040101DC|FULL": {
+   "edid": "StormCurvedSword",
+   "ru": "Изогнутый меч бури ",
+   "en": "Storm Curved Sword",
+   "source": "merge"
+  },
+  "040101DD|FULL": {
+   "edid": "CrescentMoonSword",
+   "ru": "Меч-полумесяц",
+   "en": "Crescent Moon Sword",
+   "source": "merge"
+  },
+  "040101DE|FULL": {
+   "edid": "CarthusCurvedGreatsword",
+   "ru": "Картусский изогнутый двуручный меч",
+   "en": "Carthus Curved Greatsword",
+   "source": "merge"
+  },
+  "040101DF|FULL": {
+   "edid": "DemonsGreataxe",
+   "ru": "Большой топор демона",
+   "en": "Demon's Greataxe",
+   "source": "merge"
+  },
+  "040101E0|FULL": {
+   "edid": "OldKingsGreatHammer",
+   "ru": "Старый молот рыцаря",
+   "en": "Old King's Great Hammer",
+   "source": "merge"
+  },
+  "040101E1|FULL": {
+   "edid": "ArstorsSpear",
+   "ru": "Копье Арстора",
+   "en": "Arstor's Spear",
+   "source": "merge"
+  },
+  "040101E2|FULL": {
+   "edid": "OnyxBlade",
+   "ru": "Ониксовый клинок",
+   "en": "Onyx Blade",
+   "source": "merge"
+  },
+  "040101FA|FULL": {
+   "edid": "ReinforcedClub",
+   "ru": "Крепкая дубина",
+   "en": "Reinforced Club",
+   "source": "merge"
+  },
+  "040101FB|FULL": {
+   "edid": "DragonslayerGreataxe",
+   "ru": "Большой топор драконоборца",
+   "en": "Dragonslayer Greataxe",
+   "source": "merge"
+  },
+  "040101FC|FULL": {
+   "edid": "HandAxe",
+   "ru": "Топорик",
+   "en": "Hand Axe",
+   "source": "merge"
+  },
+  "040101FD|FULL": {
+   "edid": "StormRuler",
+   "ru": "Повелитель Бурь",
+   "en": "Storm Ruler",
+   "source": "merge"
+  },
+  "0401F517|FULL": {
+   "edid": "BastardSword",
+   "ru": "Полуторный меч",
+   "en": "Bastard Sword",
+   "source": "merge"
+  },
+  "0401F518|FULL": {
+   "edid": "Claymore",
+   "ru": "Клеймора",
+   "en": "Claymore",
+   "source": "merge"
+  },
+  "0401F519|FULL": {
+   "edid": "Flamberge",
+   "ru": "Фламберг",
+   "en": "Flamberge",
+   "source": "merge"
+  },
+  "0401F51A|FULL": {
+   "edid": "GreatswordOfJudgement",
+   "ru": "Двуручный меч наказания",
+   "en": "Greatsword of Judgement",
+   "source": "merge"
+  },
+  "0401F51B|FULL": {
+   "edid": "HollowslayerGreatsword",
+   "ru": "Двуручный меч убийцы нежити",
+   "en": "Hollowslayer Greatsword",
+   "source": "merge"
+  },
+  "0401F51C|FULL": {
+   "edid": "MoonlightGreatsword",
+   "ru": "Двуручный меч лунного света",
+   "en": "Moonlight Greatsword",
+   "source": "merge"
+  },
+  "0401F51D|FULL": {
+   "edid": "DrakebloodGreatsword",
+   "ru": "Двуручный меч крови дракона",
+   "en": "Drakeblood Greatsword",
+   "source": "merge"
+  },
+  "0401F51E|FULL": {
+   "edid": "FirelinkGreatsword",
+   "ru": "Двуручный меч огня",
+   "en": "Firelink Greatsword",
+   "source": "merge"
+  },
+  "0401F539|FULL": {
+   "edid": "AstoraGreatsword",
+   "ru": "Асторский двуручный меч",
+   "en": "Astora Greatsword",
+   "source": "merge"
+  },
+  "0401F53A|FULL": {
+   "edid": "BlackKnightGreatsword",
+   "ru": "Алебарда черного рыцаря",
+   "en": "Black Knight Greatsword",
+   "source": "merge"
+  },
+  "0401F53B|FULL": {
+   "edid": "CathedralKnightGreatsword",
+   "ru": "Двуручный меч храмовника",
+   "en": "Cathedral Knight Greatsword",
+   "source": "merge"
+  },
+  "0401F53C|FULL": {
+   "edid": "FarronGreatsword",
+   "ru": "Меч Фаррона",
+   "en": "Farron Greatsword",
+   "source": "merge"
+  },
+  "0401F53D|FULL": {
+   "edid": "FarronDagger",
+   "ru": "Кинжал Фаррона",
+   "en": "Farron Dagger",
+   "source": "merge"
+  },
+  "0401F53E|FULL": {
+   "edid": "FumeUltraGreatsword",
+   "ru": "Великий двуручный меч Дыма",
+   "en": "Fume Ultra Greatsword",
+   "source": "merge"
+  },
+  "0401F53F|FULL": {
+   "edid": "Greatsword",
+   "ru": "Двуручный меч",
+   "en": "Greatsword",
+   "source": "merge"
+  },
+  "0401F540|FULL": {
+   "edid": "LothricKnightGreatsword",
+   "ru": "Двуручный меч рыцаря Лотрика",
+   "en": "Lothric Knight Greatsword",
+   "source": "merge"
+  },
+  "0401F541|FULL": {
+   "edid": "ProfanedGreatsword",
+   "ru": "Меч скверны",
+   "en": "Profaned Greatsword",
+   "source": "merge"
+  },
+  "0401F542|FULL": {
+   "edid": "Zweihander",
+   "ru": "Цвайхендер",
+   "en": "Zweihander",
+   "source": "merge"
+  },
+  "0401F558|FULL": {
+   "edid": "DragonslayersAxe",
+   "ru": "Топор драконоборца",
+   "en": "Dragonslayer's Axe",
+   "source": "merge"
+  },
+  "04024668|FULL": {
+   "edid": "AnrisStraightSword",
+   "ru": "Меч Анри",
+   "en": "Anri's Straight Sword",
+   "source": "merge"
+  },
+  "04024669|FULL": {
+   "edid": "AstoraStraightSword",
+   "ru": "Асторский меч",
+   "en": "Astora Straight Sword",
+   "source": "merge"
+  },
+  "0402466A|FULL": {
+   "edid": "BarbedStraightSword",
+   "ru": "Шипастый меч",
+   "en": "Barbed Straight Sword",
+   "source": "merge"
+  },
+  "0402466B|FULL": {
+   "edid": "Broadsword",
+   "ru": "Палаш",
+   "en": "Broadsword",
+   "source": "merge"
+  },
+  "0402466C|FULL": {
+   "edid": "BrokenStraightSword",
+   "ru": "Сломанный прямой меч",
+   "en": "Broken Straight Sword",
+   "source": "merge"
+  },
+  "0402466D|FULL": {
+   "edid": "DarkSword",
+   "ru": "Меч тьмы",
+   "en": "Dark Sword",
+   "source": "merge"
+  },
+  "0402466E|FULL": {
+   "edid": "LongSword",
+   "ru": "Длинный меч",
+   "en": "Long Sword",
+   "source": "merge"
+  },
+  "0402466F|FULL": {
+   "edid": "LothricKnightSword",
+   "ru": "Меч рыцаря Лотрика",
+   "en": "Lothric Knight Sword",
+   "source": "merge"
+  },
+  "04024670|FULL": {
+   "edid": "RingedKnightStraightSword",
+   "ru": "Меч рыцаря из города за стеной",
+   "en": "Ringed Knight Straight Sword",
+   "source": "merge"
+  },
+  "04024671|FULL": {
+   "edid": "Shortsword",
+   "ru": "Короткий меч",
+   "en": "Shortsword",
+   "source": "merge"
+  },
+  "04024672|FULL": {
+   "edid": "SunlightStraightSword",
+   "ru": "Светлый прямой меч",
+   "en": "Sunlight Straight Sword",
+   "source": "merge"
+  },
+  "04024694|FULL": {
+   "edid": "GreatScythe",
+   "ru": "Большой серп",
+   "en": "Great Scythe",
+   "source": "merge"
+  },
+  "04024695|FULL": {
+   "edid": "Lucerne",
+   "ru": "Люцерн",
+   "en": "Lucerne",
+   "source": "merge"
+  },
+  "04024697|FULL": {
+   "edid": "BlackKnightSword",
+   "ru": "Меч черного рыцаря",
+   "en": "Black Knight Sword",
+   "source": "merge"
+  },
+  "04024698|FULL": {
+   "edid": "WolfKnightsGreatsword",
+   "ru": "Меч волчьего рыцаря",
+   "en": "Wolf Knight's Greatsword",
+   "source": "merge"
+  },
+  "04024699|FULL": {
+   "edid": "Dagger",
+   "ru": "Кинжал",
+   "en": "Dagger",
+   "source": "merge"
+  },
+  "0402469A|FULL": {
+   "edid": "Murakumo",
+   "ru": "Муракумо",
+   "en": "Murakumo",
+   "source": "merge"
+  },
+  "0402469B|FULL": {
+   "edid": "ThrallAxe",
+   "ru": "Топор раба",
+   "en": "Thrall Axe",
+   "source": "merge"
+  },
+  "0402469C|FULL": {
+   "edid": "Eleonora",
+   "ru": "Элеонора",
+   "en": "Eleonora",
+   "source": "merge"
+  },
+  "0402469D|FULL": {
+   "edid": "ButcherKnife",
+   "ru": "Мясницкий нож",
+   "en": "Butcher Knife",
+   "source": "merge"
+  },
+  "0402469E|FULL": {
+   "edid": "BrigandAxe",
+   "ru": "Топор разбойника",
+   "en": "Brigand Axe",
+   "source": "merge"
+  },
+  "0402469F|FULL": {
+   "edid": "BattleAxe",
+   "ru": "Секира",
+   "en": "Battle Axe",
+   "source": "merge"
+  },
+  "040246A6|FULL": {
+   "edid": "BlackKnightGreataxe",
+   "ru": "Большой топор черного рыцаря",
+   "en": "Black Knight Greataxe",
+   "source": "merge"
+  },
+  "040246A7|FULL": {
+   "edid": "Greataxe",
+   "ru": "Большой топор",
+   "en": "Greataxe",
+   "source": "merge"
+  },
+  "040246A8|FULL": {
+   "edid": "SaintBident",
+   "ru": "Двузубец святого",
+   "en": "Saint Bident",
+   "source": "merge"
+  },
+  "040246A9|FULL": {
+   "edid": "SolderingIron",
+   "ru": "Раскаленное жало",
+   "en": "Soldering Iron",
+   "source": "merge"
+  },
+  "040246AA|FULL": {
+   "edid": "Greatlance",
+   "ru": "Большая пика",
+   "en": "Greatlance",
+   "source": "merge"
+  },
+  "040246AB|FULL": {
+   "edid": "Pike",
+   "ru": "Пика",
+   "en": "Pike",
+   "source": "merge"
+  },
+  "040246B0|FULL": {
+   "edid": "BanditsKnife",
+   "ru": "Нож бандита",
+   "en": "Bandit's Knife",
+   "source": "merge"
+  },
+  "040246B1|FULL": {
+   "edid": "MailBreaker",
+   "ru": "Панцербрехер",
+   "en": "Mail Breaker",
+   "source": "merge"
+  },
+  "040246B2|FULL": {
+   "edid": "ParryingDagger",
+   "ru": "Парирующий кинжал",
+   "en": "Parrying Dagger",
+   "source": "merge"
+  },
+  "040246DB|FULL": {
+   "edid": "DragonslayerGreatbow",
+   "ru": "Большой лук драконоборца",
+   "en": "Dragonslayer Greatbow",
+   "source": "merge"
+  },
+  "040246DE|FULL": {
+   "edid": "OnislayerGreatbow",
+   "ru": "Большой лук грозы они",
+   "en": "Onislayer Greatbow",
+   "source": "merge"
+  },
+  "040246E0|FULL": {
+   "edid": "MillwoodGreatbow",
+   "ru": "Милвудский большой лук",
+   "en": "Millwood Greatbow",
+   "source": "merge"
+  },
+  "04033A21|FULL": {
+   "edid": "DarkmoonLongbow",
+   "ru": "Длинный лук Темной луны",
+   "en": "Darkmoon Longbow",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A23|FULL": {
+   "edid": "DragonriderBow",
+   "ru": "Лук драконьего всадника",
+   "en": "Dragonrider Bow",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A25|FULL": {
+   "edid": "LongBowDUPLICATE001",
+   "ru": "Длинный лук",
+   "en": "Longbow",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A2A|FULL": {
+   "edid": "DragonslayerSpear",
+   "ru": "Копье Драконоборца",
+   "en": "Dragonslayer Spear",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A2B|FULL": {
+   "edid": "TailboneSpear",
+   "ru": "Костяное копье",
+   "en": "Tailbone Spear",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A2C|FULL": {
+   "edid": "RottenGhruSpear",
+   "ru": "Ржавое копье мозгляка",
+   "en": "Rotten Ghru Spear",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A2D|FULL": {
+   "edid": "Partizan",
+   "ru": "Протазан",
+   "en": "Partizan",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A31|FULL": {
+   "edid": "CrystalSagesRapier",
+   "ru": "Рапира знатока кристальных чар",
+   "en": "Crystal Sage's Rapier",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A32|FULL": {
+   "edid": "Estoc",
+   "ru": "Эсток",
+   "en": "Estoc",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A33|FULL": {
+   "edid": "WashingPole",
+   "ru": "Сушильный шест",
+   "en": "Washing Pole",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A48|FULL": {
+   "edid": "EnhancedArbalest",
+   "ru": "Зачарованный самострел",
+   "en": "Enhanced Arbalest",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A48|DESC": {
+   "edid": "EnhancedArbalest",
+   "ru": "При попадании из арбалета игнорируется 50% брони противника.",
+   "en": "Crossbow hits ignore 50% of the enemy's armor.",
+   "source": "machine translation"
+  },
+  "04033A49|FULL": {
+   "edid": "EnhancedAvelyn",
+   "ru": "Зачарованный эвелин",
+   "en": "Enhanced Avelyn",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A49|DESC": {
+   "edid": "EnhancedAvelyn",
+   "ru": "При попадании из арбалета игнорируется 50% брони противника.",
+   "en": "Crossbow hits ignore 50% of the enemy's armor.",
+   "source": "machine translation"
+  },
+  "04033A4C|FULL": {
+   "edid": "Arbalest",
+   "ru": "Самострел",
+   "en": "Arbalest",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A4D|FULL": {
+   "edid": "Avelyn",
+   "ru": "Эвелин",
+   "en": "Avelyn",
+   "source": "DS3 name from EditorID"
+  },
+  "04033A4D|DESC": {
+   "edid": "Avelyn",
+   "ru": "Выпускает сразу <3> снаряда",
+   "en": "Fires <3> projectiles at once",
+   "source": "machine translation"
+  },
+  "04042D68|FULL": {
+   "edid": "RepeatingCrossbow",
+   "ru": "Скорострельный арбалет ",
+   "en": "Repeating Crossbow",
+   "source": "DS3 name from EditorID"
+  },
+  "04042D68|DESC": {
+   "edid": "RepeatingCrossbow",
+   "ru": "Выпускает сразу <8> снарядов",
+   "en": "Fires <8> projectiles at once",
+   "source": "machine translation"
+  },
+  "04042D6B|FULL": {
+   "edid": "EnhancedRepeatingCrossbow",
+   "ru": "Зачарованный скорострельный арбалет ",
+   "en": "Enhanced Repeating Crossbow",
+   "source": "DS3 name from EditorID"
+  },
+  "04042D6B|DESC": {
+   "edid": "EnhancedRepeatingCrossbow",
+   "ru": "При попадании из арбалета игнорируется 50% брони противника.",
+   "en": "Crossbow hits ignore 50% of the enemy's armor.",
+   "source": "machine translation"
+  },
+  "040297F3|FULL": {
+   "edid": "DragonslayerGreatarrow",
+   "ru": "Большая стрела драконоборца",
+   "en": "Dragonslayer Greatarrow",
+   "source": "merge"
+  },
+  "040297F4|FULL": {
+   "edid": "DragonslayerLightningGreatarrow",
+   "ru": "Большая грозовая стрела драконоборца",
+   "en": "Dragonslayer Lightning Greatarrow",
+   "source": "merge"
+  },
+  "040297F5|FULL": {
+   "edid": "MillwoodGreatarrow",
+   "ru": "Милвудская большая стрела",
+   "en": "Millwood Greatarrow",
+   "source": "merge"
+  },
+  "040297F6|FULL": {
+   "edid": "OnislayerGreatarrow",
+   "ru": "Большая стрела грозы они",
+   "en": "Onislayer Greatarrow",
+   "source": "merge"
+  },
+  "040297EE|FULL": {
+   "edid": "DragonslayerGreatarrowProjectile",
+   "ru": "Большая стрела драконоборца",
+   "en": "Dragonslayer Greatarrow",
+   "source": "merge"
+  },
+  "040297F0|FULL": {
+   "edid": "DragonslayerLightningGreatarrowProjectile",
+   "ru": "Большая грозовая стрела драконоборца",
+   "en": "Dragonslayer Lightning Greatarrow",
+   "source": "merge"
+  },
+  "040297F1|FULL": {
+   "edid": "MillwoodGreatarrowProjectile",
+   "ru": "Милвудская большая стрела",
+   "en": "Millwood Greatarrow",
+   "source": "merge"
+  },
+  "040297F2|FULL": {
+   "edid": "OnislayerGreatarrowProjectile",
+   "ru": "Большая стрела грозы они",
+   "en": "Onislayer Greatarrow",
+   "source": "merge"
+  },
+  "0403DC55|FULL": {
+   "edid": "MLGSProjectileVertical",
+   "ru": "Вертикальная волна  двуручного меча лунного света",
+   "en": "Vertical Moonlight Greatsword Wave",
+   "source": "machine translation"
+  },
+  "0403DC56|FULL": {
+   "edid": "MLGSProjectileHorizontal",
+   "ru": "Горизонтальная волна двуручного меча лунного света",
+   "en": "Horizontal Moonlight Greatsword Wave",
+   "source": "machine translation"
+  },
+  "0401F50A|FULL": {
+   "edid": "ShieldPierce30%",
+   "ru": "30% Пробивной щит",
+   "en": "30% Shield Pierce",
+   "source": "merge"
+  },
+  "0401F50A|DESC": {
+   "edid": "ShieldPierce30%",
+   "ru": "Игнорирует 30% брониe",
+   "en": "Ignores 30% of armor resistance\r\n",
+   "source": "merge"
+  },
+  "0401F50B|FULL": {
+   "edid": "ShieldPierce15%",
+   "ru": "15% Пробивной щит",
+   "en": "15% Shield Pierce",
+   "source": "merge"
+  },
+  "0401F50B|DESC": {
+   "edid": "ShieldPierce15%",
+   "ru": "Игнорирует 15% брониe",
+   "en": "Ignores 15% of armor resistance\r\n",
+   "source": "merge"
+  },
+  "0401F50C|FULL": {
+   "edid": "CounterDamage15%",
+   "ru": "15% Встречного урона",
+   "en": "15% Counter Damage",
+   "source": "merge"
+  },
+  "0401F50C|DESC": {
+   "edid": "CounterDamage15%",
+   "ru": "Атакует, если враг наносит больше 15% урона",
+   "en": "When the enemy is attacking deals 15% more damage",
+   "source": "merge"
+  },
+  "0401F50E|FULL": {
+   "edid": "LeoRingPERK",
+   "ru": "+15% Встречного урона",
+   "en": "+15% Counter Damage",
+   "source": "merge"
+  },
+  "0401F50E|DESC": {
+   "edid": "LeoRingPERK",
+   "ru": "Атакует, если враг наносит больше 15% урона",
+   "en": "When the enemy is attacking deals +15% more damage",
+   "source": "merge"
+  },
+  "0401F55B|FULL": {
+   "edid": "ScholarsCandlestickPERK",
+   "ru": "Повышает урон от заклинаний на 12.5%",
+   "en": "Increases spell damage by 12.5%",
+   "source": "merge"
+  },
+  "0401F55B|DESC": {
+   "edid": "ScholarsCandlestickPERK",
+   "ru": "Заклинания наносят на 12.5% больше урона",
+   "en": "Spells do 12.5% more damage.",
+   "source": "merge"
+  },
+  "040246E9|FULL": {
+   "edid": "GreatbowDrawnMoveSpeedPerk",
+   "ru": "Скоростной большой лук",
+   "en": "Greatbow Movement Speed",
+   "source": "merge"
+  },
+  "040246E9|DESC": {
+   "edid": "GreatbowDrawnMoveSpeedPerk",
+   "ru": "С натянутым луком нельзя двигаться",
+   "en": "Can't move with a drawn greatbow.",
+   "source": "merge"
+  },
+  "04033A0F|FULL": {
+   "edid": "ReferenceAbilityAndOnHitPerk",
+   "ru": "Скоростной большой лук",
+   "en": "Fast Greatbow",
+   "source": "machine translation"
+  },
+  "04033A0F|DESC": {
+   "edid": "ReferenceAbilityAndOnHitPerk",
+   "ru": "С натянутым луком нельзя двигаться",
+   "en": "You cannot move with the bow drawn",
+   "source": "machine translation"
+  },
+  "04033A12|DESC": {
+   "edid": "BleedWeapon30",
+   "ru": "Оружие вызывает кровотечение",
+   "en": "The weapon causes bleeding",
+   "source": "machine translation"
+  },
+  "04033A18|DESC": {
+   "edid": "BleedWeapon33",
+   "ru": "Оружие вызывает кровотечение",
+   "en": "The weapon causes bleeding",
+   "source": "machine translation"
+  },
+  "04033A19|DESC": {
+   "edid": "BleedWeapon34",
+   "ru": "Оружие вызывает кровотечение",
+   "en": "The weapon causes bleeding",
+   "source": "machine translation"
+  },
+  "04033A1A|DESC": {
+   "edid": "BleedWeapon35",
+   "ru": "Оружие вызывает кровотечение",
+   "en": "The weapon causes bleeding",
+   "source": "machine translation"
+  },
+  "04033A1B|DESC": {
+   "edid": "BleedWeapon36",
+   "ru": "Оружие вызывает кровотечение",
+   "en": "The weapon causes bleeding",
+   "source": "machine translation"
+  },
+  "04033A1C|DESC": {
+   "edid": "BleedWeapon43",
+   "ru": "Оружие вызывает кровотечение",
+   "en": "The weapon causes bleeding",
+   "source": "machine translation"
+  },
+  "0400B0CE|FULL": {
+   "edid": "RedTearstoneRingPERK",
+   "ru": "Повышение урона атаки",
+   "en": "Increase Attack Damage",
+   "source": "merge"
+  },
+  "0400B0CE|DESC": {
+   "edid": "RedTearstoneRingPERK",
+   "ru": "Повышает атаку на 50%",
+   "en": "Increase attack damage by 50%",
+   "source": "merge"
+  },
+  "0400B0CF|DESC": {
+   "edid": "BlueTearstoneRingPERK",
+   "ru": "Получаемый урон снижен на 50%",
+   "en": "Reduce incoming damage by 50%",
+   "source": "merge"
+  },
+  "0401A408|FULL": {
+   "edid": "ShieldPierce40%",
+   "ru": "40% Пробивной щит",
+   "en": "40% Shield Pierce",
+   "source": "merge"
+  },
+  "0401A408|DESC": {
+   "edid": "ShieldPierce40%",
+   "ru": "Игнорирует 40% брони",
+   "en": "Ignores 40% of armor resistance\r\n",
+   "source": "merge"
+  }
+ },
+ "DS3 Weapon Pack New Armoury Patch.esp": {
+  "02000D7A|FULL": {
+   "edid": "LothricKnightLongSpear",
+   "ru": "Копье рыцаря Лотрика",
+   "en": "Lothric Knight Long Spear",
+   "source": "merge"
+  },
+  "02000D7D|FULL": {
+   "edid": "LothricWarBanner",
+   "ru": "Боевое знамя Лотрика",
+   "en": "Lothric War Banner",
+   "source": "merge"
+  },
+  "02000D99|FULL": {
+   "edid": "DragonslayerSwordSpear",
+   "ru": "Копье Драконоборца",
+   "en": "Dragonslayer Sword Spear",
+   "source": "merge"
+  },
+  "0200B016|FULL": {
+   "edid": "CrowQuillsRapier",
+   "ru": "Рапира \"Перья ворона\"",
+   "en": "Crow Quills Rapier",
+   "source": "merge"
+  },
+  "0200B02D|FULL": {
+   "edid": "DrangTwinspearsLeft",
+   "ru": "Доранские копья (Левый)",
+   "en": "Drang Twinspears (Left)",
+   "source": "merge"
+  },
+  "0200B02E|FULL": {
+   "edid": "DrangTwinspearsRight",
+   "ru": "Доранские копья (Правый)",
+   "en": "Drang Twinspears (Right)",
+   "source": "merge"
+  },
+  "0200B06C|FULL": {
+   "edid": "FourProngedPlow",
+   "ru": "Четырехзубые вилы",
+   "en": "Four Pronged Plow",
+   "source": "merge"
+  },
+  "0200B06D|FULL": {
+   "edid": "FollowerJavelin",
+   "ru": "Копье преследователя",
+   "en": "Follower Javelin",
+   "source": "merge"
+  },
+  "0200B08F|FULL": {
+   "edid": "CrucifixOfTheMadKing",
+   "ru": "Распятие безумного короля",
+   "en": "Crucifix of the Mad King",
+   "source": "merge"
+  },
+  "0200B090|FULL": {
+   "edid": "SplitleafGreatsword",
+   "ru": "Перистый двуручный меч",
+   "en": "Splitleaf Greatsword",
+   "source": "merge"
+  },
+  "0200B0AC|FULL": {
+   "edid": "AncientDragonHalberd",
+   "ru": "Алебарда древнего дракона",
+   "en": "Ancient Dragon Halberd",
+   "source": "merge"
+  },
+  "0200B0AD|FULL": {
+   "edid": "BlackKnightHalberd",
+   "ru": "Алебарда серного рыцаря",
+   "en": "Black Knight Halberd",
+   "source": "merge"
+  },
+  "0200B0AE|FULL": {
+   "edid": "GundyrsHalberd",
+   "ru": "Алебарда Гундира",
+   "en": "Gundyr's Halberd",
+   "source": "merge"
+  },
+  "0200B0AF|FULL": {
+   "edid": "ImmolationTinder",
+   "ru": "Жертвенный хворост",
+   "en": "Immolation Tinder",
+   "source": "merge"
+  },
+  "0200B0B0|FULL": {
+   "edid": "RedHiltedHalberd",
+   "ru": "Красная алебарда",
+   "en": "Red Hilted Halberd",
+   "source": "merge"
+  },
+  "0200B0B1|FULL": {
+   "edid": "WingedKnightHalberd",
+   "ru": "Алебарда крылатого рыцаря",
+   "en": "Winged Knight Halberd",
+   "source": "merge"
+  },
+  "0200B0B3|FULL": {
+   "edid": "GargoyleFlameSpear",
+   "ru": "Копье племенной гаргульи",
+   "en": "Gargoyle Flame Spear",
+   "source": "merge"
+  },
+  "020101E1|FULL": {
+   "edid": "ArstorsSpear",
+   "ru": "Копье Арстора",
+   "en": "Arstor's Spear",
+   "source": "merge"
+  },
+  "02024695|FULL": {
+   "edid": "Lucerne",
+   "ru": "Люцерн",
+   "en": "Lucerne",
+   "source": "merge"
+  },
+  "020246A8|FULL": {
+   "edid": "SaintBident",
+   "ru": "Двузубец святого",
+   "en": "Saint Bident",
+   "source": "merge"
+  },
+  "020246A9|FULL": {
+   "edid": "SolderingIron",
+   "ru": "Раскаленное жало",
+   "en": "Soldering Iron",
+   "source": "merge"
+  },
+  "020246AA|FULL": {
+   "edid": "Greatlance",
+   "ru": "Большая пика",
+   "en": "Greatlance",
+   "source": "merge"
+  },
+  "020246AB|FULL": {
+   "edid": "Pike",
+   "ru": "Пика",
+   "en": "Pike",
+   "source": "merge"
+  },
+  "02033A2A|FULL": {
+   "edid": "DragonslayerSpear",
+   "ru": "Копье Драконоборца",
+   "en": "Dragonslayer Spear",
+   "source": "DS3 name from EditorID"
+  },
+  "02033A2B|FULL": {
+   "edid": "TailboneSpear",
+   "ru": "Костяное копье",
+   "en": "Tailbone Spear",
+   "source": "DS3 name from EditorID"
+  },
+  "02033A2C|FULL": {
+   "edid": "RottenGhruSpear",
+   "ru": "Ржавое копье мозгляка",
+   "en": "Rotten Ghru Spear",
+   "source": "DS3 name from EditorID"
+  },
+  "02033A2D|FULL": {
+   "edid": "Partizan",
+   "ru": "Протазан",
+   "en": "Partizan",
+   "source": "DS3 name from EditorID"
+  },
+  "02033A31|FULL": {
+   "edid": "CrystalSagesRapier",
+   "ru": "Рапира знатока кристальных чар",
+   "en": "Crystal Sage's Rapier",
+   "source": "DS3 name from EditorID"
+  },
+  "02033A32|FULL": {
+   "edid": "Estoc",
+   "ru": "Эсток",
+   "en": "Estoc",
+   "source": "DS3 name from EditorID"
+  }
+ }
+}

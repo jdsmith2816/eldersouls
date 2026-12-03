@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "elder-souls-plugins",
+  "version-string": "1.0.0",
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "dependencies": [
+    "commonlib-shared",
+    "directxmath",
+    "directxtk",
+    {
+      "name": "inih",
+      "features": ["cpp"]
+    },
+    "rapidcsv",
+    "simpleini",
+    {
+      "name": "spdlog",
+      "default-features": false,
+      "features": ["wchar"]
+    },
+    "xbyak"
+  ]
+}

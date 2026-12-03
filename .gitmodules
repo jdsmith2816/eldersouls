@@ -1,0 +1,3 @@
+[submodule "plugins/extern/CommonLibSSE-NG"]
+	path = plugins/extern/CommonLibSSE-NG
+	url = https://github.com/alandtse/CommonLibSSE-NG.git

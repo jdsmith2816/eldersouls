@@ -1,0 +1,11 @@
+{
+  "app": {
+    "theme": 0
+  },
+  "games": {
+    "SkyrimSE": {
+      "gameDataPath": "{MO2}\\Stock Game\\Data",
+      "outputPath": "{MO2}\\mods\\Elder Souls - Pandora Output"
+    }
+  }
+}
