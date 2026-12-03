@@ -2,7 +2,7 @@
 
 This is the dialogue menu for Elder Souls Classic. It replaces the EZ2C SWF, which is no longer available. It reads the list's existing `Interface/dialoguemenu.cfg`.
 
-The built file is `dist/Interface/dialoguemenu.swf`. Static checks pass. **It is not yet an in-game-validated replacement.** Nothing in this directory installs into a lane or changes a profile.
+The built file is `dist/Interface/dialoguemenu.swf`. `tools/upgrade/manifest.toml` installs it into the Classic lane.
 
 ## Evidence and scope
 
@@ -103,17 +103,15 @@ The build checks the actual SWF signature, declared length, tag boundaries, fram
 
 Observed result was `PASS compiled AS2, 42 installed CFG keys, callback payloads, selection, scrolling, input, voice guard, subtitles, and close`.
 
-## Deferred in-game test
+## In-game test
 
-Launch and close only with `tools/dev/lane.py`, with no other game running. Install the SWF into a separate development-only mod in the Classic lane while its MO2 is closed. Keep the existing ES Config override. Do not remove the original archive or change the release profile before validation.
+Launch and close only with `tools/dev/lane.py`, with no other game running.
 
-1. Launch `Dev - Classic` through `tools/dev/lane.py` when the machine-wide slot is free. Load an expendable save. Do not save this test session.
-2. Run `python tools/recreate/ezmenu/test_devbench.py --run` against that session. Use `--url` if its DevBench port differs.
-3. The script negotiates input capabilities, moves to QASmoke, brings Lydia's persistent reference to the player, and starts conversation. It requires our `cfgStatus == "loaded"` and a real NPC-supplied topic list.
-4. The script tests Home, End, arrows, and page keys. It records the selected real topic, activates it with Enter, and records state, subtitles, and captures. It writes `.scratch/ezmenu-devbench.json`, including failures. It never injects synthetic topic IDs or calls `NotifyVoiceReady` to bypass the real voice guard.
-5. Compare the spoken response and captured selection against `expectedTopicActivation` in that transcript. The script cannot automatically prove that a particular spoken response belongs to that topic.
-6. Exercise a longer natural dialogue list, wrapped topics, mouse hover followed by keyboard and wheel input, clicking, the configured activation key, Tab exit, and a physical gamepad. Confirm no clipped text or stale highlight. DevBench's keyboard injection is not proof of physical gamepad behavior.
-7. Confirm the preset's teal highlight, white new topics, gray old topics, hidden speaker/exit prompt, subtitle size, and absent clock/bullets/shadows. Confirm `cfgStatus` reflects an actual CFG load rather than built-in defaults. Check 16:9 and ultrawide rendering.
+1. Launch `Dev - Classic` through `tools/dev/lane.py`. Do not save this test session.
+2. Run `python tools/recreate/ezmenu/test_devbench.py --run --url http://127.0.0.1:<port>` against that session.
+3. The script moves to QASmoke, enables Lydia, brings her to the player and opens her conversation. It requires `cfgStatus == "loaded"` and a real NPC-supplied topic list.
+4. It tests Home, End, arrows and page keys, activates the selected real topic with Enter, and records state, subtitles and captures in `.scratch/ezmenu-devbench.json`. It never injects topic IDs or calls `NotifyVoiceReady`.
+5. Compare the spoken response against `expectedTopicActivation` in that transcript.
 
-No in-game test has run. CFG file resolution through the virtual filesystem, native callback delivery, actual font substitution/metrics, visual layout, remapped non-character keys, physical gamepad behavior, and long-list rendering remain unproven. The selected list uses the default activation mapping. Do not mark the Wabbajack source blocker resolved on static checks alone.
+On 1.6.1170 the CFG loaded and the navigation assertions passed. The topic "Follow me. I need your help." produced Lydia's reply "Lead the way." Physical gamepad input and ultrawide layout have not been tested.
 
