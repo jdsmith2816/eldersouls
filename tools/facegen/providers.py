@@ -1,15 +1,16 @@
-"""Keep a mod's loose FaceGen only when that mod's plugin provides the NPC's winning appearance.
+"""Prefer generated FaceGen over other mods' loose FaceGen.
 
-For every loose FaceGen pair in an enabled mod of the release profile, find the plugin that
-introduced the final appearance fields of the NPC record. A loose pair stays when that plugin
-ships in the same mod, or when no generated pair exists to replace it. Otherwise the generated
-FaceGen, made from the winning record, must show and the loose pair is listed for removal.
-Default: report only. --apply writes the [[remove]] block into tools/upgrade/manifest.toml and
-removes the files, backing them up under .scratch.
+Generation exported every target from its winning record with the final load order's assets, so
+a generated pair is the current face. Another mod's loose pair overrides it in game and is listed
+for removal, except when no generated pair exists or the loose NIF uses textures that only its own
+mod ships (a face the record cannot reproduce). The report names the plugin that introduced the
+NPC's final appearance fields. Default: report only. --apply writes the [[remove]] block into
+tools/upgrade/manifest.toml and removes the files, backing them up under .scratch.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import shutil
 import struct
@@ -32,7 +33,7 @@ LOOKS = LINKS | {b"QNAM", b"NAM9", b"NAMA", b"NAM6", b"NAM7", b"TINI", b"TINC", 
 STATE = ROOT / ".scratch" / "facegen" / "providers"
 MARKER = "# FaceGen loose provider removals (tools/facegen/providers.py)"
 END = "# End FaceGen loose provider removals"
-PLAN = ROOT / ".scratch" / "facegen" / "packaging" / "plan.json"
+STAGE = ROOT / ".scratch" / "facegen" / "packaging"
 
 def subrecords(body: bytes):
     i, big = 0, None
@@ -87,6 +88,27 @@ def looks(masters, owner, subs) -> tuple:
     return tuple(out)
 
 
+def dds_refs(path: Path) -> set[str]:
+    refs = set()
+    for raw in re.findall(rb"[\x20-\x7e]{4,}\.dds", path.read_bytes(), re.I):
+        ref = raw.decode().replace("\\", "/").casefold()
+        ref = ref[ref.index("textures/"):] if "textures/" in ref else "textures/" + ref.lstrip("/")
+        if "facegendata" not in ref:
+            refs.add(ref)
+    return refs
+
+
+def own_textures(mod: str, nif: str, generated: Path | None) -> list[str]:
+    """Textures the loose NIF uses, its own mod ships, and the generated face lacks, such as a
+    replacer's custom eyes that the record cannot reproduce."""
+    folder = MO2 / "mods" / mod
+    shipped = {p.relative_to(folder).as_posix().casefold() for p in (folder / "textures").rglob("*.dds")} \
+        if (folder / "textures").is_dir() else set()
+    loose_nif = folder / nif if (folder / nif).is_file() else STATE / "removed" / mod / nif
+    extra = dds_refs(loose_nif) - (dds_refs(generated) if generated else set())
+    return sorted(extra & shipped)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
@@ -104,19 +126,21 @@ def main() -> None:
                 return mod, path
         return None, GAME / "Data" / plugin
 
-    loose = defaultdict(list)  # (origin, id) -> [(mod, relative path)]
+    # Files already removed by an earlier --apply count as present, so the block stays complete.
+    loose = defaultdict(set)  # (origin, id) -> {(mod, relative path)}
     for mod in enabled:
         if mod in OWN:
             continue
-        for prefix in (GEOM, TINT):
-            folder = MO2 / "mods" / mod / prefix
-            for path in folder.rglob("*") if folder.is_dir() else ():
-                if path.is_file() and path.suffix.casefold() in (".nif", ".dds"):
-                    try:
-                        key = (path.parent.name.casefold(), int(path.stem, 16))
-                    except ValueError:
-                        continue
-                    loose[key].append((mod, path.relative_to(MO2 / "mods" / mod).as_posix()))
+        for root in (MO2 / "mods" / mod, STATE / "removed" / mod):
+            for prefix in (GEOM, TINT):
+                folder = root / prefix
+                for path in folder.rglob("*") if folder.is_dir() else ():
+                    if path.is_file() and path.suffix.casefold() in (".nif", ".dds"):
+                        try:
+                            key = (path.parent.name.casefold(), int(path.stem, 16))
+                        except ValueError:
+                            continue
+                        loose[key].add((mod, path.relative_to(root).as_posix()))
     chains = defaultdict(list)  # key -> [(plugin, providing mod, appearance)]
     for plugin in order:
         mod, path = locate(plugin)
@@ -125,11 +149,14 @@ def main() -> None:
             if key in loose:
                 chains[key].append((plugin, mod, looks(masters, plugin, subs)))
     rows, removals = [], defaultdict(list)
-    generated = {p["path"].casefold() for p in json.loads(PLAN.read_text())["files"]} if PLAN.is_file() else set()
+    staged = {}  # generated FaceGen as packaged: relative path -> staged file
+    for base in [*STAGE.glob("packed-input/*"), STAGE / "Elder Souls - FaceGen Loose"]:
+        for path in (base / GEOM).rglob("*.nif") if (base / GEOM).is_dir() else ():
+            staged[path.relative_to(base).as_posix().casefold()] = path
     for key, files in sorted(loose.items()):
         chain = chains.get(key)
         if not chain:
-            rows.append({"key": f"{key[1]:06X}:{key[0]}", "provider": None, "files": files, "decision": "keep: no active record"})
+            rows.append({"key": f"{key[1]:06X}:{key[0]}", "provider": None, "files": sorted(files), "decision": "keep: no active record"})
             continue
         final = chain[-1][2]
         provider = chain[-1]
@@ -137,11 +164,14 @@ def main() -> None:
             if entry[2] != final:
                 break
             provider = entry
-        generated_pair = any(f"{key[0]}/{key[1]:08x}.nif" in p for p in generated)
-        for mod, rel in files:
-            keep = mod == provider[1] or not generated_pair
+        generated_nif = staged.get(f"{GEOM}{key[0]}/{key[1]:08x}.nif")
+        generated_pair = generated_nif is not None
+        nif = {mod: rel for mod, rel in files if rel.casefold().endswith(".nif")}
+        for mod, rel in sorted(files):
+            own = own_textures(mod, nif[mod], generated_nif) if mod in nif else []
+            keep = not generated_pair or bool(own)
             rows.append({"key": f"{key[1]:06X}:{key[0]}", "provider": provider[0], "providerMod": provider[1],
-                         "mod": mod, "file": rel, "generated": generated_pair,
+                         "mod": mod, "file": rel, "generated": generated_pair, "ownTextures": own[:5],
                          "decision": "keep" if keep else "remove"})
             if not keep:
                 removals[mod].append(rel)
@@ -159,7 +189,7 @@ def main() -> None:
     for mod, names in sorted(removals.items()):
         block += ["[[remove]]", "mod = " + json.dumps(mod), "paths = ["]
         block += ["  " + json.dumps(name) + "," for name in sorted(names)]
-        block += ["]", 'why = "Another plugin provides this NPC\'s winning appearance, so the generated FaceGen must show; loose files override archives."', ""]
+        block += ["]", 'why = "A generated pair from the winning record exists; loose files override archives."', ""]
     block.append(END)
     manifest = ROOT / "tools" / "upgrade" / "manifest.toml"
     text = manifest.read_text(encoding="utf-8")
