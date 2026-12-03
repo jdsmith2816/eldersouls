@@ -47,9 +47,9 @@ Recreated DLLs and the list's own generated outputs are published as GitHub rele
 
 ## Runtime
 
-- Target 1.6.1170 via Skyrim Runtime Swapper (Nexus 189855) on the current Steam files (1.7.104). 1.6.1170 leaves the fewest native plugins without a build, and Wabbajack installers need only a current Steam Skyrim.
+- Target 1.6.1170. `MO2\Stock Game` holds real 1.6.1170 files, built from the current Steam install (1.7.104) with binary patches that Wabbajack ships as game-file patches, so installers need only a current Steam Skyrim and every tool reads the same files. 1.6.1170 leaves the fewest native plugins without a build.
 - SKSE 2.2.6, not 2.2.8: newer loaders reject Address Library plugins built before 2025-05-26 that lack the format-5 flag.
-- "Cleaned Vanilla ESMs" was cleaned from the 1.5.97 masters and must be recleaned against the 1.6.1170 masters.
+- "Cleaned Vanilla ESMs" holds Quick Auto Clean output of the 1.6.1170 masters, produced by patch rather than by an xEdit run.
 - USSEP moves to a 1.6.1130-era release (4.3.0a or later); the 61 plugins that master it, the zEdit merges and the Synthesis patch need rechecking.
 
 ## Commands
@@ -65,6 +65,7 @@ Recreated DLLs and the list's own generated outputs are published as GitHub rele
 - Build every SKSE plugin: `plugins\build.cmd [--target <name>]` (configures, builds, installs to `plugins\dist\<plugin>\SKSE\Plugins`). Concurrent agents serialize with `flock plugins\.build.lock`.
 - Audit every Address Library pair, patch byte row and call-site table in `plugins\*\src`: `python tools\re\audit_ids.py [plugin-dir ...]` (exit 1 on a mismatch; run after any address change).
 - Map one 1.5.97 Address Library ID to 1.6.1170: `python tools\re\addrlib.py <seId>[+offset] ...`. Both tools read `.scratch\re`: local copies of both executables (the 1.6.1170 exe is the Steam 1.7.104 exe patched with Runtime Swapper's `0032_SkyrimSE.exe_forward.hdiff` via `hpatchz`) and the 1.6.1170 Address Library database `runtime1170\versionlib-1-6-1170-0.bin`.
+- Build the 1.6.1170 Stock Game and cleaned masters from the Steam install: `python tools\upgrade\stock_game.py --boaw <dir> --boaw-clean <dir> --out <dir> --cleaned <dir>` (the extracted Skyrim Runtime Swapper "Best of All Worlds" and "BoAW-Clean" packages, Nexus 189855; patches are applied once, never at launch).
 - Check that no repo file names a workstation path: `python tools\check_paths.py`.
 - Rebuild the in-game test profiles `Dev - Original` and `Dev - Recreation` after a plugin build: `python tools\dev\dev_profiles.py` (MO2 closed).
 

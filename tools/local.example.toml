@@ -3,3 +3,6 @@
 
 # Wabbajack version folder; its CLI and bundled 7-Zip are used by the reconstruction tools.
 wabbajack = "C:/Wabbajack/4.3.2.2"
+
+# Steam Skyrim Special Edition install (kept vanilla); tools/upgrade/stock_game.py builds Stock Game from it.
+steam_game = "C:/Program Files (x86)/Steam/steamapps/common/Skyrim Special Edition"

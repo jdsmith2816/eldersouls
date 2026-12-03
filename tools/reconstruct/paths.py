@@ -19,3 +19,9 @@ _LOCAL = tomllib.loads(_LOCAL_FILE.read_text(encoding="utf-8")) if _LOCAL_FILE.e
 WJ_DIR = Path(_LOCAL["wabbajack"]) if "wabbajack" in _LOCAL else None
 WJ_CLI = WJ_DIR / "cli" / "wabbajack-cli.exe" if WJ_DIR else None
 SEVENZIP = WJ_DIR / "Extractors" / "windows-x64" / "7z.exe" if WJ_DIR else None
+
+
+def local_path(key: str) -> Path:
+    if key not in _LOCAL:
+        raise SystemExit(f"Set '{key}' in {_LOCAL_FILE} (template: tools/local.example.toml).")
+    return Path(_LOCAL[key])
