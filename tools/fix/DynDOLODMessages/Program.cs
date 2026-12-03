@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
@@ -9,8 +8,8 @@ using Noggog.StructuredStrings;
 
 // inspect <request.json> <out.json>: dump the requested records and where placed references sit.
 // cells <request.json> <out.json>: list the plugins, in the given order, that define each worldspace cell.
-// patch <plan.json> <out.json>: apply the planned edits to each input plugin, write it to its output,
-// then reopen the output and compare every record with the intended result and with the input.
+// verify <plan.json> <out.json>: apply the planned edits to each original plugin in memory, open the plugin
+// the repair script wrote, and require it to equal that model and to differ from the original only by the plan.
 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, WriteIndented = true };
 
 if (args[0] == "inspect")
@@ -78,15 +77,17 @@ if (args[0] == "cells")
     return;
 }
 
-if (args[0] != "patch")
-    throw new ArgumentException("Usage: inspect|cells|patch <in.json> <out.json>");
+if (args[0] != "verify")
+    throw new ArgumentException("Usage: inspect|cells|verify <in.json> <out.json>");
 
 var plan = JsonSerializer.Deserialize<PatchPlan>(File.ReadAllText(args[1]), options)!;
 var results = new List<object>();
 foreach (var plugin in plan.Plugins)
 {
     var mod = SkyrimMod.CreateFromBinary(plugin.Input, SkyrimRelease.SkyrimSE);
-    using var original = SkyrimMod.CreateFromBinaryOverlay(plugin.Input, SkyrimRelease.SkyrimSE);
+    // Both sides use the same (mutable) parse: Mutagen's overlay and mutable readers disagree on some
+    // records (a RACE in King of Worms), so mixing them would report changes the bytes do not contain.
+    var original = SkyrimMod.CreateFromBinary(plugin.Input, SkyrimRelease.SkyrimSE);
     var expected = new Dictionary<FormKey, Func<IMajorRecordGetter, IMajorRecordGetter, bool>>();
     var expectedParents = new Dictionary<FormKey, (FormKey World, int X, int Y)>();
     var removed = new HashSet<FormKey>();
@@ -155,26 +156,29 @@ foreach (var plugin in plan.Plugins)
                 throw new InvalidDataException($"Unknown edit {edit.Op}");
         }
     }
-    Directory.CreateDirectory(Path.GetDirectoryName(plugin.Output)!);
-    mod.BeginWrite.ToPath(plugin.Output)
-        .WithNoLoadOrder()
-        .WithMastersListContent(MastersListContentOption.NoCheck)
-        .WithMastersListOrdering(original.ModHeader.MasterReferences.Select(m => m.Master))
-        .Write();
 
-    // Reopen the written file. It must equal the edited model, and differ from the input only by the plan.
-    using var written = SkyrimMod.CreateFromBinaryOverlay(plugin.Output, SkyrimRelease.SkyrimSE);
+    // Open the plugin the repair script wrote. It must equal the original with the planned edits applied
+    // in this model, and differ from the original only by the plan.
+    var written = SkyrimMod.CreateFromBinary(plugin.Output, SkyrimRelease.SkyrimSE);
     var intended = mod.EnumerateMajorRecords().ToDictionary(record => record.FormKey);
     var before = original.EnumerateMajorRecords().ToDictionary(record => record.FormKey);
+    // Some records do not equal a second parse of the same bytes (for example NaN floats). Equality cannot
+    // judge them; the repair script's byte comparison does. A planned edit on one is refused.
+    var twin = SkyrimMod.CreateFromBinary(plugin.Input, SkyrimRelease.SkyrimSE).EnumerateMajorRecords().ToDictionary(record => record.FormKey);
+    var incomparable = before.Where(row => !row.Value.Equals(twin[row.Key])).Select(row => row.Key).ToHashSet();
+    if (incomparable.Overlaps(expected.Keys)) throw new InvalidDataException($"A planned record of {mod.ModKey} cannot be compared");
     var seen = new HashSet<FormKey>();
     foreach (var record in written.EnumerateMajorRecords())
     {
         if (!seen.Add(record.FormKey)) throw new InvalidDataException($"Duplicate record in output: {record.FormKey}");
-        if (!intended.TryGetValue(record.FormKey, out var model) || !model.Equals(record))
-            throw new InvalidDataException($"Round-trip changed record data: {mod.ModKey} {record.FormKey}");
+        if (!intended.TryGetValue(record.FormKey, out var model) || !SameChildren(model, record))
+            throw new InvalidDataException($"Written record holds other children than the planned model: {mod.ModKey} {record.FormKey}");
+        if (incomparable.Contains(record.FormKey)) continue;
+        if (!SameRecord(model, record))
+            throw new InvalidDataException($"Written record differs from the planned model: {mod.ModKey} {record.FormKey}");
         if (before.TryGetValue(record.FormKey, out var old))
         {
-            var ok = expected.TryGetValue(record.FormKey, out var check) ? check(old, record) : (record is ICellGetter c && old is ICellGetter o ? SameCell(o, c) : old.Equals(record));
+            var ok = expected.TryGetValue(record.FormKey, out var check) ? check(old, record) : SameRecord(old, record);
             if (!ok) throw new InvalidDataException($"Unplanned change: {mod.ModKey} {record.FormKey}");
         }
         else
@@ -193,20 +197,42 @@ foreach (var plugin in plan.Plugins)
     if (written.ModHeader.Flags != original.ModHeader.Flags)
         throw new InvalidDataException($"Header flags changed: {mod.ModKey}");
     results.Add(new { plugin = mod.ModKey.FileName.String, recordsBefore = before.Count, recordsAfter = seen.Count,
-        removed = removed.Select(k => k.ToString()), headerFlags = (int)written.ModHeader.Flags,
+        removed = removed.Select(k => k.ToString()), incomparable = incomparable.Select(k => k.ToString()), headerFlags = (int)written.ModHeader.Flags,
         masters = written.ModHeader.MasterReferences.Select(m => m.Master.FileName.String), edits = plugin.Edits.Length });
     Console.WriteLine($"Verified {mod.ModKey}: {plugin.Edits.Length} edits, {before.Count} -> {seen.Count} records");
 }
 File.WriteAllText(args[2], JsonSerializer.Serialize(results, options));
 
-// Cells compare without their child lists: a moved reference changes those lists on purpose,
-// and the moved references themselves are checked by key and parent above.
-static bool SameCell(ICellGetter before, ICellGetter after)
+// Cells and worldspaces compare without their children and without the group-header stamps Mutagen keeps
+// on them: a moved or removed reference changes those groups on purpose. Every child record is compared
+// on its own, and SameChildren checks which children each cell holds, in order.
+static bool SameRecord(IMajorRecordGetter before, IMajorRecordGetter after)
 {
-    var a = before.DeepCopy(); var b = after.DeepCopy();
-    foreach (var cell in new[] { a, b }) { cell.Temporary.Clear(); cell.Persistent.Clear(); }
-    return a.Equals(b);
+    if (before is ICellGetter oldCell && after is ICellGetter newCell)
+    {
+        var a = oldCell.DeepCopy(); var b = newCell.DeepCopy();
+        foreach (var cell in new[] { a, b })
+        {
+            cell.Temporary.Clear(); cell.Persistent.Clear();
+            cell.Timestamp = 0; cell.UnknownGroupData = 0;
+            cell.PersistentTimestamp = 0; cell.PersistentUnknownGroupData = 0;
+            cell.TemporaryTimestamp = 0; cell.TemporaryUnknownGroupData = 0;
+        }
+        return a.Equals(b);
+    }
+    if (before is IWorldspaceGetter oldWorld && after is IWorldspaceGetter newWorld)
+    {
+        var a = oldWorld.DeepCopy(); var b = newWorld.DeepCopy();
+        foreach (var world in new[] { a, b }) { world.SubCells.Clear(); world.TopCell = null; }
+        return a.Equals(b);
+    }
+    return before.Equals(after);
 }
+
+static bool SameChildren(IMajorRecordGetter before, IMajorRecordGetter after) =>
+    before is not ICellGetter a || after is not ICellGetter b ||
+    (a.Temporary.Select(r => r.FormKey).SequenceEqual(b.Temporary.Select(r => r.FormKey)) &&
+     a.Persistent.Select(r => r.FormKey).SequenceEqual(b.Persistent.Select(r => r.FormKey)));
 
 static string Dump(IMajorRecordGetter record)
 {

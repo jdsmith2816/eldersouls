@@ -11,6 +11,7 @@ with ok=true are skipped on the next run.
 usage: python download.py [--workers N] [--retry-failed]
 """
 import argparse
+import errno
 import base64
 import contextlib
 import json
@@ -44,10 +45,13 @@ def refresh_lock():
     rotates on use, so two concurrent refreshes would leave the store holding a dead one."""
     with open(REFRESH_LOCK, "a+b") as f:
         while True:
+            f.seek(0)
             try:
                 msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
                 break
-            except OSError:
+            except OSError as e:
+                if e.errno not in (errno.EACCES, errno.EDEADLK):
+                    raise
                 time.sleep(0.5)
         try:
             yield

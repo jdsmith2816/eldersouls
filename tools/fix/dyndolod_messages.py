@@ -24,6 +24,7 @@ import xxhash
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
 from paths import ROOT, WABBAJACK, instance_processes
+from esp_edit import Group, Plugin
 from wjlib import BsaReader, wj_hash_file
 
 PROFILE = "1. Elder Souls"
@@ -156,8 +157,8 @@ def summary_lines(folder: Path) -> list[str]:
 class Lane:
     """The release profile's winning files: loose by MO2 priority, then BSAs by plugin load order."""
 
-    def __init__(self, lane: Path):
-        self.root = lane
+    def __init__(self, lane: Path, state: Path):
+        self.root, self.state = lane, state
         lines = (lane / "profiles" / PROFILE / "modlist.txt").read_text(encoding="utf-8-sig").splitlines()
         self.roots = [lane / "overwrite", *[lane / "mods" / l[1:] for l in lines if l.startswith("+")], lane / "Stock Game" / "Data"]
         active = [l.lstrip("*") for l in (lane / "profiles" / PROFILE / "plugins.txt").read_text(encoding="utf-8-sig").splitlines() if l.startswith("*")]
@@ -185,7 +186,7 @@ class Lane:
         rel = rel.casefold().replace("/", "\\")
         loose = self.provider(rel)
         if loose:
-            return str(loose.relative_to(self.root)), loose.read_bytes()
+            return str(loose.relative_to(self.root)), self.original(loose).read_bytes()
         if rel in self.members:
             archive = self.members[rel][-1]
             reader = BsaReader(archive)
@@ -194,6 +195,12 @@ class Lane:
             finally:
                 reader.close()
         return None, None
+
+    def original(self, path: Path) -> Path:
+        """The immutable pre-repair copy of a lane file once a run has kept one, else the lane file.
+        Triage judges the unrepaired data, so a rerun after --apply plans the same repairs."""
+        backup = self.state / "originals" / path.relative_to(self.root)
+        return backup if backup.is_file() else path
 
     def mod_of(self, path: Path) -> str | None:
         rel = path.relative_to(self.root).parts
@@ -320,6 +327,151 @@ def references_to(paths: list[Path], owner: str, local: int) -> list[str]:
     return found
 
 
+def vmad_without(data: bytes, script: str, prop: str) -> bytes:
+    """Drop one property from one script of a VMAD subrecord; bytes outside that property are kept."""
+    version, _, count = struct.unpack_from("<hhH", data, 0)
+    i, out = 6, [data[:6]]
+
+    def text_end(j):
+        return j + 2 + struct.unpack_from("<H", data, j)[0]
+
+    def value_end(j, kind):
+        fixed = {1: 8, 3: 4, 4: 4, 5: 1}
+        if kind in fixed:
+            return j + fixed[kind]
+        if kind == 2:
+            return text_end(j)
+        n = struct.unpack_from("<I", data, j)[0]
+        j += 4
+        if kind == 12:
+            for _ in range(n):
+                j = text_end(j)
+            return j
+        return j + n * {11: 8, 13: 4, 14: 4, 15: 1}[kind]
+
+    removed = 0
+    for _ in range(count):
+        start = i
+        name = data[i + 2:text_end(i)].decode("cp1252")
+        i = text_end(i) + (1 if version >= 4 else 0)
+        props_at, kept, n = i, [], struct.unpack_from("<H", data, i)[0]
+        i += 2
+        for _ in range(n):
+            p_start, p_name = i, data[i + 2:text_end(i)].decode("cp1252")
+            i = text_end(i)
+            kind = data[i]
+            i = value_end(i + (2 if version >= 4 else 1), kind)
+            if name.casefold() == script.casefold() and p_name.casefold() == prop.casefold():
+                removed += 1
+            else:
+                kept.append(data[p_start:i])
+        out += [data[start:props_at], struct.pack("<H", len(kept)), *kept]
+    if removed != 1:
+        raise ValueError(f"{script}.{prop} occurs {removed} times")
+    return b"".join(out) + data[i:]
+
+
+def _groups(nodes):
+    for node in nodes:
+        if isinstance(node, Group):
+            yield node
+            yield from _groups(node.children)
+
+
+def _records(nodes):
+    for node in nodes:
+        if isinstance(node, Group):
+            yield from _records(node.children)
+        else:
+            yield node
+
+
+def edit_plugin(source: Path, output: Path, edits: list[dict]) -> None:
+    """Apply the plan with byte-level edits: untouched records and groups keep their original bytes."""
+    plugin = Plugin(source)
+    masters = [m.casefold() for m in plugin.masters]
+    parents, records = {}, {}
+
+    def index(nodes, parent):
+        for node in nodes:
+            parents[id(node)] = parent
+            if isinstance(node, Group):
+                index(node.children, node)
+            elif node.fid in records:
+                raise ValueError(f"{source.name}: duplicate record {node.fid:08X}")
+            else:
+                records[node.fid] = node
+
+    def fid(key):
+        local, owner = key.split(":")
+        return ((masters.index(owner.casefold()) if owner.casefold() in masters else len(masters)) << 24) | int(local, 16)
+
+    kind = lambda group: struct.unpack_from("<i", group.header, 12)[0]
+    label = lambda group: struct.unpack_from("<I", group.header, 8)[0]
+
+    def detach(node):
+        """Remove a node and any cell child group it leaves empty; return the number of groups removed."""
+        parent, pruned = parents[id(node)], 0
+        parent.children.remove(node)
+        while isinstance(parent, Group) and not parent.children and kind(parent) in (6, 8, 9):
+            grand = parents[id(parent)]
+            grand.children.remove(parent)
+            parent, pruned = grand, pruned + 1
+        return pruned
+
+    def group(cell_fid, group_type, stamp, parent):
+        made = Group(b"GRUP" + struct.pack("<IIi", 24, cell_fid, group_type) + stamp, [])
+        parents[id(made)] = parent
+        return made
+
+    index(plugin.nodes, None)
+    delta = 0
+    for edit in edits:
+        record = records[fid(edit["record"])]
+        if edit["op"] == "removeProperty":
+            record.set(b"VMAD", vmad_without(record.get(b"VMAD"), edit["script"], edit["property"]))
+        elif edit["op"] == "removeEmptyDeleted":
+            if not record.flags & 0x20 or record.subs:
+                raise ValueError(f"{edit['record']} is not an empty deleted record")
+            delta -= 1 + detach(record)
+        elif edit["op"] == "moveToCell":
+            source_group = parents[id(record)]
+            if kind(source_group) != 9:
+                raise ValueError(f"{edit['record']} is not in a temporary cell group")
+            world = next(g for g in _groups(plugin.nodes) if kind(g) == 1 and label(g) == fid(edit["world"]))
+            cells = [r for r in _records(world.children) if r.type == "CELL" and (c := r.get(b"XCLC")) is not None
+                     and struct.unpack_from("<ii", c) == (edit["x"], edit["y"])]
+            if len(cells) != 1:
+                raise ValueError(f"{source.name} has {len(cells)} cells at {edit['x']},{edit['y']}")
+            target = cells[0]
+            siblings = parents[id(target)].children
+            at = siblings.index(target)
+            stamp = source_group.header[16:24]
+            following = siblings[at + 1] if at + 1 < len(siblings) else None
+            children = following if isinstance(following, Group) and kind(following) == 6 and label(following) == target.fid else None
+            if children is None:
+                children = group(target.fid, 6, stamp, parents[id(target)])
+                siblings.insert(at + 1, children)
+                delta += 1
+            temporary = next((g for g in children.children if isinstance(g, Group) and kind(g) == 9), None)
+            if temporary is None:
+                temporary = group(target.fid, 9, stamp, children)
+                children.children.append(temporary)
+                delta += 1
+            delta -= detach(record)
+            temporary.children.append(record)
+            parents[id(record)] = temporary
+        else:
+            raise ValueError(f"Unknown edit {edit['op']}")
+    if delta:
+        hedr = bytearray(plugin.header.get(b"HEDR"))
+        struct.pack_into("<I", hedr, 4, struct.unpack_from("<I", hedr, 4)[0] + delta)
+        plugin.header.set(b"HEDR", bytes(hedr))
+    pending = output.with_name(output.name + ".partial")
+    plugin.save(pending)
+    pending.replace(output)
+
+
 # --- NIF and PEX --------------------------------------------------------------------------------------
 
 def nif_layout(data: bytes) -> dict:
@@ -398,21 +550,22 @@ def pex_objects(data: bytes) -> list[dict]:
         pos += struct.calcsize(">" + fmt)
         return value[0]
 
-    def text():
+    def skip(n):  # called as skip(k * take(...)) so the count is read before pos moves on
         nonlocal pos
-        n = take("H")
         pos += n
+
+    def text():
+        n = take("H")
+        skip(n)
         return data[pos - n:pos].decode("cp1252")
 
     def variable():
-        nonlocal pos
-        pos += {0: 0, 1: 2, 2: 2, 3: 4, 4: 4, 5: 1}[take("B")]
+        skip({0: 0, 1: 2, 2: 2, 3: 4, 4: 4, 5: 1}[take("B")])
 
     def function():
-        nonlocal pos
-        pos += 9
-        pos += 4 * take("H")
-        pos += 4 * take("H")
+        skip(9)
+        skip(4 * take("H"))
+        skip(4 * take("H"))
         for _ in range(take("H")):
             op = take("B")
             for _ in range(OPCODE_ARGS[op]):
@@ -425,16 +578,16 @@ def pex_objects(data: bytes) -> list[dict]:
 
     if take("I") != 0xFA57C0DE:
         raise ValueError("not a compiled Papyrus script")
-    pos += 12
+    skip(12)
     for _ in range(3):
         text()
     strings = [text() for _ in range(take("H"))]
     if take("B"):
-        pos += 8
+        skip(8)
         for _ in range(take("H")):
-            pos += 7
-            pos += 2 * take("H")
-    pos += 3 * take("H")
+            skip(7)
+            skip(2 * take("H"))
+    skip(3 * take("H"))
     objects = []
     for _ in range(take("H")):
         name, size = strings[take("H")], take("I")
@@ -487,7 +640,7 @@ def mutagen(command: str, request, state: Path, name: str):
 # --- triage -------------------------------------------------------------------------------------------
 
 def triage(args):
-    lane, state = Lane(args.lane), args.state
+    lane, state = Lane(args.lane, args.state), args.state
     messages, table = parse_log(args.log)
     missing = set(summary_lines(args.summary)) - {m["text"] for m in messages}
     if missing:
@@ -502,18 +655,19 @@ def triage(args):
     original = Original(args.wabbajack, args.original)
     order = [lane.real.get(norm(name), name) for _, _, name in table]
     providers = {name.casefold(): lane.provider(name) for name in order}
-    load = [providers[n.casefold()] for n in order if providers[n.casefold()] and n.casefold() not in LOD_OUTPUTS]
+    load = [lane.original(providers[n.casefold()]) for n in order if providers[n.casefold()] and n.casefold() not in LOD_OUTPUTS]
     lod_outputs = [providers[n.casefold()] for n in order if providers[n.casefold()] and n.casefold() in LOD_OUTPUTS]
 
     plugins = {}
     for name in sorted({m[k] for m in messages for k in ("plugin", "other") if k in m}, key=str.casefold):
-        path = providers.get(name.casefold()) or lane.provider(name)
+        lane_path = providers.get(name.casefold()) or lane.provider(name)
+        path = lane.original(lane_path)
         data = path.read_bytes()
         old_rel, old_hash = original.plugin(name)
-        plugins[name] = {"lane": str(path.relative_to(lane.root)), "laneHash": wj_hash(data), "original": old_rel,
+        plugins[name] = {"lane": str(lane_path.relative_to(lane.root)), "laneHash": wj_hash(data), "original": old_rel,
                          "originalHash": old_hash, "same": wj_hash(data) == old_hash,
                          "crcAtRun": crc_at_run.get(name.casefold()), "crcNow": f"{zlib.crc32(data):08X}",
-                         "masters": masters_of(path), "path": path}
+                         "masters": masters_of(path), "path": path, "lanePath": lane_path}
 
     for m in messages:
         for field in ("fid", "cellfid", "wrldfid", "otherfid", "target"):
@@ -529,11 +683,16 @@ def triage(args):
     records = {(r["plugin"].casefold(), r["key"]): r for r in inspected if "key" in r}
     headers = {r["plugin"].casefold(): r for r in inspected if "masters" in r}
 
-    # Vanilla masters changed for 1.6.1170: compare the named records with the 1.5.97 masters.
-    old_masters = {"skyrim.esm": args.original / "Stock Game" / "Data" / "Skyrim.esm",
-                   **{n.casefold(): args.original / "mods" / "Cleaned Vanilla ESMs" / n for n in VANILLA[1:]}}
-    vanilla_keys = {p: k for p, k in wanted.items() if p.casefold() in old_masters}
-    old_inspected = mutagen("inspect", [{"plugin": str(old_masters[p.casefold()]), "keys": sorted(k)} for p, k in vanilla_keys.items()], state, "inspect-1597")
+    # Plugins whose bytes changed since 1.5.3 (the 1.6.1170 masters, Group B rebuilds): compare the named
+    # records with the 1.5.3 copy, the 1.5.97 masters or the reconstructed instance's verified file.
+    old_copies = {"skyrim.esm": args.original / "Stock Game" / "Data" / "Skyrim.esm",
+                  **{n.casefold(): args.original / "mods" / "Cleaned Vanilla ESMs" / n for n in VANILLA[1:]}}
+    for name, p in plugins.items():
+        copy = args.original / p["original"] if p["original"] else None
+        if not p["same"] and name.casefold() not in old_copies and copy and copy.is_file() and wj_hash(copy.read_bytes()) == p["originalHash"]:
+            old_copies[name.casefold()] = copy
+    changed_keys = {p: k for p, k in wanted.items() if not plugins[p]["same"] and p.casefold() in old_copies}
+    old_inspected = mutagen("inspect", [{"plugin": str(old_copies[p.casefold()]), "keys": sorted(k)} for p, k in changed_keys.items()], state, "inspect-1.5.3")
     old_records = {(r["plugin"].casefold(), r["key"]): r for r in old_inspected if "key" in r}
 
     def record_unchanged(plugin, rec_key):
@@ -553,9 +712,9 @@ def triage(args):
         if p["same"]:
             text = f"pre-existing: plugin bytes equal 1.5.3 `{p['original']}` (xxHash64 {p['laneHash']})"
         elif name in VANILLA:
-            text = "1.6.1170 master differs from 1.5.97"
+            text = "the 1.6.1170 master differs from 1.5.97"
         else:
-            text = f"new: plugin differs from 1.5.3 ({p['original'] or 'absent from 1.5.3'})"
+            text = f"plugin differs from 1.5.3 `{p['original'] or 'absent'}`"
         if p["crcAtRun"] and p["crcAtRun"] != p["crcNow"]:
             text += f"; changed since the DynDOLOD run (CRC32 {p['crcAtRun']} then, {p['crcNow']} now)"
         return text
@@ -568,9 +727,16 @@ def triage(args):
                "basis": basis, "action": "skipped", "lod": False}
         evidence = plugin_evidence(plugin) if plugin else ""
         rec = records.get((plugin.casefold(), m["fidKey"])) if plugin and "fidKey" in m else None
-        if plugin in VANILLA and "fidKey" in m:
-            evidence = ("pre-existing: record identical in the 1.5.97 and 1.6.1170 " + plugin) if record_unchanged(plugin, m["fidKey"]) \
-                else f"new: record changed by the 1.6.1170 {plugin}"
+        if plugin and not plugins[plugin]["same"]:
+            base = "the 1.5.97 and 1.6.1170 " + plugin if plugin in VANILLA else f"1.5.3 and Classic {plugin}"
+            if "fidKey" in m and plugin.casefold() in old_copies:
+                cause = "new (1.6.1170 master change)" if plugin in VANILLA else "new (successor or Group B rebuild)"
+                missing = old_records.get((plugin.casefold(), m["fidKey"])) is None
+                evidence = (f"{cause}: record absent from the 1.5.3-era {plugin}" if missing else
+                            f"pre-existing: record identical in {base}" if record_unchanged(plugin, m["fidKey"])
+                            else f"{cause}: record differs between {base}") + "; " + evidence
+            else:
+                evidence = "new: " + evidence
 
         if group in ("fnf_mesh", "fnf_texture", "fnf_script", "invalid_script", "root_block", "lod_model_folder"):
             label, data = lane.asset(m["asset"])
@@ -630,7 +796,7 @@ def triage(args):
                 declared, chain = script_properties(lane, script_name)
                 label, data = lane.asset(m["asset"])
                 script_mod = lane.mod_of(lane.root / label.split(" :: ")[0])
-                plugin_mod = lane.mod_of(plugins[plugin]["path"])
+                plugin_mod = lane.mod_of(plugins[plugin]["lanePath"])
                 script_text, script_unchanged = original.identity(m["asset"], data)
                 evidence = (evidence if script_unchanged else evidence.replace("pre-existing", "new", 1)) + f"; script `{label}` {script_text}"
                 if prop.casefold() in declared:
@@ -832,9 +998,11 @@ def stage(args, rows, plugins, lane: Lane, original: Original) -> list[dict]:
 
     results = []
     if plans:
-        written = mutagen("patch", {"plugins": [{"name": Path(rel).name, "input": str(sources[rel]), "output": str(staged[rel]), "edits": edits}
-                                                for rel, edits in plans.items()]}, state, "patch")
-        by_name = {w["plugin"].casefold(): w for w in written}
+        for rel, edits in plans.items():
+            edit_plugin(sources[rel], staged[rel], edits)
+        verified = mutagen("verify", {"plugins": [{"name": Path(rel).name, "input": str(sources[rel]), "output": str(staged[rel]), "edits": edits}
+                                                  for rel, edits in plans.items()]}, state, "verify")
+        by_name = {v["plugin"].casefold(): v for v in verified}
         for rel, edits in plans.items():
             raw = verify_plugin_bytes(sources[rel], staged[rel], edits)
             results.append({"path": rel, "kind": "plugin", "edits": edits, "mutagen": by_name[Path(rel).name.casefold()], "bytes": raw})
@@ -881,8 +1049,15 @@ def cell(text: str) -> str:
 def write_report(args, rows, results, plugins):
     groups = {}
     for row in rows:
-        groups.setdefault((row["group"], row["subgroup"], row["action"], row["detail"]), []).append(row)
-    fixed_lod = sorted({row["subgroup"] + ": " + (row.get("item") or "") for row in rows if row["action"] == "fixed" and row["lod"]})
+        status = row["evidence"].split(":", 1)[0]
+        groups.setdefault((row["group"], row["subgroup"], row["action"], row["detail"], status), []).append(row)
+    groups = dict(sorted(groups.items(), key=lambda item: (list(GROUPS).index(item[0][0]), item[0][1].casefold(), item[0][2])))
+    lod_plugins = {}
+    for row in rows:
+        if row["action"] == "fixed" and row["lod"]:
+            lod_plugins.setdefault(row["plugin"], []).append(row)
+    fixed_lod = [f"{name} ({len({r['item'] for r in found})} {'tree mesh normal maps' if 'nif' in found[0] else 'references moved'})"
+                 for name, found in sorted(lod_plugins.items(), key=lambda item: item[0].casefold())]
     counts = {action: sum(1 for row in rows if row["action"] == action) for action in ("fixed", "skipped")}
     changed = [r for r in results if r["changed"]]
     lines = [
@@ -906,15 +1081,16 @@ def write_report(args, rows, results, plugins):
         "| Message | Plugin or asset | Pre-existing or new | Severity | Action | LOD-relevant |",
         "|---|---|---|---|---|---|",
     ]
-    for (group, sub, action, detail), members in groups.items():
+    for (group, sub, action, detail, _), members in groups.items():
         title, page, _, _ = GROUPS[group]
         first = members[0]
-        evidence = "; ".join(dict.fromkeys(r["evidence"] for r in members))
+        unique = list(dict.fromkeys(r["evidence"] for r in members))
+        evidence = unique[0] + (f" (and {len(unique) - 1} more items with the same status; see report.json)" if len(unique) > 1 else "")
         source = f"[{page}]({PAGE}{page})" if page else "no page"
         severity = f"{first['severity']} ({source}: \"{first['basis']}\")"
         items = [r["item"] for r in members if r.get("item")]
         listing = f" Items: {', '.join(dict.fromkeys(items))}." if len(items) > 1 or action == "fixed" else ""
-        act = f"{'Fixed' if action == 'fixed' else 'Skipped'} {len(members)}: {detail}.{listing}"
+        act = f"{'Fixed' if action == 'fixed' else 'Skipped'} {len(members)}: {detail.rstrip('.')}.{listing}"
         if action == "fixed":
             kind = "nif" if "nif" in first else first["edit"]["op"]
             lod = LOD_NOTE[kind]
@@ -930,7 +1106,7 @@ def write_report(args, rows, results, plugins):
         "|---|---|---|---|---|",
     ]
     for r in results:
-        change = (f"{len(r['edits'])} edits; ESL/header flags {r['mutagen']['headerFlags']:#x} and masters kept" if r["kind"] == "plugin"
+        change = (f"{len(r['edits'])} edits; header flags {r['mutagen']['headerFlags']:#x} (ESM/ESL) and master list kept" if r["kind"] == "plugin"
                   else f"{r['textureSets']} texture set(s) retargeted")
         counts_text = f"{r['bytes']['records']}, {r['bytes']['recordsAfter']}" if r["kind"] == "plugin" else "n/a"
         lines.append(f"| `{cell(r['path'])}` | {change} | {counts_text} | `{r['originalHash']}` | `{r['stagedHash']}` |")
@@ -947,7 +1123,7 @@ def write_report(args, rows, results, plugins):
     args.report.write_text("\n".join(lines), encoding="utf-8")
     clean = [{k: v for k, v in row.items()} for row in rows]
     (args.state / "report.json").write_text(json.dumps({"applied": args.apply, "messages": clean, "files": results,
-                                                       "plugins": {n: {k: v for k, v in p.items() if k != "path"} for n, p in plugins.items()}},
+                                                       "plugins": {n: {k: v for k, v in p.items() if k not in ("path", "lanePath")} for n, p in plugins.items()}},
                                                       indent=2, default=str), encoding="utf-8")
     return regenerate
 
