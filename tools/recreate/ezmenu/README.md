@@ -10,7 +10,6 @@ The menu follows these local inputs:
 
 - `lanes/classic/mods/EZ2C Dialogue Menu - ES Config/Interface/dialoguemenu.cfg`, decoded as UTF-16LE.
 - The player's `interface/dialoguemenu.swf` extracted from `lanes/classic/Stock Game/Data/Skyrim - Interface.bsa`. Its callback and input interfaces were inspected with FFDec 26.6.0.
-- The prior installed-file and permissions investigation at `.scratch/wj_group_c_round2.md`, especially its navigation description.
 
 The build constructs its own empty SWF and compiles `src/DialogueMenu.as` into it. The game supplies `$EverywhereFont` at runtime.
 
@@ -100,13 +99,13 @@ node tools/recreate/ezmenu/verify.cjs .scratch/ezmenu-tools/rebuilt/scripts/fram
 
 The build checks the actual SWF signature, declared length, tag boundaries, frame count, frame rate, AS2 flag, absence of imported or embedded assets, and native interface names in the compiled action data. There are no asset-library exports because the movie creates its named clips at runtime. The engine-callable exports are the root functions and ExternalInterface callback registrations.
 
-`verify.cjs` executes FFDec's compiled output with a small display/delegate model. It checks every active CFG key with a changed value, invalid-value handling, UTF-16LE, callback registration, topic IDs, long wrapped lists, hover followed by keyboard/wheel input, page navigation, gamepad navigation equivalents, activation timing, subtitles, remapped activation, and close notifications. It adapts only AS2's MovieClip type test and array-valued `arguments` to JavaScript. Text metrics and native functions are modeled. This does not prove GFx rendering or native input delivery.
+`verify.cjs` executes the compiled script as FFDec exports it, not the authored source, with a small display/delegate model. It checks every active CFG key with a changed value, invalid-value handling, UTF-16LE, callback registration, topic IDs, long wrapped lists, hover followed by keyboard/wheel input, page navigation, gamepad navigation equivalents, activation timing, subtitles, remapped activation, and close notifications. It adapts only AS2's MovieClip type test and array-valued `arguments` to JavaScript. Text metrics and native functions are modeled. This does not prove GFx rendering or native input delivery.
 
 Observed result was `PASS compiled AS2, 42 installed CFG keys, callback payloads, selection, scrolling, input, voice guard, subtitles, and close`.
 
 ## Deferred in-game test
 
-Do not take another agent's game slot. Launch and close only with `tools/dev/lane.py`. The Classic lane's designated installer must install the SWF into a separate development-only mod while its MO2 is closed. Keep the existing ES Config override. Do not remove the original archive or change the release profile before validation.
+Launch and close only with `tools/dev/lane.py`, with no other game running. Install the SWF into a separate development-only mod in the Classic lane while its MO2 is closed. Keep the existing ES Config override. Do not remove the original archive or change the release profile before validation.
 
 1. Launch `Dev - Classic` through `tools/dev/lane.py` when the machine-wide slot is free. Load an expendable save. Do not save this test session.
 2. Run `python tools/recreate/ezmenu/test_devbench.py --run` against that session. Use `--url` if its DevBench port differs.
@@ -118,4 +117,3 @@ Do not take another agent's game slot. Launch and close only with `tools/dev/lan
 
 No in-game test has run. CFG file resolution through the virtual filesystem, native callback delivery, actual font substitution/metrics, visual layout, remapped non-character keys, physical gamepad behavior, and long-list rendering remain unproven. The selected list uses the default activation mapping. Do not mark the Wabbajack source blocker resolved on static checks alone.
 
-Build the Lever changed this work into a rerunnable source build and compiled-artifact check. Model the Domain put selection and dialogue phases in one menu object. Prove It Works separated the passing static checks from the deferred native/game proof.

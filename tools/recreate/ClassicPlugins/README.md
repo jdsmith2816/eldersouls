@@ -23,7 +23,7 @@ The first command builds and verifies both plugins. The second verifies existing
 
 `classic_plugins.py` resolves enabled file providers from the release profile's MO2 priority order. It scans active plugin headers and target record identities to determine each pre-mod source and later winning override. It passes those paths and the active load order to the .NET program in `request.json`.
 
-`Program.cs generate` reads only the pre-mod sources. It authors the new package template through Mutagen's typed model. It copies `MannequinStay` from its pre-mod source and changes only the template link. It copies each specified quest from its last pre-mod override and changes only `Type` to `Misc`. User-installed masters supply the remaining text, scripts, conditions, and records.
+`Program.cs generate` reads only the pre-mod sources. It authors the new package template through Mutagen's typed model. It copies `MannequinStay` from its pre-mod source and changes only the template link. It copies each specified quest from its last pre-mod override and changes only `Type` to `Misc`. User-installed masters supply the remaining text, scripts, conditions, and records. No original plugin data or Papyrus bytecode is embedded in this project.
 
 The generated plugins retain their original filenames and remain non-light ESPs. Their master lists follow the selected profile's load order. Installation must preserve the existing positions of those filenames. Do not append the quest plugin after the general patch.
 
