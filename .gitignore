@@ -16,3 +16,4 @@ __pycache__/
 
 # Machine-specific tool locations
 /tools/local.toml
+tools/recreate/ezmenu/dist/

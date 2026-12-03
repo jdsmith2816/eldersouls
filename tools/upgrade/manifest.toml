@@ -16,6 +16,7 @@
 # [[pin]] sets keys in a profile INI in every profile: profile = "Skyrim.ini" or "SkyrimPrefs.ini".
 #   set = { "Section.key" = value }; why explains the release setting.
 # [[disable]] turns a 1.5.3 mod off in every profile; its folder stays for reference.
+# [[remove]] deletes exact paths inside an installed mod: mod = "Mod", paths = ["path"], why = "...".
 # Successors of a mod on the same Nexus page are named "<old name> (1.6.1170)"; recreations "<old name> (Recreation)".
 
 # Behaviors and animation replacement ------------------------------------------------------------------
@@ -463,3 +464,161 @@ name = "Stagger Direction Fix (Recreation)"
 source = "plugins/dist/MaxsuStaggerDirectionFix"
 above = "Stagger Direction Fix"
 why = "Recreates the original direction-only fix. The NG port (Nexus 69291) is hidden and unlicensed; Stagger Effect Fix also changes stagger magnitude. Same DLL name; the original mod keeps its msdf Nemesis patch."
+
+# Available sources for the original visual assets -----------------------------------------------------
+
+[[mod]]
+name = "Bright Waterfall Fix (1.6.1170)"
+nexus = { mod = 37956, file = 218999 }    # 3.3.3
+above = "Bright Waterfall Fix"
+files = { "meshes/effects/fxwaterfallbodytall02.nif" = "meshes/effects", "meshes/water/dlc2oceanwavecurveouter.nif" = "meshes/water", "meshes/water/dlc2oceanwavesstraight.nif" = "meshes/water" }
+why = "The original 3.2 download was deleted and its permissions forbid rehosting. These are the only three winning meshes changed by the newest same-page file. They change water rendering only; the original DynDOLOD and other installed choices stay."
+
+[[root]]
+nexus = { mod = 27333, file = 230841 }    # Ominous ENB 3.0
+files = { "Ominous ENB V3.0/1. Main File (Install)/1. Full Quality" = "", "Ominous ENB V3.0/1. Main File (Install)/2. Quality/enbseries.ini" = "" }
+why = "The original Ominous 2.4 download was deleted and its author forbids redistribution without permission. The newest same-page preset keeps the list's Full Quality shaders and Quality enbseries.ini option selection. Only rendering files are installed; no gameplay plugin or script is included."
+
+[[mod]]
+name = "Markarth - A Mountainous Experience (1.6.1170)"
+nexus = { mod = 43866, file = 320552 }    # 1.6
+above = "Markarth - A Mountainous Experience"
+files = { "meshes/architecture/markarth/mrkfrontwallintbldg01a.nif" = "meshes/architecture/markarth", "meshes/architecture/markarth/mrkfrontwallintmts01.nif" = "meshes/architecture/markarth", "meshes/architecture/markarth/mrkfrontwallintmts03.nif" = "meshes/architecture/markarth", "meshes/architecture/markarth/mrkfrontwallintmts04.nif" = "meshes/architecture/markarth", "meshes/landscape/unique/markarthcliff04.nif" = "meshes/landscape/unique" }
+why = "The original 1.1 download was deleted and its author forbids rehosting. Only the five meshes selected by 1.5.3 are updated from the newest same-page file. Their bhk collision blocks are byte-identical; only rendering and UV data changes. The archive's other meshes, including its later collision fixes, are not installed."
+
+[[mod]]
+name = "Realistic Paper Retexture - Classic subset"
+nexus = { game = "skyrim", mod = 3819, file = 11289 } # Paper V2
+replaces = ["HQ Paper"]
+why = "Curator-approved visual substitute for the unavailable HQ Paper. Only matching original destinations; unsupported book meshes, pages, maps and interface textures fall through to the next provider."
+files = { "Textures/Clutter/books/note01.dds" = "textures/clutter/books/note01.dds", "Textures/Clutter/books/note01_n.dds" = "textures/clutter/books/note01_n.dds", "Textures/Clutter/books/note01blood.dds" = "textures/clutter/books/note01blood.dds", "Textures/Clutter/books/note02.dds" = "textures/clutter/books/note02.dds", "Textures/Clutter/books/note03.dds" = "textures/clutter/books/note03.dds", "Textures/Clutter/books/note03_n.dds" = "textures/clutter/books/note03_n.dds", "Textures/Clutter/books/note04.dds" = "textures/clutter/books/note04.dds" }
+
+[[mod]]
+name = "Misc Retexture Project - Skeever Tail"
+nexus = { mod = 13578, file = 322000 } # 2.7
+replaces = ["Skeever Tail"]
+files = { "textures/clutter/ingredients/skeevertail.dds" = "textures/clutter/ingredients", "textures/clutter/ingredients/skeevertail_n.dds" = "textures/clutter/ingredients" }
+why = "Curator-approved visual substitute. Only the two original skeever-tail texture paths; no ingredient mesh or unrelated MRP assets."
+
+[[mod]]
+name = "HD Reworked Dragons Collection - Classic subset"
+nexus = { mod = 36038, file = 140119 } # 4K 1.0
+replaces = ["Dragons"]
+why = "Curator-approved visual substitute. Only the 26 matching original texture destinations. The archive has no meshes; the four original meshes, Alduin glow map and fourteen unsupported LOD textures fall through to the next provider."
+[mod.files]
+"Data/Textures/Actors/Alduin/alduin.DDS" = "textures/actors/alduin/alduin.dds"
+"Data/Textures/Actors/Alduin/alduin_m.dds" = "textures/actors/alduin/alduin_m.dds"
+"Data/Textures/Actors/Alduin/alduin_n.DDS" = "textures/actors/alduin/alduin_n.dds"
+"Data/Textures/Actors/Alduin/alduineyes.DDS" = "textures/actors/alduin/alduineyes.dds"
+"Data/Textures/Actors/Dlc01/Dragon/dragonicelake.DDS" = "textures/actors/dlc01/dragon/dragonicelake.dds"
+"Data/Textures/Actors/Dlc01/Dragon/dragonpurple.DDS" = "textures/actors/dlc01/dragon/dragonpurple.dds"
+"Data/Textures/Actors/Dlc02/Dragon/dragonblack_b.DDS" = "textures/actors/dlc02/dragon/dragonblack_b.dds"
+"Data/Textures/Actors/Dlc02/Dragon/dragonblack_d.DDS" = "textures/actors/dlc02/dragon/dragonblack_d.dds"
+"Data/Textures/Actors/Dlc02/Dragon/dragonblack_em.dds" = "textures/actors/dlc02/dragon/dragonblack_em.dds"
+"Data/Textures/Actors/Dlc02/Dragon/dragonblack_n.DDS" = "textures/actors/dlc02/dragon/dragonblack_n.dds"
+"Data/Textures/Actors/Dragon/dragon.DDS" = "textures/actors/dragon/dragon.dds"
+"Data/Textures/Actors/Dragon/dragon_boss.DDS" = "textures/actors/dragon/dragon_boss.dds"
+"Data/Textures/Actors/Dragon/dragon_earth.DDS" = "textures/actors/dragon/dragon_earth.dds"
+"Data/Textures/Actors/Dragon/dragon_n.DDS" = "textures/actors/dragon/dragon_n.dds"
+"Data/Textures/Actors/Dragon/dragon_snow.DDS" = "textures/actors/dragon/dragon_snow.dds"
+"Data/Textures/Actors/Dragon/dragon_swamp.DDS" = "textures/actors/dragon/dragon_swamp.dds"
+"Data/Textures/Actors/Dragon/ohdaviing.DDS" = "textures/actors/dragon/ohdaviing.dds"
+"Data/Textures/Actors/Dragon/translucentwings.dds" = "textures/actors/dragon/translucentwings.dds"
+"Data/Textures/Actors/Dragon/translucentwings_boss.dds" = "textures/actors/dragon/translucentwings_boss.dds"
+"Data/Textures/Actors/Dragon/translucentwings_earth.dds" = "textures/actors/dragon/translucentwings_earth.dds"
+"Data/Textures/Actors/Dragon/translucentwings_ohdaviing.dds" = "textures/actors/dragon/translucentwings_ohdaviing.dds"
+"Data/Textures/Actors/Dragon/translucentwings_snow.dds" = "textures/actors/dragon/translucentwings_snow.dds"
+"Data/Textures/Actors/Parthurnax/parthurnax.DDS" = "textures/actors/parthurnax/parthurnax.dds"
+"Data/Textures/Actors/Parthurnax/parthurnax_n.DDS" = "textures/actors/parthurnax/parthurnax_n.dds"
+"Data/Textures/Dlc01/Actors/Undeaddragon/undeaddragon.DDS" = "textures/dlc01/actors/undeaddragon/undeaddragon.dds"
+"Data/Textures/Dlc01/Actors/Undeaddragon/undeaddragon_n.DDS" = "textures/dlc01/actors/undeaddragon/undeaddragon_n.dds"
+
+[[mod]]
+name = "Iconic's Spiders - Classic subset"
+nexus = { mod = 89960, file = 510037 } # 2K 1.2.1
+replaces = ["Spiders"]
+files = { "base files/textures/actors/frostbitespider" = "textures/actors/frostbitespider" }
+why = "Curator-approved visual substitute. Exactly the three original frostbite-spider textures, without DLC creatures, Creation Club textures or Dynamic Animal Variants."
+
+[[mod]]
+name = "Amon Textures HD - Ancestral Glade Boulder"
+nexus = { mod = 88698, file = 537603 } # DLC01 1.0
+replaces = ["Ancestral Glade Boulder"]
+files = { "textures/dlc01/clutter/dlc01mothglade*.dds" = "textures/dlc01/clutter" }
+why = "Curator-approved visual substitute. Only the eight original boulder and trim texture destinations, not the rest of Amon's DLC01 textures."
+
+[[mod]]
+name = "Netch HD - Classic subset"
+nexus = { mod = 154585, file = 646184 } # 2K 1.1
+replaces = ["Netch & Siltstrider HD"]
+files = { "textures/actors/dlc02/netch" = "textures/actors/dlc02/netch", "textures/dlc02/clutter/dlc2netchleather.dds" = "textures/dlc02/clutter", "textures/dlc02/clutter/dlc2netchleather_n.dds" = "textures/dlc02/clutter" }
+why = "Curator-approved visual substitute. Six original netch and leather textures; the unsupported netch_m.dds falls through to the next provider. No meshes."
+
+[[mod]]
+name = "Silt Strider HD - Classic subset"
+nexus = { mod = 154525, file = 645673 } # 2K 1.0
+replaces = ["Netch & Siltstrider HD"]
+files = { "textures/dlc02/clutter/misc/siltstrider.dds" = "textures/dlc02/clutter/misc", "textures/dlc02/clutter/misc/siltstrider_n.dds" = "textures/dlc02/clutter/misc" }
+why = "Curator-approved visual substitute. Only the two original silt-strider texture destinations."
+
+[[mod]]
+name = "Rally's Manhole of Solitude - Classic subset"
+nexus = { mod = 28804, file = 196230 } # 1.1, No Stones
+replaces = ["What No Manhole"]
+files = { "Rally's Manhole of Solitude FOMOD/00 Data/Rally's Manhole of Solitude - No Stones/textures/architecture/solitude/smanhole.dds" = "textures/architecture/solitude", "Rally's Manhole of Solitude FOMOD/00 Data/Rally's Manhole of Solitude - No Stones/textures/architecture/solitude/smanhole_n.dds" = "textures/architecture/solitude" }
+why = "Curator-approved visual substitute. Only the original Solitude texture pair, using No Stones; no replacement mesh, cubemap, emissive map or sewer patch."
+
+[[mod]]
+name = "Misc Retexture Project - Honey Pot"
+nexus = { mod = 13578, file = 322000 } # 2.7
+replaces = ["Honey Pot"]
+files = { "meshes/clutter/honeypot01.nif" = "meshes/clutter", "textures/clutter/honeypot01.dds" = "textures/clutter", "textures/clutter/honeypot01_em.dds" = "textures/clutter", "textures/clutter/honeypot01_n.dds" = "textures/clutter" }
+why = "Curator-approved visual substitute. Install MRP's mesh, its own texture paths and its supplied vanilla collision unchanged. The original three 0benitoite texture paths drop; no harvesting plugin or script is introduced."
+
+[[mod]]
+name = "Clam Oyster and Pearl Retexture - Classic subset"
+nexus = { mod = 69281, file = 289813 } # 2K 1.1
+replaces = ["Take Clam Shell"]
+files = { "textures/clutter/ingredients/clam/clam.dds" = "textures/clutter/ingredients/clam", "textures/clutter/ingredients/clam/clam_m.dds" = "textures/clutter/ingredients/clam", "textures/clutter/ingredients/clam/clam_n.dds" = "textures/clutter/ingredients/clam" }
+why = "Curator-approved visual substitute. Only the three original clam textures. The original four tiny/open and shell-as-food meshes drop, so the next provider's meshes apply; no pearl, meat or oyster textures and no gameplay records."
+
+[[mod]]
+name = "Random Encounter Tweaks SE"
+nexus = { mod = 53300, file = 219010 } # SE port 1.1
+replaces = ["Random Encounter Tweaks"]
+files = { "Random Encounter Tweaks.esp" = "" }
+why = "Curator-selected available SE port instead of rehosting. All seven records match after resolving FormIDs through masters, comparing VMAD properties by name and ignoring the three schema-marked unused NPC bytes."
+
+[[remove]]
+mod = "Wintersun - Faiths of Skyrim"
+paths = ["textures/wintersun/nickorasu/book01paper_n.dds"]
+why = "This copied HQ Paper normal map has no matching path in the approved Paper V2 substitute. Remove its unavailable source contribution and let the next provider apply."
+
+[[remove]]
+mod = "Rally's Werewolf Totems"
+paths = ["Random Encounter Tweaks/Random Encounter Tweaks.esp"]
+why = "Inactive nested copy from the unavailable original archive. The available SE port supplies the active root-level plugin; this copied file is not a werewolf asset."
+
+[[mod]]
+name = "Mannequins Stay Put (Recreation)"
+source = "plugins/dist/mannequinstayput"
+replaces = ["Mannequins Stay Put"]
+why = "Own generated HoldPosition/Travel package template and vanilla MannequinStay override; verified against the installed records. Keeps MannequinStayPut.esp at its existing load-order slot."
+
+[[mod]]
+name = "Miscellaneous Quests...as Miscellaneous Quests (Recreation)"
+source = "plugins/dist/miscellaneousquests"
+replaces = ["Miscellaneous Quests...as Miscellaneous Quests"]
+why = "Own generated 37-quest category rule from pre-mod sources; all effective records match with later patches retained. Keeps the original ESP filename and load-order slot."
+
+[[mod]]
+name = "EZ2C Dialogue Menu (Recreation)"
+source = "tools/recreate/ezmenu/dist"
+replaces = ["EZ2C Dialogue Menu"]
+files = { "Interface/dialoguemenu.swf" = "Interface" }
+why = "Own dialogue SWF; keeps EZ2C Dialogue Menu - ES Config enabled at its higher priority. Build with python tools/recreate/ezmenu/build.py --ffdec <ffdec.jar>. Static artifact checks pass; native dialogue rendering and input still require the separate in-game validation."
+
+[[remove]]
+mod = "Dark Souls 3 Weapon Pack"
+paths = ["optional/DS3 Weapon Pack New Armoury Patch.esp", "textures/xerperious/ds3/wp_a_1013_n.dds"]
+why = "Curator-approved omission of two unavailable original outputs. The optional New Armoury patch is not loaded, and the original DS3 meshes do not reference this normal map. Neither is reproducible from the available 1.1.5 archive plus the original binary patches."

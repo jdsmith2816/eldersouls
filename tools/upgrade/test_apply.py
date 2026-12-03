@@ -132,5 +132,54 @@ class ClassicConfigTests(unittest.TestCase):
             self.assertEqual(winner.read_text(encoding="utf-8"), text)
 
 
+class RemoveFileTests(unittest.TestCase):
+    def test_named_files_only_dry_run_and_repeated_application(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "mods" / "Fixture"
+            folder.mkdir(parents=True)
+            target = folder / "nested" / "old.esp"
+            target.parent.mkdir()
+            target.write_bytes(b"old")
+            unrelated = folder / "keep.dds"
+            unrelated.write_bytes(b"keep")
+            entry = {"mod": "Fixture", "paths": ["nested/old.esp", "absent.dds"], "why": "fixture"}
+            with patch.object(upgrade, "MO2", root), redirect_stdout(io.StringIO()) as output:
+                upgrade.remove_files(entry, True)
+                self.assertTrue(target.exists())
+                self.assertIn("remove    Fixture/nested/old.esp", output.getvalue())
+                upgrade.remove_files(entry, False)
+                upgrade.remove_files(entry, False)
+            self.assertFalse(target.exists())
+            self.assertEqual(unrelated.read_bytes(), b"keep")
+
+    def test_rejects_escaping_and_nonspecific_paths_before_deletion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "mods" / "Fixture"
+            folder.mkdir(parents=True)
+            target = folder / "keep.dds"
+            target.write_bytes(b"keep")
+            for name in ("../outside.dds", str(root / "outside.dds"), ".", "*.dds"):
+                with self.subTest(path=name), patch.object(upgrade, "MO2", root):
+                    with self.assertRaises(ValueError):
+                        upgrade.remove_files({"mod": "Fixture", "paths": ["keep.dds", name]}, False)
+                    self.assertTrue(target.exists())
+
+    def test_main_runs_manifest_removals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "mods" / "Fixture"
+            folder.mkdir(parents=True)
+            target = folder / "old.dds"
+            target.write_bytes(b"old")
+            manifest = {"remove": [{"mod": "Fixture", "paths": ["old.dds"], "why": "fixture"}]}
+            with patch.object(upgrade, "MO2", root), patch.object(upgrade, "load_manifest", return_value=manifest), \
+                    patch.object(upgrade, "apply_overlay"), patch.object(upgrade, "instance_processes", return_value=[]), \
+                    patch("sys.argv", ["apply.py"]), redirect_stdout(io.StringIO()):
+                upgrade.main()
+            self.assertFalse(target.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

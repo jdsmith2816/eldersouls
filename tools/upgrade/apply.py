@@ -50,6 +50,9 @@ def load_manifest() -> dict:
     for pin in manifest.get("pin", []):
         if pin.get("profile") not in {"Skyrim.ini", "SkyrimPrefs.ini"} or not {"set", "why"} <= pin.keys():
             sys.exit("manifest: [[pin]] needs profile = Skyrim.ini or SkyrimPrefs.ini, set and why")
+    for entry in manifest.get("remove", []):
+        if not {"mod", "paths", "why"} <= entry.keys() or not isinstance(entry["paths"], list):
+            sys.exit("manifest: [[remove]] needs mod, paths and why")
     return manifest
 
 
@@ -348,6 +351,25 @@ def install_root(entry: dict, dry: bool, game: Path = GAME) -> None:
                 (game / name).unlink()
 
 
+def remove_files(entry: dict, dry: bool) -> None:
+    """Delete only the named files inside one installed mod; missing files are already removed."""
+    mod = entry["mod"]
+    if not mod or mod in {".", ".."} or Path(mod).name != mod:
+        raise ValueError(f"remove: invalid mod name {mod!r}")
+    folder = (MO2 / "mods" / mod).resolve()
+    targets = []
+    for name in entry["paths"]:
+        path = (folder / name).resolve()
+        if not name or any(c in name for c in "*?[") or path == folder or not path.is_relative_to(folder):
+            raise ValueError(f"remove: {name!r} is not a specific file inside {mod}")
+        targets.append((name, path))
+    for name, path in targets:
+        if path.is_file():
+            print(f"remove    {mod}/{name}")
+            if not dry:
+                path.unlink()
+
+
 def apply_overlay(dry: bool) -> None:
     """Copy overlay/<mod>/... over the installed mods byte for byte, as UTF-8. {MO2} becomes the instance path,
     JSON-escaped, because tools such as Pandora need absolute paths."""
@@ -404,6 +426,8 @@ def main() -> None:
     for entry in manifest.get("root", []):
         install_root(entry, dry)
     apply_overlay(dry)
+    for entry in manifest.get("remove", []):
+        remove_files(entry, dry)
     profile_pins = [{"file": pin["profile"], "set": pin["set"]} for pin in manifest.get("pin", [])]
     for modlist in sorted((MO2 / "profiles").glob("*/modlist.txt")):
         apply_pins({"name": modlist.parent.name, "pins": profile_pins}, modlist.parent, dry)
