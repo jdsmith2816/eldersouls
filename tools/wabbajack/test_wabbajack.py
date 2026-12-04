@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -14,6 +15,7 @@ import package_assets as package
 spec = importlib.util.spec_from_file_location("classic_compile", HERE / "compile.py")
 compiler = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(compiler)
+import paths
 
 
 class PreparationTests(unittest.TestCase):
@@ -50,6 +52,38 @@ class PreparationTests(unittest.TestCase):
             (root / "profiles" / compiler.PROFILE / "modlist.txt").write_text("+DevBench (dev only)\n")
             with self.assertRaisesRegex(ValueError, "authoring mods"):
                 compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0")
+
+    def test_editor_files_require_the_instances_own_deployment_record(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            source = root / "MO2"
+            profile = source / "profiles" / compiler.PROFILE
+            profile.mkdir(parents=True)
+            (profile / "modlist.txt").write_text("+Runtime\n")
+            game = source / "Stock Game"
+            game.mkdir()
+            records = root / ".scratch" / "facegen" / "editor-deployment"
+            wrong = records / "lanes" / "authoring"
+            wrong.mkdir(parents=True)
+            manifest = json.dumps({"files": {"CreationKit.exe": {"deployed": "editor"},
+                                              "shared.dll": {"deployed": "dependency"}}})
+            (wrong / "manifest.json").write_text(manifest)
+            with patch.object(paths, "ROOT", root), patch.object(paths, "EDITOR_DEPLOYMENT", records):
+                for relative in ("CreationKit.exe", "ckpe_loader.exe", "Data/CreationKit.esm",
+                                 "flowchartx64.dll", "p4com64.dll"):
+                    with self.subTest(relative=relative):
+                        editor = game / relative
+                        editor.parent.mkdir(parents=True, exist_ok=True)
+                        editor.write_text("editor")
+                        with self.assertRaises(ValueError):
+                            compiler.settings_for(source, root / "downloads", root / "out.wabbajack", "1")
+                        editor.unlink()
+                (game / "CreationKit.exe").write_text("editor")
+                (game / "shared.dll").write_text("dependency")
+                wrong.rename(records / "MO2")
+                settings = compiler.settings_for(source, root / "downloads", root / "out.wabbajack", "1")
+                self.assertIn("Stock Game\\CreationKit.exe", settings["Ignore"])
+                self.assertIn("Stock Game\\shared.dll", settings["Ignore"])
 
     def test_shipped_pdb_must_match_its_archive(self):
         if not compiler.SEVENZIP or not compiler.SEVENZIP.is_file():

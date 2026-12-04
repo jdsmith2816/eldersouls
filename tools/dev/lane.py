@@ -283,15 +283,15 @@ def mirror(target: Path, data: dict) -> None:
 
 
 def relocate(moves: dict[Path, Path]) -> None:
-    """After instance folders move (old to new, all at once), repoint every recorded source and the GPU preferences
-    of executables inside them, such as the Creation Kit's, which Windows keys by absolute path."""
+    """After instance folders move, repoint recorded sources, editor deployment records and GPU preferences."""
     for path in [MAIN, *LANES.iterdir()]:
         if (path / "lane.toml").is_file():
             data = metadata(path)
             if data["source"] and Path(data["source"]) in moves:
                 data["source"] = str(moves[Path(data["source"])])
                 save_metadata(path, data)
-    from creation_kit import move_gpu_preferences
+    from creation_kit import move_editor_deployments, move_gpu_preferences
+    move_editor_deployments(moves)
     for name in move_gpu_preferences(moves):
         print(f"GPU preference now keyed by {name}.")
 

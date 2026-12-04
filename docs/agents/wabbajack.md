@@ -12,6 +12,8 @@ Read this guide before you compile or test-install the list, write download meta
 
 ## Compile
 
+`tools\wabbajack\compile.py` excludes Creation Kit files through the instance's record under `.scratch\facegen\editor-deployment`. It refuses to prepare settings if it finds editor files but no matching record. Restore the record for that instance before compiling.
+
 A `CreateBSA` with zero `TEMP_BSA_FILES` directives means stale rows in Wabbajack's local `GlobalVFSCache5`. Delete those rows; the backup is `.scratch\wabbajack\GlobalVFSCache5.backup.sqlite`.
 
 ## Release assets

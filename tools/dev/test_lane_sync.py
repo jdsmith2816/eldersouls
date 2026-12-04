@@ -35,6 +35,9 @@ class LaneMoveTests(unittest.TestCase):
         stack.enter_context(patch.object(lane, "runtime", lambda target: self.runtimes.get(target)))
         stack.enter_context(patch.object(lane, "mirror", lambda target, data: self.mirrored.append(target)))
         stack.enter_context(patch.object(creation_kit, "UserGpuPreferences", lambda: self.preferences))
+        stack.enter_context(patch.object(creation_kit, "ROOT", self.root))
+        self.deployment = self.root / ".scratch" / "facegen" / "editor-deployment"
+        stack.enter_context(patch.object(creation_kit, "EDITOR_DEPLOYMENT", self.deployment))
 
     def instance(self, path: Path, port: int, **record) -> Path:
         (path / lane.CONFIG).parent.mkdir(parents=True)
@@ -116,6 +119,33 @@ class LaneMoveTests(unittest.TestCase):
         self.assertEqual(lane.metadata(gt)["source"], str(new))
         self.assertEqual(self.preferences, {self.other: "GpuPreference=2;",
                                             str(new / "Stock Game" / "CreationKit.exe"): "GpuPreference=1;"})
+
+    def test_editor_records_follow_swap_and_rename(self):
+        authoring = self.instance(self.lanes / "authoring", 8923, source=str(self.main))
+        other = self.instance(self.lanes / "other", 8924, source=str(self.main))
+        for instance, payload in ((self.main, "main"), (authoring, "authoring"), (other, "other")):
+            record = self.deployment / instance.relative_to(self.root)
+            (record / "originals").mkdir(parents=True)
+            (record / "manifest.json").write_text(payload)
+            (record / "originals" / "dependency.dll").write_text(payload)
+        with redirect_stdout(io.StringIO()):
+            lane.swap(authoring, self.main)
+            lane.rename(authoring, self.lanes / "renamed")
+        for relative, payload in (("MO2", "authoring"), ("lanes/renamed", "main"), ("lanes/other", "other")):
+            record = self.deployment / relative
+            self.assertEqual((record / "manifest.json").read_text(), payload)
+            self.assertEqual((record / "originals" / "dependency.dll").read_text(), payload)
+        self.assertFalse((self.deployment / "lanes" / "authoring").exists())
+
+    def test_swap_moves_a_single_editor_record_without_leaving_one_behind(self):
+        authoring = self.instance(self.lanes / "authoring", 8923, source=str(self.main))
+        record = self.deployment / "MO2"
+        record.mkdir(parents=True)
+        (record / "manifest.json").write_text("editor")
+        with redirect_stdout(io.StringIO()):
+            lane.swap(self.main, authoring)
+        self.assertFalse(record.exists())
+        self.assertEqual((self.deployment / "lanes/authoring/manifest.json").read_text(), "editor")
 
 
 class RuntimeTests(unittest.TestCase):

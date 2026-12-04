@@ -24,7 +24,7 @@ PROFILE = "1. Elder Souls"
 DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)",
             "Elder Souls Recreations (dev)", "FaceGen - Authoring Loaders (do not ship)")
 EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll",
-                   "vmm-x64.dll", "skyrim64_test.ini")
+                   "vmm-x64.dll", "skyrim64_test.ini", "flowchartx64.dll", "p4com64.dll")
 # Run-time leftovers in the game folder: ENB's shader cache, screenshots, editor crash logs.
 GAME_LEFTOVERS = ("enbcache", "logs", "screenshot")
 # Classic's own outputs are inlined rather than republished as a new archive for each repair.
@@ -75,12 +75,17 @@ def settings_for(source: Path, downloads: Path, output: Path, version: str, inli
                 if p.is_dir() and p.name != PROFILE]
     ignores += ["Game Folder Files", "lane.toml", "tools", "dump_running_process.bat", str(PROFILE_LOGS_PLUGIN)]
     # The Creation Kit stays installed in Stock Game for authoring. Never ship it or old editor proxies.
-    ignores += ["Stock Game\\" + rel.replace("/", "\\") for rel in editor_deployment(source)]
+    deployed = editor_deployment(source)
+    ignores += ["Stock Game\\" + rel.replace("/", "\\") for rel in deployed]
     for base in (source / "Stock Game", source / "Stock Game" / "Data"):
         if base.is_dir():
-            ignores += [str(p.relative_to(source)).replace("/", "\\") for p in base.iterdir()
-                        if p.name.casefold().startswith(EDITOR_PREFIXES)
-                        or (base.name == "Stock Game" and p.name.casefold().startswith(GAME_LEFTOVERS))]
+            for path in base.iterdir():
+                editor = path.name.casefold().startswith(EDITOR_PREFIXES)
+                if editor and not deployed:
+                    raise ValueError(f"Editor files present but no matching deployment record for {source}: {path}. "
+                                     "Restore the instance's editor-deployment record before compiling.")
+                if editor or (base.name == "Stock Game" and path.name.casefold().startswith(GAME_LEFTOVERS)):
+                    ignores.append(str(path.relative_to(source)).replace("/", "\\"))
     # Locally built recreations ship their DLLs from release assets, not their debug symbols. Archive
     # mods' PDBs, including the game's own SkyrimSE.pdb, come from their archives and name crash-log frames.
     for name in enabled:

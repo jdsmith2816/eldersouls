@@ -90,6 +90,29 @@ def move_gpu_preferences(moves: dict[Path, Path], preferences: MutableMapping[st
     return sorted(renamed.values())
 
 
+def move_editor_deployments(moves: dict[Path, Path]) -> None:
+    """Move each instance's deployment record and original files together, including both sides of a swap."""
+    records = {EDITOR_DEPLOYMENT / old.relative_to(ROOT): EDITOR_DEPLOYMENT / new.relative_to(ROOT)
+               for old, new in moves.items()}
+    if not any(source.exists() for source in records):
+        return
+    for destination in records.values():
+        if destination.exists() and destination not in records:
+            raise ValueError(f"Editor deployment record already exists: {destination}")
+    # Keep staged records on an I/O failure rather than removing the only copy of original files.
+    stage = Path(tempfile.mkdtemp(prefix=".move-", dir=EDITOR_DEPLOYMENT))
+    pending = []
+    for index, (source, destination) in enumerate(records.items()):
+        if source.exists():
+            held = stage / str(index)
+            source.rename(held)
+            pending.append((held, destination))
+    for held, destination in pending:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        held.rename(destination)
+    stage.rmdir()
+
+
 def digest(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()

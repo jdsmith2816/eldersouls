@@ -15,7 +15,7 @@ Re-mirror a lane from its recorded source: `python tools\dev\lane.py sync <name>
 
 ## Swap and rename
 
-Exchange two closed instances by renaming their folders: `python tools\dev\lane.py swap <name> MO2`. Rename a closed lane with `python tools\dev\lane.py rename <old> <new>`. Both repoint every lane's recorded source and the GPU preferences of executables inside the moved folders. The lane that receives the old `MO2` records no source.
+Exchange two closed instances by renaming their folders: `python tools\dev\lane.py swap <name> MO2`. Rename a closed lane with `python tools\dev\lane.py rename <old> <new>`. Both repoint every lane's recorded source and the GPU preferences of executables inside the moved folders. Both also move the Creation Kit deployment records and original files under `.scratch\facegen\editor-deployment` with their instances. The lane that receives the old `MO2` records no source.
 
 ## Time a launch
 
