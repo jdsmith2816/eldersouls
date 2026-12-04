@@ -27,15 +27,14 @@ EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.
 GAME_LEFTOVERS = ("enbcache", "logs", "screenshot")
 # Classic's own compiled outputs inside third-party mod folders that no archive can source.
 AUTHORED_INLINE = ("Reliquary of Myth - Artifact Overhaul (1.6.1170)",)
-# The list's zMerge outputs, whose sources changed since 1.5.3, and list outputs whose 1.5.3 hosted
-# archives are gone. About 16 MB in total.
+# The list's zMerge outputs, whose sources changed since 1.5.3, list outputs whose 1.5.3 hosted
+# archives are gone, and the death mod's gold script source, which 1.5.3 never shipped. About 12 MB.
 INLINE_FILES = (
     "mods\\Monsters Merged\\Monsters Merged.esp", "mods\\NPC Retextures Merged\\NPC Retextures Merged.esp",
     "mods\\New Equippables Merged\\New Equippables Merged.esp", "mods\\Weathers Merged\\Weathers Merged.esp",
     "mods\\Elder Souls - Death\\meshes\\ElderSoulsDeath\\DeathMarker.nif",
     "mods\\Elder Souls - ALLGUD Output\\AllGUD - Alternate Textures Patch.esp",
-    "mods\\Dark Souls 3 Weapon Pack\\textures\\xerperious\\ds3\\wp_a_1013_a.dds",
-    "mods\\Dark Souls 3 Weapon Pack\\textures\\xerperious\\ds3\\wp_a_1013_r.dds",
+    "mods\\Elder Souls - Death\\Scripts\\Source\\ElderSouls_Death_GoldGrantTokenScript.psc",
 )
 
 

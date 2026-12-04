@@ -639,8 +639,8 @@ why = "Preserve Dear Diary's Extended UI and Wood and Paper skin while hiding ab
 
 [[remove]]
 mod = "Dark Souls 3 Weapon Pack"
-paths = ["optional/DS3 Weapon Pack New Armoury Patch.esp", "textures/xerperious/ds3/wp_a_1013_n.dds"]
-why = "Curator-approved omission of two unavailable original outputs. The optional New Armoury patch is not loaded, and the original DS3 meshes do not reference this normal map. Neither is reproducible from the available 1.1.5 archive plus the original binary patches."
+paths = ["optional/DS3 Weapon Pack New Armoury Patch.esp", "textures/xerperious/ds3/wp_a_1013_a.dds", "textures/xerperious/ds3/wp_a_1013_n.dds", "textures/xerperious/ds3/wp_a_1013_r.dds"]
+why = "Curator-approved omission of unused original outputs. The optional New Armoury patch is not loaded, and no mesh or plugin in the list references any wp_a_1013 texture. None of them is reproducible from the available 1.1.5 archive plus the original binary patches."
 
 # Available sources for rebuilt gameplay and appearance integrations -----------------------------------
 

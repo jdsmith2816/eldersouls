@@ -3,8 +3,8 @@
 Run: python tools/reconstruct/restore_ds3.py
 Only MO2/mods/Dark Souls 3 Weapon Pack is changed. Existing replaced
 or omitted files are preserved under .scratch/ds3/backup, keyed by their hash.
-The unused New Armoury patch and unreferenced WP_A_1013_n texture are omitted:
-neither can be reproduced from this archive and the original list's patches.
+The unused New Armoury patch and the unreferenced wp_a_1013 textures are omitted:
+none can be reproduced from this archive and the original list's patches.
 """
 import hashlib
 import io
@@ -24,7 +24,9 @@ ORIGINAL_HASH = "y+YeKsYH2oE="
 MOD = "Dark Souls 3 Weapon Pack"
 OMIT = {
     "optional/DS3 Weapon Pack New Armoury Patch.esp",
+    "textures/xerperious/ds3/wp_a_1013_a.dds",
     "textures/xerperious/ds3/wp_a_1013_n.dds",
+    "textures/xerperious/ds3/wp_a_1013_r.dds",
 }
 WORK = ROOT / ".scratch" / "ds3"
 INSTANCE = ROOT / "MO2"
