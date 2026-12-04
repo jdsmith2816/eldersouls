@@ -8,4 +8,3 @@ The output is `po3_SpellPerkItemDistributor.dll`. It reads the original `Data\*_
 
 Build the standalone parser check with `plugins\build.cmd --target spid-parser-check`.
 Run `python plugins\spell-perk-item-distributor\tests\check_parser.py` from the repository root.
-See [the in-game test plan](docs/test-plan.md) for the runtime comparison.
