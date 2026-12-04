@@ -1,6 +1,6 @@
 # Classic's changes to the 1.5.3 mod list, applied by tools/upgrade/apply.py (preview: apply.py --dry-run).
 #
-# [[mod]] installs into MO2/mods/<name> and enables it in every profile. Keys:
+# [[mod]] installs into MO2/mods/<name> and enables it in matching profiles. Keys:
 #   nexus = { mod, file }   the Nexus file; its archive lives in MO2/downloads (fetched with a .meta if missing)
 #   source = "plugins/..."  or a local build in the repo (recreations; built by plugins\build.cmd)
 #   http = { url, sha256, filename?, headers? }  a hash-pinned HTTP archive; filename avoids reused upstream
@@ -8,6 +8,7 @@
 #   above = "Mod"           placed directly above Mod in modlist.txt, so it wins; Mod stays enabled (it keeps
 #                           providing files the successor lacks, such as configs or assets)
 #   replaces = ["Mod", ...] placed directly above the first one; every listed mod is disabled
+#   profiles = ["pattern", ...] limits mod enable/replacement changes; omitted means every profile
 #   files = { "path" = "dest" }  install only these archive folders, files or globs (FOMOD option folders),
 #                           each into dest; a single file may be renamed by giving dest a file name
 #   pins = [{ file, set = { "Section.key" = value }, mod? }]  set keys in an INI/TOML/JSON file of this mod
@@ -16,8 +17,11 @@
 # [[root]] copies archive files into Stock Game (the game folder) and deletes the files in `remove`.
 # [[pin]] sets keys in a profile INI in every profile: profile = "Skyrim.ini" or "SkyrimPrefs.ini".
 #   set = { "Section.key" = value }; why explains the release setting.
-# [[disable]] turns a 1.5.3 mod off in every profile; its folder stays for reference.
+# [[disable]] turns a mod off in matching profiles (all by default); its folder stays for reference.
 # [[remove]] deletes exact paths inside an installed mod: mod = "Mod", paths = ["path"], why = "...".
+# [[plugin]] sets a plugin's enabled state in the named profile patterns; after inserts missing entries
+#   without moving existing plugins. mod associates it with --only and a successfully built mod.
+# A [[mod]] hook names a repository Python file with preflight(mo2, dry) and apply(mo2, dry).
 # Successors of a mod on the same Nexus page are named "<old name> (1.6.1170)"; recreations "<old name> (Recreation)".
 
 # Behaviors and animation replacement ------------------------------------------------------------------
@@ -92,6 +96,13 @@ name = "Crash Logger SSE AE VR"
 nexus = { mod = 59818, file = 825684 }    # 1.27.0; 1.28.0 is quarantined on Nexus
 replaces = [".NET Script Framework"]
 why = ".NET Script Framework has no AE version; its crash logging moves to Crash Logger. Its plugins are handled one by one below."
+
+[[mod]]
+name = "Crash Logger - Skyrim PDBs"
+nexus = { mod = 59818, file = 825215 }    # Skyrim PDBs 2026.10.24, FOMOD option "SkyrimSE 1.6.1170.0"
+files = { "ae/SKSE/Plugins" = "SKSE/Plugins" }
+above = "Crash Logger SSE AE VR"
+why = "Diagnostic only: Crash Logger reads SkyrimSE.pdb from Data/SKSE/Plugins, so crash logs name engine functions. No mechanics change."
 
 # Native plugins: same mod, 1.6.1170 build ---------------------------------------------------------------
 
@@ -485,11 +496,6 @@ why = "The original 3.2 download was deleted and its permissions forbid rehostin
 http = { url = "http://enbdev.com/enbseries_skyrimse_v0499.zip", sha256 = "1479b31f8fa1f0f95174631a039edd2dbbfdf0737bc4c0f40f6286ec02c26819", headers = ["Referer:http://enbdev.com/download_mod_tesskyrimse.htm"] }
 files = { "WrapperVersion/d3d11.dll" = "", "WrapperVersion/d3dcompiler_46e.dll" = "" }
 why = "ENBSeries 0.499 as enbdev.com serves it now (a May 2024 rebuild of the installed 0.499). enbdev.com answers only with its download page as Referer."
-
-[[root]]
-nexus = { mod = 27333, file = 230841 }    # Ominous ENB 3.0
-files = { "Ominous ENB V3.0/1. Main File (Install)/1. Full Quality" = "", "Ominous ENB V3.0/1. Main File (Install)/2. Quality/enbseries.ini" = "" }
-why = "The original Ominous 2.4 download was deleted and its author forbids redistribution without permission. The newest same-page preset keeps the list's Full Quality shaders and Quality enbseries.ini option selection. Only rendering files are installed; no gameplay plugin or script is included."
 
 [[mod]]
 name = "Markarth - A Mountainous Experience (1.6.1170)"
@@ -974,3 +980,122 @@ paths = [
 why = "A generated pair from the winning record exists; loose files override archives."
 
 # End FaceGen loose provider removals
+
+# Approved Monsters Merged defects. Build with tools/fix/monsters/build.py --verify before applying.
+[[mod]]
+name = "Elder Souls - Monsters Fixes"
+source = ".scratch/monsters-fix/build/dist"
+above = "Elder Souls - Patches"
+hook = "tools/fix/monsters/install.py"
+why = "Install scoped loose scripts/assets, the nine archive-backed restorations and the inactive Monsters Merged - Fixes.esp merge input. The hook installs the verified direct MM source edits and the unchanged-ID shipped merge; no active plugin slot is added."
+
+[[mod]]
+name = "Elder Souls - MCM Configuration (Elder Souls - UI)"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+source = "tools/recreate/es-ui/dist/mcm"
+replaces = ["Elder Souls - MCM Configuration", "Elder Souls - MCM Configuration - ES UI (dev)"]
+why = "Filtered successor with the cleaned preset, patched SQM fade control and locked SkyUI layout options. Preserve the original base MCM folder byte-for-byte for comparison and editor profiles; unchanged successor files retain identical archive-source bytes."
+
+# Elder Souls UI release migration. Build all pinned inputs before applying; see the UI README.
+[[mod]]
+name = "Elder Souls - UI"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+source = "tools/recreate/es-ui/dist"
+above = "Elder Souls - MCM Configuration (Elder Souls - UI)"
+files = { "interface" = "interface", "scripts" = "scripts", "seq" = "seq", "SKSE" = "SKSE", "Elder Souls - UI.esp" = "" }
+why = "One centred 16:9 HUD and aspect-aware menus replace fixed ultrawide overlays. The cleaned MCM preset removes the retired LIH and Widget Mod owners. The startup filter logs held notifications, and the main menu uses a flat splash without changing music. ElderSoulsUI.dll feeds the stamina bar the mount's stamina while riding and the breath bar the player's air underwater."
+
+[[disable]]
+name = "Less Intrusive HUD II"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Elder Souls - UI owns the HUD layout and presentation."
+
+[[disable]]
+name = "A Matter of Time"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The HUD contains a static sunlight emblem and has no clock feed."
+
+[[disable]]
+name = "Widget Mod"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Elder Souls - UI updates the only enabled counter, gold, from filtered inventory events."
+
+[[disable]]
+name = "Elder Souls - MCM Configuration - 21x9"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Elder Souls - UI computes its content rectangle at runtime instead of using fixed aspect offsets."
+
+[[disable]]
+name = "Elder Souls - MCM Configuration - ES UI (dev)"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The release UI wins the cleaned plugin and changed SQM MCM scripts over the retained base MCM mod."
+
+[[disable]]
+name = "Dear Diary - 21x9"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The aspect-aware StatsMenu retains the Custom Skills label fix instead of overriding it."
+
+[[disable]]
+name = "Race Menu - 21x9"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Replace the fixed 2560 by 720 overlay with a menu that uses the actual content rectangle."
+
+[[disable]]
+name = "EZ2C Dialogue Menu - 21x9"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Keep the list's recreated dialogue menu and adapt its layout rather than replacing it with the old overlay."
+
+[[disable]]
+name = "Dear Diary - PlayStation Buttons Patch - 21x9"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Keep the fixed-aspect optional button overlay disabled; the aspect-aware menu retains the selected button artwork."
+
+[[plugin]]
+name = "Elder Souls - UI.esp"
+mod = "Elder Souls - UI"
+enabled = true
+after = "Elder Souls - MCM Config Patch.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Enable the presentation quest after the cleaned MCM preset without moving existing plugins."
+
+[[plugin]]
+name = "Elder Souls - MCM Config Patch.esp"
+mod = "Elder Souls - UI"
+enabled = true
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Keep the retained MCM defaults active through their cleaned winning copy."
+
+[[plugin]]
+name = "LessIntrusiveHUD.esp"
+mod = "Elder Souls - UI"
+enabled = false
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Retire the old HUD writers and quest."
+
+[[plugin]]
+name = "AMatterOfTime.esp"
+mod = "Elder Souls - UI"
+enabled = false
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Retire the clock feed."
+
+[[plugin]]
+name = "WM_WidgetMod.esp"
+mod = "Elder Souls - UI"
+enabled = false
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Retire the polling widget manager."
+
+[[plugin]]
+name = "Elder Souls - MCM Config Patch 21x9.esp"
+mod = "Elder Souls - UI"
+enabled = false
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Use the cleaned aspect-aware preset instead of fixed ultrawide globals."
+
+[[plugin]]
+name = "Elder Souls - Statue Warning.esp"
+enabled = true
+after = "Elder Souls - Death.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The Statue of Mara warns that death stays final at starts whose first respawn point is deferred (#228). tools/recreate/death/install.py ships the light plugin in the Elder Souls - Death mod; it loads after Elder Souls - Death.esp, past LAL and New Beginnings, whose infos it overrides."
