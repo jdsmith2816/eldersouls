@@ -1,0 +1,37 @@
+[
+  {
+    "script": "__Packages/HUDMenu.as",
+    "old": "   var MagickaMeter;\n",
+    "new": "   var ESUI;\n   var ESUIReady = false;\n   var MagickaMeter;\n"
+  },
+  {
+    "script": "__Packages/HUDMenu.as",
+    "old": "            this.HudElements[_loc2_]._visible = this.HudElements[_loc2_].hasOwnProperty(_loc4_);",
+    "new": "            if(this.IsESUIElement(this.HudElements[_loc2_]))\n            {\n               this.SetESUIVisibility(this.Health.hasOwnProperty(_loc4_),this.Stamina.hasOwnProperty(_loc4_));\n            }\n            else\n            {\n               this.HudElements[_loc2_]._visible = this.HudElements[_loc2_].hasOwnProperty(_loc4_);\n            }"
+  },
+  {
+    "script": "__Packages/HUDMenu.as",
+    "old": "      gfx.io.GameDelegate.addCallBack(\"ValidateCrosshair\",this,\"ValidateCrosshair\");",
+    "new": "      gfx.io.GameDelegate.addCallBack(\"ValidateCrosshair\",this,\"ValidateCrosshair\");\n      this.InitESUI();"
+  },
+  {
+    "script": "__Packages/HUDMenu.as",
+    "old": "      aMeter.PlayForward(aMeter._currentframe);",
+    "new": "      if(this.IsESUIElement(aMeter))\n      {\n         aMeter.gotoAndStop(\"Pause\");\n         return;\n      }\n      aMeter.PlayForward(aMeter._currentframe);"
+  },
+  {
+    "script": "__Packages/HUDMenu.as",
+    "old": "   function FadeOutMeter(aMeter)\n   {",
+    "new": "   function FadeOutMeter(aMeter)\n   {\n      if(this.IsESUIElement(aMeter))\n      {\n         aMeter.gotoAndStop(\"Pause\");\n         return;\n      }"
+  },
+  {
+    "script": "DefineSprite_760/frame_2/DoAction.as",
+    "old": "if(_root.HUDMovieBaseInstance.CompassShoutMeterHolder._alpha < 1)\n{\n   _root.HUDMovieBaseInstance.CompassShoutMeterHolder.Compass._visible = false;\n   _root.HUDMovieBaseInstance.CompassShoutMeterHolder.Compass.CompassFrame.Vanilla._visible = false;\n   _root.HUDMovieBaseInstance.CompassShoutMeterHolder.Compass.CompassFrame.Alternative._visible = false;\n}\nelse\n{",
+    "new": ""
+  },
+  {
+    "script": "DefineSprite_760/frame_2/DoAction.as",
+    "old": "   }\n}\n",
+    "new": "   }\n"
+  }
+]
