@@ -28,6 +28,7 @@ The repo root holds the gitignored instance, so every path derives from one root
 
 ## Boundaries
 
+- Commit and push each verified unit as it lands, in its own logical commit. Do not let a day's work pile up uncommitted; the coordinating agent commits for its subagents.
 - Close MO2 in the instance you are editing, not in every lane; MO2 rewrites `modlist.txt`, `plugins.txt` and `loadorder.txt` when it exits. `.scratch\reconstruct\profile_backup` holds the 1.5.3 profile files.
 - Never write Wabbajack logs or output inside `MO2\`; the compiler scans the whole instance. Use `Outputs\wabbajack output`.
 - Never run a test install over the instance; install into `Validation\`.

@@ -149,6 +149,12 @@
       "source": "MO2/mods/MM - Taurus Demon/optional/MM - Taurus Demon.esp",
       "sha256": "0bdb3de05a6134a1decf09252c95b0dccf3af2b899aed9c08f28dbe4ab669c9b",
       "direct": true
+    },
+    {
+      "plugin": "MM - Rock Golems.esp",
+      "source": "MO2/mods/MM - Rock Golems/optional/MM - Rock Golems.esp",
+      "sha256": "2d2f349552e79d58a19e282c8fd2fd0f1d4437bc169fdbe1acb681bb99af65a3",
+      "direct": true
     }
   ],
   "records": [
@@ -464,6 +470,18 @@
       "source_key": "MM - Taurus Demon.esp:0009AB",
       "field": "ANAM",
       "reason": "Point the track at the music folder the conversion renamed without its record"
+    },
+    {
+      "label": "0021B5",
+      "source_key": "MM - Rock Atronachs.esp:005906",
+      "field": "MOD2",
+      "reason": "Use the vanilla frost atronach shield that the worn model uses"
+    },
+    {
+      "label": "0021DE",
+      "source_key": "MM - Rock Golems.esp:00AA28",
+      "field": "MOD2",
+      "reason": "Use the vanilla frost atronach shield that the worn model uses"
     }
   ]
 }

@@ -94,6 +94,11 @@ MUSIC = {"Capra Demon": mm(0x00125C), "Guardian Spectres": mm(0x000F8B), "Lords 
 MUSIC_SECONDS = 10.0
 MUSIC_FADE_SECONDS = 4.0
 
+# The Rock Atronach and Rock Golem shields now use the vanilla frost atronach shield as their ground and inventory model.
+SHIELDS = {"Rock Atronach": mm(0x0021B5), "Rock Golem": mm(0x0021DE)}
+GROUND_POSE = {"distance": 250, "eyeHeight": 2.0, "pitchDeg": 30}
+SKYUI_ITEMS = "_root.Menu_mc.inventoryLists.itemList"
+
 # Assets no record reaches are checked by spawning the creature of the mod that owns them.
 ORPHAN_OWNERS = {"MM - Bone Colossus": mm(0x0008D6), "MM - Ice Golem": mm(0x001EC6), "MM - Coral Atronachs": mm(0x0014CC)}
 
@@ -145,7 +150,7 @@ def asset_items(plan: list[dict]) -> list[str]:
     return list(items)
 
 
-ROW_NAMES = ["fixture", "necromancer", "necrophage", "czart", "seeker", "jyrik", "bogmort", *AUDIO, "music"]
+ROW_NAMES = ["fixture", "necromancer", "necrophage", "czart", "seeker", "jyrik", "bogmort", *AUDIO, "music", "shield"]
 
 
 def fid(value) -> int:
@@ -812,6 +817,47 @@ def music(row: MonsterRow):
     row.observations["music"] = levels
     for name, level in levels.items():
         row.check(f"{name} track audible", level["peak_dbfs"] > max(SILENT_DBFS, level["floor_dbfs"] + 6), True)
+    row.cleanup()
+    return {"observations": row.observations}
+
+
+def inventory_frame(row: MonsterRow, base: dict, label: str) -> str:
+    """Open the inventory with `base` selected in SkyUI's item list and capture its 3D preview."""
+    row.invoke("menu", {"action": "open", "name": "InventoryMenu"}, "open inventory")
+    try:
+        row.until("Inventory did not open", lambda: "InventoryMenu" in row.menus(), timeout=10)
+        time.sleep(1.0)
+        entries = row.gfx("get", SKYUI_ITEMS + "._entryList", "InventoryMenu", depth=2) or []
+        found = [index for index, entry in enumerate(entries) if fid(entry.get("formId", 0)) == fid(base)]
+        row.check(f"{label} listed once in the inventory", len(found), 1)
+        row.gfx("call", SKYUI_ITEMS + ".doSetSelectedIndex", "InventoryMenu", args=[found[0], 0])
+        time.sleep(1.5)
+        row.check(f"{label} selected", fid(row.gfx("get", SKYUI_ITEMS + ".selectedEntry.formId", "InventoryMenu")), fid(base))
+        return str(row.capture(label + "-inventory"))
+    finally:
+        row.invoke("menu", {"action": "close", "name": "InventoryMenu"}, "close inventory")
+        row.until("Inventory did not close", lambda: "InventoryMenu" not in row.menus(), timeout=10)
+
+
+def shield(row: MonsterRow):
+    """Drop each rock shield and require its ground model, then capture it selected in the inventory."""
+    row.enter_outdoors()
+    results = {}
+    for name, form in SHIELDS.items():
+        base, label = row.form(form), name.casefold().replace(" ", "-")
+        row.call("ObjectReference", "AddItem", PLAYER, base, 1, True)
+        row.check(f"{name} shield added", row.call("ObjectReference", "GetItemCount", PLAYER, base), 1)
+        dropped = rows.reference(row.call("ObjectReference", "DropObject", PLAYER, base, 1))
+        row.spawned.append(dropped)
+        row.check(f"{name} shield has ground 3D", try_3d(row, dropped), True)
+        ground = visual(row, dropped, label + "-ground", GROUND_POSE)
+        row.check(f"{name} shield visible on the ground", ground["classification"], "no visible problem")
+        row.camera_off()
+        row.call("ObjectReference", "AddItem", PLAYER, base, 1, True)
+        inventory = inventory_frame(row, base, label)
+        row.call("ObjectReference", "RemoveItem", PLAYER, base, 1, True)
+        results[name] = {"ground": ground, "inventory_frame": inventory}
+    row.observations["shields"] = results
     row.cleanup()
     return {"observations": row.observations}
 
