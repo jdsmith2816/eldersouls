@@ -23,10 +23,14 @@ class PreparationTests(unittest.TestCase):
             for name in (compiler.PROFILE, "Dev - Classic", "FaceGen - Classic"):
                 profile = root / "profiles" / name
                 profile.mkdir(parents=True)
-                (profile / "modlist.txt").write_text("+Runtime\n-DevBench (dev only)\n")
+                (profile / "modlist.txt").write_text("+Runtime\n+Archived\n-DevBench (dev only)\n")
             mod = root / "mods" / "Runtime"
             mod.mkdir(parents=True)
             (mod / "symbols.pdb").write_bytes(b"debug")
+            archived = root / "mods" / "Archived"
+            archived.mkdir(parents=True)
+            (archived / "meta.ini").write_text("[General]\ninstallationFile=Archived.7z\n")
+            (archived / "archived.pdb").write_bytes(b"debug")
             settings = compiler.settings_for(root, root.parent / "downloads", root.parent / "out.wabbajack", "1.0.0.0")
             self.assertEqual(settings["Profile"], compiler.PROFILE)
             self.assertEqual(settings["AdditionalProfiles"], [])
@@ -35,11 +39,36 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(settings["NoMatchInclude"], [])
             self.assertIn("mods\\DevBench (dev only)", settings["Ignore"])
             self.assertIn("mods\\Runtime\\symbols.pdb", settings["Ignore"])
+            self.assertNotIn("mods\\Archived\\archived.pdb", settings["Ignore"])
+            self.assertEqual(compiler.shipped_pdbs(settings), {"mods\\Archived\\archived.pdb": "Archived.7z"})
+            inlined = compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0", ["mods\\Archived"])
+            with self.assertRaisesRegex(ValueError, "PDB would be inlined"):
+                compiler.shipped_pdbs(inlined)
             self.assertIn("profiles\\FaceGen - Classic", settings["Ignore"])
             self.assertIn("Game Folder Files", settings["Ignore"])
+            self.assertIn("plugins\\es_profile_logs.py", settings["Ignore"])
             (root / "profiles" / compiler.PROFILE / "modlist.txt").write_text("+DevBench (dev only)\n")
             with self.assertRaisesRegex(ValueError, "authoring mods"):
                 compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0")
+
+    def test_shipped_pdb_must_match_its_archive(self):
+        if not compiler.SEVENZIP or not compiler.SEVENZIP.is_file():
+            self.fail("Wabbajack bundled 7z is required for the archive match test")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            downloads = root / "downloads"
+            (downloads / "staging" / "SKSE").mkdir(parents=True)
+            (downloads / "staging" / "SKSE" / "game.pdb").write_bytes(b"symbols")
+            subprocess.run([str(compiler.SEVENZIP), "a", str(downloads / "Archived.7z"), "SKSE"],
+                           cwd=downloads / "staging", check=True, capture_output=True)
+            mod = root / "MO2" / "mods" / "Archived" / "SKSE"
+            mod.mkdir(parents=True)
+            (mod / "game.pdb").write_bytes(b"symbols")
+            shipped = {"mods\\Archived\\SKSE\\game.pdb": "Archived.7z"}
+            compiler.verify_pdb_sources(root / "MO2", downloads, shipped)
+            (mod / "game.pdb").write_bytes(b"rebuilt")
+            with self.assertRaisesRegex(ValueError, "matches no file"):
+                compiler.verify_pdb_sources(root / "MO2", downloads, shipped)
 
     def test_unresolved_log_becomes_packaging_input(self):
         with tempfile.TemporaryDirectory() as temporary:

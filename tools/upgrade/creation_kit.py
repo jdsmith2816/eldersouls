@@ -1,18 +1,22 @@
 """Deploy the Steam Creation Kit and pinned CKPE into a closed authoring lane.
 
 The deployment stays installed: stock_game.py assemble keeps it and compile.py never ships it.
+Windows keeps the editor's GPU preference under its absolute path; lane.py moves it when an instance moves.
 """
 from __future__ import annotations
 
 import argparse
+from collections.abc import MutableMapping
 import ctypes
 import hashlib
 import json
 import shutil
 import tempfile
 from pathlib import Path
+import winreg
 
 import apply
+from game_guard import refuse_under_tests
 from install_tools import update_executables
 from paths import EDITOR_DEPLOYMENT, GAME, MO2, ORIGINAL, ROOT, instance_processes, local_path
 
@@ -25,6 +29,65 @@ STEAM_FILES = ["CreationKit.exe", "CreationKit.ini", "CreationKitPrefs.ini",
 FACEGEN = {"bDisableAutoFaceGen": True, "bDisableExportDDS": False,
            "bDisableExportTGA": True, "bDisableExportNIF": False,
            "uTintMaskResolution": 2048}
+GPU_PREFERENCES = r"Software\Microsoft\DirectX\UserGpuPreferences"
+
+
+class UserGpuPreferences(MutableMapping):
+    """Windows' per-executable DirectX settings (HKCU), keyed by absolute path, such as "GpuPreference=1;"."""
+
+    def __init__(self):
+        refuse_under_tests("a write to the user's DirectX GPU preferences")
+        self.key = winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, GPU_PREFERENCES, 0,
+                                      winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE)
+
+    def __getitem__(self, name: str) -> str:
+        try:
+            return winreg.QueryValueEx(self.key, name)[0]
+        except FileNotFoundError:
+            raise KeyError(name) from None
+
+    def __setitem__(self, name: str, value: str) -> None:
+        winreg.SetValueEx(self.key, name, 0, winreg.REG_SZ, value)
+
+    def __delitem__(self, name: str) -> None:
+        try:
+            winreg.DeleteValue(self.key, name)
+        except FileNotFoundError:
+            raise KeyError(name) from None
+
+    def __iter__(self):
+        count = winreg.QueryInfoKey(self.key)[1]
+        return iter([winreg.EnumValue(self.key, index)[0] for index in range(count)])
+
+    def __len__(self) -> int:
+        return winreg.QueryInfoKey(self.key)[1]
+
+
+def set_gpu_preference(exe: Path, preference: int, preferences: MutableMapping[str, str] | None = None) -> None:
+    """Pin `exe`'s GPU (0 Windows decides, 1 power saving, 2 high performance), keeping its other DirectX settings."""
+    preferences = UserGpuPreferences() if preferences is None else preferences
+    settings = [item for item in preferences.get(str(exe), "").split(";")
+                if item and not item.startswith("GpuPreference=")]
+    preferences[str(exe)] = ";".join([f"GpuPreference={preference}", *settings]) + ";"
+
+
+def move_gpu_preferences(moves: dict[Path, Path], preferences: MutableMapping[str, str] | None = None) -> list[str]:
+    """Re-key every preference for an executable inside a moved folder to its new path; `moves` maps each old folder
+    to its new one, all applied at once, so a swap is {a: b, b: a}. Returns the new value names."""
+    preferences = UserGpuPreferences() if preferences is None else preferences
+    renamed = {}
+    for name in list(preferences):
+        for old, new in moves.items():
+            path = Path(name)
+            if path.is_absolute() and path.is_relative_to(old):
+                renamed[name] = str(new / path.relative_to(old))
+                break
+    values = {name: preferences[name] for name in renamed}
+    for name in renamed:
+        del preferences[name]
+    for name, value in values.items():
+        preferences[renamed[name]] = value
+    return sorted(renamed.values())
 
 
 def digest(path: Path) -> str:
@@ -35,6 +98,9 @@ def digest(path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adapter", type=int, help="Pin the authoring editor's DXGI adapter index")
+    parser.add_argument("--gpu-preference", type=int, choices=(0, 1, 2),
+                        help="Pin CreationKit.exe's Windows GPU preference (0 Windows decides, 1 power saving, "
+                             "2 high performance); lane.py rename and swap carry it to the instance's new path")
     args = parser.parse_args()
     if MO2 == ORIGINAL:
         raise SystemExit("The 1.5.3 reference lanes/original is read-only; select the Classic instance.")
@@ -114,6 +180,9 @@ def main() -> None:
                 raise SystemExit(f"Editor deployment mismatch: {rel}")
         print(f"Deployed and verified {len(payload)} editor files; FaceGen tint 2048, NIF/DDS on, TGA/auto off.")
         print(f"Author-only file manifest: {marker.relative_to(ROOT)}")
+        if args.gpu_preference is not None:
+            set_gpu_preference(GAME / "CreationKit.exe", args.gpu_preference)
+            print(f"CreationKit.exe GPU preference: {args.gpu_preference}")
 
 
 if __name__ == "__main__":

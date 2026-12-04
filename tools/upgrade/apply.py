@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import hashlib
+import importlib.util
 import json
 import re
 import shutil
@@ -44,6 +45,10 @@ def load_manifest() -> dict:
         name = entry.get("name", "?")
         if sum(key in entry for key in ("nexus", "source", "http")) != 1 or ("above" in entry) == ("replaces" in entry) or "why" not in entry:
             sys.exit(f"manifest: {name} needs one of nexus/source/http, one of above/replaces, and why")
+        if "hook" in entry:
+            hook = Path(entry["hook"])
+            if hook.is_absolute() or hook.suffix != ".py" or not (ROOT / hook).resolve().is_relative_to(ROOT.resolve()):
+                sys.exit(f"manifest: {name} hook must be a Python file inside the repository")
     for entry in manifest.get("root", []):
         if sum(key in entry for key in ("nexus", "http")) != 1 or not {"files", "why"} <= entry.keys():
             sys.exit(f"manifest: [[root]] {entry.get('nexus', entry.get('http'))} needs nexus or http, files and why")
@@ -53,6 +58,14 @@ def load_manifest() -> dict:
     for entry in manifest.get("remove", []):
         if not {"mod", "paths", "why"} <= entry.keys() or not isinstance(entry["paths"], list):
             sys.exit("manifest: [[remove]] needs mod, paths and why")
+    for entry in manifest.get("plugin", []):
+        if not {"name", "enabled", "profiles", "why"} <= entry.keys() or type(entry["enabled"]) is not bool:
+            sys.exit("manifest: [[plugin]] needs name, enabled = true/false, profiles and why")
+        name = entry["name"]
+        if Path(name).name != name or Path(name).suffix.lower() not in {".esp", ".esm", ".esl"} or any(c in name for c in "\r\n*"):
+            sys.exit(f"manifest: invalid plugin name {name!r}")
+        if not isinstance(entry["profiles"], list) or not entry["profiles"] or not all(isinstance(p, str) and p for p in entry["profiles"]):
+            sys.exit(f"manifest: {name} needs explicit profile patterns")
     return manifest
 
 
@@ -389,7 +402,12 @@ def apply_overlay(dry: bool) -> None:
                 dst.write_bytes(data)
 
 
+def matches_profile(entry: dict, profile: Path) -> bool:
+    return any(fnmatch.fnmatchcase(profile.name, pattern) for pattern in entry.get("profiles", ["*"]))
+
+
 def update_modlist(path: Path, mods: list[dict], disabled: set[str], dry: bool) -> None:
+    mods = [entry for entry in mods if matches_profile(entry, path.parent)]
     old = path.read_text(encoding="utf-8").splitlines()
     lines = list(old)
     for entry in mods:
@@ -410,11 +428,70 @@ def update_modlist(path: Path, mods: list[dict], disabled: set[str], dry: bool) 
         print(f"updated   {path.parent.name}")
 
 
+def load_hook(entry: dict):
+    path = ROOT / entry["hook"]
+    name = "_classic_hook_" + hashlib.sha1(entry["hook"].encode()).hexdigest()
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ValueError(f"Cannot import manifest hook: {entry['hook']}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    if not all(callable(getattr(module, method, None)) for method in ("preflight", "apply")):
+        raise ValueError(f"Manifest hook needs preflight(mo2, dry) and apply(mo2, dry): {entry['hook']}")
+    return module
+
+
+def update_plugins(profile: Path, entries: list[dict], dry: bool) -> None:
+    selected = [entry for entry in entries if any(fnmatch.fnmatchcase(profile.name, pattern) for pattern in entry["profiles"])]
+    if not selected:
+        return
+    prepared = []
+    for filename in ("plugins.txt", "loadorder.txt"):
+        path = profile / filename
+        if not path.is_file():
+            raise ValueError(f"Missing profile plugin file: {path}")
+        original, encoding = read_text(path)
+        lines = original.splitlines()
+        for entry in selected:
+            key = entry["name"].casefold()
+            index = next((i for i, line in enumerate(lines) if line.lstrip("*").casefold() == key), None)
+            if index is not None:
+                if filename == "plugins.txt":
+                    lines[index] = ("*" if entry["enabled"] else "") + lines[index].lstrip("*")
+            elif entry["enabled"]:
+                anchor = entry.get("after")
+                if anchor is None:
+                    index = len(lines)
+                else:
+                    found = next((i for i, line in enumerate(lines) if line.lstrip("*").casefold() == anchor.casefold()), None)
+                    if found is None:
+                        raise ValueError(f"{path}: insertion anchor {anchor!r} not found for {entry['name']}")
+                    index = found + 1
+                lines.insert(index, ("*" if filename == "plugins.txt" else "") + entry["name"])
+        newline = "\r\n" if "\r\n" in original else "\n"
+        text = newline.join(lines) + (newline if original.endswith(("\r", "\n")) or not original else "")
+        if text != original:
+            prepared.append((path, text, encoding))
+    for path, text, encoding in prepared:
+        if not dry:
+            path.write_bytes(text.encode(encoding))
+        print(f"{'plugins' if dry else 'updated'}   {profile.name}/{path.name}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="print the planned changes; touch nothing")
-    dry = parser.parse_args().dry_run
+    parser.add_argument("--only", action="append", metavar="MOD", help="install only this manifest mod; skip global overlays, removals and pins")
+    args = parser.parse_args()
+    dry = args.dry_run
     manifest = load_manifest()
+    if args.only:
+        missing = set(args.only) - {entry["name"] for entry in manifest.get("mod", [])}
+        if missing:
+            parser.error(f"Unknown manifest mods: {', '.join(sorted(missing))}")
+        manifest = {"mod": [entry for entry in manifest["mod"] if entry["name"] in args.only],
+                    "plugin": [entry for entry in manifest.get("plugin", []) if entry.get("mod") in args.only]}
     if not dry and instance_processes(MO2):
         sys.exit(f"Close MO2 and Skyrim in {MO2} first; MO2 rewrites modlist.txt on exit.")
     mods = []
@@ -423,18 +500,31 @@ def main() -> None:
             print(f"skipped   {entry['name']}: build {entry['source']} first (plugins\\build.cmd)")
         else:
             mods.append(entry)
-    disabled = {d["name"] for d in manifest.get("disable", [])} | {n for e in mods for n in e.get("replaces", [])}
+    hooks = {entry["name"]: load_hook(entry) for entry in mods if "hook" in entry}
+    for entry in mods:
+        hook = hooks.get(entry["name"])
+        if hook:
+            hook.preflight(MO2, dry)
     for entry in mods:
         install(entry, dry)
+        hook = hooks.get(entry["name"])
+        if hook:
+            hook.apply(MO2, dry)
     for entry in manifest.get("root", []):
         install_root(entry, dry)
-    apply_overlay(dry)
-    for entry in manifest.get("remove", []):
-        remove_files(entry, dry)
+    if not args.only:
+        apply_overlay(dry)
+        for entry in manifest.get("remove", []):
+            remove_files(entry, dry)
     profile_pins = [{"file": pin["profile"], "set": pin["set"]} for pin in manifest.get("pin", [])]
     for modlist in sorted((MO2 / "profiles").glob("*/modlist.txt")):
         apply_pins({"name": modlist.parent.name, "pins": profile_pins}, modlist.parent, dry)
-        update_modlist(modlist, mods, disabled, dry)
+        profile_mods = [entry for entry in mods if matches_profile(entry, modlist.parent)]
+        disabled = ({entry["name"] for entry in manifest.get("disable", []) if matches_profile(entry, modlist.parent)}
+                    | {name for entry in profile_mods for name in entry.get("replaces", [])})
+        update_modlist(modlist, profile_mods, disabled, dry)
+        update_plugins(modlist.parent, [entry for entry in manifest.get("plugin", [])
+                                      if "mod" not in entry or entry["mod"] in {mod["name"] for mod in profile_mods}], dry)
 
 
 if __name__ == "__main__":

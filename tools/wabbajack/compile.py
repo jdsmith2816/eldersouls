@@ -11,12 +11,14 @@ import re
 import subprocess
 import sys
 import zipfile
+import zlib
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import DOWNLOADS, MO2, OUTPUTS, ROOT, WABBAJACK, WJ_CLI, editor_deployment, instance_processes
+from paths import (DOWNLOADS, MO2, OUTPUTS, PROFILE_LOGS_PLUGIN, ROOT, SEVENZIP, WABBAJACK, WJ_CLI,
+                   editor_deployment, instance_processes)
 
 PROFILE = "1. Elder Souls"
 DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)",
@@ -25,16 +27,13 @@ EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.
                    "vmm-x64.dll", "skyrim64_test.ini")
 # Run-time leftovers in the game folder: ENB's shader cache, screenshots, editor crash logs.
 GAME_LEFTOVERS = ("enbcache", "logs", "screenshot")
-# Classic's own compiled outputs inside third-party mod folders that no archive can source.
-AUTHORED_INLINE = ("Reliquary of Myth - Artifact Overhaul (1.6.1170)",)
-# The list's zMerge outputs, whose sources changed since 1.5.3, list outputs whose 1.5.3 hosted
-# archives are gone, and the death mod's gold script source, which 1.5.3 never shipped. About 12 MB.
+# Classic's own outputs are inlined rather than republished as a new archive for each repair.
+AUTHORED_INLINE = ("Reliquary of Myth - Artifact Overhaul (1.6.1170)", "Elder Souls - Death")
+# The list's changed merge outputs and outputs whose 1.5.3 hosted archives are gone.
 INLINE_FILES = (
     "mods\\Monsters Merged\\Monsters Merged.esp", "mods\\NPC Retextures Merged\\NPC Retextures Merged.esp",
     "mods\\New Equippables Merged\\New Equippables Merged.esp", "mods\\Weathers Merged\\Weathers Merged.esp",
-    "mods\\Elder Souls - Death\\meshes\\ElderSoulsDeath\\DeathMarker.nif",
     "mods\\Elder Souls - ALLGUD Output\\AllGUD - Alternate Textures Patch.esp",
-    "mods\\Elder Souls - Death\\Scripts\\Source\\ElderSouls_Death_GoldGrantTokenScript.psc",
 )
 
 
@@ -50,19 +49,31 @@ def inlined_folders(source: Path) -> list[str]:
     return sorted(paths)
 
 
-def settings_for(source: Path, downloads: Path, output: Path, version: str, inline: list[str] = ()) -> dict:
+def enabled_mods(source: Path) -> set[str]:
     profile = source / "profiles" / PROFILE
     if not (profile / "modlist.txt").is_file():
         raise ValueError(f"Missing release profile: {profile}")
     lines = (profile / "modlist.txt").read_text(encoding="utf-8-sig").splitlines()
-    enabled = {line[1:] for line in lines if line.startswith("+")}
+    return {line[1:] for line in lines if line.startswith("+")}
+
+
+def archive_of(mod: Path) -> str:
+    """The archive MO2 installed the mod from; empty for local builds."""
+    meta = mod / "meta.ini"
+    found = meta.is_file() and re.search(r"(?m)^installationFile=(.+?)\s*$",
+                                         meta.read_text(encoding="utf-8", errors="replace"))
+    return found[1] if found else ""
+
+
+def settings_for(source: Path, downloads: Path, output: Path, version: str, inline: list[str] = ()) -> dict:
+    enabled = enabled_mods(source)
     forbidden = enabled.intersection(DEV_MODS)
     if forbidden:
         raise ValueError(f"Release profile enables authoring mods: {sorted(forbidden)}")
     ignores = [f"mods\\{name}" for name in DEV_MODS]
     ignores += [f"profiles\\{p.name}" for p in (source / "profiles").iterdir()
                 if p.is_dir() and p.name != PROFILE]
-    ignores += ["Game Folder Files", "lane.toml", "tools", "dump_running_process.bat"]
+    ignores += ["Game Folder Files", "lane.toml", "tools", "dump_running_process.bat", str(PROFILE_LOGS_PLUGIN)]
     # The Creation Kit stays installed in Stock Game for authoring. Never ship it or old editor proxies.
     ignores += ["Stock Game\\" + rel.replace("/", "\\") for rel in editor_deployment(source)]
     for base in (source / "Stock Game", source / "Stock Game" / "Data"):
@@ -70,9 +81,11 @@ def settings_for(source: Path, downloads: Path, output: Path, version: str, inli
             ignores += [str(p.relative_to(source)).replace("/", "\\") for p in base.iterdir()
                         if p.name.casefold().startswith(EDITOR_PREFIXES)
                         or (base.name == "Stock Game" and p.name.casefold().startswith(GAME_LEFTOVERS))]
+    # Locally built recreations ship their DLLs from release assets, not their debug symbols. Archive
+    # mods' PDBs, including the game's own SkyrimSE.pdb, come from their archives and name crash-log frames.
     for name in enabled:
         mod = source / "mods" / name
-        if mod.is_dir():
+        if mod.is_dir() and not archive_of(mod):
             ignores += [str(p.relative_to(source)).replace("/", "\\")
                         for p in mod.rglob("*.pdb")]
     return {
@@ -88,6 +101,42 @@ def settings_for(source: Path, downloads: Path, output: Path, version: str, inli
         "ModListImage": str(ROOT / "list" / "elder-souls.png"),
         "PublishUpdate": False, "AutoGenerateReport": False,
     }
+
+
+def shipped_pdbs(settings: dict) -> dict[str, str]:
+    """Path -> source archive for every PDB the compile ships. A PDB under NoMatchInclude would be
+    inlined into the .wabbajack, so it is an error: every shipped PDB must come from an archive."""
+    source = Path(settings["Source"])
+    ignored = tuple(p.casefold() for p in settings["Ignore"])
+    inline = tuple(p.casefold() for p in settings["NoMatchInclude"])
+    shipped = {}
+    for name in sorted(enabled_mods(source)):
+        mod = source / "mods" / name
+        for path in sorted(mod.rglob("*.pdb")) if mod.is_dir() else ():
+            rel = str(path.relative_to(source)).replace("/", "\\")
+            low = rel.casefold()
+            if any(low == p or low.startswith(p + "\\") for p in ignored):
+                continue
+            if any(low == p or low.startswith(p + "\\") for p in inline):
+                raise ValueError(f"PDB would be inlined: {rel}")
+            shipped[rel] = archive_of(mod)
+    return shipped
+
+
+def verify_pdb_sources(source: Path, downloads: Path, shipped: dict[str, str]) -> None:
+    """Each shipped PDB matches a file of the same size and CRC32 in its mod's downloaded archive."""
+    entries: dict[str, set[tuple[str, str]]] = {}
+    for rel, archive in shipped.items():
+        if archive not in entries:
+            if not (downloads / archive).is_file():
+                raise ValueError(f"{rel}: archive {archive} is not in {downloads}")
+            listing = subprocess.run([str(SEVENZIP), "l", "-slt", str(downloads / archive)], capture_output=True,
+                                     text=True, errors="replace", check=True).stdout
+            blocks = (dict(re.findall(r"(?m)^(\w+) = (.*?)\r?$", block)) for block in re.split(r"\r?\n\r?\n", listing))
+            entries[archive] = {(b["Size"], b["CRC"].upper()) for b in blocks if b.get("CRC")}
+        data = (source / rel).read_bytes()
+        if (str(len(data)), f"{zlib.crc32(data):08X}") not in entries[archive]:
+            raise ValueError(f"{rel} matches no file in {archive}")
 
 
 def summarize(log: Path) -> dict:
@@ -122,6 +171,9 @@ def main() -> int:
     else:
         output = out / "eldersouls-classic.wabbajack"
         settings = settings_for(MO2, args.downloads.resolve(), output, args.version, inlined_folders(MO2))
+        pdbs = shipped_pdbs(settings)
+        verify_pdb_sources(MO2, args.downloads.resolve(), pdbs)
+        print(f"PDBs shipped, each matched in its archive: {len(pdbs)}")
         settings_path = out / "eldersouls-classic.compiler_settings"
         settings_path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         print(f"Settings: {settings_path}")

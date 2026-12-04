@@ -8,6 +8,10 @@ Assemble a closed instance from those inputs, the original list's root extras, a
     python tools/upgrade/stock_game.py assemble --stock .scratch/stock-1170 --cleaned .scratch/cleaned-esms-1170
 ES_MO2 selects the instance, as with apply.py. Editor files, Creation Club content, source
 scripts and caches are not game content. Only changed files are written; unowned files are removed.
+Every root extra the manifest does not replace gets its exact 1.5.3 bytes: the instance copy when its
+hash matches the original list, otherwise rebuilt from the list's archive in downloads and its patch.
+ENB_PINS then writes the ENB 0.499 features that 1.5.3's ENB 0.452 lacked as off, and the pinned files
+are checked against their recorded hashes; an instance copy already at that hash is kept as is.
 """
 
 from __future__ import annotations
@@ -21,9 +25,11 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import MO2, ROOT, WABBAJACK, editor_deployment, instance_processes, local_path  # noqa: E402
+from paths import DOWNLOADS, MO2, ROOT, SEVENZIP, WABBAJACK, editor_deployment, instance_processes, local_path  # noqa: E402
+from wjlib import octodiff_apply, wj_hash_file  # noqa: E402
 
 import apply as upgrade  # noqa: E402
 
@@ -42,6 +48,36 @@ EDITOR_PAYLOAD = (
     "creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll", "vmm-x64.dll",
     "skyrim64_test.ini", "data/creationkit", "data/creation kit", "data/ck64fixes", "data/ckpe",
 )
+
+
+class PinnedFile(NamedTuple):
+    hash: str  # WJ hash of the 1.5.3 bytes with every key in `off` written as false
+    off: tuple[tuple[str, str, str], ...]  # (section, key, reason)
+
+
+# ENB 0.499 features that 1.5.3's ENB 0.452 lacked and that 0.499 turns on when the preset omits the key.
+# Classic keeps them off (curator ruling, .scratch/enb-parity/pins.md). Versions and dates are from enbdev's
+# Skyrim SE news archive, https://www.enbdev.com/newsarch_en.html.
+ENB_PINS = {
+    "enbseries.ini": PinnedFile("orGuGCc/XPY=", (
+        ("EFFECT", "EnableTerrainBlending", "terrain blending, 0.483 (November 2022)"),
+        ("EFFECT", "EnableDynamicCubemap", "dynamic cubemaps, 0.494 (July 2023)"),
+        ("EFFECT", "EnableComplexGrassCollisions", "grass collisions, 0.475 (May 2022)"),
+        ("EFFECT", "EnableComplexParallaxShadows", "complex parallax shadows, 0.481 (November 2022)"),
+        ("EFFECT", "EnableComplexTerrainParallaxShadows", "complex terrain parallax shadows, 0.482 (November 2022)"),
+        ("WATER", "EnableCloudsShadow", "cloud shadows on water, 0.460 (August 2021)"),
+        ("WATER", "EnableLighting", "water lighting, 0.460 (August 2021)"),
+        ("COMPLEXFIRELIGHTS", "OptimizeSmallRange", "small light range cap; off scales lights as before, 0.466 (December 2021)"),
+        ("COMPLEXPARTICLELIGHTS", "OptimizeSmallRange", "small light range cap; off scales lights as before, 0.466 (December 2021)"),
+        ("COMPLEXGRASS", "ApplyToBasicGrass", "complex grass lighting on grass without normal maps, 0.473 (February 2022)"),
+        ("COMPLEXGRASS", "EnablePointLights", "complex grass point lights, 0.473 (February 2022)"),
+        ("COMPLEXGRASS", "EnableSpecular", "complex grass specular, 0.473 (February 2022)"),
+        ("COMPLEXGRASS", "EnableSubSurfaceScattering", "complex grass subsurface scattering, 0.473 (February 2022)"),
+        ("SNOW", "Enable", "snow lighting, 0.465 (October 2021)"),
+        ("SNOW", "EnableCloudShadows", "cloud shadows on snow, 0.465 (October 2021)"),
+        ("SNOW", "EnableShadows", "snow particle shadows, 0.466 (December 2021)"),
+    )),
+}
 
 
 def editor_file(rel: str) -> bool:
@@ -68,13 +104,14 @@ def vanilla_files(stock: Path) -> dict[str, Path]:
     return result
 
 
-def list_extras(wabbajack: Path) -> set[str]:
-    """The 1.5.3 list called its root payload 'Game Folder Files'; newer lists use 'Stock Game'."""
+def list_extras(wabbajack: Path) -> dict[str, dict]:
+    """List-owned root path -> its 1.5.3 directive.
+    The 1.5.3 list called its root payload 'Game Folder Files'; newer lists use 'Stock Game'."""
     with zipfile.ZipFile(wabbajack) as archive:
         modlist = json.loads(archive.read("modlist"))
     game_sources = {a["Hash"] for a in modlist["Archives"]
                     if a["State"]["$type"].split(",")[0] == "GameFileSourceDownloader"}
-    extras = set()
+    extras = {}
     for directive in modlist["Directives"]:
         dest = directive.get("To", "").replace("\\", "/")
         prefix, _, rel = dest.partition("/")
@@ -85,10 +122,87 @@ def list_extras(wabbajack: Path) -> set[str]:
             continue
         if not rel or Path(rel).is_absolute() or ".." in Path(rel).parts:
             sys.exit(f"Unsafe Stock Game destination: {dest}")
-        extras.add(rel)
+        extras[rel] = directive
     if not extras:
         sys.exit(f"{wabbajack}: no list-owned root extras")
     return extras
+
+
+def original_extras(wabbajack: Path, extras: dict[str, dict], game: Path, stage: Path) -> dict[str, Path]:
+    """Root path -> a file holding its exact 1.5.3 bytes. Fails before any instance write when one cannot be rebuilt."""
+    sources, rebuild = {}, {}
+    for rel, directive in extras.items():
+        if (game / rel).is_file() and wj_hash_file(game / rel) == directive["Hash"]:
+            sources[rel] = game / rel
+        else:
+            rebuild[rel] = directive
+    if not rebuild:
+        return sources
+    with zipfile.ZipFile(wabbajack) as wj:
+        archives = {a["Hash"]: a for a in json.loads(wj.read("modlist"))["Archives"]}
+        unpacked: dict[str, Path] = {}
+        for rel, directive in sorted(rebuild.items()):
+            kind = directive["$type"].split(",")[0]
+            path = directive.get("ArchiveHashPath", [])
+            if kind not in {"FromArchive", "PatchedFromArchive"} or len(path) != 2:
+                sys.exit(f"{game / rel}: not the 1.5.3 file, and its {kind} directive cannot be rebuilt")
+            if path[0] not in unpacked:
+                archive = DOWNLOADS / archives[path[0]]["Name"]
+                if not archive.is_file() or wj_hash_file(archive) != path[0]:
+                    sys.exit(f"{game / rel}: not the 1.5.3 file, and {archive} is missing or differs from the list's")
+                unpacked[path[0]] = stage / str(len(unpacked))
+                subprocess.run([str(SEVENZIP), "x", "-y", f"-o{unpacked[path[0]]}", str(archive)],
+                               check=True, capture_output=True)
+            basis = unpacked[path[0]] / path[1].replace("\\", "/")
+            out = stage / "extras" / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            if kind == "PatchedFromArchive":
+                with basis.open("rb") as b, out.open("wb") as o:
+                    octodiff_apply(b, wj.read(directive["PatchID"]), o)
+            else:
+                shutil.copyfile(basis, out)
+            if wj_hash_file(out) != directive["Hash"]:
+                sys.exit(f"{rel}: rebuilt bytes differ from the 1.5.3 list's")
+            sources[rel] = out
+    return sources
+
+
+def pin_ini(data: bytes, keys: list[tuple[str, str]]) -> bytes:
+    """Write each (section, key) as false: in place, else at the end of its section, else in a new section.
+    Keeps the file's line endings and its trailing newline or lack of one."""
+    eol = "\r\n" if b"\r\n" in data else "\n"
+    lines = data.decode("latin-1").splitlines()
+    for section, key in keys:
+        start = next((i for i, line in enumerate(lines) if line.strip().casefold() == f"[{section}]".casefold()), None)
+        if start is None:
+            lines += ["", f"[{section}]"]
+            start = len(lines) - 1
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("[")), len(lines))
+        found = next((i for i in range(start + 1, end)
+                      if "=" in lines[i] and lines[i].partition("=")[0].strip().casefold() == key.casefold()), None)
+        if found is None:
+            lines.insert(max(i for i in range(start, end) if lines[i].strip()) + 1, f"{key}=false")
+        else:
+            lines[found] = f"{key}=false"
+    return (eol.join(lines) + (eol if data.endswith(eol.encode()) else "")).encode("latin-1")
+
+
+def final_extras(wabbajack: Path, extras: dict[str, dict], game: Path, stage: Path) -> dict[str, Path]:
+    """Root path -> a file holding its final bytes: the 1.5.3 bytes with ENB_PINS written.
+    Fails before any instance write when one cannot be rebuilt or a pinned file misses its recorded hash."""
+    done = {rel: game / rel for rel in extras if rel in ENB_PINS and (game / rel).is_file()
+            and wj_hash_file(game / rel) == ENB_PINS[rel].hash}
+    sources = original_extras(wabbajack, {rel: d for rel, d in extras.items() if rel not in done}, game, stage)
+    for rel, pinned in ENB_PINS.items():
+        if rel not in sources:
+            continue
+        out = stage / "pinned" / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(pin_ini(sources[rel].read_bytes(), [(section, key) for section, key, _ in pinned.off]))
+        if wj_hash_file(out) != pinned.hash:
+            sys.exit(f"{rel}: the 1.5.3 bytes with ENB_PINS written differ from the recorded hash {pinned.hash}")
+        sources[rel] = out
+    return {**sources, **done}
 
 
 def sync_files(sources: dict[str, Path], target: Path, *, prune: bool,
@@ -139,7 +253,7 @@ def assemble(stock: Path, cleaned: Path, wabbajack: Path, report: Path | None) -
             sys.exit(f"Missing cleaned master: {source}")
     roots = upgrade.load_manifest().get("root", [])
     extras = list_extras(wabbajack)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as rebuilt:
         root_stage = Path(tmp)
         for entry in roots:
             upgrade.install_root(entry, False, root_stage)
@@ -149,10 +263,8 @@ def assemble(stock: Path, cleaned: Path, wabbajack: Path, report: Path | None) -
         vanilla_names = {rel.casefold() for rel in vanilla}
         kept = sorted(rel for rel in extras
                       if rel.casefold() not in superseded | vanilla_names and not editor_file(rel))
-        for rel in kept:
-            if not (game / rel).is_file():
-                sys.exit(f"Missing list-owned extra: {game / rel}")
-        sources = {**vanilla, **{rel: game / rel for rel in kept}, **replacements}
+        originals = final_extras(wabbajack, {rel: extras[rel] for rel in kept}, game, Path(rebuilt))
+        sources = {**vanilla, **originals, **replacements}
         # Root removals also apply to any obsolete vanilla path.
         sources = {rel: path for rel, path in sources.items()
                    if not editor_file(rel) and (rel.casefold() not in superseded or rel in replacements)}
@@ -165,7 +277,8 @@ def assemble(stock: Path, cleaned: Path, wabbajack: Path, report: Path | None) -
         "vanilla": sorted(vanilla),
         "kept": kept,
         "replaced_or_removed": sorted(rel for rel in extras if rel.casefold() in superseded),
-        "excluded_editor": sorted(rel for rel in extras | set(replacements) if editor_file(rel)),
+        "excluded_editor": sorted(rel for rel in set(extras) | set(replacements) if editor_file(rel)),
+        "restored_1_5_3": sorted(rel for rel, path in originals.items() if path != game / rel),
         "root_installed": sorted(replacements),
         "dropped_junk": sorted(rel for rel in removed if rel.casefold() not in superseded),
         "excluded_stock_input": sorted(p.relative_to(stock).as_posix() for p in stock.rglob("*")

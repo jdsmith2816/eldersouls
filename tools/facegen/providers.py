@@ -150,7 +150,7 @@ def main() -> None:
                 chains[key].append((plugin, mod, looks(masters, plugin, subs)))
     rows, removals = [], defaultdict(list)
     staged = {}  # generated FaceGen as packaged: relative path -> staged file
-    for base in [*STAGE.glob("packed-input/*"), STAGE / "Elder Souls - FaceGen Loose"]:
+    for base in [STAGE / "consumed-overwrite", STAGE / "Elder Souls - FaceGen Loose"]:
         for path in (base / GEOM).rglob("*.nif") if (base / GEOM).is_dir() else ():
             staged[path.relative_to(base).as_posix().casefold()] = path
     for key, files in sorted(loose.items()):
