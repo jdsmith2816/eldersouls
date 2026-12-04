@@ -13,6 +13,8 @@ from verify_game import DevBench
 def trace(db, tool, args, output, label, target, capture=False):
     output.mkdir(parents=True, exist_ok=True)
     operations = [{"op": "call", "path": "_root.HUDMovieBaseInstance.GetESUIMetrics", "args": [i]} for i in range(5)]
+    operations.append({"op": "call", "path": "_root.HUDMovieBaseInstance.GetESUIGoldMetrics"})
+    operations.append({"op": "call", "path": "_root.HUDMovieBaseInstance.GetESUISQMMetrics"})
     samples = []
     future = None
     with ThreadPoolExecutor(max_workers=1) as executor:

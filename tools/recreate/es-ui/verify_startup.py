@@ -1,16 +1,15 @@
-"""Capture five seconds after loading, with the real bar state for each frame."""
+"""Exercise the startup state machine and notification queue exported from the built HUD, without a game."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
-import struct
 import subprocess
-import threading
-import time
+import tempfile
+import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw
-from verify_game import DevBench
+HERE = Path(__file__).resolve().parent
 
 
 def png_frame(stream):
@@ -145,7 +144,7 @@ def main():
     parser.add_argument("--save", default="ClassicSmoke")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    record_startup(DevBench(), args.save, args.output)
+    print(json.dumps(verify(args.ffdec, args.movie, args.output), indent=2))
 
 
 if __name__ == "__main__":

@@ -19,7 +19,6 @@ var quest = new Quest(new FormKey(key, 0x800), SkyrimRelease.SkyrimSE)
     NextAliasID = 1,
     VirtualMachineAdapter = new QuestAdapter { Version = 5, ObjectFormat = 2 }
 };
-quest.VirtualMachineAdapter.Scripts.Add(new ScriptEntry { Name = "ESUI_Quest" });
 var player = new QuestAlias
 {
     ID = 0,
@@ -36,7 +35,11 @@ var alias = new QuestFragmentAlias
     Property = new ScriptObjectProperty { Alias = 0 }
 };
 alias.Property.Object.SetTo(quest.FormKey);
-alias.Scripts.Add(new ScriptEntry { Name = "ESUI_Player" });
+var playerScript = new ScriptEntry { Name = "ESUI_Player" };
+var goldProperty = new ScriptObjectProperty { Name = "Gold001", Flags = ScriptProperty.Flag.Edited };
+goldProperty.Object.SetTo(new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), 0xF));
+playerScript.Properties.Add(goldProperty);
+alias.Scripts.Add(playerScript);
 quest.VirtualMachineAdapter.Aliases.Add(alias);
 mod.Quests.Add(quest);
 mod.WriteToBinary(args[0]);
@@ -51,25 +54,34 @@ Directory.CreateDirectory(seq);
 File.WriteAllBytes(Path.Combine(seq, "Elder Souls - UI.seq"), BitConverter.GetBytes(0x01000800u));
 Console.WriteLine("Wrote one light-flagged presentation quest with its player alias and SEQ.");
 var preset = SkyrimMod.CreateFromBinary(args[1], SkyrimRelease.SkyrimSE);
-var obsolete = ModKey.FromNameAndExtension("LessIntrusiveHUD.esp");
-var removed = preset.Globals.Where(record => record.FormKey.ModKey == obsolete).ToArray();
-if (removed.Length != 173)
-    throw new InvalidDataException($"Expected 173 LIH preset globals, got {removed.Length}.");
-foreach (var record in removed)
+var lih = ModKey.FromNameAndExtension("LessIntrusiveHUD.esp");
+var widgets = ModKey.FromNameAndExtension("WM_WidgetMod.esp");
+var obsolete = new HashSet<ModKey> { lih, widgets };
+var globals = preset.Globals.Where(record => obsolete.Contains(record.FormKey.ModKey)).ToArray();
+var widgetQuests = preset.Quests.Where(record => record.FormKey.ModKey == widgets).ToArray();
+if (globals.Length != 173 || widgetQuests.Length != 1 ||
+    widgetQuests.Single().EditorID != "WM_WidgedModQuest")
+    throw new InvalidDataException("The retired LIH and Widget Mod preset records changed.");
+foreach (var record in globals)
     preset.Globals.Remove(record.FormKey);
+foreach (var record in widgetQuests)
+    preset.Quests.Remove(record.FormKey);
 if (preset.EnumerateMajorRecords().Any(record =>
-    record.FormKey.ModKey == obsolete || record.EnumerateFormLinks().Any(link => link.FormKey.ModKey == obsolete)))
-    throw new InvalidDataException("A retained preset record still depends on Less Intrusive HUD.");
-foreach (var master in preset.ModHeader.MasterReferences.Where(master => master.Master == obsolete).ToArray())
+    obsolete.Contains(record.FormKey.ModKey) || record.EnumerateFormLinks().Any(link => obsolete.Contains(link.FormKey.ModKey))))
+    throw new InvalidDataException("A retained preset record still depends on LIH or Widget Mod.");
+foreach (var master in preset.ModHeader.MasterReferences.Where(master => obsolete.Contains(master.Master)).ToArray())
     preset.ModHeader.MasterReferences.Remove(master);
 var presetPath = Path.Combine(Path.GetDirectoryName(args[0])!, preset.ModKey.ToString());
+var masterOrder = preset.ModHeader.MasterReferences.Select(master => master.Master).ToArray();
 preset.BeginWrite.ToPath(presetPath).WithNoLoadOrder()
-    .WithMastersListContent(MastersListContentOption.NoCheck).Write();
+    .WithMastersListContent(MastersListContentOption.NoCheck).WithMastersListOrdering(masterOrder).Write();
 using var cleaned = SkyrimMod.CreateFromBinaryOverlay(presetPath, SkyrimRelease.SkyrimSE);
+if (!cleaned.ModHeader.MasterReferences.Select(master => master.Master).SequenceEqual(masterOrder))
+    throw new InvalidDataException("The cleaned preset masters changed load order.");
 var retained = preset.EnumerateMajorRecords().ToDictionary(record => record.FormKey);
 foreach (var record in cleaned.EnumerateMajorRecords())
     if (!retained.Remove(record.FormKey, out var expected) || !expected.Equals(record))
         throw new InvalidDataException($"Preset round-trip changed {record.FormKey}.");
-if (retained.Count != 0 || cleaned.ModHeader.MasterReferences.Any(master => master.Master == obsolete))
-    throw new InvalidDataException("Preset cleanup lost a retained record or retained the LIH master.");
-Console.WriteLine($"Removed {removed.Length} LIH globals and its master; retained all other preset records.");
+if (retained.Count != 0 || cleaned.ModHeader.MasterReferences.Any(master => obsolete.Contains(master.Master)))
+    throw new InvalidDataException("Preset cleanup lost a retained record or retained a retired master.");
+Console.WriteLine($"Removed {globals.Length} LIH globals, the Widget Mod quest and both masters; retained all other preset records.");

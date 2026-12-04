@@ -1,0 +1,38 @@
+{
+  "stats": {
+    "provider": "Dear Diary",
+    "source": "Dear Diary/interface/statsmenu.swf",
+    "member": null,
+    "sha256": "658999cc9921ff5e2b5c9a604d701e2a52a89fde7791c75ea4ba3b1b2a035a1a",
+    "output": "interface/statsmenu.swf",
+    "version": "Dear Diary 3.0 Extended UI",
+    "nexus": {"mod": 23010, "file": 178618}
+  },
+  "race": {
+    "provider": "Race Menu (1.6.1170)",
+    "source": "Race Menu (1.6.1170)/RaceMenu.bsa",
+    "member": "interface/racesex_menu.swf",
+    "sha256": "ab3901335a28bbe53b360ce73be4dee5e74190c1efbb447ce22004f0638280e9",
+    "output": "interface/racesex_menu.swf",
+    "version": "RaceMenu 0.4.20.0",
+    "nexus": {"mod": 19080, "file": 743640}
+  },
+  "racebar": {
+    "provider": "Race Menu (1.6.1170)",
+    "source": "Race Menu (1.6.1170)/RaceMenu.bsa",
+    "member": "interface/racemenu/bottombar.swf",
+    "sha256": "7b038ff50d71f5fe83a71d59fa12ae335230ffe977dbd0e378ce50d405610db2",
+    "output": "interface/racemenu/bottombar.swf",
+    "version": "RaceMenu 0.4.20.0",
+    "nexus": {"mod": 19080, "file": 743640}
+  },
+  "dialogue": {
+    "provider": "EZ2C Dialogue Menu (Recreation)",
+    "source": "EZ2C Dialogue Menu (Recreation)/Interface/dialoguemenu.swf",
+    "member": null,
+    "sha256": "f9c41503ea075782d4cbf715dbea432ebcb27ee04b8722f3692389f7f5ddba9d",
+    "output": "interface/dialoguemenu.swf",
+    "version": "Classic recreation",
+    "nexus": {"mod": 0, "file": 0}
+  }
+}

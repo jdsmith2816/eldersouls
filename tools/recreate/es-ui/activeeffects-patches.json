@@ -1,0 +1,22 @@
+[
+  {
+    "script": "__Packages/skyui/widgets/activeeffects/ActiveEffectsWidget.as",
+    "old": "   function updatePosition()\n   {\n      super.updatePosition();\n      this.invalidateEffects();\n   }",
+    "new": "   function updatePosition()\n   {\n      this.__x = ESUI_EFFECT_X;\n      this.__y = ESUI_EFFECT_Y;\n      super.updatePosition();\n      this.invalidateEffects();\n   }"
+  },
+  {
+    "script": "__Packages/skyui/widgets/activeeffects/ActiveEffectsWidget.as",
+    "old": "      this._effectBaseSize = a_effectSize;",
+    "new": "      this._effectBaseSize = ESUI_EFFECT_SIZE;"
+  },
+  {
+    "script": "__Packages/skyui/widgets/activeeffects/ActiveEffectsWidget.as",
+    "old": "      this._groupEffectCount = a_groupEffectCount;\n      this._minTimeLeft = a_minTimeLeft;",
+    "new": "      this._groupEffectCount = ESUI_EFFECT_GROUPCOUNT;\n      this._minTimeLeft = a_minTimeLeft;"
+  },
+  {
+    "script": "__Packages/skyui/widgets/activeeffects/ActiveEffectsWidget.as",
+    "old": "   function initStrings(a_orientation)\n   {\n      this._orientation = a_orientation.toLowerCase();\n   }",
+    "new": "   function initStrings(a_orientation)\n   {\n      this._orientation = ESUI_EFFECT_ORIENTATION;\n   }"
+  }
+]

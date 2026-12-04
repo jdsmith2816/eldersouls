@@ -1,6 +1,36 @@
 [
   {
     "script": "__Packages/HUDMenu.as",
+    "old": "      this.MessagesInstance.MessageArray.push(asMessage);",
+    "new": "      if(!this.HoldESUIMessage(asMessage))\n      {\n         this.MessagesInstance.MessageArray.push(asMessage);\n      }"
+  },
+  {
+    "script": "__Packages/Messages.as",
+    "old": "      if(bqueuedMessage && !this.bAnimating && this.ShownCount < Messages.MAX_SHOWN)",
+    "new": "      if(bqueuedMessage && !this.bAnimating && this.ShownCount < Messages.MAX_SHOWN - (this.ESUIStartupActive ? 1 : 0))"
+  },
+  {
+    "script": "__Packages/Messages.as",
+    "old": "   static var MAX_SHOWN = 4;",
+    "new": "   static var MAX_SHOWN = ESUI_NOTIFICATION_MAXLINES;"
+  } ,
+  {
+    "script": "__Packages/Messages.as",
+    "old": "   static var Y_SPACING = 15;",
+    "new": "   static var Y_SPACING = ESUI_NOTIFICATION_STEPS;"
+  } ,
+  {
+    "script": "__Packages/Messages.as",
+    "old": "      super();",
+    "new": "      super();\n      this.ESUILayout = ESUI_NOTIFICATIONS;"
+  } ,
+  {
+    "script": "__Packages/Messages.as",
+    "old": "         this.ShownMessageArray[this.ShownMessageArray.length - 1].TextFieldClip.tf1.htmlText = this.MessageArray.shift();",
+    "new": "         var field = this.ShownMessageArray[this.ShownMessageArray.length - 1].TextFieldClip.tf1;\n         field._x = -2;\n         field._y = -2;\n         field._xscale = field._yscale = 100;\n         field._width = this.ESUILayout.width + 4;\n         field._height = this.ESUILayout.lineHeight + 4;\n         field.multiline = false;\n         field.wordWrap = false;\n         var format = new TextFormat();\n         format.size = this.ESUILayout.fontSize;\n         format.align = \"left\";\n         field.setNewTextFormat(format);\n         field.htmlText = this.MessageArray.shift();\n         field.setTextFormat(format);"
+  } ,
+  {
+    "script": "__Packages/HUDMenu.as",
     "old": "   var MagickaMeter;\n",
     "new": "   var ESUI;\n   var ESUIReady = false;\n   var MagickaMeter;\n"
   },

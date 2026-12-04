@@ -1,0 +1,19 @@
+{
+  "status": "not run; offline assignment only",
+  "issue": "https://github.com/jdsmith2816/eldersouls/issues/227",
+  "setup": "Use a separate dev profile with the built Elder Souls - UI movies winning and all four listed menu overlays disabled. Keep Widescreen Scale Removed 1.1.1 enabled. Match the actual renderer and Display Tweaks resolution to each row; verify the captured frame dimensions. Do not stretch a 16:9 render across an ultrawide window.",
+  "resolutions": [
+    {"width": 3840, "height": 2160, "content": [0, 0, 3840, 2160]},
+    {"width": 2560, "height": 1600, "content": [0, 80, 2560, 1440]},
+    {"width": 5040, "height": 2160, "content": [600, 0, 3840, 2160]},
+    {"width": 7680, "height": 2160, "content": [1920, 0, 3840, 2160]}
+  ],
+  "rows": [
+    {"menu": "StatsMenu", "exercise": "Open normal skills and each available Custom Skills page, including a page with fewer than 18 skills. Inspect all labels, enter and leave a perk tree, and rotate its camera.", "pass": "Visible skill labels contain no undefined text; absent markers are hidden; the grid stays inside the centered content rectangle. Perk labels follow their projected 3D stars across the actual viewport, not a fixed 1280 or 1680 screen width. Paper assets and opening/closing animations remain intact."},
+    {"menu": "StatsMenu", "exercise": "Open the level-up and Legendary prompts with keyboard, mouse, and controller.", "pass": "Prompts remain readable and selectable inside the content area. Button artwork is unchanged. No actor value or perk behavior changes."},
+    {"menu": "RaceMenu", "exercise": "Open character creation; switch race and slider categories, parts, makeup, color, camera, presets, and sculpt editors; inspect item tooltips and button prompts.", "pass": "Current parts and slider functionality remains available. Panels, editor windows, tooltips, and clickable controls remain inside the centered content area. Only the bottom-bar background extends to the viewport edges. The character is centered and has unchanged proportions."},
+    {"menu": "RaceMenu", "exercise": "Operate lists and sliders with keyboard, mouse, and controller; enter a name and cancel or accept without keeping a test character.", "pass": "Focus, mouse hit areas, scrolling, and accept/cancel prompts match the visible controls at each resolution."},
+    {"menu": "DialogueMenu", "exercise": "Talk to an NPC, use a long topic list and a wrapped topic, navigate by mouse and keyboard/controller, select a topic, skip speech after the voice guard, and close dialogue.", "pass": "The recreated menu retains the installed ES Config, all callbacks work, selected topics and scroll controls have matching hit areas, and subtitles and topics retain their proportions within the centered content area."},
+    {"menu": "DialogueMenu", "exercise": "Reopen dialogue after a resolution change and test an active resize if the renderer supports it.", "pass": "The complete menu is uniformly resized and recentered without accumulating offsets or losing input alignment."}
+  ]
+}

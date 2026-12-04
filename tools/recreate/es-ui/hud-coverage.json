@@ -1,0 +1,117 @@
+{
+  "interface/exported/morehud/config.txt": {
+    "kind": "preset",
+    "sha256": "3cd9bb13eb760c90977135c40029d9322c2318bc7887fc6054d42d1bc2e84cf8",
+    "coverage": "moreHUD enemy overlays in the canonical table; parent-relative zero offsets, health/magicka/stamina stacking and icon spacing only"
+  },
+  "skse/plugins/fiss/wmusersettings.xml": {
+    "kind": "preset",
+    "sha256": "7462498ee537062986bed81ac7b8803117024ff5d41032387bc5a8cdcae5b3ff",
+    "coverage": "Retired Widget Mod preset has no enabled reader; gold is owned by the native HUD"
+  },
+  "skse/plugins/morehud/default.json": {
+    "kind": "preset",
+    "sha256": "9e0d46101a8f9c4e5df0b5d3414e0a390726c86309742c0f5fa6aeb7260e5c60",
+    "coverage": "moreHUD percentage anchors in the canonical table"
+  },
+  "skse/plugins/fiss/lessintrusivehud2.xml": {
+    "kind": "preset",
+    "sha256": "f84343b2ab550fbb10370e6efe865b106cb451a95a0bb4f178bcd2683828d32e",
+    "coverage": "Pinned native HUD table source; the LIH writers are retired"
+  },
+  "skse/plugins/fiss/amotusersettings.xml": {
+    "kind": "preset",
+    "sha256": "748cb66c645dd781d3edad3b7f55bd78b0c81c4230361fcac7e9bfb26dd85df6",
+    "coverage": "Pinned native signet table source; AMOT is retired"
+  },
+  "interface/exported/morehudie/config.txt": {
+    "kind": "preset",
+    "sha256": "b2018f43e662c1d720499e32a753bb9c8db475f6428fca21198b16e66a98c56b",
+    "coverage": "moreHUD Inventory Edition item-card offsets belong to the inventory menu"
+  },
+  "interface/widgetoverlay.swf": {
+    "kind": "movie",
+    "sha256": "11027e3bddf0fd032c1b7343d6e8514979bd166d3d50a2a5190fcb792e1d4ce2",
+    "coverage": "Native WidgetOverlay starts with no overlays; external overlay creation requires its own layout entry"
+  },
+  "interface/exported/morehud/baseicons.swf": {
+    "kind": "movie",
+    "sha256": "df731a6bad54c446b7d33417d87472417ea192189daf11f783a3074e20c42795",
+    "coverage": "moreHUD target-name icons use the native rollover-name anchor"
+  },
+  "interface/exported/morehud/enemymagickameter.swf": {
+    "kind": "movie",
+    "sha256": "bb6c46ea8834a994fe30e8e5c27a85d06dd7fe1436541195e4d580c193578f8b",
+    "coverage": "moreHUD enemy information uses the native enemy-health anchor"
+  },
+  "interface/exported/morehud/enemystaminameter.swf": {
+    "kind": "movie",
+    "sha256": "948a71563ffe87eda91f48fe4e8ca85bd1ad69a1b5b723acdf46e29ca0bce785",
+    "coverage": "moreHUD enemy information uses the native enemy-health anchor"
+  },
+  "interface/exported/morehudie/baseicons.swf": {
+    "kind": "movie",
+    "sha256": "dc0d82611d3d56f77eb74b714e3821f82c3e2fa6bae7fc2cde235e1fc9ee4bf4",
+    "coverage": "moreHUD Inventory Edition item-card child, not a HUD anchor"
+  },
+  "interface/exported/morehudie/baselargeitemcard.swf": {
+    "kind": "movie",
+    "sha256": "12242c2239e1d4c0994f8d7cd969276369509ab9fc53c6c59daa87875641436e",
+    "coverage": "moreHUD Inventory Edition item-card child, not a HUD anchor"
+  },
+  "interface/floatingwidget.swf": {
+    "kind": "movie",
+    "sha256": "361d077fc75dfa6e9d03da11e40afd125b9d54a846ac76ce1e02f93a87774433",
+    "coverage": "Floating Healthbars child art uses engine-projected target anchors"
+  },
+  "interface/hud_extension.swf": {
+    "kind": "movie",
+    "sha256": "3119f464890f035d4dc8e9f2356626d5edaed2fd6b25fd439b9b5274b79e33c9",
+    "coverage": "Floating Healthbars use engine-projected target anchors"
+  },
+  "interface/hud_extension_config.txt": {
+    "kind": "preset",
+    "sha256": "3326d4eb954153145da2a6833906ef9d99186128d25ff545eb941c4abe841761",
+    "coverage": "Floating Healthbars has a 270 by 32 healthbar, offset 100,-60 from the projected target"
+  },
+  "scripts/ahzconfigmenu.pex": {
+    "kind": "HUD MCM script",
+    "sha256": "bb6fdac42a19ebf1fa19f4a66123768301c520ca06871afa5c83ba391492edae",
+    "coverage": "moreHUD percentage anchors and native enemy-information settings"
+  },
+  "scripts/amotmenuquestscript.pex": {
+    "kind": "HUD MCM script",
+    "sha256": "ca20f321176aab56a01fece21605e16638b6462508bf1148592aa8f010f88baa",
+    "coverage": "Retired AMOT menu class has no enabled quest; the signet is native HUD art"
+  },
+  "scripts/atlasmcmscript.pex": {
+    "kind": "HUD MCM script",
+    "sha256": "e3aaa196b4ef39a86695ec1119e4457a201a9ff588ab660288b24add5ea7861c",
+    "coverage": "Atlas compass marker artwork and display distances use the native compass"
+  },
+  "scripts/ogsg_configmenu.pex": {
+    "kind": "HUD MCM script",
+    "sha256": "bff24acf92337a8081b5d76140afa3b0a03e6b1e14ec71fc0b5c5560cf84486f",
+    "coverage": "GIST notifications use native MessagesBlock; no separate position owner"
+  },
+  "scripts/smoothcammcm.pex": {
+    "kind": "HUD MCM script",
+    "sha256": "a9de6d5a69881af1e2baff9ffea99efd788616c7bb21aacae222e776f1f8142c",
+    "coverage": "SmoothCam world crosshair and arrow prediction use projected target anchors"
+  },
+  "scripts/udmcmmenuscript.pex": {
+    "kind": "HUD MCM script",
+    "sha256": "dd1a82abe74a5d9eea3e620089ed65aebc579308adca97ec47ffe8995fbd4b97",
+    "coverage": "The dodge MCM controls native stealth-meter alpha, not its position"
+  },
+  "skse/plugins/fiss/atlasmapmarkercompasspreset.xml": {
+    "kind": "preset",
+    "sha256": "8fec8a766c070da844c7d4530317b35c769533d133bdb347cea929db5334defe",
+    "coverage": "Atlas changes the native compass marker artwork and display distances, not its layout"
+  },
+  "skse/plugins/smoothcam.json": {
+    "kind": "preset",
+    "sha256": "7f4fc9181d0cd235cebb0b80e79cf9064cb85e7b681d857316fee2bdcdb1880f",
+    "coverage": "SmoothCam uses a world crosshair and projected arrow-prediction arc"
+  }
+}

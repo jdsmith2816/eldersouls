@@ -1,0 +1,27 @@
+[
+  {
+    "script": "__Packages/WidgetLoader.as",
+    "old": "      this._mcLoader = new MovieClipLoader();",
+    "new": "      this._mcLoader = new MovieClipLoader();\n      this.ESUISources = {};"
+  },
+  {
+    "script": "__Packages/WidgetLoader.as",
+    "old": "      a_widgetHolder.widget.setHudMetrics(this._hudMetrics);",
+    "new": "      a_widgetHolder.ESUISource = this.ESUISources[a_widgetHolder._name];\n      if(a_widgetHolder.ESUISource.toLowerCase() == \"soulsquickmenu/sqmwidget.swf\")\n      {\n         _root.HUDMovieBaseInstance.ESUISQMHolder = a_widgetHolder;\n      }\n      a_widgetHolder.widget.setHudMetrics(this._hudMetrics);"
+  },
+  {
+    "script": "__Packages/WidgetLoader.as",
+    "old": "      var _loc3_ = {x:Stage.safeRect.x,y:Stage.safeRect.y};\n      var _loc4_ = {x:Stage.visibleRect.width - Stage.safeRect.x,y:Stage.visibleRect.height - Stage.safeRect.y};\n      _root.globalToLocal(_loc3_);\n      _root.globalToLocal(_loc4_);\n      this._hudMetrics = {hMin:_loc3_.x,hMax:_loc4_.x,vMin:_loc3_.y,vMax:_loc4_.y};\n",
+    "new": "      this.createWidgetContainer();\n      _root.ESUIWidgetLoader = this;\n      Stage.addListener(this);\n"
+  },
+  {
+    "script": "__Packages/WidgetLoader.as",
+    "old": "      this._mcLoader.loadClip(this._rootPath + \"widgets/\" + a_widgetSource,_loc2_);",
+    "new": "      this.ESUISources[a_widgetID] = a_widgetSource;\n      this._mcLoader.loadClip(this._rootPath + \"widgets/\" + a_widgetSource,_loc2_);"
+  },
+  {
+    "script": "__Packages/WidgetLoader.as",
+    "old": "   function createWidgetContainer()\n   {\n      this._widgetContainer = _root.createEmptyMovieClip(\"WidgetContainer\",-16384);\n      this._widgetContainer.Lock(\"TL\");\n   }\n",
+    "new": "   function createWidgetContainer()\n   {\n      this._widgetContainer = _root.createEmptyMovieClip(\"WidgetContainer\",-16384);\n      this.LayoutESUIWidgets();\n   }\n   function onResize()\n   {\n      this.LayoutESUIWidgets();\n   }\n   function LayoutESUIWidgets()\n   {\n      var rect = Stage.visibleRect;\n      var width = Math.min(rect.width,rect.height * 16 / 9);\n      var height = Math.min(rect.height,rect.width * 9 / 16);\n      var origin = {x:rect.x + (rect.width - width) / 2,y:rect.y + (rect.height - height) / 2};\n      var extent = {x:origin.x + width,y:origin.y + height};\n      _root.globalToLocal(origin);\n      _root.globalToLocal(extent);\n      this._widgetContainer._xscale = 100 * (extent.x - origin.x) / 1280;\n      this._widgetContainer._yscale = 100 * (extent.y - origin.y) / 720;\n      this._widgetContainer._x = origin.x;\n      this._widgetContainer._y = origin.y;\n      _root.localToGlobal(origin);\n      _root.localToGlobal(extent);\n      this._widgetContainer.globalToLocal(origin);\n      this._widgetContainer.globalToLocal(extent);\n      this._hudMetrics = {hMin:-origin.x,hMax:extent.x,vMin:-origin.y,vMax:extent.y};\n   }\n   function GetESUIWidgetMetrics(index, childName)\n   {\n      var count = 0;\n      for(var id in this._widgetContainer)\n      {\n         var holder = this._widgetContainer[id];\n         if(holder instanceof MovieClip && holder.widget != undefined)\n         {\n            if(count == index)\n            {\n               var widget = holder.widget;\n               var clip = childName == undefined ? widget : widget[childName];\n               if(clip == undefined)\n               {\n                  return {id:id,source:holder.ESUISource,available:false};\n               }\n               var origin = {x:clip._x,y:clip._y};\n               if(clip instanceof TextField)\n               {\n                  origin.x += 2 * clip._xscale / 100;\n                  origin.y += 2 * clip._yscale / 100;\n               }\n               clip._parent.localToGlobal(origin);\n               var minimum;\n               var maximum;\n               if(clip.getBounds != undefined)\n               {\n                  var bounds = clip.getBounds(_root);\n                  minimum = {x:bounds.xMin,y:bounds.yMin};\n                  maximum = {x:bounds.xMax,y:bounds.yMax};\n                  _root.localToGlobal(minimum);\n                  _root.localToGlobal(maximum);\n               }\n               else\n               {\n                  minimum = {x:clip._x,y:clip._y};\n                  maximum = {x:clip._x + clip._width,y:clip._y + clip._height};\n                  clip._parent.localToGlobal(minimum);\n                  clip._parent.localToGlobal(maximum);\n               }\n               return {id:id,path:String(widget),source:holder.ESUISource,x:origin.x,y:origin.y,canonicalX:widget.__x,canonicalY:widget.__y,scaleX:widget._xscale,scaleY:widget._yscale,hAnchor:widget._hAnchor,vAnchor:widget._vAnchor,width:widget.getWidth(),height:widget.getHeight(),visible:widget._visible,alpha:widget._alpha,xMin:minimum.x,yMin:minimum.y,xMax:maximum.x,yMax:maximum.y,available:clip != undefined};\n            }\n            count = count + 1;\n         }\n      }\n      return {count:count};\n   }\n"
+  }
+]

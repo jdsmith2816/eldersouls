@@ -1,0 +1,37 @@
+[
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "      super();",
+    "new": "      super();\n      _root.ESUIMoreHUD = this;"
+  },
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "   function setBottomWidgetPosition(xPercent, yPercent)\n   {\n      var _loc3_ = undefined;\n      var _loc2_ = undefined;\n      _loc2_ = 1 / (xPercent / 100);\n      _loc3_ = Stage.visibleRect.width / _loc2_ - this.PLAYER_CARD_WIDTH / _loc2_;\n      this.AHZBottomBar_mc._x = _loc3_;\n      _loc2_ = 1 / (yPercent / 100);\n      _loc3_ = Stage.visibleRect.height / _loc2_ - this.AHZBottomBar_mc._height / _loc2_;\n      this.AHZBottomBar_mc._y = _loc3_;\n   }\n",
+    "new": "   function GetESUIContentRect()\n   {\n      var rect = Stage.visibleRect;\n      var width = Math.min(rect.width,rect.height * 16 / 9);\n      var height = Math.min(rect.height,rect.width * 9 / 16);\n      var origin = {x:rect.x + (rect.width - width) / 2,y:rect.y + (rect.height - height) / 2};\n      var extent = {x:origin.x + width,y:origin.y + height};\n      this.globalToLocal(origin);\n      this.globalToLocal(extent);\n      return {x:origin.x,y:origin.y,width:extent.x - origin.x,height:extent.y - origin.y};\n   }\n   function GetESUIPanelMetrics(index)\n   {\n      var clips = [this.AHZBottomBar_mc,this.Inventory_mc,this.content];\n      var names = [\"bottom\",\"inventory\",\"side\"];\n      var clip = clips[index];\n      var origin = {x:clip._x,y:clip._y};\n      this.localToGlobal(origin);\n      var bounds = clip.getBounds(_root);\n      var minimum = {x:bounds.xMin,y:bounds.yMin};\n      var maximum = {x:bounds.xMax,y:bounds.yMax};\n      _root.localToGlobal(minimum);\n      _root.localToGlobal(maximum);\n      return {name:names[index],path:String(clip),x:origin.x,y:origin.y,xMin:minimum.x,yMin:minimum.y,xMax:maximum.x,yMax:maximum.y,height:clip._height,sideWidth:this.content.SizeHolder_mc._width,sideHeight:this.content.SizeHolder_mc._height,scaleX:clip._xscale,scaleY:clip._yscale,alpha:clip._alpha,visible:clip._visible};\n   }\n   function setBottomWidgetPosition(xPercent, yPercent)\n   {\n      this.AHZBottomBar_mc.ESUIXPercent = xPercent;\n      this.AHZBottomBar_mc.ESUIYPercent = yPercent;\n      var rect = this.GetESUIContentRect();\n      this.AHZBottomBar_mc._x = rect.x + (rect.width - this.PLAYER_CARD_WIDTH * rect.width / 1280) * xPercent / 100;\n      this.AHZBottomBar_mc._y = rect.y + (rect.height - this.AHZBottomBar_mc._height) * yPercent / 100;\n   }\n"
+  },
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "   function setBottomWidgetScale(percent)\n   {\n      this.AHZBottomBar_mc._yscale = percent / 1;\n      this.AHZBottomBar_mc._xscale = percent / 1;\n   }\n",
+    "new": "   function setBottomWidgetScale(percent)\n   {\n      var rect = this.GetESUIContentRect();\n      this.AHZBottomBar_mc._xscale = percent * rect.width / 1280;\n      this.AHZBottomBar_mc._yscale = percent * rect.height / 720;\n      if(this.AHZBottomBar_mc.ESUIXPercent != undefined)\n      {\n         this.setBottomWidgetPosition(this.AHZBottomBar_mc.ESUIXPercent,this.AHZBottomBar_mc.ESUIYPercent);\n      }\n   }\n"
+  },
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "   function setInventoryWidgetPosition(xPercent, yPercent)\n   {\n      var _loc3_ = undefined;\n      var _loc2_ = undefined;\n      _loc2_ = 1 / (xPercent / 100);\n      _loc3_ = Stage.visibleRect.width / _loc2_ - 381 / _loc2_;\n      this.Inventory_mc._x = _loc3_;\n      _loc2_ = 1 / (yPercent / 100);\n      _loc3_ = Stage.visibleRect.height / _loc2_ - this.Inventory_mc._height / _loc2_;\n      this.Inventory_mc._y = _loc3_;\n   }\n",
+    "new": "   function setInventoryWidgetPosition(xPercent, yPercent)\n   {\n      this.Inventory_mc.ESUIXPercent = xPercent;\n      this.Inventory_mc.ESUIYPercent = yPercent;\n      var rect = this.GetESUIContentRect();\n      this.Inventory_mc._x = rect.x + (rect.width - 381 * rect.width / 1280) * xPercent / 100;\n      this.Inventory_mc._y = rect.y + (rect.height - this.Inventory_mc._height) * yPercent / 100;\n   }\n"
+  },
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "   function setInventoryWidgetScale(percent)\n   {\n      this.Inventory_mc._yscale = percent / 1;\n      this.Inventory_mc._xscale = percent / 1;\n   }\n",
+    "new": "   function setInventoryWidgetScale(percent)\n   {\n      var rect = this.GetESUIContentRect();\n      this.Inventory_mc._xscale = percent * rect.width / 1280;\n      this.Inventory_mc._yscale = percent * rect.height / 720;\n      if(this.Inventory_mc.ESUIXPercent != undefined)\n      {\n         this.setInventoryWidgetPosition(this.Inventory_mc.ESUIXPercent,this.Inventory_mc.ESUIYPercent);\n      }\n   }\n"
+  },
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "   function setSideWidgetPosition(xPercent, yPercent)\n   {\n      var _loc3_ = undefined;\n      var _loc2_ = undefined;\n      _loc2_ = 1 / (xPercent / 100);\n      _loc3_ = Stage.visibleRect.width / _loc2_ - this.content.SizeHolder_mc._width / _loc2_;\n      this.content._x = _loc3_;\n      _loc2_ = 1 / (yPercent / 100);\n      _loc3_ = Stage.visibleRect.height / _loc2_ - this.content.SizeHolder_mc._height / _loc2_;\n      this.content._y = _loc3_;\n   }\n",
+    "new": "   function setSideWidgetPosition(xPercent, yPercent)\n   {\n      this.content.ESUIXPercent = xPercent;\n      this.content.ESUIYPercent = yPercent;\n      var rect = this.GetESUIContentRect();\n      this.content._x = rect.x + (rect.width - this.content.SizeHolder_mc._width * rect.width / 1280) * xPercent / 100;\n      this.content._y = rect.y + (rect.height - this.content.SizeHolder_mc._height * rect.height / 720) * yPercent / 100;\n   }\n"
+  },
+  {
+    "script": "__Packages/ahz/scripts/widgets/AHZHudInfoWidget.as",
+    "old": "   function setSideWidgetScale(percent)\n   {\n      this.content._yscale = percent / 1;\n      this.content._xscale = percent / 1;\n   }\n",
+    "new": "   function setSideWidgetScale(percent)\n   {\n      var rect = this.GetESUIContentRect();\n      this.content._xscale = percent * rect.width / 1280;\n      this.content._yscale = percent * rect.height / 720;\n      if(this.content.ESUIXPercent != undefined)\n      {\n         this.setSideWidgetPosition(this.content.ESUIXPercent,this.content.ESUIYPercent);\n      }\n   }\n"
+  }
+]

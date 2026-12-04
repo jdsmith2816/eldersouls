@@ -1,6 +1,6 @@
    function IsESUIElement(clip)
    {
-      return clip == this.Health || clip == this.Magica || clip == this.Stamina || clip == this.CompassShoutMeterHolder;
+      return clip == this.Health || clip == this.Magica || clip == this.Stamina || clip == this.CompassShoutMeterHolder || clip == this.ESUISQMHolder;
    }
    function InitESUI()
    {
@@ -9,21 +9,39 @@
          return;
       }
       var signet = this.attachMovie("ESUI_Signet","ESUI_Signet",this.getNextHighestDepth());
+      var gold = this.attachMovie("ESUI_Gold","ESUI_Gold",this.getNextHighestDepth());
+      gold.countText.text = "";
+      var breath = this.createEmptyMovieClip("ESUIBreath",this.getNextHighestDepth());
+      var breathMeter = breath.createEmptyMovieClip("BreathMeter_mc",2);
+      var breathFill = breathMeter.attachMovie("ESUI_BreathFill","ESUIFill",1);
+      var breathLayout = ESUI_BREATH;
       this.Health.gotoAndStop("Pause");
       this.Magica.gotoAndStop("Pause");
       this.Stamina.gotoAndStop("Pause");
-      this.ESUI = {alpha:0,from:0,target:100,staminaAlpha:0,staminaFrom:0,staminaTarget:100,start:getTimer(),maxima:[100,100,100],rows:[
+      this.ESUI = {alpha:0,from:0,target:100,start:getTimer(),maxima:[100,100,100],rows:[
          {clip:signet,x:66,y:39,width:79.2,height:79.2},
          {clip:this.Health,meter:this.Health.HealthMeter_mc,x:137.2,y:59.75,width:664,height:14.8,stat:0},
          {clip:this.Magica,meter:this.Magica.MagickaMeter_mc,flash:this.Magica.MagickaFlashInstance,x:137.2,y:72.3,width:664,height:14.25,stat:1},
          {clip:this.Stamina,meter:this.Stamina.StaminaMeter_mc,flash:this.Stamina.StaminaFlashInstance,x:137.2,y:83.3,width:664,height:15.15,stat:2},
-         {clip:this.CompassShoutMeterHolder,reference:this.CompassShoutMeterHolder.Compass.CompassFrame,x:141.265,y:31.97,width:254.555,height:25.2}
+         {clip:this.CompassShoutMeterHolder,reference:this.CompassShoutMeterHolder.Compass.CompassFrame,x:141.265,y:31.97,width:254.555,height:25.2},
+         {clip:breath,meter:breathMeter,x:breathLayout.x,y:breathLayout.y,width:breathLayout.width,height:breathLayout.height,stat:3}
       ]};
+      var rows = this.ESUI.rows;
+      this.ESUI.bars = [rows[1],rows[2],rows[3],rows[5]];
+      this.ESUI.gold = gold;
+      this.ESUI.sqm = {alpha:0,from:0,target:100,start:this.ESUI.start,beast:false};
+      this.ESUI.staminaFade = {alpha:0,from:0,target:100,start:this.ESUI.start};
+      this.ESUI.stamina = {mounted:false,from:0,start:-400,width:0};
+      this.ESUI.breathFade = {alpha:0,from:0,target:0,start:this.ESUI.start,shown:false};
+      // Until the player alias reports that loading ended, the startup clock stays stopped, so the launch,
+      // the main menu and the first load cannot finish a phase the alias would then start again.
+      this.BeginESUIStartup(true);
       this.InitESUINative();
       var i = 0;
       while(i < this.ESUI.rows.length)
       {
          var row = this.ESUI.rows[i];
+         row.fade = this.ESUI;
          if(row.stat != undefined)
          {
             row.frame = row.clip.attachMovie("ESUI_BarFrame","ESUIFrame",row.meter.getDepth() - 1);
@@ -47,6 +65,20 @@
          }
          i = i + 1;
       }
+      rows[3].fade = this.ESUI.staminaFade;
+      rows[5].fade = this.ESUI.breathFade;
+      var fillBounds = breathFill.getBounds(breathMeter);
+      var mask = breathMeter.createEmptyMovieClip("ESUIMask",2);
+      mask.beginFill(0,100);
+      mask.moveTo(0,fillBounds.yMin);
+      mask.lineTo(fillBounds.xMax - fillBounds.xMin,fillBounds.yMin);
+      mask.lineTo(fillBounds.xMax - fillBounds.xMin,fillBounds.yMax);
+      mask.lineTo(0,fillBounds.yMax);
+      mask.lineTo(0,fillBounds.yMin);
+      mask.endFill();
+      mask._x = fillBounds.xMin;
+      breathFill.setMask(mask);
+      this.ESUI.breathFade.mask = mask;
       this.ESUIReady = true;
       var controller = this.createEmptyMovieClip("ESUIController",this.getNextHighestDepth());
       controller.owner = this;
@@ -64,6 +96,43 @@
       this.ESUI.maxima = [health,magicka,stamina];
       this.LayoutESUI();
    }
+   function SetESUIGold(count)
+   {
+      this.ESUI.gold.countText.text = String(count);
+   }
+   function GetESUIGoldMetrics()
+   {
+      var gold = this.ESUI.gold;
+      var point = {x:gold._x,y:gold._y + gold._height};
+      gold._parent.localToGlobal(point);
+      var bounds = gold.getBounds(_root);
+      var minimum = {x:bounds.xMin,y:bounds.yMin};
+      var maximum = {x:bounds.xMax,y:bounds.yMax};
+      _root.localToGlobal(minimum);
+      _root.localToGlobal(maximum);
+      return {x:point.x,y:point.y,xMin:minimum.x,yMin:minimum.y,xMax:maximum.x,yMax:maximum.y,count:gold.countText.text,scaleX:gold._xscale,scaleY:gold._yscale,visible:gold._visible,alpha:gold._alpha};
+   }
+   function SetESUIBeastForm(beast)
+   {
+      if(this.ESUI.sqm.beast != beast)
+      {
+         this.ESUI.sqm.beast = beast;
+         this.SetESUISQMTarget();
+      }
+   }
+   function SetESUISQMTarget(start)
+   {
+      var sqm = this.ESUI.sqm;
+      sqm.from = sqm.alpha;
+      sqm.target = sqm.beast ? 0 : this.ESUI.target;
+      sqm.start = start == undefined ? getTimer() : start;
+   }
+   function GetESUISQMMetrics()
+   {
+      var sqm = this.ESUI.sqm;
+      var holder = this.ESUISQMHolder;
+      return {alpha:holder._alpha,visible:holder._visible,opacity:holder.widget._alpha,widgetVisible:holder.widget._visible,beast:sqm.beast,target:sqm.target,available:holder.widget != undefined};
+   }
    function SetESUIVisibility(visible, staminaVisible)
    {
       if(this.ESUI == undefined)
@@ -72,13 +141,72 @@
       }
       var target = visible ? 100 : 0;
       var staminaTarget = staminaVisible ? target : 0;
-      if(this.ESUI.target != target || this.ESUI.staminaTarget != staminaTarget)
+      var stamina = this.ESUI.staminaFade;
+      if(this.ESUI.target != target || stamina.target != staminaTarget)
       {
          this.ESUI.from = this.ESUI.alpha;
          this.ESUI.target = target;
-         this.ESUI.staminaFrom = this.ESUI.staminaAlpha;
-         this.ESUI.staminaTarget = staminaTarget;
-         this.ESUI.start = getTimer();
+         stamina.from = stamina.alpha;
+         stamina.target = staminaTarget;
+         this.ESUI.start = stamina.start = getTimer();
+         this.SetESUISQMTarget(this.ESUI.start);
+         this.SetESUIBreathTarget(this.ESUI.start);
+      }
+   }
+   function SetESUIBreathTarget(start)
+   {
+      var breath = this.ESUI.breathFade;
+      var target = breath.shown ? this.ESUI.target : 0;
+      if(breath.target != target)
+      {
+         breath.from = breath.alpha;
+         breath.target = target;
+         breath.start = start;
+      }
+   }
+   function StepESUIFade(fade, now)
+   {
+      fade.alpha = fade.from + (fade.target - fade.from) * Math.min(1,(now - fade.start) / 400);
+   }
+   function ESUIBarWidth(maximum)
+   {
+      return 24 + 640 * Math.min(1,Math.max(0,maximum / 950));
+   }
+   function UpdateESUIMount(feed, now)
+   {
+      if(feed.MountStamina == undefined)
+      {
+         return;
+      }
+      if(!this.Stamina.HorseMode)
+      {
+         this.Stamina.HorseMode = true;
+         this.SetESUIVisibility(this.CheckAgainstHudMode(this.Health),this.CheckAgainstHudMode(this.Stamina));
+      }
+      var mount = feed.MountStamina();
+      var stamina = this.ESUI.stamina;
+      var mounted = mount != undefined;
+      if(mounted != stamina.mounted)
+      {
+         stamina.mounted = mounted;
+         stamina.from = stamina.width;
+         stamina.start = now;
+      }
+      stamina.maximum = mounted ? mount.maximum : this.ESUI.maxima[2];
+   }
+   function UpdateESUIBreath(feed, now)
+   {
+      var breath = feed.Breath == undefined ? undefined : feed.Breath();
+      var fade = this.ESUI.breathFade;
+      if(breath != undefined && breath.maximum > 0)
+      {
+         fade.mask._xscale = 100 * Math.min(1,Math.max(0,breath.current / breath.maximum));
+      }
+      var shown = breath != undefined && breath.current < breath.maximum;
+      if(shown != fade.shown)
+      {
+         fade.shown = shown;
+         this.SetESUIBreathTarget(now);
       }
    }
    function LayoutESUI()
@@ -89,14 +217,27 @@
       var scale = width / 1280;
       this.ESUI.content = {x:rect.x + (rect.width - width) / 2,y:rect.y + (rect.height - height) / 2,width:width,height:height,scale:scale};
       this.LayoutESUINative();
+      var gold = this.ESUI.gold;
+      var goldPoint = {x:this.ESUI.content.x + 1070 * scale,y:this.ESUI.content.y + 640 * scale};
+      gold._parent.globalToLocal(goldPoint);
+      gold._xscale = 125 * scale;
+      gold._yscale = 125 * scale;
+      gold._x = goldPoint.x;
+      gold._y = goldPoint.y - gold._height;
       var i = 0;
       while(i < this.ESUI.rows.length)
       {
          var row = this.ESUI.rows[i];
          var drawWidth = row.width;
-         if(row.stat != undefined)
+         if(row.stat == 2)
          {
-            drawWidth = 24 + 640 * Math.min(1,Math.max(0,this.ESUI.maxima[row.stat] / 950));
+            var stamina = this.ESUI.stamina;
+            var staminaWidth = this.ESUIBarWidth(stamina.maximum == undefined ? this.ESUI.maxima[2] : stamina.maximum);
+            drawWidth = stamina.width = stamina.from + (staminaWidth - stamina.from) * Math.min(1,(getTimer() - stamina.start) / 400);
+         }
+         else if(row.stat != undefined && row.stat < 2)
+         {
+            drawWidth = this.ESUIBarWidth(this.ESUI.maxima[row.stat]);
          }
          var origin = {x:this.ESUI.content.x + row.x * scale,y:this.ESUI.content.y + row.y * scale};
          var extent = {x:origin.x + drawWidth * scale,y:origin.y + row.height * scale};
@@ -138,11 +279,11 @@
    }
    function GetESUIBarMetrics(index, pieceIndex)
    {
-      var row = this.ESUI.rows[index + 1];
+      var row = this.ESUI.bars[index];
       var fill = row.fill;
       var names = ["Left","Center","Right","Fill"];
       var clips = [row.frame.Left,row.frame.Center,row.frame.Right,fill];
-      var result = {name:["Health","Magicka","Stamina"][index],pieces:[]};
+      var result = {name:["Health","Magicka","Stamina","Breath"][index],pieces:[]};
       var i = 0;
       while(i < clips.length)
       {
@@ -169,26 +310,37 @@
       this.Health.gotoAndStop("Pause");
       this.Magica.gotoAndStop("Pause");
       this.Stamina.gotoAndStop("Pause");
-      var fraction = Math.min(1,(getTimer() - this.ESUI.start) / 400);
-      this.ESUI.alpha = this.ESUI.from + (this.ESUI.target - this.ESUI.from) * fraction;
-      this.ESUI.staminaAlpha = this.ESUI.staminaFrom + (this.ESUI.staminaTarget - this.ESUI.staminaFrom) * fraction;
+      var now = getTimer();
+      this.UpdateESUIStartup();
+      var feed = skse.plugins.ElderSoulsUI;
+      this.UpdateESUIMount(feed,now);
+      this.UpdateESUIBreath(feed,now);
+      this.StepESUIFade(this.ESUI,now);
+      this.StepESUIFade(this.ESUI.staminaFade,now);
+      this.StepESUIFade(this.ESUI.breathFade,now);
+      this.StepESUIFade(this.ESUI.sqm,now);
       var i = 0;
       while(i < this.ESUI.rows.length)
       {
-         var clip = this.ESUI.rows[i].clip;
-         var alpha = i == 3 ? this.ESUI.staminaAlpha : this.ESUI.alpha;
-         var target = i == 3 ? this.ESUI.staminaTarget : this.ESUI.target;
-         clip._visible = alpha > 0 || target > 0;
-         clip._alpha = alpha;
+         var row = this.ESUI.rows[i];
+         row.clip._visible = row.fade.alpha > 0 || row.fade.target > 0;
+         row.clip._alpha = row.fade.alpha;
          i = i + 1;
       }
+      this.ESUI.gold._alpha = this.ESUI.alpha;
+      this.ESUI.gold._visible = this.ESUI.alpha > 0 || this.ESUI.target > 0;
+      var sqm = this.ESUI.sqm;
+      this.ESUISQMHolder._alpha = sqm.alpha;
+      this.ESUISQMHolder._visible = sqm.alpha > 0 || sqm.target > 0;
       this.LayoutESUI();
    }
    function GetESUIMetrics(index)
    {
       var rect = Stage.visibleRect;
-      var result = {visibleRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},content:this.ESUI.content,maxima:this.ESUI.maxima,alpha:this.ESUI.alpha,rows:[]};
-      var names = ["Signet","Health","Magicka","Stamina","Compass"];
+      var breath = this.ESUI.breathFade;
+      var result = {visibleRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},content:this.ESUI.content,maxima:this.ESUI.maxima,alpha:this.ESUI.alpha,
+         mounted:this.ESUI.stamina.mounted,staminaMaximum:this.ESUI.stamina.maximum,breathShown:breath.shown,breathFraction:breath.mask._xscale / 100,rows:[]};
+      var names = ["Signet","Health","Magicka","Stamina","Compass","Breath"];
       var i = 0;
       while(i < this.ESUI.rows.length)
       {
@@ -256,6 +408,9 @@
    }
    function LayoutESUINative()
    {
+      // Skyrim Souls RE writes the stealth meter back into a variable of the same name when a menu opens or closes.
+      // GFx reads that variable before the timeline child, and it is not a usable clip, so the meter's path stops resolving.
+      delete this.StealthMeterInstance;
       var content = this.ESUI.content;
       var i = 0;
       while(i < this.ESUI.nativeRows.length)

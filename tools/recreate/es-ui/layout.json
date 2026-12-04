@@ -1,0 +1,5 @@
+{
+  "notifications": {"x": 66, "y": 150, "width": 360, "height": 60, "lineHeight": 20, "fontSize": 16, "maxLines": 3, "scale": 100},
+  "activeEffects": {"x": 66, "y": 234, "size": 32, "groupCount": 6, "orientation": "horizontal"},
+  "breath": {"x": 137.2, "y": 94.3, "width": 226.105, "height": 14.25}
+}
