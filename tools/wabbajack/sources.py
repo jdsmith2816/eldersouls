@@ -38,12 +38,14 @@ UNAVAILABLE = {
     (32161, 198097), (22551, 179977), (15891, 74162), (14352, 42387), (6837, 189152), (22551, 184005),
     (43188, 180233), (6414, 15009), (11626, 31757), (16804, 101629), (7688, 19309),
 }
-# Wabbajack CDN links the compiler reported as unresolvable; other CDN links still resolve.
+# Wabbajack CDN links that are unresolvable or serve wrong bytes; other CDN links still work.
 DEAD_URLS = (
     "https://wabbajack.b-cdn.net/deorder_plugins-1.1.zip_bd9e64e9",
     "https://wabbajack.b-cdn.net/Netch%20&%20Siltstrider%20HD%202K%20v2.7z_2f3e8c8b",
     "https://wabbajack-mirror.b-cdn.net/7c26a992e538329c",
     "https://wabbajack.b-cdn.net/UHD Dragons 4-8K-58461-1-80.7z_7c7f454c",
+    # Serves bytes that no longer match the archive; the packaged Windhelm HD assets replace it.
+    "https://authored-files.wabbajack.org/Windhelm%20HD%20Retexture-86f19d85",
 )
 
 
