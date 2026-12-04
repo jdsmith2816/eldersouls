@@ -20,13 +20,45 @@ import urllib.request
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import ROOT, instance_path, instance_processes  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "upgrade"))  # creation_kit, imported when an instance moves
+from paths import ROOT, game_logs, instance_path, instance_processes  # noqa: E402
+from game_guard import refuse_under_tests  # noqa: E402
+import game_guard  # noqa: E402
+import flat  # noqa: E402
+from dev_profiles import WINDOW_MOD  # noqa: E402
 
 LANES = ROOT / "lanes"
 MAIN = ROOT / "MO2"
 SHARED = MAIN / "downloads"
 EXCLUDED = {"downloads", "crashdumps", "logs", "webcache"}
 CONFIG = Path("mods/DevBench (dev only)/SKSE/Plugins/devbench/config.json")
+POLL = 1.0  # seconds between process-list and DevBench checks
+STARTUP = 30.0  # seconds for MO2 or Skyrim to appear after Explorer runs the launch script
+STATUS = ROOT / ".scratch" / "ingame-status.txt"
+IDLE = "idle: no agent in game"
+TIMINGS = ROOT / ".scratch" / "launch-timings.jsonl"
+QUEUE = SHARED_QUEUE = ROOT / ".scratch" / "game-queue.json"
+QUEUE_LOG = ROOT / ".scratch" / "game-queue.log"
+SYNC_LOG = ROOT / ".scratch" / "lane-sync.log"
+DEFAULT_ROLE = "classic"  # the list an instance holds when lane.toml records no `role`; the 1.5.3 list is "original"
+STALE = 15 * 60  # seconds without a heartbeat before `claim --force` may take a claim whose game is gone
+CLAIM_POLL = 5.0  # seconds between `claim --wait` checks
+CLAIM_CODES = """exit codes:
+  0  WHO holds the instance's game slot
+  1  bad instance, or --force found no stale claim ahead of WHO
+  3  queued: another agent holds the slot or is ahead of WHO, or a game runs there unclaimed"""
+PHASES = ("mo2", "game", "devbench", "menu", "loaded")  # what `wait` sees arrive after a launch, in order
+GOALS = {
+    "ready": lambda loaded, menus: True,
+    "menu": lambda loaded, menus: "Main Menu" in menus,
+    "loaded": lambda loaded, menus: loaded and not menus & {"Loading Menu", "Main Menu"},
+}
+WAIT_CODES = """exit codes:
+  0  the game reached the requested state
+  1  bad instance or DevBench config
+  2  timeout: Skyrim is not running yet, or DevBench answers but the state was not reached
+  3  crashed or exited: the game process ended; prints the newest crash log written since the launch
+  4  unresponsive: SkyrimSE.exe is alive but DevBench did not answer at the timeout"""
 
 
 def lane_path(name: str) -> Path:
@@ -66,6 +98,50 @@ def metadata(path: Path) -> dict:
     return tomllib.loads((path / "lane.toml").read_text(encoding="utf-8"))
 
 
+def role(target: Path) -> str:
+    """The list an instance holds, from its lane.toml; MO2 records none and holds Classic."""
+    return metadata(target).get("role", DEFAULT_ROLE) if (target / "lane.toml").is_file() else DEFAULT_ROLE
+
+
+def game_folder(target: Path) -> Path:
+    return target / flat.GAME if flat.is_flat(target) else instance_path(target, "gamePath", target / "Stock Game")
+
+
+def runtime(target: Path) -> str | None:
+    """The game version an instance runs, such as 1.6.1170, from its SkyrimSE.exe's FileVersion string (1.5.97's
+    fixed version block reads 1.0.0); None when it has none."""
+    import ctypes
+    version = ctypes.windll.version
+    exe = str(game_folder(target) / "SkyrimSE.exe")
+    size = version.GetFileVersionInfoSizeW(exe, None)
+    block = ctypes.create_string_buffer(size)
+    if not size or not version.GetFileVersionInfoW(exe, 0, size, block):
+        return None
+    pointer, length = ctypes.c_void_p(), ctypes.c_uint()
+    if not version.VerQueryValueW(block, r"\VarFileInfo\Translation", ctypes.byref(pointer), ctypes.byref(length)):
+        return None
+    language, codepage = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint16))[:2]
+    if not version.VerQueryValueW(block, rf"\StringFileInfo\{language:04x}{codepage:04x}\FileVersion",
+                                  ctypes.byref(pointer), ctypes.byref(length)):
+        return None
+    text = ctypes.wstring_at(pointer, length.value).rstrip("\0")
+    match = re.match(r"\s*(\d+)[.,]\s*(\d+)[.,]\s*(\d+)", text)
+    return ".".join(match.groups()) if match else None
+
+
+def sync_refusal(target: Path, data: dict, source: Path) -> str | None:
+    """Why mirroring `source` over the lane would destroy something, or None: the lane is a reference, or it holds
+    another list or runtime than the source."""
+    if data.get("reference"):
+        return f"{target.name} is a reference lane"
+    if role(source) != data.get("role", DEFAULT_ROLE):
+        return f"{target.name} holds the {data.get('role', DEFAULT_ROLE)} list and {source} the {role(source)} list"
+    have, want = runtime(target), runtime(source)
+    if have and want and have != want:
+        return f"{target.name} runs {have} and {source} runs {want}"
+    return None
+
+
 def save_metadata(path: Path, data: dict) -> None:
     text = "".join(f"{key} = {json.dumps(value, ensure_ascii=False)}\n" for key, value in data.items())
     pending = path / "lane.toml.tmp"
@@ -74,10 +150,10 @@ def save_metadata(path: Path, data: dict) -> None:
 
 
 @contextmanager
-def port_lock():
+def file_lock(path: Path):
     import msvcrt
-    LANES.mkdir(exist_ok=True)
-    with (LANES / ".port.lock").open("a+b") as lock:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as lock:
         lock.write(b"\0")
         lock.flush()
         lock.seek(0)
@@ -89,15 +165,15 @@ def port_lock():
             msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def reserve_port(path: Path, source: Path) -> dict:
-    with port_lock():
+def reserve_port(path: Path, source: Path, wanted: int | None = None, extra: dict | None = None) -> dict:
+    with file_lock(LANES / ".port.lock"):
         used = set()
         for other in [MAIN, *sorted(LANES.iterdir())]:
             if (other / "lane.toml").is_file():
                 used.add(metadata(other)["port"])
             if (other / CONFIG).is_file():
                 used.add(json.loads((other / CONFIG).read_text(encoding="utf-8-sig")).get("port", 8920))
-        for port in range(8920, 65536):
+        for port in (range(wanted, wanted + 1) if wanted else range(8920, 65536)):
             if port in used:
                 continue
             with socket.socket() as probe:
@@ -106,11 +182,11 @@ def reserve_port(path: Path, source: Path) -> dict:
                     probe.bind(("127.0.0.1", port))
                 except OSError:
                     continue
-            data = {"source": str(source), "port": port, "last_sync": "", "size_bytes": 0}
+            data = {"source": str(source), "port": port, "last_sync": "", "size_bytes": 0, **(extra or {})}
             path.mkdir()
             save_metadata(path, data)
             return data
-    raise ValueError("No free DevBench port at or above 8920.")
+    raise ValueError(f"DevBench port {wanted} is in use or reserved." if wanted else "No free DevBench port at or above 8920.")
 
 
 def files(path: Path):
@@ -205,6 +281,20 @@ def mirror(target: Path, data: dict) -> None:
           f"{changed} rewritten files, DevBench port {data['port']}", flush=True)
 
 
+def relocate(moves: dict[Path, Path]) -> None:
+    """After instance folders move (old to new, all at once), repoint every recorded source and the GPU preferences
+    of executables inside them, such as the Creation Kit's, which Windows keys by absolute path."""
+    for path in [MAIN, *LANES.iterdir()]:
+        if (path / "lane.toml").is_file():
+            data = metadata(path)
+            if data["source"] and Path(data["source"]) in moves:
+                data["source"] = str(moves[Path(data["source"])])
+                save_metadata(path, data)
+    from creation_kit import move_gpu_preferences
+    for name in move_gpu_preferences(moves):
+        print(f"GPU preference now keyed by {name}.")
+
+
 def swap(a: Path, b: Path) -> None:
     if a == b or a.is_relative_to(b) or b.is_relative_to(a):
         raise ValueError("Swap needs two separate instances.")
@@ -214,6 +304,7 @@ def swap(a: Path, b: Path) -> None:
         require_instance(path)
     require_closed(a, b)
     downloads = {a: instance_path(a, "download_directory", SHARED), b: instance_path(b, "download_directory", SHARED)}
+    roles = {a: role(a), b: role(b)}
     temp = LANES / (".swap-" + uuid.uuid4().hex)
     # Keep the shared archive directory at its stable main-instance path during promotion.
     shared_hold = LANES / (".downloads-" + uuid.uuid4().hex)
@@ -238,14 +329,12 @@ def swap(a: Path, b: Path) -> None:
             shared_hold.rename(SHARED)
     for old, new in ((b, a), (a, b)):
         rewrite(new, old, downloads[old])
-        if (new / "lane.toml").is_file():
-            data = metadata(new)
-            origin = Path(data["source"])
-            data["source"] = str(b if origin == a else a if origin == b else origin)
-            save_metadata(new, data)
-        elif new.parent == LANES:
+        if not (new / "lane.toml").is_file() and new.parent == LANES:
+            # MO2 is no copy of another instance, so the lane now holding it records no source and sync refuses it.
             config = json.loads((new / CONFIG).read_text(encoding="utf-8-sig"))
-            save_metadata(new, {"source": str(MAIN), "port": config["port"], "last_sync": "", "size_bytes": 0})
+            save_metadata(new, {"source": "", "port": config["port"], "last_sync": "", "size_bytes": 0,
+                                "role": roles[old]})
+    relocate({a: b, b: a})
     print(f"Swapped {a} and {b}; shared downloads remain at {SHARED}.")
 
 
@@ -259,11 +348,7 @@ def rename(old: Path, new: Path) -> None:
     downloads = instance_path(old, "download_directory", SHARED)
     old.rename(new)
     rewrite(new, old, downloads)
-    for path in LANES.glob("*/lane.toml"):
-        data = metadata(path.parent)
-        if Path(data["source"]) == old:
-            data["source"] = str(new)
-            save_metadata(path.parent, data)
+    relocate({old: new})
     print(f"Renamed {old} to {new}.")
 
 
@@ -392,13 +477,22 @@ def post_close(pid: int) -> None:
     user32.EnumWindows(visit, 0)
 
 
-def devbench_quit(target: Path) -> None:
-    config = target / CONFIG
-    if not config.is_file():
-        return
+def devbench_config(target: Path) -> Path:
+    return target / (flat.DEVBENCH_CONFIG if flat.is_flat(target) else CONFIG)
+
+
+def devbench_port(target: Path) -> int:
+    config = devbench_config(target)
     port = int(json.loads(config.read_text(encoding="utf-8-sig")).get("port", 8920))
     if not 1 <= port <= 65535:
         raise ValueError(f"Invalid DevBench port in {config}")
+    return port
+
+
+def devbench_quit(target: Path) -> None:
+    if not devbench_config(target).is_file():
+        return
+    port = devbench_port(target)
     games = {process["ProcessId"] for process in close_processes(target, "SkyrimSE.exe")}
     command = (
         f"@(Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | "
@@ -502,12 +596,19 @@ def close_instance(target: Path) -> None:
     print(f"Skyrim and MO2 closed in {target}.")
 
 
-def launch(target: Path, profile: str | None, executable: str | None, close: bool) -> None:
+def flat_game(process: dict) -> bool:
+    """A SkyrimSE.exe started from a flat lane's Game folder, which runs without MO2 or usvfs."""
+    path = process.get("ExecutablePath")
+    return process["Name"].casefold() == "skyrimse.exe" and bool(path) and any(
+        parent.name.casefold() == flat.GAME.casefold() and flat.is_flat(parent.parent) for parent in Path(path).parents)
+
+
+def launch(target: Path, profile: str | None, executable: str | None, close: bool, fast_load: bool = False) -> None:
     require_instance(target)
     if close:
         close_instance(target)
         return
-    all_processes = instance_processes()
+    all_processes = [process for process in instance_processes() if not flat_game(process)]
     if all_processes:
         blockers = "\n".join(
             f"  {process['Name']} (PID {process['ProcessId']}): "
@@ -516,14 +617,17 @@ def launch(target: Path, profile: str | None, executable: str | None, close: boo
         )
         raise ValueError(
             "Only one MO2 instance may run at a time. MO2 shares its usvfs instance across lanes; "
-            "a second MO2 can crash a running game. Close these processes before launching:\n"
-            + blockers
+            "a second MO2 can crash a running game. Flat-lane games run without MO2 and do not count. "
+            "Close these processes before launching:\n" + blockers
         )
     for value in (profile, executable):
         if value is not None and (not value or any(char in value for char in '"\r\n')):
             raise ValueError("Profile and executable titles must be nonempty and cannot contain quotes or newlines.")
     if profile is not None and not (target / "profiles" / profile).is_dir():
         raise ValueError(f"Profile does not exist: {target / 'profiles' / profile}")
+    if fast_load and not (profile and f"+{WINDOW_MOD}" in
+                          read_text(target / "profiles" / profile / "modlist.txt")[0].splitlines()):
+        raise ValueError(f"--fast-load needs --profile naming a profile that enables {WINDOW_MOD} (a Dev - * profile).")
     ini = target / "ModOrganizer.ini"
     text, encoding = read_text(ini)
     settings = re.search(r"(?ms)^\[Settings\]\r?\n.*?(?=^\[|\Z)", text)
@@ -537,23 +641,420 @@ def launch(target: Path, profile: str | None, executable: str | None, close: boo
             section = section.replace("\n", "\nuse_splash=false\n", 1)
         text = text[:settings.start()] + section + text[settings.end():]
     ini.write_text(text, encoding=encoding, newline="")
+    mods = instance_path(target, "mod_directory", target / "mods")
+    custom = mods / WINDOW_MOD / Path(flat.DISPLAY_TWEAKS_CUSTOM).relative_to("data")
+    custom.unlink(missing_ok=True)
+    if fast_load:
+        custom.write_text(flat.display_overrides(None, True), encoding="utf-8")
     arguments = [str(target / "ModOrganizer.exe")]
     if profile is not None:
         arguments.extend(["-p", profile])
     if executable is not None:
         arguments.append(f"moshortcut://:{executable}")
+    run_minimized(target, arguments, target)
+
+
+def run_minimized(target: Path, arguments: list[str], folder: Path) -> None:
+    """Run a command through Explorer and a VBScript, minimized without activation; `latest_launch` reads the script."""
     command = subprocess.list2cmdline(arguments).replace('"', '""')
-    folder = ROOT / ".scratch" / "launch"
-    folder.mkdir(parents=True, exist_ok=True)
-    script = folder / f"{target.name}-{uuid.uuid4().hex}.vbs"
+    scripts = ROOT / ".scratch" / "launch"
+    scripts.mkdir(parents=True, exist_ok=True)
+    script = scripts / f"{target.name}-{uuid.uuid4().hex}.vbs"
     script.write_text(
         'Set shell = CreateObject("WScript.Shell")\r\n'
-        f'shell.CurrentDirectory = "{target}"\r\n'
+        f'shell.CurrentDirectory = "{folder}"\r\n'
         f'shell.Run "{command}", 7, True\r\n',
         encoding="utf-16", newline="",
     )
     subprocess.Popen(["explorer.exe", str(script)], creationflags=subprocess.CREATE_NO_WINDOW)
     print(f"Launch requested for {target} via {script}.")
+
+
+def launch_flat(target: Path, close: bool, enb: bool = True, fast_load: bool = False) -> None:
+    """Start the lane's skse64_loader.exe without MO2, after installing the lane's INIs and plugin lists;
+    or close the lane's game and restore what it replaced. `enb` and `fast_load` are flat.set_switches'."""
+    if not flat.is_flat(target):
+        raise ValueError(f"Not a flat lane: {target}; build one with `lane.py deploy`.")
+    if close:
+        close_instance(target)
+        flat.restore_documents(target)
+        return
+    if instance_processes(target):
+        raise ValueError(f"This lane's game is already running: {target}")
+    for process in instance_processes():
+        path = process.get("ExecutablePath")
+        if process["Name"].casefold() == "skyrimse.exe" and not (
+                path and any((parent / "ModOrganizer.ini").is_file() for parent in Path(path).parents)):
+            raise ValueError(f"A SkyrimSE.exe outside MO2 uses Documents (PID {process['ProcessId']}): "
+                             f"{path or '<unreadable path>'}")
+    flat.own_documents(target)
+    flat.set_switches(target, enb, fast_load)
+    game = target / flat.GAME
+    run_minimized(target, [str(game / "skse64_loader.exe")], game)
+
+
+def deploy(target: Path, source: Path, profile: str | None, port: int | None, resolution: str | None) -> None:
+    """Create or refresh a flat lane from `source`'s profile; refuses while the lane's game runs. The lane gets the
+    dev window at `resolution`, or at the dev 1280x720 when None, whatever size MO2's copies were left at."""
+    require_instance(source)
+    if target.exists():
+        if not flat.is_flat(target):
+            raise ValueError(f"{target} is an MO2 lane, not a flat lane.")
+        data = metadata(target)
+        if port is not None and port != data["port"]:
+            raise ValueError(f"{target.name} uses DevBench port {data['port']}; delete the lane to change it.")
+        data.update(source=str(source), profile=profile or data["profile"])
+    elif profile is None:
+        raise ValueError("A new flat lane needs --profile.")
+    else:
+        data = reserve_port(target, source, port, {"kind": "flat", "profile": profile})
+    require_closed(target)
+    data.update(last_sync="", resolution=resolution or flat.DEV_RESOLUTION)
+    save_metadata(target, data)
+    counts = flat.deploy(target, source, data["profile"], data["port"], data["resolution"])
+    data.update(last_sync=datetime.now(timezone.utc).isoformat(), size_bytes=counts["copy_bytes"])
+    save_metadata(target, data)
+    print(f"Deployed {source.name} profile '{data['profile']}' to {target / flat.GAME}, DevBench port {data['port']}, "
+          f"window {data['resolution']}: "
+          + ", ".join(f"{key} {value:,}" if isinstance(value, int) else f"{key} {value}" for key, value in counts.items()))
+
+
+def resolution_arg(value: str) -> str:
+    if not re.fullmatch(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}", value):
+        raise argparse.ArgumentTypeError(f"expected WIDTHxHEIGHT such as 1920x540, not {value!r}")
+    return value
+
+
+def set_status(instance: str, entry: str | None) -> None:
+    """Record in the curator's status file what `instance`'s game is doing, or with None that it closed.
+    One `HH:MM [instance] who: doing` line per running instance; when none remain, the file says IDLE.
+    Untagged lines (a tool's narration of the screen) describe a session that just ended or started, so they go."""
+    tag = f"[{instance}]"
+    lines = STATUS.read_text(encoding="utf-8").splitlines() if STATUS.is_file() else []
+    lines = [line for line in lines
+             if re.fullmatch(r"[0-9]{2}:[0-9]{2} \[[^\]]+\] .*", line) and line.split(" ", 2)[1] != tag]
+    if entry is not None:
+        lines.append(f"{datetime.now():%H:%M} {tag} {entry}")
+    STATUS.parent.mkdir(parents=True, exist_ok=True)
+    STATUS.write_text("\n".join(lines or [IDLE]) + "\n", encoding="utf-8")
+
+
+def game_slot(target: Path) -> str:
+    """The game slot a launch of `target` takes. Every MO2 instance shares one, because MO2's usvfs is machine-wide;
+    each flat lane runs without MO2 and has its own."""
+    return f"flat lane {target.name}" if flat.is_flat(target) else "MO2"
+
+
+def slot_busy(target: Path) -> bool:
+    """Whether a game or MO2 runs in `target`'s slot, claimed or not."""
+    if flat.is_flat(target):
+        return bool(instance_processes(target))
+    return any(not flat_game(process) for process in instance_processes())
+
+
+@contextmanager
+def game_queue():
+    """The claim queue, a FIFO list of {who, instance, slot, held, since, heartbeat}, locked for the block and
+    written back when the block completes. A slot's holder is its `held` entry; the others wait in list order."""
+    if QUEUE == SHARED_QUEUE:
+        # Through the module: tests that stub lane.refuse_under_tests to reach fake games still get a private queue.
+        game_guard.refuse_under_tests("lane.py's shared game queue")
+    with file_lock(QUEUE.with_suffix(".lock")):
+        entries = json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.is_file() else []
+        yield entries
+        pending = QUEUE.with_suffix(".tmp")
+        pending.write_text(json.dumps(entries, indent=1) + "\n", encoding="utf-8")
+        pending.replace(QUEUE)
+
+
+def log_queue(line: str) -> None:
+    QUEUE_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with QUEUE_LOG.open("a", encoding="utf-8") as log:
+        log.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} {line}\n")
+
+
+def describe(entry: dict, now: float) -> str:
+    return (f"{entry['who']} on {entry['instance']}, {'holding' if entry['held'] else 'queued'} since "
+            f"{datetime.fromtimestamp(entry['since']):%H:%M}, heartbeat {(now - entry['heartbeat']) / 60:.0f} min ago")
+
+
+def claim(target: Path, who: str, force: str | None = None) -> tuple[bool, str]:
+    """Join `target`'s slot queue as `who`, or refresh its heartbeat there, and take the slot once nobody holds it,
+    nobody waits ahead of `who` and no game runs in it. Returns (holding, what to tell `who`). `force` is the logged
+    reason for first dropping every stale entry ahead of `who`: no heartbeat for STALE seconds and no game running."""
+    if not flat.is_flat(target):
+        require_instance(target)
+    slot, now = game_slot(target), time.time()
+    with game_queue() as entries:
+        mine = next((entry for entry in entries if entry["who"] == who and entry["slot"] == slot), None)
+        if mine is None:
+            mine = {"who": who, "instance": target.name, "slot": slot, "held": False, "since": now}
+            entries.append(mine)
+        mine.update(instance=target.name, heartbeat=now)
+        if mine["held"]:
+            return True, f"{who} holds the {slot} slot."
+        place = entries.index(mine)
+        ahead = [entry for index, entry in enumerate(entries)
+                 if entry["slot"] == slot and entry is not mine and (entry["held"] or index < place)]
+        busy = None
+        if force is not None:
+            busy = slot_busy(target)
+            stale = [entry for entry in ahead if now - entry["heartbeat"] > STALE and not (entry["held"] and busy)]
+            if not stale:
+                raise ValueError(f"--force takes only a claim with no heartbeat for {STALE // 60} minutes whose game "
+                                 f"is gone; ahead of {who}: " + ("; ".join(describe(e, now) for e in ahead) or "nobody")
+                                 + ("; a game runs in the slot" if busy else ""))
+            for entry in stale:
+                entries.remove(entry)
+                log_queue(f"{who} forced out {describe(entry, now)} from the {slot} slot: {force}")
+            ahead = [entry for entry in ahead if entry not in stale]
+        if ahead:
+            stale = [entry["who"] for entry in ahead if now - entry["heartbeat"] > STALE]
+            return False, (f"{who} is queued for the {slot} slot behind " + "; ".join(describe(e, now) for e in ahead)
+                           + (f". No heartbeat from {', '.join(stale)} for {STALE // 60} minutes: if its game is gone, "
+                              f"`claim {target.name} --who {who} --force REASON` takes the slot." if stale else "."))
+        if slot_busy(target) if busy is None else busy:
+            return False, f"{who} is first for the {slot} slot, but an unclaimed game or MO2 runs there; waiting for it to close."
+        mine.update(held=True, since=now)
+        return True, f"{who} holds the {slot} slot."
+
+
+def claim_wait(target: Path, who: str, force: str | None) -> None:
+    """Claim until `who` holds the slot, printing each change in its place."""
+    last = None
+    while True:
+        holding, message = claim(target, who, force)
+        force = None
+        if message != last:
+            print(message, flush=True)
+            last = message
+        if holding:
+            return
+        time.sleep(CLAIM_POLL)
+
+
+def release(target: Path, who: str, only_held: bool = False) -> str | None:
+    """Drop `who`'s place in `target`'s slot queue (with `only_held`, only a held slot); the message, or None."""
+    slot = game_slot(target)
+    with game_queue() as entries:
+        mine = next((entry for entry in entries if entry["who"] == who and entry["slot"] == slot), None)
+        if mine is None or only_held and not mine["held"]:
+            return None
+        entries.remove(mine)
+    return f"{who} released the {slot} slot."
+
+
+def require_claim(target: Path, who: str) -> None:
+    """Refuse a launch while another agent holds or waits for `target`'s slot; refresh `who`'s heartbeat if it holds it."""
+    slot, now = game_slot(target), time.time()
+    with game_queue() as entries:
+        line = [entry for entry in entries if entry["slot"] == slot]
+        mine = next((entry for entry in line if entry["who"] == who), None)
+        if mine is not None and mine["held"]:
+            mine["heartbeat"] = now
+            return
+    holder = next((entry for entry in line if entry["held"]), None)
+    wait_line = f"python tools\\dev\\lane.py claim {target.name} --who {who} --wait"
+    if holder is not None:
+        raise ValueError(f"{target.name} is claimed by {holder['who']} ({describe(holder, now)}). "
+                         f"Queue for it with `{wait_line}`.")
+    if line:
+        raise ValueError(f"Agents are queued for the {slot} slot ({'; '.join(describe(e, now) for e in line)}). "
+                         f"Claim it first: `{wait_line}`.")
+
+
+def show_queue(front: str | None) -> None:
+    now = time.time()
+    with game_queue() as entries:
+        if front is not None:
+            moved = [entry for entry in entries if entry["who"] == front]
+            if not moved:
+                raise ValueError(f"{front} has no place in the queue.")
+            entries[:] = moved + [entry for entry in entries if entry["who"] != front]
+            log_queue(f"moved {front} to the front of the queue")
+        rows = list(entries)
+    if not rows:
+        print("No claims.")
+    for slot in dict.fromkeys(entry["slot"] for entry in rows):
+        print(f"{slot} slot:")
+        line = [entry for entry in rows if entry["slot"] == slot]
+        waiting = [entry for entry in line if not entry["held"]]
+        for entry in line:
+            stale = f" [no heartbeat for {STALE // 60}+ min]" if now - entry["heartbeat"] > STALE else ""
+            place = "holder" if entry["held"] else waiting.index(entry) + 1
+            print(f"  {place}: {describe(entry, now)}{stale}")
+
+
+def latest_launch(target: Path) -> tuple[str, float] | None:
+    """The session lane.py last launched for this instance: its launch script's name and modification time."""
+    pattern = re.compile(re.escape(target.name) + r"-[0-9a-f]{32}\.vbs")
+    scripts = [(script.stat().st_mtime, script.stem) for script in (ROOT / ".scratch" / "launch").glob("*.vbs")
+               if pattern.fullmatch(script.name)]
+    if not scripts:
+        return None
+    mtime, stem = max(scripts)
+    return stem, mtime
+
+
+def enb_on(target: Path) -> bool:
+    """Whether the instance's game loads ENB, whose d3d11.dll sits beside SkyrimSE.exe."""
+    return (game_folder(target) / flat.ENB).is_file()
+
+
+def record(target: Path, event: str, at: float, **fields) -> None:
+    """Append one event of the instance's latest launch to TIMINGS, for `lane.py timings`."""
+    launch = latest_launch(target)
+    if launch is None:
+        return
+    TIMINGS.parent.mkdir(parents=True, exist_ok=True)
+    with TIMINGS.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"session": launch[0], "instance": target.name, "event": event,
+                                 "at": round(at, 2), **fields}) + "\n")
+
+
+def sessions(events: list[dict]) -> list[dict]:
+    """Fold TIMINGS events into one summary per launch: its settings, the seconds from the launch request to each
+    phase's first arrival (± the poll gap that bounds it), each save load, and the close."""
+    folded: dict[str, dict] = {}
+    for event in events:
+        session = folded.setdefault(event["session"], {"phases": {}, "loads": []})
+        if event["event"] == "launch":
+            session["launch"] = event
+        elif event["event"] in PHASES:
+            session["phases"].setdefault(event["event"], event)
+        elif event["event"] == "load":
+            session["loads"].append(event)
+        elif event["event"] == "close":
+            session["close"] = event
+    summaries = []
+    for name, session in folded.items():
+        launch = session.get("launch")
+        if launch is None:
+            continue
+        phases = session["phases"]
+        summaries.append({
+            **{key: value for key, value in launch.items() if key not in {"event", "at"}},
+            "started": launch["at"],
+            "phases": {phase: round(phases[phase]["at"] - launch["at"], 1) for phase in PHASES if phase in phases},
+            "poll_gap": round(max((event["at"] - event["after"] for event in phases.values()), default=0), 1),
+            "loads": [{key: load[key] for key in ("save", "seconds", "from_menu")} for load in session["loads"]],
+            "close": session["close"]["seconds"] if "close" in session else None,
+        })
+    return sorted(summaries, key=lambda summary: summary["started"])
+
+
+def print_timings(last: int) -> None:
+    events = [json.loads(line) for line in TIMINGS.read_text(encoding="utf-8").splitlines()] if TIMINGS.is_file() else []
+    print("started\tinstance\tmode\tprofile\tenb\tfast load\t" + "\t".join(PHASES) + "\tpoll gap\tloads\tclose")
+    for summary in sessions(events)[-last:]:
+        loads = "; ".join(f"{load['save']} {load['seconds']}s{' from menu' if load['from_menu'] else ''}"
+                          for load in summary["loads"])
+        print("\t".join(str(value) for value in (
+            datetime.fromtimestamp(summary["started"]).strftime("%Y-%m-%d %H:%M"), summary["instance"], summary["mode"],
+            summary["profile"], summary["enb"], summary["fast_load"],
+            *(summary["phases"].get(phase, "") for phase in PHASES), summary["poll_gap"], loads or "",
+            "" if summary["close"] is None else summary["close"])))
+
+
+def session_logs(target: Path, profile: str | None = None) -> Path:
+    """The log root of the game this instance runs; a flat lane writes Documents."""
+    return game_logs() if flat.is_flat(target) else game_logs(target, profile)
+
+
+def process_logs(process: dict) -> Path | None:
+    """The log root of a running SkyrimSE.exe, or None when its path is unreadable."""
+    path = process.get("ExecutablePath")
+    if not path:
+        return None
+    instance = next((parent for parent in Path(path).parents
+                     if (parent / "ModOrganizer.ini").is_file() or flat.is_flat(parent)), None)
+    return game_logs() if instance is None else session_logs(instance)
+
+
+def devbench_view(port: int) -> tuple[bool, set[str]] | None:
+    """(player loaded, open menu names) from DevBench, or None when it does not answer within a second."""
+    def call(tool: str, args: dict) -> dict:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/tool/{tool}",
+            data=json.dumps(args).encode(), headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=1) as response:
+            return json.loads(response.read())
+
+    try:
+        loaded = call("inspect", {"kind": "state"}).get("playerLoaded") is True
+        menus = call("menu", {"action": "list"}).get("openMenus", [])
+    except (OSError, ValueError):
+        return None
+    return loaded, {menu["name"] if isinstance(menu, dict) else menu for menu in menus}
+
+
+def wait(target: Path, goal: str, timeout: float, logs: Path) -> int:
+    """Poll the instance's processes and DevBench until `goal`, a crash or exit, or the timeout; see WAIT_CODES.
+    `logs` is the session's log root (session_logs), whose SKSE folder receives Crash Logger reports.
+    Records each of PHASES that arrives during the wait, bounded by the last poll that saw it absent; a wait that
+    starts within STARTUP of its launch bounds phases already present by the launch, before which none ran."""
+    port = devbench_port(target)
+    crash_dir = logs / "SKSE"
+    launch = latest_launch(target)
+    since = launch[1] if launch else time.time()
+    started = time.monotonic()
+    seen = False
+    game = view = None
+    absent = dict.fromkeys(PHASES, since) if time.time() - since < STARTUP else {}
+    while True:
+        tick = time.monotonic()
+        processes = instance_processes(target)
+        games = [process for process in processes if process["Name"].casefold() == "skyrimse.exe"]
+        crashes = [] if games else sorted(
+            (log for log in crash_dir.glob("crash-*.log") if log.stat().st_mtime >= since),
+            key=lambda log: log.stat().st_mtime)
+        seen = seen or bool(processes)
+        if not games and (game or crashes) or not processes and (seen or tick - started >= min(timeout, STARTUP)):
+            others = [process for process in instance_processes() if process["Name"].casefold() == "skyrimse.exe"
+                      and not Path(process.get("ExecutablePath") or target).resolve().is_relative_to(target.resolve())
+                      and process_logs(process) in (None, logs)]
+            contention = (f" Log contention: {len(others)} other SkyrimSE.exe running with the same log folder, so "
+                          "the crash log, skse64.log and Papyrus.0.log may belong to another game.") if others else ""
+            if game:
+                what = f"SkyrimSE.exe (PID {game['ProcessId']}) exited after {tick - started:.0f}s"
+            elif processes or seen or crashes:
+                what = "SkyrimSE.exe is not running"
+            else:
+                what = f"no ModOrganizer.exe or SkyrimSE.exe started within {tick - started:.0f}s"
+            if crashes:
+                print(f"crashed: {what}; crash log: {crashes[-1]}{contention}")
+            else:
+                print(f"exited: {what}; no crash log in {crash_dir} since the launch.{contention}")
+            return 3
+        if games:
+            game = games[0]
+            view = devbench_view(port)
+        answered = view if games else None
+        now = time.time()
+        for phase, present in {"mo2": any(process["Name"].casefold() == "modorganizer.exe" for process in processes),
+                               "game": bool(games), "devbench": answered is not None,
+                               "menu": answered is not None and GOALS["menu"](*answered),
+                               "loaded": answered is not None and GOALS["loaded"](*answered)}.items():
+            if not present:
+                absent[phase] = now
+            elif phase in absent:
+                record(target, phase, now, after=round(absent.pop(phase), 2))
+        if answered is not None and GOALS[goal](*answered):
+            print(f"{goal}: reached after {time.monotonic() - started:.0f}s (DevBench port {port}).")
+            return 0
+        if time.monotonic() - started >= timeout:
+            if not games:
+                print(f"timeout: SkyrimSE.exe did not start within {timeout:.0f}s.")
+                return 2
+            if view is None:
+                print(f"unresponsive: SkyrimSE.exe (PID {game['ProcessId']}) is alive but DevBench "
+                      f"on port {port} did not answer at the {timeout:.0f}s timeout.")
+                return 4
+            print(f"timeout: DevBench on port {port} answers, but '{goal}' was not reached within {timeout:.0f}s "
+                  f"(player loaded: {view[0]}; open menus: {', '.join(sorted(view[1])) or 'none'}).")
+            return 2
+        time.sleep(max(0.0, min(tick + POLL, started + timeout) - time.monotonic()))
 
 
 def main() -> None:
@@ -565,7 +1066,20 @@ def main() -> None:
     for name in ("sync", "delete"):
         command = commands.add_parser(name, help="re-mirror the recorded source" if name == "sync" else "delete a closed lane")
         command.add_argument("name")
+    commands.choices["sync"].add_argument(
+        "--force", metavar="REASON",
+        help=r"sync a reference lane, or one whose list or runtime differs from its source; REASON goes to "
+             r".scratch\lane-sync.log")
     commands.add_parser("list", help="show source, size, DevBench port and last sync")
+    put = commands.add_parser("deploy", help="create or refresh a flat lane: a profile's file tree as hardlinks, run without MO2")
+    put.add_argument("name")
+    put.add_argument("--from", dest="source", default="MO2", help="source instance path or lane name (default: MO2)")
+    put.add_argument("--profile", help="MO2 profile (required for a new lane; default: the lane's recorded profile)")
+    put.add_argument("--port", type=int, help="DevBench port for a new lane (default: the first free port from 8920)")
+    put.add_argument("--resolution", type=resolution_arg,
+                     help=f"window WxH for aspect tests (default: the dev window {flat.DEV_RESOLUTION}); not remembered")
+    verify = commands.add_parser("check", help="verify a flat lane's Game folder against MO2's view of its profile")
+    verify.add_argument("name")
     exchange = commands.add_parser("swap", help="exchange two closed instance folders; accepts MO2 or lane names")
     exchange.add_argument("a")
     exchange.add_argument("b")
@@ -577,15 +1091,122 @@ def main() -> None:
     start.add_argument("--profile", help="MO2 profile (default: the instance's selected profile)")
     start.add_argument("--exe", help="MO2 executable title (default: open MO2 only)")
     start.add_argument("--close", action="store_true", help="close this instance's Skyrim first, then MO2, and wait for exit")
+    start.add_argument("--flat", action="store_true",
+                       help="run a flat lane's skse64_loader.exe without MO2; with --close, also restore Documents")
+    start.add_argument("--wait", nargs="?", const="menu", choices=GOALS, metavar="STATE",
+                       help="after launching, run `wait` for STATE (default: menu); exits with wait's codes")
+    start.add_argument("--timeout", type=float, default=300, help="seconds for --wait (default: 300)")
+    start.add_argument("--who", default="unnamed agent",
+                       help=r"agent name for .scratch\ingame-status.txt and the game queue; launch refuses while another "
+                            "agent claims the slot, and --close by the holder releases it")
+    start.add_argument("--doing", help="what the session tests, for the status file (default: profile and executable)")
+    start.add_argument("--no-enb", action="store_true",
+                       help="with --flat: park ENB's d3d11.dll for this launch; Display Tweaks keeps ENB's frame limit")
+    start.add_argument("--fast-load", action="store_true",
+                       help="dev Display Tweaks override: loading screens at up to 120 FPS without VSync")
+    timed = commands.add_parser("timings", help=r"time-to-game per launch from .scratch\launch-timings.jsonl")
+    timed.add_argument("--last", type=int, default=20, help="newest launches to show (default: 20)")
+    take = commands.add_parser(
+        "claim", help="queue for an instance's game slot (FIFO); every MO2 instance shares one slot",
+        description="Join the game queue for this instance's slot, or refresh WHO's heartbeat there. WHO takes the "
+                    "slot when nobody holds it, nobody is queued ahead and no game runs in it. Rerunning claim keeps "
+                    "WHO's place; `launch --close --who WHO` or `release` gives the slot up.",
+        epilog=CLAIM_CODES, formatter_class=argparse.RawDescriptionHelpFormatter)
+    take.add_argument("instance", help="lane name or main")
+    take.add_argument("--who", required=True, help="agent name")
+    take.add_argument("--wait", action="store_true", help="block until WHO holds the slot")
+    take.add_argument("--force", metavar="REASON",
+                      help=f"first drop claims ahead of WHO with no heartbeat for {STALE // 60} minutes whose game "
+                           r"is gone; REASON goes to .scratch\game-queue.log")
+    give = commands.add_parser("release", help="leave the game queue for an instance's slot, holding it or not")
+    give.add_argument("instance", help="lane name or main")
+    give.add_argument("--who", required=True, help="agent name")
+    order = commands.add_parser("queue", help="show the game queue: each slot's holder and waiting agents in order")
+    order.add_argument("--front", metavar="NAME", help="first move NAME's places ahead of every waiting agent")
+    hold = commands.add_parser(
+        "wait", help="wait for the game to reach a state; fail fast when it crashes or exits",
+        description="Wait until this instance's game reaches the --for state. Polls the MO2 and Skyrim processes and "
+                    "DevBench every second, and returns within about two seconds of the game process ending.",
+        epilog=WAIT_CODES, formatter_class=argparse.RawDescriptionHelpFormatter)
+    hold.add_argument("instance", help="lane name or main")
+    hold.add_argument("--for", dest="goal", choices=GOALS, default="menu",
+                      help="ready: DevBench answers; menu: the main menu is open; "
+                           "loaded: the player is loaded and no main or loading menu is open (default: menu)")
+    hold.add_argument("--timeout", type=float, default=300, help="seconds before giving up (default: 300)")
     args = parser.parse_args()
+    if args.command in {"launch", "wait", "deploy"}:
+        try:
+            refuse_under_tests(f"lane {args.command}")
+        except RuntimeError as error:
+            parser.exit(1, f"lane: {error}\n")
     try:
-        if args.command == "launch":
-            if args.close and (args.profile is not None or args.exe is not None):
-                raise ValueError("--close cannot be combined with --profile or --exe.")
+        if args.command in {"launch", "wait", "claim", "release"}:
             target = MAIN if args.instance.casefold() == "main" else lane_path(args.instance)
-            launch(target, args.profile, args.exe, args.close)
+        if args.command == "wait":
+            sys.exit(wait(target, args.goal, args.timeout, session_logs(target)))
+        if args.command == "claim":
+            if args.wait:
+                claim_wait(target, args.who, args.force)
+                return
+            holding, message = claim(target, args.who, args.force)
+            print(message)
+            sys.exit(0 if holding else 3)
+        if args.command == "release":
+            print(release(target, args.who) or f"{args.who} has no place in the {game_slot(target)} queue.")
             return
-        if args.command == "create":
+        if args.command == "queue":
+            show_queue(args.front)
+            return
+        if args.command == "launch":
+            if args.close and (args.profile is not None or args.exe is not None or args.wait is not None
+                               or args.doing is not None or args.no_enb or args.fast_load):
+                raise ValueError("--close cannot be combined with --profile, --exe, --wait, --doing, "
+                                 "--no-enb or --fast-load.")
+            if args.flat and (args.profile is not None or args.exe is not None):
+                raise ValueError("--flat runs the lane's deployed profile; --profile and --exe do not apply.")
+            if not args.flat and flat.is_flat(target):
+                raise ValueError(f"{target.name} is a flat lane; launch it with --flat.")
+            if not args.flat and args.no_enb:
+                raise ValueError("--no-enb needs a flat lane: MO2 runs Stock Game's ENB, and release files stay as shipped.")
+            if not args.close:
+                require_claim(target, args.who)
+            requested = time.time()
+            if args.flat:
+                launch_flat(target, args.close, not args.no_enb, args.fast_load)
+                profile = metadata(target)["profile"]
+                doing = None if args.close else f"flat lane, profile {profile}"
+            else:
+                launch(target, args.profile, args.exe, args.close, args.fast_load)
+                profile = args.profile or "selected profile"
+                doing = f"{profile}, {args.exe or 'MO2 only'}"
+            if args.close:
+                record(target, "close", requested, seconds=round(time.time() - requested, 1))
+                released = release(target, args.who, only_held=True)
+                if released:
+                    print(released)
+            else:
+                record(target, "launch", requested, mode="flat" if args.flat else "mo2", profile=profile,
+                       exe=args.exe, enb=enb_on(target), fast_load=args.fast_load, who=args.who)
+            set_status(target.name, None if args.close else f"{args.who}: {args.doing or doing}")
+            if args.wait is not None:
+                sys.exit(wait(target, args.wait, args.timeout, session_logs(target, args.profile)))
+            return
+        if args.command == "timings":
+            print_timings(args.last)
+            return
+        if args.command == "deploy":
+            deploy(lane_path(args.name), instance(args.source), args.profile, args.port, args.resolution)
+        elif args.command == "check":
+            target = lane_path(args.name)
+            if not flat.is_flat(target):
+                raise ValueError(f"Not a flat lane: {target}")
+            data = metadata(target)
+            failures = flat.check(target, Path(data["source"]), data["profile"], data["port"], data["resolution"],
+                                  flat.SPOT_CHECKS)
+            for failure in failures[:50]:
+                print(failure)
+            sys.exit(1 if failures else 0)
+        elif args.command == "create":
             source = instance(args.source)
             require_instance(source)
             target = lane_path(args.name)
@@ -593,16 +1214,32 @@ def main() -> None:
                 raise ValueError(f"Already exists: {target}; use sync to re-mirror.")
             if not (source / CONFIG).is_file():
                 raise ValueError(f"Source lacks DevBench config: {source / CONFIG}")
-            mirror(target, reserve_port(target, source))
+            mirror(target, reserve_port(target, source, extra={"role": role(source)}))
         elif args.command == "sync":
             target = lane_path(args.name)
             if target.is_symlink() or target.stat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
                 raise ValueError(f"Lane cannot be a junction or symlink: {target}")
-            mirror(target, metadata(target))
+            data = metadata(target)
+            if not data["source"]:
+                raise ValueError(f"{target.name} records no source: it is no copy of another instance.")
+            source = Path(data["source"])
+            refusal = sync_refusal(target, data, source)
+            if refusal and not args.force:
+                raise ValueError(f"Refusing to sync: {refusal}. Pass --force REASON to overwrite it anyway.")
+            if refusal:
+                SYNC_LOG.parent.mkdir(parents=True, exist_ok=True)
+                with SYNC_LOG.open("a", encoding="utf-8") as log:
+                    log.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} forced sync of {target.name} from {source}: "
+                              f"{refusal}; reason: {args.force}\n")
+            if flat.is_flat(target):
+                deploy(target, source, None, None, None)
+            else:
+                mirror(target, data)
         elif args.command == "delete":
             target = lane_path(args.name)
             metadata(target)
             require_closed(target)
+            flat.restore_documents(target)
             shutil.rmtree(target)
             print(f"Deleted {target}.")
         elif args.command == "swap":
@@ -610,11 +1247,13 @@ def main() -> None:
         elif args.command == "rename":
             rename(lane_path(args.old), lane_path(args.new))
         else:
-            print("name\tsource\tsize (GiB)\tDevBench port\tlast sync")
+            print("name\tsource\tlist\tsize (GiB)\tDevBench port\tlast sync")
             for path in sorted(LANES.glob("*/lane.toml")):
                 data = metadata(path.parent)
-                size = sum(file.stat().st_size for file in files(path.parent))
-                print(f"{path.parent.name}\t{data['source']}\t{size / 1024**3:.3f}\t{data['port']}\t{data['last_sync'] or 'incomplete'}")
+                size = data["size_bytes"] if flat.is_flat(path.parent) else sum(file.stat().st_size for file in files(path.parent))
+                kind = role(path.parent) + (" (reference)" if data.get("reference") else "")
+                print(f"{path.parent.name}\t{data['source'] or 'none'}\t{kind}\t{size / 1024**3:.3f}\t{data['port']}\t"
+                      f"{data['last_sync'] or 'incomplete'}")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"lane: {error}\n")
 

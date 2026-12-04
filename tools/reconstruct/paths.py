@@ -1,26 +1,31 @@
 """Workspace layout shared by the repo's scripts. Everything derives from the repo root, except
 machine-specific tool locations, which come from tools/local.toml (see tools/local.example.toml)."""
+import ctypes
 import json
 import os
 import re
 import subprocess
 import tomllib
+import uuid
 from configparser import ConfigParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def instance_path(instance: Path, key: str, default: Path) -> Path:
-    """Read an MO2 path without treating Qt's backslashes as Python escapes."""
+def instance_setting(instance: Path, section: str, key: str) -> str:
+    """Read an MO2 setting without Qt's quotes or @ByteArray() wrapper."""
     ini = ConfigParser(interpolation=None, strict=False)
     ini.read(instance / "ModOrganizer.ini", encoding="utf-8-sig")
-    section = "General" if key == "gamePath" else "Settings"
     value = ini.get(section, key, fallback="").strip().strip('"')
+    return value[11:-1] if value.startswith("@ByteArray(") and value.endswith(")") else value
+
+
+def instance_path(instance: Path, key: str, default: Path) -> Path:
+    """Read an MO2 path without treating Qt's backslashes as Python escapes."""
+    value = instance_setting(instance, "General" if key == "gamePath" else "Settings", key)
     if not value:
         return default
-    if value.startswith("@ByteArray(") and value.endswith(")"):
-        value = value[11:-1]
     value = re.sub(r"\\+", "/", value).replace("%BASE_DIR%", str(instance))
     path = Path(value)
     return path if path.is_absolute() else instance / path
@@ -45,7 +50,44 @@ def instance_processes(instance: Path | None = None) -> list[dict]:
             or Path(process["ExecutablePath"]).resolve().is_relative_to(instance.resolve())]
 
 
+def documents() -> Path:
+    """The user's Documents folder through the Windows known-folder API; OneDrive can move it."""
+    folder = ctypes.create_string_buffer(uuid.UUID("FDD39AD0-238F-46AF-ADB4-6C85480369C7").bytes_le, 16)
+    path = ctypes.c_wchar_p()
+    if ctypes.windll.shell32.SHGetKnownFolderPath(folder, 0, None, ctypes.byref(path)):
+        raise OSError("SHGetKnownFolderPath(FOLDERID_Documents) failed")
+    try:
+        return Path(path.value)
+    finally:
+        ctypes.windll.ole32.CoTaskMemFree(path)
+
+
+def selected_profile(instance: Path) -> str:
+    """The profile an MO2 instance runs, or ran last; MO2 records it when it selects a profile at startup."""
+    profile = instance_setting(instance, "General", "selected_profile")
+    if not profile:
+        raise ValueError(f"No selected_profile in {instance / 'ModOrganizer.ini'}")
+    return profile
+
+
+def game_logs(instance: Path | None = None, profile: str | None = None) -> Path:
+    """Where a game session writes its logs, laid out like Documents/My Games/Skyrim Special Edition: `SKSE` holds
+    SKSE and plugin logs and Crash Logger's crash-*.log, `Logs/Script` holds Papyrus.0.log.
+
+    An MO2 instance with the plugin PROFILE_LOGS_PLUGIN (source tools/dev/mo2/es_profile_logs.py) keeps the logs
+    of its `Dev - *` profiles in `<profile>/logs`, except SKSE's own skse64.log: skse64_loader starts SKSE before
+    usvfs hooks the game, so that one file always goes to the native folder. Other profiles, instances without the
+    plugin and MO2-free games (`instance` None) write the native folder. `profile` defaults to the instance's selected profile."""
+    if instance is not None and (instance / PROFILE_LOGS_PLUGIN).is_file():
+        profile = profile or selected_profile(instance)
+        if profile.startswith(DEV_PROFILE_PREFIX):
+            return instance_path(instance, "profiles_directory", instance / "profiles") / profile / "logs"
+    return documents() / "My Games" / "Skyrim Special Edition"
+
+
 MAIN = ROOT / "MO2"
+DEV_PROFILE_PREFIX = "Dev - "
+PROFILE_LOGS_PLUGIN = Path("plugins/es_profile_logs.py")  # relative to an MO2 instance
 ORIGINAL = ROOT / "lanes" / "original"
 MO2 = (ROOT / os.environ.get("ES_MO2", "MO2")).resolve()
 DOWNLOADS = instance_path(MO2, "download_directory", MAIN / "downloads")

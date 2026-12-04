@@ -12,6 +12,10 @@ All profiles also get "Elder Souls Dev Window (dev)": the list's Display Tweaks 
 small, unstretched, unlocked window.
 
 All dev profiles set bAlwaysActive before startup so minimized games advance their engine timer.
+
+Both modes also install the MO2 plugin tools/dev/mo2/es_profile_logs.py, which keeps the SKSE, Crash Logger and
+Papyrus logs of `Dev - *` profiles in `<profile>/logs` instead of Documents.
+
 The release profile is never written, and existing dev saves are kept. MO2 must be closed.
 """
 
@@ -24,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import MO2, ROOT, instance_processes  # noqa: E402
+from paths import MO2, PROFILE_LOGS_PLUGIN, ROOT, instance_processes  # noqa: E402
 
 RELEASE = MO2 / "profiles" / "1. Elder Souls"
 DEVBENCH = "DevBench (dev only)"
@@ -59,6 +63,14 @@ def build_window_mod() -> None:
         lines.append(f"{key}={WINDOW_SETTINGS[key]}" if key in WINDOW_SETTINGS else line)
     dst.write_text("\n".join(lines) + "\n", encoding="utf-8")
     (mod / "meta.ini").write_text(DEV_META)
+
+
+def install_log_plugin() -> None:
+    source = (Path(__file__).resolve().parent / "mo2" / PROFILE_LOGS_PLUGIN.name).read_bytes()
+    target = MO2 / PROFILE_LOGS_PLUGIN
+    if not target.is_file() or target.read_bytes() != source:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source)
 
 
 def make_profile(name: str, recreation: bool, classic: bool = False) -> None:
@@ -111,6 +123,7 @@ def main() -> None:
     if not classic:
         build_dev_mod()
     build_window_mod()
+    install_log_plugin()
     if classic:
         make_profile("Dev - Classic", recreation=False, classic=True)
         print(f"built {WINDOW_MOD} and profile Dev - Classic in {MO2}")

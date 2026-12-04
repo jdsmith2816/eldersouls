@@ -80,6 +80,15 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(window.read_text(),
                          "[Render]\nBorderlessUpscale=false\nResolution=1280x720\nLockCursor=false\nOther=unchanged\n")
         self.assertEqual(self.helper.read_text(), "keep native dev helper")
+        self.assertEqual((self.instance / "plugins/es_profile_logs.py").read_bytes(),
+                         (Path(dev_profiles.__file__).parent / "mo2/es_profile_logs.py").read_bytes())
+
+    def test_stale_log_plugin_is_replaced(self):
+        self.put(self.instance / "plugins/es_profile_logs.py", "an older build")
+        with patch("sys.argv", ["dev_profiles.py", "--classic"]), redirect_stdout(io.StringIO()):
+            dev_profiles.main()
+        self.assertEqual((self.instance / "plugins/es_profile_logs.py").read_bytes(),
+                         (Path(dev_profiles.__file__).parent / "mo2/es_profile_logs.py").read_bytes())
 
     def test_all_dev_profiles_pin_always_active_without_changing_release(self):
         profiles = (
