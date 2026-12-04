@@ -1,0 +1,18 @@
+--- _Lull_TramScript.psc
++++ _Lull_TramScript.psc
+@@ -16,9 +16,15 @@
+ 
+ Event OnActivate(ObjectReference akActionRef)
+ 	if(cartRide.GetStage() >= 20)
++		If !ESDeathEntry.Confirm(tramPlatform)
++			Return
++		EndIf
+ 		Game.GetPlayer().MoveTo(tramPlatform)
+ 		Debug.MessageBox("You board the tram.")
+ 	else
++		If !ESDeathEntry.Confirm(insideCart)
++			Return
++		EndIf
+ 		Game.GetPlayer().MoveTo(insideCart)
+ 		Debug.MessageBox("You board the tram.")
+ 	endif

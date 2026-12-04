@@ -1,0 +1,12 @@
+--- TIF__0403CDB7.psc
++++ TIF__0403CDB7.psc
+@@ -15,6 +15,9 @@
+ 
+ Function Fragment_0(ObjectReference akSpeakerRef)
+   Actor akSpeaker = akSpeakerRef as Actor
++  If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x001519, "quest_pitfighter.esp") as ObjectReference)
++    Return
++  EndIf
+   tos_ChampionRunning.SetValue(1.0)
+   tos_MyQuest[tos_WhichChampion.GetValue() as Int].Start()
+ EndFunction

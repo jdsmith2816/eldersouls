@@ -1,0 +1,12 @@
+--- _Lull_SQ_LullMorTeleportScript.psc
++++ _Lull_SQ_LullMorTeleportScript.psc
+@@ -4,6 +4,9 @@
+ Activator Property teleportFX auto
+ 
+ Event OnEquipped(Actor akActor)
++	If !ESDeathEntry.Confirm(lullMorMarker)
++		Return
++	EndIf
+ 	Game.GetPlayer().PlaceAtMe(teleportFX)
+ 	Utility.Wait(3)
+ 	Game.GetPlayer().MoveTo(lullMorMarker)

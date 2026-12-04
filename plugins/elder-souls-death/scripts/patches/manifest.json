@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "scripts": [
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/DLC2BlackBookScript.psc",
+      "upstream_source_sha256": "c4e49b464f8dfa8a91b0e1f8f279751af25ebbdb096c1c75ed42322b23e2f830",
+      "winning_pex": {
+        "path": "MO2\\mods\\Unofficial Skyrim Special Edition Patch\\Unofficial Skyrim Special Edition Patch.bsa",
+        "member": "scripts\\dlc2blackbookscript.pex"
+      },
+      "winning_pex_sha256": "9b8f74d603df031de3bea575e369bf04bd975202b09c69dead72a0a2280ed3b3",
+      "output": "Scripts/DLC2BlackBookScript.pex",
+      "patch": "scripts/patches/DLC2BlackBookScript.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/DA16TorporEffectScript.psc",
+      "upstream_source_sha256": "3d32fe572339f9381472e1e10e7cb8d0243df8f9a8956c8a911f3e458ef48697",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\da16torporeffectscript.pex"
+      },
+      "winning_pex_sha256": "6b58e622669f601690d457c07911e0b5a78884391c1b34a62c03f09f70a9688b",
+      "output": "Scripts/DA16TorporEffectScript.pex",
+      "patch": "scripts/patches/DA16TorporEffectScript.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.bsa::scripts\\source\\defaultsetstagealiasscript.psc",
+      "upstream_source_sha256": "d805bae68601a3e4bc518a2e17b110fbc17f47eefa4fd4c670b8f6e6cee1c1e6",
+      "winning_pex": {
+        "path": "MO2\\mods\\Unofficial Skyrim Special Edition Patch\\Unofficial Skyrim Special Edition Patch.bsa",
+        "member": "scripts\\defaultsetstagealiasscript.pex"
+      },
+      "winning_pex_sha256": "9d797628b2c7fd2d46290ef5558f4445e91f5778a0b991e88dec3a6de9c893c3",
+      "output": "Scripts/defaultsetStageAliasScript.pex",
+      "patch": "scripts/patches/defaultsetStageAliasScript.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/DA01PortalofSoulsScript.psc",
+      "upstream_source_sha256": "a8802b4aa006a41eab1f46cbb5a5118e5bab17abd31cbd6e8dd2489601d53d54",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\da01portalofsoulsscript.pex"
+      },
+      "winning_pex_sha256": "311bcd500d3d791c049add847178fceedbab391edc82422b0f2e8de7216a15d3",
+      "output": "Scripts/DA01PortalofSoulsScript.pex",
+      "patch": "scripts/patches/DA01PortalofSoulsScript.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004C437.psc",
+      "upstream_source_sha256": "4d7956c9fc5930ca00e72e940c773e7791bad0e1d37a92663e775c81c69e4cdd",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__0004c437.pex"
+      },
+      "winning_pex_sha256": "222f5dcec5a7b82dceb28d5fecd27d0c7dc9f5c428558234da765809af733733",
+      "output": "Scripts/TIF__0004C437.pex",
+      "patch": "scripts/patches/TIF__0004C437.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004C425.psc",
+      "upstream_source_sha256": "db262c0dc26a6ca91595c30c46f3fca86b8e43266a54f81939add50ddf2c5996",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__0004c425.pex"
+      },
+      "winning_pex_sha256": "f2be25ac25adcb74006f5892a96cd3ee9ffb45ced048549b7d02a7be153f4837",
+      "output": "Scripts/TIF__0004C425.pex",
+      "patch": "scripts/patches/TIF__0004C425.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004C428.psc",
+      "upstream_source_sha256": "31bd905687fcea0909339c6cf342425d1c9664bf1ec486d0e879c89472cd765c",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__0004c428.pex"
+      },
+      "winning_pex_sha256": "76ea66099a869e5b21afae745b56d02248c759966ebf2cbd7ea1a974774eabc4",
+      "output": "Scripts/TIF__0004C428.pex",
+      "patch": "scripts/patches/TIF__0004C428.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__00093775.psc",
+      "upstream_source_sha256": "7d785cc5eb633c365ed3b4639da8a636bb3d884b3c5cbd181a6a5f7a3e54f2a6",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__00093775.pex"
+      },
+      "winning_pex_sha256": "d90aee3d7fd4483dc0d771faeacb913f4d07e98b508723a2d1411325a80a325e",
+      "output": "Scripts/TIF__00093775.pex",
+      "patch": "scripts/patches/TIF__00093775.patch"
+    }
+  ]
+}

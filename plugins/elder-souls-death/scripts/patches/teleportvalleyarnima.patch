@@ -1,0 +1,42 @@
+--- teleportvalleyarnima.psc
++++ teleportvalleyarnima.psc
+@@ -31,6 +31,9 @@
+ int aibutton = Question02MSG.Show()
+ 
+ if aibutton == 1
++If !ESDeathEntry.Confirm(DivideMarker)
++	Return
++EndIf
+ Stone.Enable()
+ placedobjectref.placeAtMe(placedExplosion)
+ 			instanceID = mySound.play(placedobjectref)
+@@ -41,6 +44,9 @@
+ Game.GetPlayer().MoveTo(DivideMarker)
+ ;Menu 2 section 1
+ elseif aibutton == 2
++If !ESDeathEntry.Confirm(OutpostMarker)
++	Return
++EndIf
+ Stone.Enable()
+ placedobjectref.placeAtMe(placedExplosion)
+ 			instanceID = mySound.play(placedobjectref)
+@@ -51,6 +57,9 @@
+ Game.GetPlayer().MoveTo(OutpostMarker)
+ ;Menu 2 section 2
+ elseif aibutton == 3
++If !ESDeathEntry.Confirm(arnimamarker)
++	Return
++EndIf
+ Stone.Enable()
+ placedobjectref.placeAtMe(placedExplosion)
+ 			instanceID = mySound.play(placedobjectref)
+@@ -61,6 +70,9 @@
+ Game.GetPlayer().MoveTo(arnimamarker)
+ ;Menu 2 section 3
+ elseif aibutton == 4
++If !ESDeathEntry.Confirm(LowerLakemarker)
++	Return
++EndIf
+ Stone.Enable()
+ placedobjectref.placeAtMe(placedExplosion)
+ 			instanceID = mySound.play(placedobjectref)

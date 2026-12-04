@@ -1,0 +1,1801 @@
+{
+  "schema_version": 1,
+  "inventory_schema_version": 1,
+  "domains": [
+    {
+      "key": "apocrypha",
+      "name": "Apocrypha, including Black Book interiors",
+      "worlds": [
+        "Dragonborn.esm:01C0B2"
+      ],
+      "locations": [
+        "Dragonborn.esm:016E2B"
+      ],
+      "cells": [],
+      "quest_owned": true,
+      "owner_quest": "Dragonborn.esm:016E21",
+      "owner_alias": 0,
+      "classification": "Returnable",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static death-handler call chain",
+      "checkpoint": null
+    },
+    {
+      "key": "azuras-star",
+      "name": "Azura's Star interior",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Skyrim.esm:0152BD"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:028AD6",
+          "start_stages": [
+            70
+          ],
+          "end_quest": "Skyrim.esm:028AD6",
+          "ends": [
+            90
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Skyrim.esm:028AD6",
+          "start_stages": [
+            85
+          ],
+          "end_quest": "Skyrim.esm:028AD6",
+          "ends": [
+            95
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static one-shot teleport boundaries",
+      "checkpoint": null
+    },
+    {
+      "key": "beyond-reach-dagon",
+      "name": "Beyond Reach, Dagon arena",
+      "worlds": [
+        "arnima.esm:1BCA5B"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "arnima.esm:1DD48B",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "arnima.esm:1DD48B",
+          "ends": [
+            60
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot arena",
+      "checkpoint": null
+    },
+    {
+      "key": "beyond-reach-main",
+      "name": "Beyond Reach main province and towns",
+      "worlds": [
+        "arnima.esm:000D62",
+        "arnima.esm:00CA74",
+        "arnima.esm:024CD9",
+        "arnima.esm:0D9829",
+        "arnima.esm:1E224D",
+        "arnima.esm:1F3ED9"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "arnima.esm:3B67E7",
+          "start_stages": [
+            1
+          ],
+          "end_quest": "arnima.esm:3B67E7",
+          "ends": [
+            150
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "arnima.esm:0E70A9",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "arnima.esm:0E70A9",
+          "ends": [
+            55
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "conditional policy inferred from proven marker and quest transitions",
+      "checkpoint": null
+    },
+    {
+      "key": "beyond-reach-pockets",
+      "name": "Beyond Reach, Hollow and Void",
+      "worlds": [
+        "arnima.esm:0178A4",
+        "arnima.esm:05E764"
+      ],
+      "locations": [
+        "arnima.esm:070CF1",
+        "arnima.esm:505C5B"
+      ],
+      "cells": [
+        "arnima.esm:098FDE",
+        "arnima.esm:09D2C6"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "inferred conservative deny; exhaustive stage proof unavailable statically",
+      "checkpoint": null
+    },
+    {
+      "key": "boethiah-plane",
+      "name": "Artifacts of Boethiah plane and arena",
+      "worlds": [
+        "ArtifactsOfBoethiah.esp:004FC2"
+      ],
+      "locations": [],
+      "cells": [
+        "ArtifactsOfBoethiah.esp:007244"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static round teleports; inferred active-arena guard",
+      "checkpoint": null
+    },
+    {
+      "key": "cidhna-mine",
+      "name": "Cidhna Mine during No One Escapes Cidhna Mine",
+      "worlds": [],
+      "locations": [
+        "Skyrim.esm:018C91",
+        "Skyrim.esm:0E2502"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:040A5E",
+          "start_stages": [],
+          "end_quest": "Skyrim.esm:040A5E",
+          "ends": [
+            75,
+            80
+          ],
+          "residence_release": false,
+          "require_running": true,
+          "door": null
+        }
+      ],
+      "allow_after_release": true,
+      "confidence": "static unlocks; conservative prison guard",
+      "checkpoint": null
+    },
+    {
+      "key": "glenmoril-hubs",
+      "name": "Glenmoril, Lalanoah's realm and hunter headquarters",
+      "worlds": [
+        "Glenmoril.esm:006F1A",
+        "Glenmoril.esm:00981E"
+      ],
+      "locations": [
+        "Glenmoril.esm:006F1B",
+        "Glenmoril.esm:00981F"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Glenmoril.esm:007733",
+          "start_stages": [
+            70
+          ],
+          "end_quest": "Glenmoril.esm:007733",
+          "ends": [
+            80
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static unlocks; unrestricted hub return inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "glenmoril-missions",
+      "name": "Glenmoril mission and dream realms",
+      "worlds": [
+        "Glenmoril.esm:009598",
+        "Glenmoril.esm:009DE8",
+        "Glenmoril.esm:00AA1A",
+        "Glenmoril.esm:00BC78",
+        "Glenmoril.esm:00CA16",
+        "Glenmoril.esm:00DE4D",
+        "Glenmoril.esm:00EF8C",
+        "Glenmoril.esm:00FDFA",
+        "Glenmoril.esm:0109CC",
+        "Glenmoril.esm:01159E"
+      ],
+      "locations": [
+        "Glenmoril.esm:009599",
+        "Glenmoril.esm:009DEA",
+        "Glenmoril.esm:00AA1B",
+        "Glenmoril.esm:00BC7D",
+        "Glenmoril.esm:00CA17",
+        "Glenmoril.esm:00DE4E",
+        "Glenmoril.esm:00EF8D",
+        "Glenmoril.esm:00F817",
+        "Glenmoril.esm:0109CD",
+        "Glenmoril.esm:0115A0"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Glenmoril.esm:010323",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:010323",
+          "ends": [
+            100
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:012587",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:012587",
+          "ends": [
+            80
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:014B78",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:014B78",
+          "ends": [
+            70
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:0175E7",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:0175E7",
+          "ends": [
+            90
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:03B8F6",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:03B8F6",
+          "ends": [
+            140
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "conservative inferred mission policy; stage-specific evidence retained",
+      "checkpoint": null
+    },
+    {
+      "key": "glenmoril-void",
+      "name": "Glenmoril, Scuttling Void",
+      "worlds": [
+        "Glenmoril.esm:000D62"
+      ],
+      "locations": [
+        "Glenmoril.esm:006FFC"
+      ],
+      "cells": [
+        "Glenmoril.esm:0162A6"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry; no return path proved, conservative deny",
+      "checkpoint": null
+    },
+    {
+      "key": "grim-reaper-realm",
+      "name": "G.R.I.M, Reaper world",
+      "worlds": [
+        "GrimmerReaper.esp:02E13A"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry/reset and return script; encounter lock inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "irkngthand-flood",
+      "name": "Irkngthand Sanctuary, Mercer and flooding sequence",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Skyrim.esm:0466CB"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:021554",
+          "start_stages": [
+            45
+          ],
+          "end_quest": "Skyrim.esm:021554",
+          "ends": [
+            60
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "conservative inferred encounter guard",
+      "checkpoint": null
+    },
+    {
+      "key": "japhets-folly",
+      "name": "Japhet's Folly during Rise in the East",
+      "worlds": [
+        "Skyrim.esm:094B35"
+      ],
+      "locations": [
+        "Skyrim.esm:019178"
+      ],
+      "cells": [
+        "Skyrim.esm:015281",
+        "Skyrim.esm:0414DD"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:01DBFC",
+          "start_stages": [
+            42
+          ],
+          "end_quest": "Skyrim.esm:01DBFC",
+          "ends": [
+            80
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static one-shot transport; post-quest re-entry unproved",
+      "checkpoint": null
+    },
+    {
+      "key": "kagrenac-chamber",
+      "name": "Tools of Kagrenac, Silent Chamber",
+      "worlds": [],
+      "locations": [
+        "Tools of Kagrenac.esp:21A11B"
+      ],
+      "cells": [
+        "Tools of Kagrenac.esp:2144CA"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Tools of Kagrenac.esp:21F221",
+          "start_stages": [
+            75
+          ],
+          "end_quest": "Tools of Kagrenac.esp:21F221",
+          "ends": [],
+          "residence_release": false,
+          "require_running": false,
+          "door": "Tools of Kagrenac.esp:2144CD"
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static lock/unlock; scene-side safety inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "kagrenac-pass",
+      "name": "Tools of Kagrenac mountain pass",
+      "worlds": [
+        "Tools of Kagrenac.esp:7F0C70"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static initially-disabled entrance; stage window unproved",
+      "checkpoint": null
+    },
+    {
+      "key": "lucien-oblivion",
+      "name": "Lucien, Oblivion Engine pocket realm",
+      "worlds": [
+        "Lucien.esp:26D315"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "inferred conservative guard; exact portal lifecycle unproved",
+      "checkpoint": null
+    },
+    {
+      "key": "lull-foundry-encounter",
+      "name": "Whistling King's foundry encounter",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "WheelsOfLull.esp:152225"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "checkpoint": null,
+      "classification": "Conditional",
+      "priority": 100,
+      "confidence": "Actual encounter door lock; boss death unlocks both doors",
+      "windows": [
+        {
+          "quest": null,
+          "start_stages": [],
+          "end_quest": null,
+          "ends": [],
+          "residence_release": false,
+          "require_running": false,
+          "door": "WheelsOfLull.esp:18AB39"
+        },
+        {
+          "quest": null,
+          "start_stages": [],
+          "end_quest": null,
+          "ends": [],
+          "residence_release": false,
+          "require_running": false,
+          "door": "WheelsOfLull.esp:18AB3E"
+        }
+      ]
+    },
+    {
+      "key": "lull-hub",
+      "name": "Wheels of Lull, Lull-Mor and mission interiors",
+      "worlds": [],
+      "locations": [
+        "WheelsOfLull.esp:4EF8F8",
+        "WheelsOfLull.esp:4EF8F9",
+        "WheelsOfLull.esp:4EF8FE",
+        "WheelsOfLull.esp:4EF8FF"
+      ],
+      "cells": [
+        "WheelsOfLull.esp:00AA4E"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "WheelsOfLull.esp:005912",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "WheelsOfLull.esp:005913",
+          "ends": [
+            10
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static transport and lock calls; persistence through every scene inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "pelagius-mind",
+      "name": "Pelagius's mind",
+      "worlds": [
+        "Skyrim.esm:034240"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry; one-shot return inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "pit-fighter-arenas",
+      "name": "Pit Fighter and Travels arenas",
+      "worlds": [
+        "quest_pitfighter.esp:001426",
+        "quest_pitfighter.esp:002D16",
+        "quest_pitfighter.esp:00F20D",
+        "quest_pitfighter.esp:014CA9",
+        "quest_pitfighter_dlc01.esp:00D1B8",
+        "quest_pitfighter_dlc01.esp:00FB2D",
+        "quest_pitfighter_dlc01.esp:050D5A"
+      ],
+      "locations": [],
+      "cells": [
+        "quest_pitfighter.esp:00130A",
+        "quest_pitfighter.esp:00147B",
+        "quest_pitfighter.esp:00278C",
+        "quest_pitfighter.esp:002D7F",
+        "quest_pitfighter.esp:0057CE",
+        "quest_pitfighter.esp:0068E4",
+        "quest_pitfighter.esp:0069B3",
+        "quest_pitfighter.esp:007BE5",
+        "quest_pitfighter.esp:00F20E",
+        "quest_pitfighter.esp:00F300",
+        "quest_pitfighter_dlc01.esp:002FB0",
+        "quest_pitfighter_dlc01.esp:00D1B9",
+        "quest_pitfighter_dlc01.esp:00FB2E",
+        "quest_pitfighter_dlc01.esp:014BC5",
+        "quest_pitfighter_dlc01.esp:028B28",
+        "quest_pitfighter_dlc01.esp:030531",
+        "quest_pitfighter_dlc01.esp:050D5C",
+        "quest_pitfighter_dlc01.esp:055F8A"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static arena lifecycle; permanent stranding not proved, cleanup risk inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "ruptured-towers",
+      "name": "Relics of Hyrule, Ruptured Towers and boss pockets",
+      "worlds": [
+        "RelicsofHyruleDragonborn.esp:66688B",
+        "RelicsofHyruleDragonborn.esp:66688C",
+        "RelicsofHyruleDragonborn.esp:684AC0",
+        "RelicsofHyruleDragonborn.esp:6C24E1",
+        "RelicsofHyruleDragonborn.esp:6DEFD1",
+        "RelicsofHyruleDragonborn.esp:705747",
+        "RelicsofHyruleDragonborn.esp:713776",
+        "RelicsofHyruleDragonborn.esp:730BB1"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static keyed/disabled routes; boss-pocket return eligibility unproved",
+      "checkpoint": null
+    },
+    {
+      "key": "skuldafn",
+      "name": "Skuldafn and its temple",
+      "worlds": [
+        "Skyrim.esm:0278DD"
+      ],
+      "locations": [
+        "Skyrim.esm:0192AB"
+      ],
+      "cells": [
+        "Skyrim.esm:028EDF",
+        "Skyrim.esm:0317E7",
+        "Skyrim.esm:0A0877",
+        "Skyrim.esm:0A73F4"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static one-shot entry; loss of re-entry inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "soul-cairn",
+      "name": "Soul Cairn, Boneyard, and Reaper's Lair",
+      "worlds": [
+        "Dawnguard.esm:001408",
+        "Dawnguard.esm:00528D"
+      ],
+      "locations": [
+        "Dawnguard.esm:003B8F"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "inferred: return eligibility after external state changes not executed",
+      "checkpoint": null
+    },
+    {
+      "key": "sovngarde",
+      "name": "Sovngarde and Hall of Valor",
+      "worlds": [
+        "Skyrim.esm:02EE41"
+      ],
+      "locations": [
+        "Skyrim.esm:0192B2",
+        "Skyrim.esm:0F0A18"
+      ],
+      "cells": [
+        "Skyrim.esm:095C44"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static return; one-way access inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "teldryn-realms",
+      "name": "Teldryn Serious ship, rest, and vampire pocket worlds",
+      "worlds": [
+        "TSR_TeldrynSerious.esp:02C6EB",
+        "TSR_TeldrynSerious.esp:0D290F",
+        "TSR_TeldrynSerious.esp:939A2E"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "inferred conservative guard; complete stage windows unproved",
+      "checkpoint": null
+    },
+    {
+      "key": "thalmor-embassy",
+      "name": "Thalmor Embassy infiltration",
+      "worlds": [],
+      "locations": [
+        "Skyrim.esm:018C92"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:035D5F",
+          "start_stages": [
+            100
+          ],
+          "end_quest": "Skyrim.esm:035D5F",
+          "ends": [
+            230
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static quest locks; conservative interval",
+      "checkpoint": null
+    },
+    {
+      "key": "unslaad",
+      "name": "Unslaad main, Lost Unslaad, Northern Sanctuary, Dragon Peak",
+      "worlds": [
+        "Unslaad.esm:004E70",
+        "Unslaad.esm:064266",
+        "Unslaad.esm:0A750C",
+        "Unslaad.esm:32F628"
+      ],
+      "locations": [
+        "Unslaad.esm:004E72",
+        "Unslaad.esm:064268",
+        "Unslaad.esm:0A750E",
+        "Unslaad.esm:32F629"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Unslaad.esm:02299D",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "Unslaad.esm:02299D",
+          "ends": [
+            50
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Unslaad.esm:02299D",
+          "start_stages": [
+            310
+          ],
+          "end_quest": "Unslaad.esm:02299D",
+          "ends": [
+            320
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Unslaad.esm:117B3F",
+          "start_stages": [
+            80
+          ],
+          "end_quest": "Unslaad.esm:117B3F",
+          "ends": [
+            110
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Unslaad.esm:117B3F",
+          "start_stages": [
+            150
+          ],
+          "end_quest": "Unslaad.esm:117B3F",
+          "ends": [
+            210
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static gate intervals; side of gate and encounter safety inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "vaermina-torpor",
+      "name": "Nightcaller Temple, Vaermina's Torpor memory",
+      "worlds": [],
+      "locations": [
+        "Skyrim.esm:0192B9"
+      ],
+      "cells": [
+        "Skyrim.esm:09AA4A"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:0242AF",
+          "start_stages": [
+            145
+          ],
+          "end_quest": "Skyrim.esm:0242AF",
+          "ends": [
+            155
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static scripted memory interval",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-act2-dream",
+      "name": "VIGILANT act II, Lamae's dream",
+      "worlds": [
+        "Vigilant.esm:035457"
+      ],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:035441"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:038526",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "Vigilant.esm:038526",
+          "ends": [
+            70
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static entry and exit; loss of re-entry inferred",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-act2-matron",
+      "name": "VIGILANT act II, Matron's Chamber during its scripted sequence",
+      "worlds": [],
+      "locations": [
+        "Vigilant.esm:37FC01"
+      ],
+      "cells": [
+        "Vigilant.esm:034E12"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:038526",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "Vigilant.esm:038526",
+          "ends": [
+            100,
+            220,
+            9999
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred: conservative cinematic/encounter guard",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-act3",
+      "name": "VIGILANT act III, Bruiant estate and cursed rooms",
+      "worlds": [
+        "Vigilant.esm:047CFA",
+        "Vigilant.esm:0619A2"
+      ],
+      "locations": [
+        "Vigilant.esm:047CFC",
+        "Vigilant.esm:04A8BB"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Conditional",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:065932",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "Vigilant.esm:065932",
+          "ends": [
+            100,
+            200,
+            999,
+            9999
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "static gate change; post-quest re-entry unproved",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-coldharbour",
+      "name": "VIGILANT act IV, Coldharbour and its detached end realms",
+      "worlds": [
+        "Vigilant.esm:06D275"
+      ],
+      "locations": [
+        "Vigilant.esm:06D7EA"
+      ],
+      "cells": [
+        "Vigilant.esm:04C45B",
+        "Vigilant.esm:064F28",
+        "Vigilant.esm:07FB11",
+        "Vigilant.esm:083681",
+        "Vigilant.esm:088A8D",
+        "Vigilant.esm:0AE0E4",
+        "Vigilant.esm:0AFB4B",
+        "Vigilant.esm:0AFB8D",
+        "Vigilant.esm:0B018E",
+        "Vigilant.esm:0B01E1",
+        "Vigilant.esm:0B07D1",
+        "Vigilant.esm:0B0EF5",
+        "Vigilant.esm:0B0F6B",
+        "Vigilant.esm:0B1581",
+        "Vigilant.esm:0B15BC",
+        "Vigilant.esm:0B1BDB",
+        "Vigilant.esm:0B54AA",
+        "Vigilant.esm:0B5BBE",
+        "Vigilant.esm:0B6206",
+        "Vigilant.esm:0B62DD",
+        "Vigilant.esm:0B630B",
+        "Vigilant.esm:0B6933",
+        "Vigilant.esm:0B704A",
+        "Vigilant.esm:0B76F6",
+        "Vigilant.esm:0BD759",
+        "Vigilant.esm:0C09BA",
+        "Vigilant.esm:0C13C0",
+        "Vigilant.esm:0C1FE9",
+        "Vigilant.esm:0C2BA1",
+        "Vigilant.esm:0C2D85",
+        "Vigilant.esm:0C3764",
+        "Vigilant.esm:0C3A57",
+        "Vigilant.esm:0C485F",
+        "Vigilant.esm:0C62F3",
+        "Vigilant.esm:0C8FCF",
+        "Vigilant.esm:0C98F8",
+        "Vigilant.esm:0CB07C",
+        "Vigilant.esm:0CF815",
+        "Vigilant.esm:0D6B49",
+        "Vigilant.esm:0D8C1F",
+        "Vigilant.esm:0DD006",
+        "Vigilant.esm:0DD01F",
+        "Vigilant.esm:0DD5ED",
+        "Vigilant.esm:0E0889",
+        "Vigilant.esm:0E2693",
+        "Vigilant.esm:0E63D8",
+        "Vigilant.esm:0E75A0",
+        "Vigilant.esm:0E9062",
+        "Vigilant.esm:0EB072",
+        "Vigilant.esm:0EDDF6",
+        "Vigilant.esm:0EE812",
+        "Vigilant.esm:0F024E",
+        "Vigilant.esm:0F4D2F",
+        "Vigilant.esm:0F86C4",
+        "Vigilant.esm:0F9C21",
+        "Vigilant.esm:101AA1",
+        "Vigilant.esm:1038CB",
+        "Vigilant.esm:109458",
+        "Vigilant.esm:10CDFD",
+        "Vigilant.esm:10EBFD",
+        "Vigilant.esm:1114AF",
+        "Vigilant.esm:1157FC",
+        "Vigilant.esm:11821A",
+        "Vigilant.esm:119953",
+        "Vigilant.esm:11B381",
+        "Vigilant.esm:11BC4B",
+        "Vigilant.esm:11C93B",
+        "Vigilant.esm:11E11F",
+        "Vigilant.esm:11E8D4",
+        "Vigilant.esm:120DA9",
+        "Vigilant.esm:121AA2",
+        "Vigilant.esm:123F84",
+        "Vigilant.esm:125336",
+        "Vigilant.esm:125B35",
+        "Vigilant.esm:1353E4",
+        "Vigilant.esm:136194",
+        "Vigilant.esm:140815",
+        "Vigilant.esm:143B78",
+        "Vigilant.esm:145672",
+        "Vigilant.esm:1E3F63",
+        "Vigilant.esm:21AEA7",
+        "Vigilant.esm:21AFA1",
+        "Vigilant.esm:224E78",
+        "Vigilant.esm:239B51",
+        "Vigilant.esm:253895",
+        "Vigilant.esm:259C5B",
+        "Vigilant.esm:273443",
+        "Vigilant.esm:295515",
+        "Vigilant.esm:297C76"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": {
+        "reference": "Vigilant.esm:081E4C",
+        "edid": "CHq00StartMarker",
+        "cell": "Vigilant.esm:07FB11",
+        "position_xyz_radians": [
+          -16.0,
+          697.2744750976562,
+          -696.4015502929688,
+          0.0,
+          -0.0,
+          3.1415927410125732
+        ],
+        "basis": "quest player-arrival marker",
+        "enabled": true,
+        "offset_xyz": [
+          128.0,
+          0.0,
+          0.0
+        ],
+        "navmesh_verified": false,
+        "entry_side_verified": false,
+        "before_boss_verified": false
+      }
+    },
+    {
+      "key": "vigilant-dream-hole",
+      "name": "VIGILANT act I/III owl and good-ending dream hole",
+      "worlds": [],
+      "locations": [
+        "Vigilant.esm:4419CF"
+      ],
+      "cells": [
+        "Vigilant.esm:4419CE"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "inferred: one-shot scene; checkpoint would risk replaying its trigger",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-jovanni-dream",
+      "name": "VIGILANT act I, Jo'vanni's dream",
+      "worlds": [],
+      "locations": [
+        "Vigilant.esm:37FBBC"
+      ],
+      "cells": [
+        "Vigilant.esm:00185C"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:009E68",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "Vigilant.esm:009E68",
+          "ends": [
+            60
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred: scripted one-shot entry",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-segment-06c8a8",
+      "name": "zCHWasteland",
+      "worlds": [
+        "Vigilant.esm:06C8A8"
+      ],
+      "locations": [
+        "Vigilant.esm:06C8A9"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-segment-078779",
+      "name": "zCHTrueEndWorld",
+      "worlds": [
+        "Vigilant.esm:078779"
+      ],
+      "locations": [
+        "Vigilant.esm:07877A"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-segment-0b2aee",
+      "name": "zCHColosseumWorld",
+      "worlds": [
+        "Vigilant.esm:0B2AEE"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-segment-2c5db1",
+      "name": "zCHOldForestWorld",
+      "worlds": [
+        "Vigilant.esm:2C5DB1"
+      ],
+      "locations": [
+        "Vigilant.esm:2C6035"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-segment-2da92a",
+      "name": "zCHWhaleGraceyardWorld",
+      "worlds": [
+        "Vigilant.esm:2DA92A"
+      ],
+      "locations": [
+        "Vigilant.esm:2DA92B"
+      ],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": null
+    },
+    {
+      "key": "vigilant-unclassified-segment",
+      "name": "Unclassified detached Coldharbour cell",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:025091"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 10,
+      "windows": [],
+      "allow_after_release": false,
+      "confidence": "static entry and exits; no ordinary external re-entry found",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest01",
+      "name": "zzzCHMemoryQuest01 The Grand Inquisitor",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:12BE8C"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:12C4F4",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:12C4F4",
+          "ends": [],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest02",
+      "name": "zzzCHMemoryQuest02 The Mad King",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:136F82"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:13712B",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:13712B",
+          "ends": [
+            30,
+            150
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest03",
+      "name": "zzzCHMemoryQuest03 The Knight of Hounds",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:137C97",
+        "Vigilant.esm:138F9A"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:13965A",
+          "start_stages": [
+            10,
+            105
+          ],
+          "end_quest": "Vigilant.esm:13965A",
+          "ends": [],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest04",
+      "name": "zzzCHMemoryQuest04 Johan the Fool",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:13F449"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:140225",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:140225",
+          "ends": [
+            70,
+            130
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest05",
+      "name": "zzzCHMemoryQuest05 Ada Bal",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:05426A"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:05AE03",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:05AE03",
+          "ends": [
+            50,
+            130
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest06",
+      "name": "zzzCHMemoryQuest06 Remains of the Miracle",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:06A202"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:06A23B",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:06A23B",
+          "ends": [
+            30
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest07",
+      "name": "zzzCHMemoryQuest07 Temptation of Marukh",
+      "worlds": [
+        "Vigilant.esm:06C8A8"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:06F53C",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:06F53C",
+          "ends": [
+            70,
+            150
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest08",
+      "name": "zzzCHMemoryQuest08 The Nameless Bard",
+      "worlds": [
+        "Vigilant.esm:078779"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:080E91",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:080E91",
+          "ends": [
+            90,
+            230,
+            350
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest09",
+      "name": "zzzCHMemoryQuest09 Beyond the Madness",
+      "worlds": [
+        "Vigilant.esm:2C5DB1",
+        "Vigilant.esm:2DA92A"
+      ],
+      "locations": [],
+      "cells": [],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2CAE30",
+          "start_stages": [
+            20,
+            100
+          ],
+          "end_quest": "Vigilant.esm:2CAE30",
+          "ends": [
+            140
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest10",
+      "name": "zzzCHMemoryQuest10 Pelinal the Bloody",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:28A47A"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2A532E",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "Vigilant.esm:2A532E",
+          "ends": [
+            180,
+            320
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest11",
+      "name": "zzzCHMemoryQuest11 After the Storm",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:2B8757"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2B9BAB",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:2B9BAB",
+          "ends": [
+            50,
+            340
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    },
+    {
+      "key": "zzzchmemoryquest12",
+      "name": "zzzCHMemoryQuest12 The Last Night",
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:2BC266"
+      ],
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "classification": "Locked",
+      "priority": 100,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2BC395",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:2BC395",
+          "ends": [
+            50,
+            310
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
+      "allow_after_release": false,
+      "confidence": "inferred one-shot memory; no checkpoint recommended",
+      "checkpoint": null
+    }
+  ],
+  "recovery_owners": [
+    {
+      "key": "c03-rampage",
+      "quest": "Skyrim.esm:0AEBFE",
+      "alias": 0
+    },
+    {
+      "key": "brawl",
+      "quest": "Skyrim.esm:047AE6",
+      "alias": 352
+    },
+    {
+      "key": "thug-fight",
+      "quest": "Skyrim.esm:035B5A",
+      "alias": 11
+    },
+    {
+      "key": "college-training",
+      "quest": "OCW_Obscure's_CollegeofWinterhold.esp:AED390",
+      "alias": 1,
+      "precursors": [
+        "OCW_Obscure's_CollegeofWinterhold.esp:AF7591"
+      ]
+    }
+  ],
+  "flag_allowlist": [
+    "Dawnguard.esm:0048C7",
+    "Forgotten DungeonsSSE.esm:4EF69F",
+    "HammetDungeons.esm:5CF5D6",
+    "HammetDungeons.esm:E98FCB",
+    "Skyrim.esm:01CDD9",
+    "Skyrim.esm:01FAE2",
+    "Skyrim.esm:0204C7",
+    "Skyrim.esm:020BFE",
+    "Skyrim.esm:020DCB",
+    "Skyrim.esm:021EDB",
+    "Skyrim.esm:0243DE",
+    "Skyrim.esm:02A9D8",
+    "Skyrim.esm:02B101",
+    "Skyrim.esm:02C965",
+    "Skyrim.esm:03A9D6",
+    "Skyrim.esm:050015",
+    "Skyrim.esm:069857",
+    "Vigilant.esm:166857",
+    "Vominheim.esp:578090",
+    "Vominheim.esp:5D1207",
+    "Wyrmstooth.esp:0825E1"
+  ],
+  "unproved_fallback": {
+    "enabled": false,
+    "warning": "These include unresolved candidates and are intentionally overinclusive. They are not proof of a quest lock. Prefer the specific stage/event rules where established.",
+    "world_count": 56,
+    "cell_count": 666
+  },
+  "other_checkpoints_enabled": false,
+  "inventory_sha256": "795513f560eb8bdc755469dc30efee2686020cedae07ad45df58faac492eed77"
+}

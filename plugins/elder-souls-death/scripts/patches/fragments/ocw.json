@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "declarations": [
+    {
+      "upstream_source": "MO2/mods/Obscure's College of Winterhold/OCW_Obscure's_CollegeofWinterhold.bsa::scripts/source/ocw_training_quest.psc",
+      "upstream_source_sha256": "5215ea467e2c1bfd946a0659e4a08b1e88c03c0ad0635e2caaa9fe30cbb96a01",
+      "output": "OCW_Training_Quest.psc"
+    }
+  ],
+  "scripts": [
+    {
+      "upstream_source": "MO2/mods/Obscure's College of Winterhold/OCW_Obscure's_CollegeofWinterhold.bsa::scripts/source/ocw_training_begin.psc",
+      "upstream_source_sha256": "05f0706c5a6ee9c0afd7658c009bf2642fa594e28c7010f12187815111116f29",
+      "winning_pex": {
+        "path": "MO2/mods/Obscure's College of Winterhold/OCW_Obscure's_CollegeofWinterhold.bsa",
+        "member": "scripts/ocw_training_begin.pex"
+      },
+      "winning_pex_sha256": "99ec48eaf3b895ac113451dc147fd42549216c3808a85c2ad987cd6e9f004a49",
+      "output": "Scripts/OCW_Training_Begin.pex",
+      "patch": "scripts/patches/OCW_Training_Begin.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Obscure's College of Winterhold/OCW_Obscure's_CollegeofWinterhold.bsa::scripts/source/ocw_training_player.psc",
+      "upstream_source_sha256": "49466a52caa098b6876a5fc670ddf5b2db747e7ccdfe137f16d18c7ab6003bac",
+      "winning_pex": {
+        "path": "MO2/mods/Obscure's College of Winterhold/OCW_Obscure's_CollegeofWinterhold.bsa",
+        "member": "scripts/ocw_training_player.pex"
+      },
+      "winning_pex_sha256": "91c3fb68db6c71ca2e16e8c9e626fbb223b4b4c9db29090fce319a93a87e8620",
+      "output": "Scripts/OCW_Training_Player.pex",
+      "patch": "scripts/patches/OCW_Training_Player.patch"
+    }
+  ]
+}

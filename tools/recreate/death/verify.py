@@ -1,0 +1,236 @@
+"""Verify generated Death records, compiled bindings, and repeatable output."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+import tomllib
+
+from build_plugin import HERE, NAME, ROOT, STATUE, WORDS_PER_SECOND, build, original_source
+sys.path.insert(0, str(ROOT / "tools/fix"))
+from groupb import audit, providers
+sys.path.insert(0, str(ROOT / "tools/fix/serana"))
+from pex import read_pex
+from esp_edit import Plugin
+from paths import MO2
+
+
+def scripts(data, main):
+    pos = 0
+    def take(fmt):
+        nonlocal pos
+        values = struct.unpack_from("<" + fmt, data, pos)
+        pos += struct.calcsize("<" + fmt)
+        return values[0] if len(values) == 1 else values
+    def text():
+        nonlocal pos
+        size = take("H")
+        value = data[pos:pos + size].decode("cp1252")
+        pos += size
+        return value
+    def entries(count):
+        result = []
+        for _ in range(count):
+            name = text()
+            take("B")
+            properties = {}
+            for _ in range(take("H")):
+                prop = text()
+                kind, _ = take("BB")
+                if kind == 1:
+                    _, alias, form = take("HhI")
+                    properties[prop.casefold()] = (form, alias)
+                elif kind == 2:
+                    text()
+                elif kind in (3, 4, 5):
+                    take({3: "i", 4: "f", 5: "B"}[kind])
+                else:
+                    raise ValueError(f"Unsupported VMAD property {name}.{prop}: {kind}")
+            result.append((name, properties))
+        return result
+    version, fmt, count = take("HHH")
+    assert (version, fmt) == (5, 2)
+    result = entries(count)
+    if pos < len(data):
+        extra, fragments = take("BH")
+        assert (extra, fragments, text()) == (2, 0, "")
+        for _ in range(take("H")):
+            _, alias, form, version, fmt, count = take("HhIHHH")
+            assert (form, alias, version, fmt) == (main, 2, 5, 2)
+            result.extend(entries(count))
+    assert pos == len(data)
+    return result
+
+
+def verify(stage: Path):
+    path = stage / "plugin" / NAME
+    repeat = stage / "repeat" / NAME
+    build(original_source(stage), repeat)
+    assert path.read_bytes() == repeat.read_bytes(), "Generator is not idempotent"
+    plugin = Plugin(path)
+    records = {record.fid: record for record in plugin.records()}
+    prefix = len(plugin.masters) << 24
+    main = prefix | 0xDC56B
+    beam = prefix | 0xEA4A1
+    beam_ref = prefix | 0xEA4A2
+    safe_ref = prefix | 0xEA4A3
+    assert struct.unpack("<H", records[main].get(b"QOBJ"))[0] == 10
+    assert struct.unpack("<iB3x", records[main].get(b"QSTA")) == (1, 1)
+    aliases = [struct.unpack("<I", value)[0] for tag, value in records[main].subs if tag == b"ALST"]
+    assert aliases == [0, 1, 2]
+    assert records[beam_ref].flags & 0xC00 == 0xC00
+    assert records[safe_ref].flags & 0x400
+    assert records[beam].flags & 0x100000
+    assert records[beam].text(b"MODL") == r"DLC01\Effects\DLC1WayShrineLightBeam01.nif"
+    assert records[prefix | 0xC8167].text(b"MODL") == r"ElderSoulsDeath\DeathMarker.nif"
+    realm = json.loads((stage / "generated-source/realm-records.json").read_text())
+    def fid(identity):
+        name, local = identity.split(":")
+        index = len(plugin.masters) if name == NAME else plugin.masters.index(name)
+        return (index << 24) | int(local, 16)
+    realm_forms = [struct.unpack("<I", data)[0] for tag, data in records[prefix | 0xEA4AB].subs if tag == b"LNAM"]
+    assert realm_forms == [fid(row["id"]) for row in realm["forms"]]
+    assert len(realm_forms) == len(set(realm_forms))
+    assert prefix | 0xEA4A4 not in records and prefix | 0xEA4A7 not in records
+    assert [data.rstrip(b"\0").decode("cp1252") for tag, data in records[prefix | 0xEA4AE].subs if tag == b"ITXT"] == ["Enter", "Turn back"]
+    overrides = {fid(row["info"]): row for row in json.loads((HERE / "dialogue_overrides.json").read_text())["overrides"]}
+    topic_infos = []
+    def collect_topic_infos(nodes):
+        for node in nodes:
+            if hasattr(node, "children"):
+                label, kind = struct.unpack_from("<Ii", node.header, 8)
+                if kind == 7 and label >> 24 < len(plugin.masters):
+                    topic_infos.extend(child.fid for child in node.children)
+                collect_topic_infos(node.children)
+    collect_topic_infos(plugin.nodes)
+    assert sorted(topic_infos) == sorted(overrides), "Topic overrides must hold only the reviewed infos"
+    dialogue = []
+    for info, row in overrides.items():
+        flags = struct.unpack_from("<H", records[info].get(b"ENAM"))[0]
+        conditions = sum(tag == b"CTDA" for tag, _ in records[info].subs)
+        assert flags == row["flags"] & ~row["clear_flags"], row["info"]
+        assert conditions == len(row["conditions"]) + len(row["add_conditions"]), row["info"]
+        dialogue.append({"info": row["info"], "flags": f"0x{flags:04X}", "conditions": conditions})
+    placements = []
+    for checkpoint in realm["checkpoints"]:
+        reference = records[fid(checkpoint["id"])]
+        flame = records[fid(checkpoint["flame_id"])]
+        assert reference.flags & 0x400 and bool(reference.flags & 0x800) == (not checkpoint["verified"])
+        assert flame.flags & 0xC00 == 0xC00
+        expected = [a + b for a, b in zip(checkpoint["position_xyz_radians"][:3], checkpoint["offset_xyz"])]
+        assert reference.get(b"DATA")[:12] == struct.pack("<3f", *expected)
+        parent = fid(checkpoint["cell"])
+        def has_placement(nodes):
+            for node in nodes:
+                if hasattr(node, "children"):
+                    label, kind = struct.unpack_from("<Ii", node.header, 8)
+                    if kind == 8 and label == parent and any(getattr(child, "fid", None) == reference.fid for child in node.children):
+                        return True
+                    if has_placement(node.children):
+                        return True
+            return False
+        assert has_placement(plugin.nodes), checkpoint
+        placements.append({"id": checkpoint["id"], "cell": checkpoint["cell"], "verified": checkpoint["verified"]})
+    _, _, next_id = struct.unpack("<fII", plugin.header.get(b"HEDR"))
+    assert next_id > max(record.fid & 0xFFFFFF for record in records.values() if record.fid >> 24 == len(plugin.masters))
+    compiled = json.loads((stage / "compiled/compile.json").read_text())
+    assert hashlib.sha256((ROOT / compiled["override_manifest"]).read_bytes()).hexdigest() == compiled["override_manifest_sha256"]
+    menu = json.loads((stage / "menu/menu.json").read_text())
+    assert hashlib.sha256((ROOT / "tools/recreate/death/src/TrainingPanel.as").read_bytes()).hexdigest() == menu["source_sha256"]
+    assert hashlib.sha256((stage / "menu/eldersouls_training.swf").read_bytes()).hexdigest() == menu["output_sha256"]
+    for row in compiled["scripts"]:
+        source = ROOT / row["source"]
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == row["source_sha256"], source
+        assert hashlib.sha256((stage / "compiled" / source.with_suffix(".pex").name).read_bytes()).hexdigest() == row["pex_sha256"]
+    bindings = []
+    for record in records.values():
+        if not record.get(b"VMAD") or record.fid >> 24 != len(plugin.masters):
+            continue
+        for name, properties in scripts(record.get(b"VMAD"), main):
+            if not name.casefold().startswith("eldersouls_death"):
+                continue
+            pex = read_pex((stage / "compiled" / (name + ".pex")).read_bytes())[name.casefold()]
+            missing = set(properties) - set(pex["properties"])
+            assert not missing, (name, missing)
+            for prop, (fid, alias) in properties.items():
+                if pex["properties"][prop] == "referencealias":
+                    assert fid == main and alias in aliases, (name, prop, fid, alias)
+                else:
+                    assert alias == -1, (name, prop, alias)
+            bindings.append({"script": name, "record": f"{record.fid:08X}", "properties": len(properties)})
+    # 1.6.1170 opens the Sleep menu from a bed without seating the player (TESFurniture::Activate), so the bed comes from
+    # the native activation record, never from sit events or the player's furniture reference.
+    controller = read_pex((stage / "compiled/ElderSouls_DeathScript.pex").read_bytes())["eldersouls_deathscript"]
+    player_alias = read_pex((stage / "compiled/ElderSouls_Death_PlayerAliasScript.pex").read_bytes())["eldersouls_death_playeraliasscript"]
+    assert ("esdeathnative", "lastactivatedbed") in controller["calls"]
+    assert "getfurniturereference" not in controller["methods"], "The controller must not read the bed from the furniture reference"
+    assert not {"onsit", "ongetup"} & player_alias["functions"], "The player alias must not track seating"
+    statue = verify_statue(stage, plugin)
+    paths = [item for provider in providers(MO2)
+             for item in ([path, stage / "plugin" / STATUE] if provider.name == NAME else [provider])]
+    result = audit(paths, stage, "references")
+    problems = [row for row in result["problems"] if row["Plugin"] in (NAME, STATUE)]
+    assert not problems, problems
+    summary = {"idempotent": True, "aliases": aliases, "objective": 10, "bindings": bindings,
+               "typed_reference_problems": problems, "realm_forms": len(realm_forms),
+               "checkpoints": placements, "dialogue_overrides": dialogue, "statue_warning": statue, "runtime_verified": False}
+    (stage / "verification.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+
+
+def xwma_seconds(data):
+    """Decoded length of an xWMA stream: its last cumulative decoded-PCM byte count over the PCM byte rate."""
+    assert data[:4] == b"RIFF" and data[8:12] == b"XWMA", "not an xWMA file"
+    chunks, pos = {}, 12
+    while pos + 8 <= len(data):
+        tag, size = data[pos:pos + 4], struct.unpack_from("<I", data, pos + 4)[0]
+        chunks[tag] = data[pos + 8:pos + 8 + size]
+        pos += 8 + size + (size & 1)
+    channels, rate = struct.unpack_from("<HI", chunks[b"fmt "], 2)
+    return struct.unpack_from("<I", chunks[b"dpds"], len(chunks[b"dpds"]) - 4)[0] / (rate * 2 * channels)
+
+
+def verify_statue(stage, death):
+    """The statue warning plugin: repeatable, light, the only Death file that masters New Beginnings, every warned info
+    continuing into its warning, a silent voice file per warning as long as its text needs, and a ledger entry per
+    overridden plugin."""
+    folder, repeat = stage / "plugin", stage / "repeat"
+    report = json.loads((folder / "statue-records.json").read_text(encoding="utf-8"))
+    built = json.loads((folder / "plugin.json").read_text(encoding="utf-8"))["statue"]
+    assert (folder / STATUE).read_bytes() == (repeat / STATUE).read_bytes(), "Statue plugin is not idempotent"
+    statue = Plugin(folder / STATUE)
+    assert statue.header.flags & 0x200, "The statue plugin must be ESL-flagged"
+    own = len(statue.masters)
+    assert all(record.fid & 0xFFFFFF < 0x1000 for record in statue.records() if record.fid >> 24 == own)
+    assert "Alternate Start - Live Another Life - New Beginnings.esp" not in death.masters, "Elder Souls - Death.esp must not master New Beginnings"
+    texts = json.loads((HERE / "guard_policy.json").read_text(encoding="utf-8"))["statue_warnings"]
+    assert {row["kind"]: row["text"] for row in report["topics"]} == texts
+    voice = []
+    for row in built["voice"]:
+        data = (folder / row["path"]).read_bytes()
+        assert data == (repeat / row["path"]).read_bytes(), row["path"]
+        magic, version, lip = struct.unpack_from("<4sII", data)
+        assert (magic, version, lip) == (b"FUZE", 1, 0), row["path"]
+        text = next(item["text"] for item in report["voice_files"] if item["path"] == row["path"])
+        expected = min(10.0, len(text.split()) / WORDS_PER_SECOND + 1)
+        seconds = xwma_seconds(data[12:])
+        assert abs(seconds - expected) < 0.1, (row["path"], seconds, expected)
+        voice.append({"path": row["path"], "seconds": round(seconds, 3)})
+    overridden = {}
+    for row in report["overrides"]:
+        assert row["flags_after"] == f"0x{(int(row['flags_before'], 16) & ~1) | 0x40:04X}", row
+        plugin, local = row["info"].split(":")
+        overridden.setdefault(plugin, set()).add(f"{local}:{plugin}")
+    ledger = {row["mod"] + ".esp": set(row["affected"]) for row in tomllib.loads((ROOT / "tools/upgrade/fixes.toml").read_text(encoding="utf-8"))["fix"]
+              if row["id"].startswith("death-statue-warning-")}
+    assert ledger == overridden, f"tools/upgrade/fixes.toml death-statue-warning-* affected lists differ from the build: {overridden}"
+    return {"masters": report["masters"], "warned_infos": len(report["overrides"]), "voice": voice}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=Path, default=ROOT / ".scratch/death-fix")
+    verify(parser.parse_args().stage.resolve())

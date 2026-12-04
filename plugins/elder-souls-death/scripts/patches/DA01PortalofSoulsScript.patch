@@ -1,0 +1,22 @@
+--- DA01PortalofSoulsScript.psc
++++ DA01PortalofSoulsScript.psc
+@@ -16,6 +16,9 @@
+ 			if (Game.GetPlayer().GetItemCount(DA01MalynsBlackSoul) >= 1)
+ 				ButtonPressed = DA01PortalofSoulsBlackMessage.Show()
+ 				If (ButtonPressed == 0)
++					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x093791, "Skyrim.esm") as ObjectReference)
++						Return
++					EndIf
+ 					DA01.SetStage(70)
+ 					gotoState("hasBeenTriggered")
+ 				ElseIf (ButtonPressed == 1)
+@@ -25,6 +28,9 @@
+ 			ElseIf (Game.GetPlayer().GetItemCount(DA01MalynsBlackSoul) == 0)
+ 				ButtonPressed = DA01PortalofSoulsMessage.Show()
+ 				If (ButtonPressed == 0)
++					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x093791, "Skyrim.esm") as ObjectReference)
++						Return
++					EndIf
+ 					DA01.SetStage(70)
+ 					gotoState("hasBeenTriggered")
+ 				endif

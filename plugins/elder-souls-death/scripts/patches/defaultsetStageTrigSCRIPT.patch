@@ -1,0 +1,25 @@
+--- defaultsetStageTrigSCRIPT.psc
++++ defaultsetStageTrigSCRIPT.psc
+@@ -28,3 +28,22 @@
+ 			if( (prereqStageOPT == -1 || MyQuest.getStageDone(prereqStageOPT) == 1) && myQuest.GetStageDone(stage) == 0 )
++				If self == Game.GetFormFromFile(0x0387FD, "ArtifactsOfBoethiah.esp") && stage == 40 && myQuest == Game.GetFormFromFile(0x003DFB, "ArtifactsOfBoethiah.esp")
++					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x00DD52, "ArtifactsOfBoethiah.esp") as ObjectReference)
++						Return
++					EndIf
++				ElseIf self == Game.GetFormFromFile(0x03B67B, "Vigilant.esm") && stage == 20 && myQuest == Game.GetFormFromFile(0x038526, "Vigilant.esm")
++					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x036E5D, "Vigilant.esm") as ObjectReference)
++						Return
++					EndIf
++				ElseIf (self == Game.GetFormFromFile(0x4D039F, "Vigilant.esm") && stage == 70 && myQuest == Game.GetFormFromFile(0x4D0376, "Vigilant.esm")) || \
++					(self == Game.GetFormFromFile(0x442D8C, "Vigilant.esm") && stage == 40 && myQuest == Game.GetFormFromFile(0x4419E5, "Vigilant.esm")) || \
++					(self == Game.GetFormFromFile(0x4454B8, "Vigilant.esm") && stage == 40 && myQuest == Game.GetFormFromFile(0x444115, "Vigilant.esm"))
++					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x081E4C, "Vigilant.esm") as ObjectReference)
++						Return
++					EndIf
++				ElseIf self == Game.GetFormFromFile(0x6BD4E2, "arnima.esm") && stage == 70 && myQuest == Game.GetFormFromFile(0x3B67E6, "arnima.esm")
++					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x1DD65A, "arnima.esm") as ObjectReference)
++						Return
++					EndIf
++				EndIf
+ 				; Start the quest just in case it isn't already running.
+ 				if myQuest.isRunning() == FALSE

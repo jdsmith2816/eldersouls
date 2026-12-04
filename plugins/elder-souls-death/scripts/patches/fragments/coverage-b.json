@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "scripts": [
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/MS10QuestScript.psc",
+      "upstream_source_sha256": "02da053538a221b4e4816f9b33dff311fce375558b67a4deb1e040d969a62d75",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\ms10questscript.pex"
+      },
+      "winning_pex_sha256": "6dd8f0d68d1fb556623b911c70f66fb5834e09989090f219d824d646e8f0d40a",
+      "output": "Scripts/MS10QuestScript.pex",
+      "patch": "scripts/patches/MS10QuestScript.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004DE3C.psc",
+      "upstream_source_sha256": "6455f983dacb51a9ca514fc4a5f28a6c5bd2a5a367c4e45c5ae7533f25c79993",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__0004de3c.pex"
+      },
+      "winning_pex_sha256": "4d9efadaf0fde4de6cd8616eb7ea443bafb3a31c4ba6ee8256101a85dca2a8b8",
+      "output": "Scripts/TIF__0004DE3C.pex",
+      "patch": "scripts/patches/TIF__0004DE3C.patch"
+    },
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__000361DC.psc",
+      "upstream_source_sha256": "6160b994312c5cdb122febaed02adcbb21784cc0c0c77038fd497b00246d3c10",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__000361dc.pex"
+      },
+      "winning_pex_sha256": "aaf92aa8f14d9406a8e3b5b37f352679c46a033ee3832c64dcf3171ca520930f",
+      "output": "Scripts/TIF__000361DC.pex",
+      "patch": "scripts/patches/TIF__000361DC.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.bsa::scripts\\source\\defaultsetstagetrigscript.psc",
+      "upstream_source_sha256": "157f45aaef1af39b2b53151e624749b0e9821b035834ad82b1fba5e4e49c8c01",
+      "winning_pex": {
+        "path": "MO2\\mods\\Unofficial Skyrim Special Edition Patch\\Unofficial Skyrim Special Edition Patch.bsa",
+        "member": "scripts\\defaultsetstagetrigscript.pex"
+      },
+      "winning_pex_sha256": "1273e86a6f3dcbef05c29876db0ceadaee215783285e497dc335bae829557391",
+      "output": "Scripts/defaultsetStageTrigSCRIPT.pex",
+      "patch": "scripts/patches/defaultsetStageTrigSCRIPT.patch"
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__02009a03.psc",
+      "upstream_source_sha256": "d6ff0db0a37fa51a72e97365fc4f4498a611b30122e626a3f7295aea4ecb9647",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__02009a03.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "6e0a284063e1c19f9638a50b2ec1e3d770efa8137381e274149b4fa30c420593",
+      "output": "Scripts/TIF__02009A03.pex",
+      "patch": "scripts/patches/TIF__02009A03.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__02009a05.psc",
+      "upstream_source_sha256": "c1f82f69cb531537609356bcbf6368f9587296d6e414559b93628915f7a1fe2a",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__02009a05.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "eb3d24e7aa6b6f3dad1012641c71e0518f52a0715ec277cda20bffedcf7e69cd",
+      "output": "Scripts/TIF__02009A05.pex",
+      "patch": "scripts/patches/TIF__02009A05.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__02009a07.psc",
+      "upstream_source_sha256": "b6b5c82622e6e4d55a330d76eb2342e593d5d41f557bc02a48bab68a70d1a7d8",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__02009a07.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "041cf1e70f3f8efbd95b2fa46f4c67c423bbd96c5b68def52dbaf89ee3b7ae3f",
+      "output": "Scripts/TIF__02009A07.pex",
+      "patch": "scripts/patches/TIF__02009A07.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__02009a09.psc",
+      "upstream_source_sha256": "5567b0742225be3bb5b2817e941d964c212ae5c370f4f0ca5f6933db911b5ad0",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__02009a09.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "db4d5cd98477f18563c94b15782cd0499512dfc360c430a3dac55a49bd4a983f",
+      "output": "Scripts/TIF__02009A09.pex",
+      "patch": "scripts/patches/TIF__02009A09.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__020114db.psc",
+      "upstream_source_sha256": "2a0fe43b5cfab4329639cdacae6286af2d00d469da4d6e6ff61f0c94a475713d",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__020114db.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "048a2eb6777fbb96ce40323d0feffda8c3f3062db8dbccf77406fe80480db7d4",
+      "output": "Scripts/TIF__020114DB.pex",
+      "patch": "scripts/patches/TIF__020114DB.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__04012409.psc",
+      "upstream_source_sha256": "3882e46f4510e42e9bfcdee4191e1a2a2a8a4da80b77c0b810bdc5468955aae0",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__04012409.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "40d52f4b84a111691c0316989441215eca555f073d6f73c60f12a2652614936b",
+      "output": "Scripts/TIF__04012409.pex",
+      "patch": "scripts/patches/TIF__04012409.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__0401240b.psc",
+      "upstream_source_sha256": "9c4d495fbd3abf1ca32c605641f7d4c87bc2695b409a4e381b60043928f50792",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__0401240b.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "33a4ba118a4d3fcae65eababf0ad93066b74051825c044ab58b140581980b1bb",
+      "output": "Scripts/TIF__0401240B.pex",
+      "patch": "scripts/patches/TIF__0401240B.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__0401240d.psc",
+      "upstream_source_sha256": "d0e468bd5d0f4c104629969a006d81d33dcad270b8b4fa84c112d04215aa7695",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__0401240d.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "b3b4b7b6c536be712f8c9039d3e896732b3dde3da83045c18f4a9f7fef9e41f6",
+      "output": "Scripts/TIF__0401240D.pex",
+      "patch": "scripts/patches/TIF__0401240D.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__0403cdb5.psc",
+      "upstream_source_sha256": "7fc00cb9befb4cab38c09751d3793e1476b4b20c97d5b9766cb04d35ea45a35a",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__0403cdb5.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "63ca146ef1807e8a9b44e97fa00f378951115c4a7d7420cc1a9678932a9b0495",
+      "output": "Scripts/TIF__0403CDB5.pex",
+      "patch": "scripts/patches/TIF__0403CDB5.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__02010418.psc",
+      "upstream_source_sha256": "766d5a24470927234050a844daec068892063fa955f3ecb938d09cf335411372",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__02010418.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "9afe4254402aa07f5b7d377af251465a5587181398416bc8f71c2d56a0e320cf",
+      "output": "Scripts/TIF__02010418.pex",
+      "patch": "scripts/patches/TIF__02010418.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__0403cdb7.psc",
+      "upstream_source_sha256": "078b6a04808ebdf115e563b5fcd9451ddbeecc618b91f2c6c6619d671048479e",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__0403cdb7.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "efb898b3f00aaae731c95493924dbdc9e8ae98cd152590251e0771ebf937ab44",
+      "output": "Scripts/TIF__0403CDB7.pex",
+      "patch": "scripts/patches/TIF__0403CDB7.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__02019229.psc",
+      "upstream_source_sha256": "7c1e4975df7d82ca367cb66e478dff7deb1588bf16142f2bd496743779792266",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__02019229.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "f512006f236337bfcffa9ad4556b7ca9cfbf39767880ddb75809bbadfc74f518",
+      "output": "Scripts/TIF__02019229.pex",
+      "patch": "scripts/patches/TIF__02019229.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__0201922b.psc",
+      "upstream_source_sha256": "8d8bb5228a09d070daf2f2ef6bbcdffa71cbe572a86e685f5781dad10cac14f6",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__0201922b.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "10fe1c99a18a2074cb480029b113984139a0611239c6c87e4d7bc94c7235fadd",
+      "output": "Scripts/TIF__0201922B.pex",
+      "patch": "scripts/patches/TIF__0201922B.patch",
+      "upstream_export": true
+    },
+    {
+      "upstream_source": ".scratch/death-entry/exported/tif__0201922d.psc",
+      "upstream_source_sha256": "20ebe77b8803da4dae6a8b6b462d9cee80695a00dd50ccb9b4f26d491e6390d5",
+      "winning_pex": {
+        "path": "MO2\\mods\\Faction - Pit Fighter\\scripts\\tif__0201922d.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "22c7763d1d0172b8bd48fa1091b19e3c8b77da6eac33dbef443545d77c964747",
+      "output": "Scripts/TIF__0201922D.pex",
+      "patch": "scripts/patches/TIF__0201922D.patch",
+      "upstream_export": true
+    }
+  ],
+  "coverage": [
+    {
+      "script": "TIF__02009A03",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__02009A05",
+      "function": "Fragment_1",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__02009A07",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__02009A09",
+      "function": "Fragment_1",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__020114DB",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__04012409",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__0401240B",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__0401240D",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__0403CDB5",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The owning topic confirms the shared arena domain before starting the fight quest, filling aliases, setting globals, or moving to its preparation room. Marker quest_pitfighter.esp:001519 is a reviewed representative of this domain, not a teleport target."
+    },
+    {
+      "script": "TIF__02010418",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The base-game champion challenge topic confirms the shared arena domain before setting tos_ChampionRunning or starting the selected arena quest. Turn back leaves the global, quest, and player unchanged."
+    },
+    {
+      "script": "TIF__0403CDB7",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The Travels champion challenge topic confirms the shared arena domain before setting tos_ChampionRunning or starting the selected arena quest. Turn back leaves the global, quest, and player unchanged."
+    },
+    {
+      "script": "tos_ArenaQuestScript",
+      "function": "TravelToArena",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "Every installed caller that starts these quests confirms before Quest.Start: five base travel topics and the base champion topic TIF__02010418. The stage-zero fragment and TravelToArena run only after acceptance."
+    },
+    {
+      "script": "tos_ArenaQuestScript",
+      "function": "StartArena",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "The fight topic is spoken in the preparation room, so this moves the player from a preparation cell to its fight cell inside the same guarded domain. The quest-start topic already confirmed first entry."
+    },
+    {
+      "script": "tos_ArenaQuestScript",
+      "function": "EndArena",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry."
+    },
+    {
+      "script": "tos_ArenaQuestScript",
+      "function": "ReturnToBase",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry."
+    },
+    {
+      "script": "tos_ArenaQuestScript",
+      "function": "QuitArena",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry."
+    },
+    {
+      "script": "tos_DLC_ArenaQuestScript",
+      "function": "TravelToArena",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "Every installed caller that starts these quests confirms before Quest.Start: four Travels topics and the Travels champion topic TIF__0403CDB7. The stage-zero fragment and TravelToArena run only after acceptance."
+    },
+    {
+      "script": "tos_DLC_ArenaQuestScript",
+      "function": "StartArena",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "The fight topic is spoken in the preparation room, so this moves the player from a preparation cell to its fight cell inside the same guarded domain. The quest-start topic already confirmed first entry."
+    },
+    {
+      "script": "tos_DLC_ArenaQuestScript",
+      "function": "EndArena",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry."
+    },
+    {
+      "script": "tos_DLC_ArenaQuestScript",
+      "function": "ReturnToBase",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry."
+    },
+    {
+      "script": "tos_DLC_ArenaQuestScript",
+      "function": "QuitArena",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry."
+    },
+    {
+      "script": "TIF__02019229",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The wager topic confirms before changing the wager global or starting the spectator quest. Turn back leaves the wager, gold, quest, and location unchanged."
+    },
+    {
+      "script": "TIF__0201922B",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The wager topic confirms before changing the wager global or starting the spectator quest. Turn back leaves the wager, gold, quest, and location unchanged."
+    },
+    {
+      "script": "TIF__0201922D",
+      "function": "Fragment_0",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "The wager topic confirms before changing the wager global or starting the spectator quest. Turn back leaves the wager, gold, quest, and location unchanged."
+    },
+    {
+      "script": "tos_ArenaSpectateScript",
+      "function": "TravelToArenaSpectate",
+      "domain": "pit-fighter-arenas",
+      "status": "pre-entry",
+      "reason": "All three wager-topic callers confirm before changing the wager or starting this quest, before its gold debit and spectator teleport."
+    },
+    {
+      "script": "tos_ArenaSpectateScript",
+      "function": "EndArenaSpectate",
+      "domain": "pit-fighter-arenas",
+      "status": "internal",
+      "reason": "Spectator return and payout follow the already-marked first-entry choice; no prompt interrupts the result."
+    },
+    {
+      "script": "MS10QuestScript",
+      "function": "SetSail",
+      "domain": "japhets-folly",
+      "status": "pre-entry",
+      "reason": "The owning function confirms RemotePlayerTarget before enabling Haldyn/the island ship, disabling the Windhelm ship, moving anyone, or setting stage 42. Both the sailor topic and ship-door choice call it without prior side effects."
+    },
+    {
+      "script": "MS10QuestScript",
+      "function": "HeadBackHome",
+      "domain": "japhets-folly",
+      "status": "internal",
+      "reason": "Return transport leaves the guarded island; no new domain is entered."
+    },
+    {
+      "script": "TIF__0004DE3C",
+      "function": "Fragment_0",
+      "domain": "skuldafn",
+      "status": "pre-entry",
+      "reason": "The Odahviing ready-to-leave topic confirms SkuldafnStartMarker before MQ303 stage 50 disables controls and starts the flight. Turn back leaves the dragon/quest/player unchanged."
+    },
+    {
+      "script": "QF_MQ303_00046EF0",
+      "function": "Fragment_10",
+      "domain": "skuldafn",
+      "status": "pre-entry",
+      "reason": "The flight is forced only after the player accepts TIF__0004DE3C; that topic warns before stage 50, before the paired mount and this stage-60 MoveTo."
+    },
+    {
+      "script": "TIF__000361DC",
+      "function": "Fragment_1",
+      "domain": "thalmor-embassy",
+      "status": "pre-entry",
+      "reason": "Delphine ready-to-leave dialogue confirms the embassy-domain representative PartyCenterMarker 0368C6 before stage 95 disables controls and starts the carriage scene. The actual arrival marker is exterior and does not identify the guarded domain. The direct carriage-seat activation uses an exact native precursor veto before default furniture processing."
+    },
+    {
+      "script": "qf_mq201_00035d5f",
+      "function": "Fragment_15",
+      "domain": "thalmor-embassy",
+      "status": "pre-entry",
+      "reason": "The stage-100 transport is downstream of Delphine ready-to-leave dialogue or the native carriage-seat precursor. Both warn before stage 95, inventory removal, scene startup, or boarding."
+    },
+    {
+      "script": "ARTH_QF_LALRumorsOfWarQuest_0207A334",
+      "function": "Fragment_35",
+      "domain": "thalmor-embassy",
+      "status": "internal",
+      "reason": "Alternate Start Thalmor residency is not MQ201 infiltration. This branch does not set MQ201 stage 100, unlocks exits, and joins the player to the Thalmor faction. The guarded-domain quest interval is inactive; no final-death warning is due."
+    },
+    {
+      "script": "defaultsetStageTrigSCRIPT",
+      "function": "onTriggerEnter",
+      "domain": "boethiah-plane",
+      "status": "pre-entry",
+      "reason": "The exact ArtifactsOfBoethiah.esp:0387FD trigger confirms the plane before quest startup/stage 40, one-shot state, or disable. Winning USSEP prerequisites and already-done checks remain unchanged; unrelated triggers are untouched."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_4",
+      "domain": "boethiah-plane",
+      "status": "pre-entry",
+      "reason": "The exact stage-40 trigger confirms before this fragment spawns effects, completes objectives, disables the tomb portal, or activates BoethiahEntrance."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_9",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_11",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_13",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_14",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_16",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_17",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_18",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_19",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
+      "function": "Fragment_20",
+      "domain": "boethiah-plane",
+      "status": "internal",
+      "reason": "This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer."
+    },
+    {
+      "script": "QF_zzzBMMq03_01038526",
+      "function": "Fragment_2",
+      "domain": "vigilant-act2-dream",
+      "status": "pre-entry",
+      "reason": "The exact Vigilant.esm:03B67B trigger confirms 036E5D before quest 038526 stage 20, one-shot state, or disable in the winning defaultsetStageTrigSCRIPT."
+    },
+    {
+      "script": "QF_zzzCHMQ00_0212F24E",
+      "function": "Fragment_0",
+      "domain": "vigilant-coldharbour",
+      "status": "pre-entry",
+      "reason": "The defaultsetStageTrigSCRIPT override confirms before the player walks into any of the three quest-start triggers. Vigilant.esm:4D039F sets quest 4D0376 stage 70; 442D8C sets quest 4419E5 stage 40; 4454B8 sets quest 444115 stage 40. Each owning stage fragment starts CH quest 12F24E stage 0 after acceptance."
+    },
+    {
+      "script": "ARNA_QF_ArnimaMainquest13_043B67E6",
+      "function": "Fragment_3",
+      "domain": "beyond-reach-dagon",
+      "status": "pre-entry",
+      "reason": "The exact arnima.esm:6BD4E2 trigger confirms 1DD65A before quest 3B67E6 stage 70 starts the quarry scene and Dagon quest stage 0. This is the last walk-in choice before the forced combat and scene transfer."
+    }
+  ],
+  "precursors": [
+    {
+      "trigger": "Skyrim.esm:1070EA",
+      "destination": "Skyrim.esm:0368C6",
+      "quest": "Skyrim.esm:035D5F",
+      "first_stage": 90,
+      "end_stage": 95,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "MQ201 PlayerCarriageMarker alias 117. Veto picked-reference activation before furniture boarding and MQ201CarriageMarker sets stage 95. Delphine topic TIF__000361DC separately confirms before starting the same scene."
+    },
+    {
+      "trigger": "Skyrim.esm:013485",
+      "destination": "Skyrim.esm:0368C6",
+      "quest": "Skyrim.esm:035D5F",
+      "first_stage": 90,
+      "end_stage": 95,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "DelphineREF. The ready-to-leave topic TIF__000361DC confirms before stage 95; the shader does not interrupt unrelated dialogue."
+    },
+    {
+      "trigger": "Skyrim.esm:045921",
+      "destination": "Skyrim.esm:04DE49",
+      "quest": "Skyrim.esm:046EF0",
+      "first_stage": 40,
+      "end_stage": 50,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "OdahviingREF. TIF__0004DE3C confirms before stage 50 disables controls or starts flight. The shader does not veto ordinary dialogue with the dragon."
+    },
+    {
+      "trigger": "Skyrim.esm:052280",
+      "destination": "Skyrim.esm:05227E",
+      "quest": "Skyrim.esm:01DBFC",
+      "first_stage": 40,
+      "end_stage": 42,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "MS10 TransitMerc alias 11, MS10StartAssaultMercREF. Sailor topic TIF__0006BC16 calls SetSail directly; the override confirms before any ship, quest, follower, or player changes."
+    },
+    {
+      "trigger": "ArtifactsOfBoethiah.esp:0387F9",
+      "destination": "ArtifactsOfBoethiah.esp:00DD52",
+      "quest": "ArtifactsOfBoethiah.esp:003DFB",
+      "first_stage": 30,
+      "end_stage": 40,
+      "intercept": false,
+      "kind": "door",
+      "evidence": "Visible FFAOBTombPortal leads into the tomb. Its invisible entrance trigger 0387FD, not the portal activation, confirms the actual tournament commitment before stage 40."
+    },
+    {
+      "trigger": "ArtifactsOfBoethiah.esp:0387FD",
+      "destination": "ArtifactsOfBoethiah.esp:00DD52",
+      "quest": "ArtifactsOfBoethiah.esp:003DFB",
+      "first_stage": 30,
+      "end_stage": 40,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "FFAOBTournamentEntrance uses defaultsetStageTrigSCRIPT. Its override confirms before stage 40 and preserves the trigger on cancellation. This trigger volume has no visible 3D; use the tomb portal for the visible shader."
+    },
+    {
+      "trigger": "quest_pitfighter.esp:0088BA",
+      "destination": "quest_pitfighter.esp:001519",
+      "quest": "quest_pitfighter.esp:00945B",
+      "first_stage": 0,
+      "end_stage": 200,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Gerich, base 007005 with voice 00945D, supplies the five base-game arena travel topics. Each topic confirms before starting its arena quest. The shared domain representative is used only for warning policy, never travel."
+    },
+    {
+      "trigger": "quest_pitfighter.esp:0197A0",
+      "destination": "quest_pitfighter.esp:001519",
+      "quest": "quest_pitfighter.esp:018C97",
+      "first_stage": 0,
+      "end_stage": 200,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Windhelm Doorman, base 018CA5 with voice 018CA6, supplies wager topics 019229/01922B/01922D. Confirm before the wager global, spectator quest startup, or gold debit."
+    },
+    {
+      "trigger": "Vigilant.esm:03B67B",
+      "destination": "Vigilant.esm:036E5D",
+      "quest": "Vigilant.esm:038526",
+      "first_stage": 0,
+      "end_stage": 20,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader."
+    },
+    {
+      "trigger": "Vigilant.esm:4D039F",
+      "destination": "Vigilant.esm:081E4C",
+      "quest": "Vigilant.esm:4D0376",
+      "first_stage": 0,
+      "end_stage": 70,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back."
+    },
+    {
+      "trigger": "Vigilant.esm:442D8C",
+      "destination": "Vigilant.esm:081E4C",
+      "quest": "Vigilant.esm:4419E5",
+      "first_stage": 0,
+      "end_stage": 40,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back."
+    },
+    {
+      "trigger": "Vigilant.esm:4454B8",
+      "destination": "Vigilant.esm:081E4C",
+      "quest": "Vigilant.esm:444115",
+      "first_stage": 0,
+      "end_stage": 40,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back."
+    },
+    {
+      "trigger": "arnima.esm:6BD4E2",
+      "destination": "arnima.esm:1DD65A",
+      "quest": "arnima.esm:3B67E6",
+      "first_stage": 0,
+      "end_stage": 70,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Exact quarry walk-in trigger requested by DeathEntryCoverage. Confirm before stage 70 starts the quarry scene and Dagon arena quest; Turn back preserves quest and trigger state."
+    }
+  ],
+  "tests": [
+    {
+      "id": "coverage-b-pit-travel",
+      "entry": "Pit Fighter and Travels, all eleven arena quest-start choices",
+      "steps": "Start unwarned at each quest-start topic: travel topics TIF__02009A03/05/07/09, 020114DB, 04012409/0B/0D, 0403CDB5 and champion topics TIF__02010418 and 0403CDB7. Choose Turn back. Verify the arena quest stays stopped, tos_ChampionRunning and other globals are unchanged, and the player and NPCs stay in place. Repeat and choose Enter. Verify preparation travel runs once. Then start a fight in another arena and verify no second warning for this shared domain."
+    },
+    {
+      "id": "coverage-b-pit-start",
+      "entry": "Pit Fighter and Travels, fights after first entry",
+      "steps": "From the preparation room after an accepted first entry, choose the normal or champion fight topic. StartArena must not prompt. EndArena, ReturnToBase, and QuitArena must not prompt. Load a pre-mod save already standing in a preparation room and confirm that the fight starts without a prompt, because the player is already inside the domain."
+    },
+    {
+      "id": "coverage-b-pit-spectator",
+      "entry": "Windhelm spectator wagers of 50, 100, and 300 gold",
+      "steps": "Start unwarned at Doorman reference quest_pitfighter.esp:0197A0. Test all three wager topics. Turn back must preserve the wager global, gold, stopped spectator quest, and player location. Enter must start the original spectator match and debit gold once. Match-end payout and return must not prompt."
+    },
+    {
+      "id": "coverage-b-boethiah",
+      "entry": "Boethiah tomb tournament trigger ArtifactsOfBoethiah.esp:0387FD",
+      "steps": "At quest 003DFB stage 30, enter the tomb portal and approach its tournament trigger. Turn back must leave stage 40 undone, the trigger enabled and reusable, the tomb portal enabled, objectives unchanged, and no summon effect or teleport. Leave the volume and re-enter. Enter must run the original stage 40 once. Opponent round teleports must not prompt."
+    },
+    {
+      "id": "coverage-b-skuldafn",
+      "entry": "Odahviing ready-to-leave topic Skyrim.esm:04DE3C",
+      "steps": "At MQ303 stage 40 or 45, choose the final flight dialogue. Turn back must leave stage 50 undone, controls enabled, the player unmounted, and Odahviing unchanged. The dialogue must remain available. Enter must mount and fly once. The stage-60 teleport must not show a second warning."
+    },
+    {
+      "id": "coverage-b-japhet",
+      "entry": "Rise in the East sailor topic Skyrim.esm:06BC16",
+      "steps": "At MS10 stage 40 or 41, speak to TransitMerc Skyrim.esm:052280 and choose departure. Turn back must preserve the quest stage, player and follower positions, Haldyn, and both ships. Enter must perform the original SetSail once and set stage 42. Return travel must not prompt."
+    },
+    {
+      "id": "coverage-b-embassy",
+      "entry": "Delphine ready-to-leave topic Skyrim.esm:0361DC and carriage seat 1070EA",
+      "steps": "At MQ201 stage 90, test Delphine's ready dialogue and direct seat activation separately. Turn back must leave stage 95 undone, preserve inventory and player controls, and not start the scene or board the carriage. Repeat both choices. Enter must take the original transport once. Confirm that Skyrim Souls' winning stage-100 script still owns inventory transfer and transport. A later released embassy visit and Alternate Start Thalmor residency must not warn."
+    },
+    {
+      "id": "coverage-b-shared-triggers",
+      "entry": "USSEP stage triggers, four VIGILANT triggers, and Beyond Reach quarry trigger",
+      "steps": "Test Vigilant.esm:03B67B at quest 038526 stage 20, 4D039F at quest 4D0376 stage 70, 442D8C at quest 4419E5 stage 40, and 4454B8 at quest 444115 stage 40. Test arnima.esm:6BD4E2 before quest 3B67E6 stage 70. Turn back must preserve quest and trigger state before each target stage. Leave and re-enter, then accept. Verify one entry and no second warning downstream. Unrelated defaultsetStageTrigSCRIPT uses must retain USSEP's prerequisite and already-done checks."
+    },
+    {
+      "id": "coverage-b-shaders",
+      "entry": "New visible entry precursors in coverage-b.json",
+      "steps": "Capture each visible precursor's fog shader before acceptance, after Turn back, and after Enter. Turn back must retain the shader and Enter must stop it. The tomb portal supplies Boethiah's visible shader; its trigger volume has no visible 3D. Review the carriage, dragon, sailor, Gerich, and Doorman independently. Keep shader exceptions only when a capture shows the shader looks wrong."
+    }
+  ]
+}

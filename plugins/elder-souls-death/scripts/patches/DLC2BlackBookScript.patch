@@ -1,0 +1,15 @@
+--- DLC2BlackBookScript.psc
++++ DLC2BlackBookScript.psc
+@@ -18,6 +18,12 @@
+  	if (DLC2BooksActive.GetValueInt() == 1) ; for Shane's debugging during layout
+  		; pass along myReference rather than self - ReadBook always wants the book's real reference
+ ;  		debug.trace(self + " reading - pass along myReference=" + myReference)
++		; ReadBook moves the player only from Solstheim, and a book read before moves only when reading is allowed.
++		If Game.GetPlayer().IsInLocation(DLC2BookDungeonController.DLC2SolstheimLocation) && (!(myReference as DLC2BlackBookScript).bPlayerHasRead || DLC2BookDungeonController.IsReadingAllowed(False))
++			If !ESDeathEntry.Confirm(DungeonMarker)
++				Return
++			EndIf
++		EndIf
+ 		GetLinkedRef(DLC2LinkBlackBookEnabled).Disable()
+ 		DLC2BookDungeonController.ReadBook(myReference as DLC2BlackBookScript, self)
+ 	endif

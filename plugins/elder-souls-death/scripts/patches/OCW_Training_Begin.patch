@@ -1,0 +1,8 @@
+--- a/OCW_Training_Begin.psc
++++ b/OCW_Training_Begin.psc
+@@ -12 +12,2 @@
++		ESDeathEntry.SetRecoverySuspended(OCW_Training, False)
+ 		OCW_Training.Start()
+@@ -23 +24 @@
+-		PlayerRef.GetActorBase().SetEssential(False)
++		PlayerRef.GetActorBase().SetEssential(ESDeathEntry.KeepPlayerEssential())

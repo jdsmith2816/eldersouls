@@ -1,0 +1,11 @@
+--- TIF__020114DB.psc
++++ TIF__020114DB.psc
+@@ -13,5 +13,8 @@
+ 
+ Function Fragment_0(ObjectReference akSpeakerRef)
+   Actor akSpeaker = akSpeakerRef as Actor
++  If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x001519, "quest_pitfighter.esp") as ObjectReference)
++    Return
++  EndIf
+   tos_ShipQuest.Start()
+ EndFunction

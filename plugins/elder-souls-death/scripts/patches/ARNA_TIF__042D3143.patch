@@ -1,0 +1,12 @@
+--- ARNA_TIF__042D3143.psc
++++ ARNA_TIF__042D3143.psc
+@@ -6,6 +6,9 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x6B4AEA, "arnima.esm") as ObjectReference)
++	Return
++EndIf
+ getowningquest().setstage(220)
+ ;END CODE
+ EndFunction

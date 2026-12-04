@@ -1,0 +1,289 @@
+"""Generate issue #228's Death records without editing the source plugin in place, and the Statue of Mara's warning
+plugin for starts whose first respawn point is deferred."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import wave
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools/reconstruct"))
+from esp_edit import Group, Plugin, Record
+from paths import GAME, MO2
+from build_realm_policy import generate, POLICY_SCRIPT
+import start_claims
+
+NAME = "Elder Souls - Death.esp"
+OWN = 0x0E000000
+MAIN = OWN | 0xDC56B
+BEAM = OWN | 0xEA4A1
+BEAM_REF = OWN | 0xEA4A2
+SAFE_REF = OWN | 0xEA4A3
+WAREHOUSE = OWN | 0x18C2F
+CAPTURE_REF = OWN | 0xEA4A8
+# A light plugin of its own: it overrides New Beginnings' infos, and Elder Souls - Death.esp must not master New Beginnings.
+STATUE = "Elder Souls - Statue Warning.esp"
+# Warning kind: (topic editor ID, topic local FormID; its one info is the next ID). Editor IDs stay within the 15
+# characters a voice file name takes from a topic.
+STATUE_TOPICS = {start_claims.WARN_CELL: ("ESDeathWarnCell", 0x800), start_claims.WARN_HERE: ("ESDeathWarnHere", 0x802)}
+# The list's Fuz Ro D'oh setting (WordsPerSecondSilence in its INI from the MCM Configuration mod).
+WORDS_PER_SECOND = 2
+XWMA_ENCODE = GAME / "Tools/LipGen/LipGenerator/xWMAEncode.exe"
+
+
+def original_source(stage: Path) -> Path:
+    preserved = stage / "original" / NAME
+    return preserved if preserved.exists() else MO2 / "mods/Elder Souls - Death" / NAME
+
+
+def u32(value):
+    return struct.pack("<I", value)
+
+
+def ztext(value):
+    return value.encode("cp1252") + b"\0"
+
+
+def wtext(value):
+    data = value.encode("cp1252")
+    return struct.pack("<H", len(data)) + data
+
+
+def obj(fid, alias=-1):
+    return struct.pack("<HhI", 0, alias, fid)
+
+
+def script(name, properties):
+    data = wtext(name) + struct.pack("<BH", 0, len(properties))
+    for prop, value in properties.items():
+        target = obj(*value) if isinstance(value, tuple) else obj(value)
+        data += wtext(prop) + b"\x01\x01" + target
+    return data
+
+
+def vmad(name, properties, player_alias=False):
+    data = struct.pack("<HHH", 5, 2, 1) + script(name, properties)
+    if player_alias:
+        data += struct.pack("<BHHH", 2, 0, 0, 1)
+        data += obj(MAIN, 2) + struct.pack("<HHH", 5, 2, 1)
+        data += script("ElderSouls_Death_PlayerAliasScript", {"Controller": MAIN})
+    return data
+
+
+def new_record(kind, fid, subs, flags=0):
+    record = Record(kind.encode() + struct.pack("<III", 0, flags, fid) + struct.pack("<IHH", 0, 44, 0))
+    record.subs = subs
+    record.dirty = True
+    return record
+
+
+
+
+def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
+    plugin = Plugin(source)
+    realm = generate(output.parent.parent / "generated-source")
+    if len(plugin.masters) != 14 or plugin.masters[1] != "Dawnguard.esm":
+        raise ValueError("Unexpected Death master layout")
+    records = {record.fid: record for record in plugin.records()}
+    original = {fid: record.to_bytes() for fid, record in records.items()}
+    main = records[MAIN]
+    main.set(b"VMAD", vmad("ElderSouls_DeathScript", {
+        "ARTHLALCharGenQuest": 0x0C000DAF, "MQ101": 0x3372B,
+        "ElderSouls_Death_DeathMarkerActivator": OWN | 0xC8167,
+        "ElderSouls_Death_ElderScroll": OWN | 0x83F4,
+        "ElderSouls_Death_ElderScrollAlias": (MAIN, 0),
+        "ElderSouls_Death_PlayerGold": OWN | 0xD746A,
+        "Gold001": 0xF, "PlayerRef": 0x14,
+        "XMarkerElderSoulsDeathRespawn": OWN | 0xB8E5E,
+        "GraveAlias": (MAIN, 1), "BeamRef": BEAM_REF, "SafeGroundRef": SAFE_REF,
+        "TeleportMarker": OWN | 0xFB45,
+        "CalmSpell": OWN | 0xFB4A, "CureSpell": OWN | 0x14C51,
+        "DeathScreen": OWN | 0xD62,
+        "BlackHold": 0xF756E,
+        "FadeOut": 0xF756D, "FadeIn": 0xF756F, "CaptureRef": CAPTURE_REF,
+        "WarnedLocations": OWN | 0xEA4A5,
+        "UnsafeCells": OWN | 0xEA4A6,
+        "LocTypeJail": 0x1CD59,
+        "NoRespawnWarning": OWN | 0xEA4A9,
+        "RealmPolicy": MAIN, "InitialCheckpointRef": OWN | 0xEA4AC,
+        "EntryWarning": OWN | 0xEA4AE,
+        "DungeonKeywords": OWN | 0xEA4AA, "LocTypePlayerHouse": 0xFC1A3,
+    }, player_alias=True))
+    data = main.get(b"VMAD")
+    main.set(b"VMAD", data[:4] + struct.pack("<H", 2) +
+             script(POLICY_SCRIPT, {"Forms": OWN | 0xEA4AB}) + data[6:])
+    main.set(b"FULL", ztext("Lost gold"))
+    # Replace this quest's objective/alias section, keeping all preceding quest data.
+    next_alias = next(i for i, (tag, _) in enumerate(main.subs) if tag in (b"QOBJ", b"ANAM"))
+    main.subs = main.subs[:next_alias] + [
+        (b"QOBJ", struct.pack("<H", 10)), (b"FNAM", u32(0)),
+        (b"NNAM", ztext("Recover your lost gold")), (b"QSTA", struct.pack("<iB3x", 1, 1)),
+        (b"ANAM", u32(3)),
+        (b"ALST", u32(0)), (b"ALID", ztext("ElderSouls_Death_ElderScroll")),
+        (b"FNAM", u32(4)), (b"ALFR", u32(OWN | 0x1B419)), (b"VTCK", u32(0)), (b"ALED", b""),
+        (b"ALST", u32(1)), (b"ALID", ztext("Grave")), (b"FNAM", u32(0x82)), (b"VTCK", u32(0)), (b"ALED", b""),
+        (b"ALST", u32(2)), (b"ALID", ztext("Player")), (b"FNAM", u32(0)),
+        (b"ALFR", u32(0x14)), (b"VTCK", u32(0)), (b"ALED", b""),
+    ]
+    main.dirty = True
+    records[OWN | 0xC8167].set(b"VMAD", vmad("ElderSouls_Death_DeathMarkerScript", {"ElderSouls_Death": MAIN}))
+    records[OWN | 0xEA49E].set(b"VMAD", vmad("ElderSouls_Death_KillTrackerScript", {
+        "PlayerRef": 0x14, "Gold001": 0xF, "SkeeverFaction": 0x330B1,
+        "ChickenFaction": 0xB2849, "HunterPreyFaction": 0xF1ABC,
+    }))
+    records[OWN | 0x83F4].set(b"VMAD", vmad("ElderSouls_Death_ElderScrollSaveScript", {
+        "IdleReadElderScroll": 0xEC9D0, "OBJElderScrollBlindIn2D": 0x10A95A,
+        "PlayerRef": 0x14, "FXReadElderScrollEffect": 0x44F20,
+        "FXReadScrollsBlindImod": 0x44F3F, "ElderScrollHandAttachArmor": 0xF71DF,
+        "ElderSouls_Death_ElderScroll": OWN | 0x1B419, "OBJElderScrollBlindOut2D": 0x10A95B,
+        "ElderSouls_Death_SaveMarker": OWN | 0x1B416, "IdleStop": 0xE4242, "Controller": MAIN,
+    }))
+    # The 1.5.3 phoenix hook, its training messages, and records nothing reads: the spoof_Mode globals,
+    # the unused HealAll effect, and the GoldRequired global the training panel replaced.
+    retired = {OWN | local for local in (0x9063C, 0xAA0A, 0xAA0E, 0xA4A5A, 0xAA0B, 0x9A841, 0xCD266, 0x1827, 0x1D8A, 0x1D8B,
+                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B)}
+    def remove_retired(nodes):
+        nodes[:] = [node for node in nodes if not isinstance(node, Record) or node.fid not in retired]
+        for node in nodes:
+            if isinstance(node, Group):
+                remove_retired(node.children)
+    remove_retired(plugin.nodes)
+    records[OWN | 0xD746A].set(b"FNAM", b"l")
+    # Copy only the stock wayshrine's visual fields. No shrine script or activation logic.
+    dawnguard = Plugin(MO2 / "Stock Game/Data/Dawnguard.esm")
+    stock_beam = next(r for r in dawnguard.records() if r.text(b"EDID") == "DLC1WayShrineLightBeam01")
+    beam = new_record("ACTI", BEAM, [(b"EDID", ztext("ElderSouls_Death_GraveBeam"))] +
+                      [(t, d) for t, d in stock_beam.subs if t in (b"OBND", b"MODL", b"MODT", b"PNAM")] +
+                      [(b"FNAM", struct.pack("<H", 2))], 0x00100000)
+    beam_ref = new_record("REFR", BEAM_REF, [(b"EDID", ztext("ElderSouls_Death_GraveBeamRef")),
+                         (b"NAME", u32(BEAM)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0xC00)
+    safe_ref = new_record("REFR", SAFE_REF, [(b"EDID", ztext("ElderSouls_Death_SafeGroundRef")),
+                         (b"NAME", u32(0x3B)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0x400)
+    capture_ref = new_record("REFR", CAPTURE_REF, [(b"EDID", ztext("ElderSouls_Death_CaptureRef")),
+                            (b"NAME", u32(0x3B)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0x400)
+    initial_ref = new_record("REFR", OWN | 0xEA4AC, [(b"EDID", ztext("ElderSouls_Death_InitialCheckpointRef")),
+                            (b"NAME", u32(0x3B)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0x400)
+    brazier = new_record("ACTI", OWN | 0xEA4AD, [(b"EDID", ztext("ElderSouls_Death_CheckpointBrazier")),
+        (b"FULL", ztext("Light bonfire")), (b"MODL", ztext(r"Architecture\WhiteRun\WRClutter\WRBrazier01.nif")),
+        (b"VMAD", vmad("ElderSouls_Death_CheckpointScript", {"Controller": MAIN}))])
+    lists = [new_record("FLST", OWN | local, [(b"EDID", ztext(name))]) for local, name in (
+        (0xEA4A5, "ElderSouls_Death_WarnedLocations"),
+        (0xEA4A6, "ElderSouls_Death_UnsafeCells"),
+        (0xEA4AA, "ElderSouls_Death_DungeonKeywords"), (0xEA4AB, "ElderSouls_Death_RealmForms"))]
+    policy = json.loads((HERE / "guard_policy.json").read_text())
+    warning = new_record("MESG", OWN | 0xEA4A9, [(b"EDID", ztext("ElderSouls_Death_NoRespawnWarning")),
+                         (b"DESC", ztext(policy["warning"])), (b"INAM", u32(0)),
+                         (b"DNAM", u32(1)), (b"ITXT", ztext("Continue"))])
+    entry_warning = new_record("MESG", OWN | 0xEA4AE, [(b"EDID", ztext("ElderSouls_Death_EntryWarning")),
+        (b"DESC", ztext(policy["warning"])), (b"INAM", u32(0)), (b"DNAM", u32(1)),
+        (b"ITXT", ztext("Enter")), (b"ITXT", ztext("Turn back"))])
+    def install(nodes):
+        for node in nodes:
+            if not isinstance(node, Group):
+                continue
+            label, kind = struct.unpack_from("<Ii", node.header, 8)
+            if kind == 0 and node.header[8:12] == b"ACTI":
+                node.children += [beam, brazier]
+            if kind == 8 and label == WAREHOUSE:
+                node.children += [beam_ref, safe_ref, capture_ref, initial_ref]
+            if kind == 0 and node.header[8:12] == b"FLST":
+                node.children += lists
+            if kind == 0 and node.header[8:12] == b"MESG":
+                node.children.append(warning)
+                node.children.append(entry_warning)
+            install(node.children)
+    install(plugin.nodes)
+    def node_count(nodes):
+        return sum(1 + (node_count(node.children) if isinstance(node, Group) else 0) for node in nodes)
+    version, _, next_id = struct.unpack("<fII", plugin.header.get(b"HEDR"))
+    plugin.header.set(b"HEDR", struct.pack("<fII", version, node_count(plugin.nodes) - 1,
+        max(next_id, 0xEA600 + len(realm["checkpoints"]), 0xEB000 + realm["domains"])))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    intermediate = output.parent / "base" / NAME
+    intermediate.parent.mkdir(exist_ok=True)
+    plugin.save(intermediate)
+    sys.path.insert(0, str(ROOT / "tools/fix"))
+    from groupb import providers
+    active = list(map(str, providers(MO2)))
+    plan = output.parent / "guard-plan.json"
+    plan.write_text(json.dumps({"Input": str(intermediate), "Output": str(output),
+        "Policy": str(HERE / "guard_policy.json"), "Realm": str(Path(realm["source"]).parent / "realm-records.json"),
+        "Providers": active,
+        "Report": str(output.parent / "guard-records.json"), "Dialogue": str(HERE / "dialogue_overrides.json"),
+        "PatchRoot": str(ROOT / "plugins/elder-souls-death"), "PatchedSources": str(ROOT / ".scratch/death-entry/source"),
+        "Audit": str(output.parent.parent / "say-once-audit.md")}), encoding="utf-8")
+    with (output.parent / "guard-build.log").open("w", encoding="utf-8") as log:
+        subprocess.run(["dotnet", "run", "--project", str(HERE / "GuardRecords"), "--", str(plan)],
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+    changed = [f"{r.fid:08X}" for r in plugin.records() if original.get(r.fid) != r.to_bytes()]
+    result = {"output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+              "records": len(list(Plugin(output).records())), "changed_records": changed, "retired_records": [f"{fid:08X}" for fid in sorted(retired)],
+              "beam_model": beam.text(b"MODL"), "runtime_verified": False,
+              "statue": build_statue(output.parent, active, scan_cache, policy["statue_warnings"])}
+    (output.parent / "plugin.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(json.dumps(result, indent=2))
+    return result
+
+
+def silent_fuz(text: str, path: Path) -> float:
+    """A silent voice file as long as Fuz Ro D'oh would show the unvoiced line, so the subtitle stays readable without it."""
+    seconds = min(10.0, len(text.split()) / WORDS_PER_SECOND + 1)
+    with tempfile.TemporaryDirectory() as folder:
+        wav, xwm = Path(folder) / "silence.wav", Path(folder) / "silence.xwm"
+        with wave.open(str(wav), "wb") as stream:
+            stream.setnchannels(1)
+            stream.setsampwidth(2)
+            stream.setframerate(44100)
+            stream.writeframes(b"\0\0" * round(44100 * seconds))
+        subprocess.run([str(XWMA_ENCODE), "-b", "48000", str(wav), str(xwm)], check=True, capture_output=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # FUZ: magic, version 1, lip size 0 (the line carries the No LIP File flag, as LAL's statue lines do), then xWMA.
+        path.write_bytes(struct.pack("<4sII", b"FUZE", 1, 0) + xwm.read_bytes())
+    return seconds
+
+
+def build_statue(folder: Path, active: list[str], records: Path, texts: dict) -> dict:
+    """The statue's warning for every topic info of a start whose first respawn point is deferred, classified by
+    start_claims with this build's dungeon keywords, as a light plugin and its silent voice files."""
+    warnings = start_claims.statue_warnings(start_claims.stage_rows(records, folder / "guard-records.json"))
+    plan = folder / "statue-plan.json"
+    report = folder / "statue-records.json"
+    plan.write_text(json.dumps({"Providers": active, "Output": str(folder / STATUE), "Report": str(report), "After": NAME,
+        "Quest": f"{start_claims.LAL}:000DAF", "Speaker": f"{start_claims.LAL}:00C179", "Branch": f"{start_claims.LAL}:00C70B",
+        "Topics": [{"Kind": kind, "Edid": edid, "Topic": f"{topic:06X}", "Info": f"{topic + 1:06X}", "Text": texts[kind]}
+                   for kind, (edid, topic) in STATUE_TOPICS.items()],
+        "Warnings": warnings}, indent=1), encoding="utf-8")
+    with (folder / "statue-build.log").open("w", encoding="utf-8") as log:
+        subprocess.run(["dotnet", "run", "--project", str(HERE / "GuardRecords"), "--", "statue", str(plan)],
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+    voice = []
+    for row in json.loads(report.read_text(encoding="utf-8"))["voice_files"]:
+        path = folder / row["path"]
+        seconds = silent_fuz(row["text"], path)
+        voice.append({"path": row["path"], "seconds": seconds, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    return {"plugin": STATUE, "sha256": hashlib.sha256((folder / STATUE).read_bytes()).hexdigest(),
+            "warned_infos": len(warnings), "voice": voice}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=original_source(ROOT / ".scratch/death-fix"))
+    parser.add_argument("--out", type=Path, default=ROOT / ".scratch/death-fix/plugin" / NAME)
+    parser.add_argument("--records", type=Path, default=start_claims.RECORDS,
+                        help="the death audit's scan cache, which start_claims classifies the starts from")
+    args = parser.parse_args()
+    if args.source.resolve() == args.out.resolve():
+        raise ValueError("Generate to a separate file")
+    build(args.source, args.out, args.records)
+
+
+
+if __name__ == "__main__":
+    main()

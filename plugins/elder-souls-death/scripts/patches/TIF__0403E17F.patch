@@ -1,0 +1,12 @@
+--- TIF__0403E17F.psc
++++ TIF__0403E17F.psc
+@@ -6,6 +6,9 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x3571F9, "WheelsOfLull.esp") as ObjectReference)
++	Return
++EndIf
+ MQ06.SetStage(10)
+ ;END CODE
+ EndFunction

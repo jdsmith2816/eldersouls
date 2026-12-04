@@ -1,0 +1,13 @@
+--- AoMEp04StartPaintingScript.psc
++++ AoMEp04StartPaintingScript.psc
+@@ -31,6 +31,10 @@
+ 	GoToState("BUSY")
+ 	i = MSGStartMenu.Show()
+ 	if i==0 ;;YES
++		If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x081E4C, "Vigilant.esm") as ObjectReference)
++			GoToState("")
++			Return
++		EndIf
+ 		StartEp4()
+ 	endif
+ 	GoToState("")

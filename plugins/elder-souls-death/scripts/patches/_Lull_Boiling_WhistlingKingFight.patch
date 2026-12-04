@@ -1,0 +1,21 @@
+--- _Lull_Boiling_WhistlingKingFight.psc
++++ _Lull_Boiling_WhistlingKingFight.psc
+@@ -7,9 +7,18 @@
+ 
+ Sound Property chainReleaseSound auto
+ bool doOnce = false
++bool busy = false
+ 
+ Event OnTriggerEnter(ObjectReference akActionRef)
+ 	if(!doOnce)
++		If busy
++			Return
++		EndIf
++		busy = True
++		If !ESDeathEntry.Confirm(doorToLock1)
++			busy = False
++			Return
++		EndIf
+ 		doorToLock1.Lock(true)
+ 		doorToLock2.Lock(true)
+ 		doorToLock1.SetLockLevel(255)

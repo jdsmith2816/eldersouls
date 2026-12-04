@@ -1,0 +1,12 @@
+--- a/OCW_Training_Player.psc
++++ b/OCW_Training_Player.psc
+@@ -14 +14,2 @@
+-		OCW_TQ.Player.SetEssential(false)
++		ESDeathEntry.SetRecoverySuspended(OCW_TQ, True)
++		OCW_TQ.Player.SetEssential(ESDeathEntry.KeepPlayerEssential())
+@@ -17,2 +18,3 @@
+-		OCW_TQ.Player.SetEssential(false)
+-	Else
++		ESDeathEntry.SetRecoverySuspended(OCW_TQ, True)
++		OCW_TQ.Player.SetEssential(ESDeathEntry.KeepPlayerEssential())
++	ElseIf !ESDeathEntry.IsRecoverySuspended(OCW_TQ)

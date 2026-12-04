@@ -1,0 +1,9 @@
+--- MS10QuestScript.psc
++++ MS10QuestScript.psc
+@@ -33,3 +33,6 @@
+ Function SetSail()
++	If !ESDeathEntry.Confirm(RemotePlayerTarget)
++		Return
++	EndIf
+ 	Haldyn.GetReference().Enable()
+ 	ShipAtIsland.GetReference().Enable()

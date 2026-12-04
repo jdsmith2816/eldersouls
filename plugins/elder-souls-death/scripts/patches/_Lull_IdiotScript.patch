@@ -1,0 +1,42 @@
+--- _Lull_IdiotScript.psc
++++ _Lull_IdiotScript.psc
+@@ -57,6 +57,9 @@
+ Event OnEquipped(actor akActor)
+ 
+ 	if Boiling.Find(PlayerRef.GetParentCell()) >= 0
++		If !ESDeathEntry.Confirm(foundryMarker)
++			Return
++		EndIf
+ 		if PlayerRef.GetItemCount(ohmRod as form) <= 0
+ 			PlayerRef.AddItem(ohmRod, 1)
+ 		endIf
+@@ -65,6 +68,9 @@
+ 		boilUsed.SetValue(1 as Float)
+ 	endIf
+ 	if Forest.Find(PlayerRef.GetParentCell()) >= 0
++		If !ESDeathEntry.Confirm(brassMarker)
++			Return
++		EndIf
+ 		if PlayerRef.GetItemCount(unwinder as form) <= 0
+ 			PlayerRef.AddItem(unwinder, 1)
+ 		endIf
+@@ -73,6 +79,9 @@
+ 		brassUsed.SetValue(1 as Float)
+ 	endIf
+ 	if Bottom.Find(PlayerRef.GetParentCell()) >= 0
++		If !ESDeathEntry.Confirm(bottomMarker)
++			Return
++		EndIf
+ 		if PlayerRef.GetItemCount(lullShield as form) <= 0
+ 			PlayerRef.AddItem(lullShield)
+ 		endIf
+@@ -81,6 +90,9 @@
+ 		bottomUsed.SetValue(1 as Float)
+ 	endIf
+ 	if Cave.Find(PlayerRef.GetParentCell()) >= 0
++		If !ESDeathEntry.Confirm(caveMarker)
++			Return
++		EndIf
+ 		PlayerRef.MoveTo(caveMarker)
+ 		timesUsed.SetValue(timesUsed.GetValue() + 1 as Float)
+ 	endIf

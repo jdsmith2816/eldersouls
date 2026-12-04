@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from paths import MO2, instance_processes
 
-from install_tools import qsettings_decode, qsettings_encode
 LEDGER = Path(__file__).with_suffix(".toml")
 START = "Elder Souls Classic fixes:"
 END = "End Elder Souls Classic fixes."
@@ -121,6 +120,8 @@ def replace_block(notes: str, block: str) -> str:
 
 
 def update_meta(raw: bytes, block: str) -> bytes:
+    from install_tools import qsettings_decode, qsettings_encode
+
     encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8"
     text = raw.decode(encoding)
     newline = "\r\n" if "\r\n" in text else "\n"

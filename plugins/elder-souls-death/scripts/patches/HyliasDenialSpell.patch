@@ -1,0 +1,12 @@
+--- HyliasDenialSpell.psc
++++ HyliasDenialSpell.psc
+@@ -45,6 +45,9 @@
+ 		if HyliaDenialChoice == 0
+ 			;do nothing
+ 		elseif  HyliaDenialChoice== 1
++			If !ESDeathEntry.Confirm(HyliasDenialMarker)
++				Return
++			EndIf
+ 			HyliasDenialGlobal.setValue(1)
+ 			HyliasReturnMarker.moveto(Game.GetPlayer())
+ 			Game.GetPlayer().placeatme(ExplosionHylia)

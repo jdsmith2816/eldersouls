@@ -1,0 +1,13 @@
+--- GHReplayChaliceScript.psc
++++ GHReplayChaliceScript.psc
+@@ -22,6 +22,10 @@
+ 		GoToState("BUSY")
+ 		i = ReplayMenu.Show()
+ 		if i==0 ;;YES
++			If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x010A9D, "Glenmoril.esm") as ObjectReference)
++				GoToState("")
++				Return
++			EndIf
+ 			ReplayQuest.Reset()
+ 			Utility.wait(0.1)
+ 			ReplayQuest.Start()

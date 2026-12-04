@@ -1,0 +1,34 @@
+{
+  "overrides": [
+    {
+      "info": "Vigilant.esm:03BC24",
+      "script": "BM03_TIF__0103BC24",
+      "quest": "zzzBMMq03",
+      "flags": 5,
+      "clear_flags": 4,
+      "conditions": ["GetStage(zzzBMMq03) == 200", "GetIsAliasRef(0) == 1"],
+      "add_conditions": [],
+      "reason": "The end fragment sets stage 210 only after the entry warning is accepted. Say Once would hide the greeting after Turn back and stall the quest at stage 200. GetStage(zzzBMMq03) == 200 already hides it once stage 210 is set."
+    },
+    {
+      "info": "Vigilant.esm:066A3F",
+      "script": "CO_TIF__01066A3F",
+      "quest": "zzzCOMq01",
+      "flags": 5,
+      "clear_flags": 4,
+      "conditions": ["GetIsAliasRef(7) == 1"],
+      "add_conditions": ["GetStageDone(zzzCOMq01, 90) == 0"],
+      "reason": "The end fragment sets stage 90 only after the entry warning is accepted. Say Once would remove this ending after Turn back. The added condition hides the topic once stage 90 is done, as Say Once did after acceptance."
+    },
+    {
+      "info": "Vigilant.esm:066A38",
+      "script": "CO_TIF__01066A38",
+      "quest": "zzzCOMq01",
+      "flags": 4,
+      "clear_flags": 4,
+      "conditions": ["GetIsAliasRef(7) == 1"],
+      "add_conditions": ["GetStageDone(zzzCOMq01, 80) == 0"],
+      "reason": "The end fragment sets stage 80 only after the entry warning is accepted. Say Once would remove this ending after Turn back. The added condition hides the topic once stage 80 is done, as Say Once did after acceptance."
+    }
+  ]
+}

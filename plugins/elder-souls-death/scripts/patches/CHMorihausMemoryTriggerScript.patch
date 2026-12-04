@@ -1,0 +1,12 @@
+--- CHMorihausMemoryTriggerScript.psc
++++ CHMorihausMemoryTriggerScript.psc
+@@ -15,6 +15,9 @@
+ 			if PreQuest.IsCompleted()==0
+ 				MsgFail.Show()
+ 			else
++				If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x2B8836, "Vigilant.esm") as ObjectReference)
++					Return
++				EndIf
+ 				MyQuest.Start()
+ 				MyQuest.SetStage(NextStage)
+ 				if MyQuest.IsRunning() == False

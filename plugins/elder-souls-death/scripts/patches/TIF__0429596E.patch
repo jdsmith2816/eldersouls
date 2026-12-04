@@ -1,0 +1,12 @@
+--- TIF__0429596E.psc
++++ TIF__0429596E.psc
+@@ -6,6 +6,9 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(CartCell)
++	Return
++EndIf
+ GetOwningQuest().setStage(4)
+ cartWright.DisableNoWait()
+ Game.ShakeCamera()

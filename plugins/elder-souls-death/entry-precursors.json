@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "trigger": "Vigilant.esm:049730",
+      "destination": "Vigilant.esm:048B7C",
+      "quest": "Vigilant.esm:065932",
+      "first_stage": 20,
+      "end_stage": 30,
+      "intercept": true,
+      "kind": "door",
+      "evidence": "Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2"
+    },
+    {
+      "trigger": "Skyrim.esm:092493",
+      "destination": "Skyrim.esm:093791",
+      "quest": "Skyrim.esm:028AD6",
+      "first_stage": 60,
+      "end_stage": 70,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "DA01 shrine dialogue and DA01PortalofSoulsScript; confirmation remains in the owning scripts"
+    },
+    {
+      "trigger": "Skyrim.esm:01E7D5",
+      "destination": "Skyrim.esm:093791",
+      "quest": "Skyrim.esm:028AD6",
+      "first_stage": 75,
+      "end_stage": 85,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Nelacar dialogue INFO 04C437, 04C425, and 04C428; confirmation precedes stage 80"
+    },
+    {
+      "trigger": "Skyrim.esm:05F6DF",
+      "destination": "Skyrim.esm:09DDE1",
+      "quest": "Skyrim.esm:0242AF",
+      "first_stage": 120,
+      "end_stage": 145,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Vaermina's Torpor potion; DA16TorporEffectScript confirms before stage 145 and refunds on cancellation"
+    },
+    {
+      "trigger": "Skyrim.esm:085C55",
+      "destination": "Skyrim.esm:085C53",
+      "quest": "Skyrim.esm:02AC68",
+      "first_stage": 50,
+      "end_stage": 55,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "DA15 alias 8 defaultsetStageAliasScript trigger; no visible 3D is expected on this trigger volume"
+    }
+  ]
+}

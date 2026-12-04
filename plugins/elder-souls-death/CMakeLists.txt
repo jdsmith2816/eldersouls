@@ -1,0 +1,38 @@
+es_add_plugin(elder-souls-death
+	NAME "ElderSoulsDeath"
+	OUTPUT "ElderSoulsDeath"
+	VERSION 1.0.0
+	SOURCES src/main.cpp src/EntryWarnings.cpp)
+
+# The realm domain index test runs against the generated table before every plugin build; a failure stops the build.
+add_executable(elder-souls-death-domain-test tests/DomainIndexTest.cpp)
+target_include_directories(elder-souls-death-domain-test PRIVATE src)
+target_compile_options(elder-souls-death-domain-test PRIVATE /W4 /permissive- /utf-8 /EHsc)
+add_custom_command(TARGET elder-souls-death-domain-test POST_BUILD
+	COMMAND elder-souls-death-domain-test
+	VERBATIM)
+add_dependencies(elder-souls-death elder-souls-death-domain-test)
+
+# The bed activation rules test runs the same way.
+add_executable(elder-souls-death-bed-test tests/BedActivationTest.cpp)
+target_include_directories(elder-souls-death-bed-test PRIVATE src)
+target_compile_options(elder-souls-death-bed-test PRIVATE /W4 /permissive- /utf-8 /EHsc)
+add_custom_command(TARGET elder-souls-death-bed-test POST_BUILD
+	COMMAND elder-souls-death-bed-test
+	VERBATIM)
+add_dependencies(elder-souls-death elder-souls-death-bed-test)
+
+# The quest running rule test runs the same way.
+add_executable(elder-souls-death-quest-test tests/QuestRunningTest.cpp)
+target_include_directories(elder-souls-death-quest-test PRIVATE src)
+target_compile_options(elder-souls-death-quest-test PRIVATE /W4 /permissive- /utf-8 /EHsc)
+add_custom_command(TARGET elder-souls-death-quest-test POST_BUILD
+	COMMAND elder-souls-death-quest-test
+	VERBATIM)
+add_dependencies(elder-souls-death elder-souls-death-quest-test)
+
+install(FILES scripts/Source/ESDeathNative.psc
+	DESTINATION "ElderSoulsDeath/Scripts/Source")
+
+install(FILES ElderSoulsDeath.ini
+	DESTINATION "ElderSoulsDeath/SKSE/Plugins")

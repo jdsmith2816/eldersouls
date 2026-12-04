@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scripts": [
+    {
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__000871B1.psc",
+      "upstream_source_sha256": "67d579822f3ac59a1801ecc7c1fe16c46c799fc59d9c41443fe714da4413e656",
+      "winning_pex": {
+        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
+        "member": "scripts\\tif__000871b1.pex"
+      },
+      "winning_pex_sha256": "ca52aabe9ff3b37826717bdb583268ab67f97f64dbb7dc2517421260dff6e652",
+      "output": "Scripts/TIF__000871B1.pex",
+      "patch": "scripts/patches/TIF__000871B1.patch"
+    }
+  ],
+  "domain_notes": [
+    {
+      "domain": "cidhna-mine",
+      "path": "TIF__000871B1 surrender dialogue",
+      "role": "Player-chosen first entry",
+      "reason": "Pre-entry. INFO VMAD binds Fragment_1 to dialogue begin and Fragment_0 to dialogue end. The begin fragment confirms before SetupCidhnaMine; the end fragment starts MS02 through guard-ambush stage100 only after that acceptance. Turn back skips both side effects."
+    }
+  ],
+  "tests": [
+    {
+      "id": "S-CidhnaSurrender",
+      "entry": "TIF__000871B1 surrender during the MS01 guard ambush",
+      "steps": "Choose surrender while unwarned. Turn back must leave the ambush below stage100 and MS02 stopped, with no confiscation or SetupCidhnaMine change. Repeat and Enter; verify both original dialogue fragments run once and the jail arrival has no second warning. Separately test forced arrest after resisting; do not require cancellation after combat resolves."
+    }
+  ]
+}

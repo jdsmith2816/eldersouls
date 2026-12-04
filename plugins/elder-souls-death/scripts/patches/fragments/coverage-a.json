@@ -1,0 +1,1711 @@
+{
+  "schema_version": 1,
+  "scripts": [
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\tif__04038eb8.psc",
+      "upstream_source_sha256": "0fc97d34d377a401241471ff7a424d42398df2e2b72c9d911a51d5178ec493e7",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\tif__04038eb8.pex"
+      },
+      "winning_pex_sha256": "5a7a0a1be8010ede9e90f6f7d7c965f72cd09116a4c3b94c6d467b789a0c7200",
+      "output": "Scripts/TIF__04038EB8.pex",
+      "patch": "scripts/patches/TIF__04038EB8.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\tif__0403e185.psc",
+      "upstream_source_sha256": "bd9f8d28a26561381c20390b46ba4ee4c31d6d90aa283b6b135d4fb2a84147f0",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\tif__0403e185.pex"
+      },
+      "winning_pex_sha256": "9e980c0daaacfb8b77b320b4c0f0fd180c8a7edbe0609e3715a20003b491d9de",
+      "output": "Scripts/TIF__0403E185.pex",
+      "patch": "scripts/patches/TIF__0403E185.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\tif__0429596e.psc",
+      "upstream_source_sha256": "f286242fd7ef071bee468b7c17234431130b64a33c66ab8930fe5d012cc65b54",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\tif__0429596e.pex"
+      },
+      "winning_pex_sha256": "35550a6d3d3aeb4c6bec17e36c097b4d85b1e0c42bb3ccf2b4f9d3adeed7c91c",
+      "output": "Scripts/TIF__0429596E.pex",
+      "patch": "scripts/patches/TIF__0429596E.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\tif__0429596f.psc",
+      "upstream_source_sha256": "9c0459400e380209b3106bc2d74606ff21ea9dd42ef96047437af86685c3f6e2",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\tif__0429596f.pex"
+      },
+      "winning_pex_sha256": "77b26948fe8ba1da041ed683b8e0df0b4882be08348ff7dddfa4a37a8192ad43",
+      "output": "Scripts/TIF__0429596F.pex",
+      "patch": "scripts/patches/TIF__0429596F.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\_lull_sq_lullmorteleportscript.psc",
+      "upstream_source_sha256": "bb49ac84409a7b742d5dc52433afa04b2f80eadfd50a124aec3977ed3d4777fd",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\_lull_sq_lullmorteleportscript.pex"
+      },
+      "winning_pex_sha256": "f79babcecf0c558d8ec22938e44e2bd28bb2be74862b8085338d34ff041f470c",
+      "output": "Scripts/_Lull_SQ_LullMorTeleportScript.pex",
+      "patch": "scripts/patches/_Lull_SQ_LullMorTeleportScript.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\_lull_archeronteleportball.psc",
+      "upstream_source_sha256": "2a92859383e803972f7d28d95d94fea5407a00e7a77b3926369afff151cf6533",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\_lull_archeronteleportball.pex"
+      },
+      "winning_pex_sha256": "51c8c48532c7efc3289ed6226c834f17af3819b2808ff77d53b75a29bbc06908",
+      "output": "Scripts/_Lull_ArcheronTeleportBall.pex",
+      "patch": "scripts/patches/_Lull_ArcheronTeleportBall.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\_lull_idiotscript.psc",
+      "upstream_source_sha256": "4ac916475db39ae4d51b96b0596c900e9b61e6b8a91ca9c8f159ce9de27bde84",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\_lull_idiotscript.pex"
+      },
+      "winning_pex_sha256": "eafb536ddb29a02d552fd0f01e66f9733db870bd253a0e2a44aabfc8cea82870",
+      "output": "Scripts/_Lull_IdiotScript.pex",
+      "patch": "scripts/patches/_Lull_IdiotScript.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\_lull_tramscript.psc",
+      "upstream_source_sha256": "d7f3e6d53ba7a412173cf97cb8de03389e5c7c307f7215b1c5a2f94f62bfa142",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\_lull_tramscript.pex"
+      },
+      "winning_pex_sha256": "1011fff00ecfd4fb27544b9ce20b47834b2bbb0263bd9c13df4f25cb1ae13105",
+      "output": "Scripts/_Lull_TramScript.pex",
+      "patch": "scripts/patches/_Lull_TramScript.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa::scripts\\source\\_lull_upgatemainscript.psc",
+      "upstream_source_sha256": "7a0e39d12e774c4c2cd4109b1bf24f5f273610c9926712a626819381ca7ceec7",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\_lull_upgatemainscript.pex"
+      },
+      "winning_pex_sha256": "9725eca94b24bf16d861ac33d8f043b80d089d2945f2da9e0eb90652eacebdf7",
+      "output": "Scripts/_lull_UpgateMainScript.pex",
+      "patch": "scripts/patches/_lull_UpgateMainScript.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\chpelinalmemorytriggerscript.psc",
+      "upstream_source_sha256": "ef3e35c11812b10c76b03242a6fb523f5b54df1abf99b70376ca8d15e98a9e39",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\chpelinalmemorytriggerscript.pex"
+      },
+      "winning_pex_sha256": "e41c0a10b572c35da2b369b7fd7ffa3309a296a21819ce9652746fb9a53cf697",
+      "output": "Scripts/CHPelinalMemoryTriggerScript.pex",
+      "patch": "scripts/patches/CHPelinalMemoryTriggerScript.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\chmorihausmemorytriggerscript.psc",
+      "upstream_source_sha256": "044e9329373a01a164b40bfeb044d5361fc7f8d8e84758bc1e5cfb96c3df90e1",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\chmorihausmemorytriggerscript.pex"
+      },
+      "winning_pex_sha256": "04d9e00d501b47e21c2358dcfdf92ae5625a34976a045cb98c6b336a4ea0b35d",
+      "output": "Scripts/CHMorihausMemoryTriggerScript.pex",
+      "patch": "scripts/patches/CHMorihausMemoryTriggerScript.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/GLENMORIL/scripts/source/ghreplaychalicescript.psc",
+      "upstream_source_sha256": "94863fe10ef9cbff06dafe9b7b74e2492d7071430a16747c944ecb52a7f47d85",
+      "winning_pex": {
+        "path": "MO2\\mods\\GLENMORIL\\scripts\\ghreplaychalicescript.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "e9d51400e53ef669bc2dd773419d550e2e8e809530b5a3b13d4f5b8b17956773",
+      "output": "Scripts/GHReplayChaliceScript.pex",
+      "patch": "scripts/patches/GHReplayChaliceScript.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aom06_tif__0100a3da.psc",
+      "upstream_source_sha256": "a980fd8273c4cdc71a3bf575e195e196649e69645459f367c80bec2561ec1495",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aom06_tif__0100a3da.pex"
+      },
+      "winning_pex_sha256": "925d9b9a6eee49bd673921d342ba51859d04c1d2646a8f5d7f9003b354b2882f",
+      "output": "Scripts/AoM06_TIF__0100A3DA.pex",
+      "patch": "scripts/patches/AoM06_TIF__0100A3DA.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomqowl_tif__02442d7d.psc",
+      "upstream_source_sha256": "599e741e99944968a4d05ac8479f7a42b278a7bfed85be282dd41bf4f80c437a",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomqowl_tif__02442d7d.pex"
+      },
+      "winning_pex_sha256": "3516c1e0936033724b0a6a9081f92e33e244514b0896e8c1a189af4f7c170a73",
+      "output": "Scripts/AoMqOwl_TIF__02442D7D.pex",
+      "patch": "scripts/patches/AoMqOwl_TIF__02442D7D.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\coqowl_tif__02444129.psc",
+      "upstream_source_sha256": "2d2e29ce7b1b941291559b76e9866f5331a34bd8d7ad5b27e81c2e947ff0a8a5",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\coqowl_tif__02444129.pex"
+      },
+      "winning_pex_sha256": "da75e544f24c1394ab446fd2807b1356b0c9a4c7209e279536d958651ba4f24b",
+      "output": "Scripts/COqOwl_TIF__02444129.pex",
+      "patch": "scripts/patches/COqOwl_TIF__02444129.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/GLENMORIL/scripts/source/ghmq02_tif__0484a21e.psc",
+      "upstream_source_sha256": "6ba50362337532e9c346c5c156b3d2477c8f9a644c7c01a90d7040aa6b326116",
+      "winning_pex": {
+        "path": "MO2\\mods\\GLENMORIL\\scripts\\ghmq02_tif__0484a21e.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "444794e76ba46b1b3bc3b77b578f63a06462e5f3c02cac98dca15e5e0147f47e",
+      "output": "Scripts/GhMq02_TIF__0484A21E.pex",
+      "patch": "scripts/patches/GhMq02_TIF__0484A21E.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/GLENMORIL/scripts/source/ghmq03_tif__0494d5b5.psc",
+      "upstream_source_sha256": "fb8d12fbf64685dd6c978b8460a63ad8f5e8eb4e0f5d9e51a11501f4a44decea",
+      "winning_pex": {
+        "path": "MO2\\mods\\GLENMORIL\\scripts\\ghmq03_tif__0494d5b5.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "29a6a755ecbe0485a91de33bfef5c49316485ce96bb1d194721c81e5bb3255ce",
+      "output": "Scripts/GHMq03_TIF__0494D5B5.pex",
+      "patch": "scripts/patches/GHMq03_TIF__0494D5B5.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/GLENMORIL/scripts/source/ghmq04_tif__04b0d831.psc",
+      "upstream_source_sha256": "5cc6b3074211a5f932d736e0dc8e6878d8508b1c8507992ccb2d1289f6859802",
+      "winning_pex": {
+        "path": "MO2\\mods\\GLENMORIL\\scripts\\ghmq04_tif__04b0d831.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "2c7ed1b793bd1be1aaa081c4292f7aee8d20f1f5bffeeb0801a910bc44160bf3",
+      "output": "Scripts/GHMq04_TIF__04B0D831.pex",
+      "patch": "scripts/patches/GHMq04_TIF__04B0D831.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomep04startpaintingscript.psc",
+      "upstream_source_sha256": "b71e55d26f2d0dde025d939a9e5046ac9d3c44cea269a342dcffd906d2fffd8f",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomep04startpaintingscript.pex"
+      },
+      "winning_pex_sha256": "fae0678921d3e7db30393161a6170cf85637ecf124abfba6d8b2353399922a21",
+      "output": "Scripts/AoMEp04StartPaintingScript.pex",
+      "patch": "scripts/patches/AoMEp04StartPaintingScript.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\Beyond Reach\\arnima.bsa::scripts\\source\\teleportarnima.psc",
+      "upstream_source_sha256": "f3720e1254834ff9cd77b53ae496768b519776c6e526cf19fd50c656ca20c0b5",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\teleportarnima.pex"
+      },
+      "winning_pex_sha256": "13821948d685ef8e38a1c80bc2a96994c032061fa963cc2f940b7f418ac89cf5",
+      "output": "Scripts/Teleportarnima.pex",
+      "patch": "scripts/patches/Teleportarnima.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\Beyond Reach\\arnima.bsa::scripts\\source\\lowerlaketeleport.psc",
+      "upstream_source_sha256": "10b5e02d9fad0b6ee0ca886560e4d6f2e512d6ba04fd3962331e1455a62a2e98",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\lowerlaketeleport.pex"
+      },
+      "winning_pex_sha256": "63b586c30ef5dd02b549da7008b67d05a7d33e6960a878ffc4c5173360557099",
+      "output": "Scripts/lowerlaketeleport.pex",
+      "patch": "scripts/patches/lowerlaketeleport.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\Beyond Reach\\arnima.bsa::scripts\\source\\outpostteleport.psc",
+      "upstream_source_sha256": "2578f895e3dc71005c1f9c9ff5c147171040370e2fc752465c039f3b36faa4c3",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\outpostteleport.pex"
+      },
+      "winning_pex_sha256": "1e0ce8e1f0a41ce8990ccae4d267c5e52d01a430ff0eb979af53c7b5609e002e",
+      "output": "Scripts/outpostteleport.pex",
+      "patch": "scripts/patches/outpostteleport.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\Beyond Reach\\arnima.bsa::scripts\\source\\teleportdividearnima.psc",
+      "upstream_source_sha256": "4735ec86b79e773a63254d5f9428680159fb9467c6f89313de098dd5ca806953",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\teleportdividearnima.pex"
+      },
+      "winning_pex_sha256": "88f14aa4464f9f17c1a5f1dfd59ed59cd947723492b28e26e4ce73d08b9ec2c4",
+      "output": "Scripts/teleportdividearnima.pex",
+      "patch": "scripts/patches/teleportdividearnima.patch"
+    },
+    {
+      "upstream_source": "MO2\\mods\\Beyond Reach\\arnima.bsa::scripts\\source\\teleportvalleyarnima.psc",
+      "upstream_source_sha256": "835aeadd505d436e0bf97b9d619a809ecccba532b3f1a4862f97ea83ae3588e1",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\teleportvalleyarnima.pex"
+      },
+      "winning_pex_sha256": "66cd821f24fc86fbd09c52d8e78e19a6064520f6813937198a2fa29fdf81494c",
+      "output": "Scripts/teleportvalleyarnima.pex",
+      "patch": "scripts/patches/teleportvalleyarnima.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Relics of Hyrule/source/scripts/HyliasDenialSpell.psc",
+      "upstream_source_sha256": "be51fe1456163787f3cfb4a60b964ab7fedc5965e1bb5b4530f4968a97468548",
+      "winning_pex": {
+        "path": "MO2\\mods\\Relics of Hyrule\\scripts\\HyliasDenialSpell.pex",
+        "member": null
+      },
+      "winning_pex_sha256": "0c45e74226dd5df5f2f3165253f2bbd9757535fe88efde17858728bb9f458bfe",
+      "output": "Scripts/HyliasDenialSpell.pex",
+      "patch": "scripts/patches/HyliasDenialSpell.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\bm03_tif__0103bc24.psc",
+      "upstream_source_sha256": "f774059e4d2a4df22f9d18addc76b64360670dfdf7a105ecc2d3acea2fdd6c9b",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\bm03_tif__0103bc24.pex"
+      },
+      "winning_pex_sha256": "785e8b83575d72198d4a98b1119d7b6b714da1c8c5c292d6e1bafb760e9482f7",
+      "output": "Scripts/BM03_TIF__0103BC24.pex",
+      "patch": "scripts/patches/BM03_TIF__0103BC24.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\co_tif__01066a3f.psc",
+      "upstream_source_sha256": "67bd733631a8e490adcaa2347262b9416fc87060e7d44439fb1919dfe3d85a6b",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\co_tif__01066a3f.pex"
+      },
+      "winning_pex_sha256": "3a40528c8ee6fb719bd6a699b61611d3f15d69803581926287c5a90f601f193f",
+      "output": "Scripts/CO_TIF__01066A3F.pex",
+      "patch": "scripts/patches/CO_TIF__01066A3F.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\co_tif__01066a38.psc",
+      "upstream_source_sha256": "a4edcddc481de0522767e5fbda2947da17d81914120005fcc000fba8f549b2b6",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\co_tif__01066a38.pex"
+      },
+      "winning_pex_sha256": "e4c9271b0bf86552dfce364d65ef67691096dfd04b02ab1e8bc33fc996224d74",
+      "output": "Scripts/CO_TIF__01066A38.pex",
+      "patch": "scripts/patches/CO_TIF__01066A38.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aom09_tif__01011b53.psc",
+      "upstream_source_sha256": "a959cef1bb7ee72ae091f146aaea0a489d10a3b05b056519b545294427d07ffb",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aom09_tif__01011b53.pex"
+      },
+      "winning_pex_sha256": "90cfdfc6a747c721a516948d93178c1c4e883ec1fbde1755f876d668d19d25d2",
+      "output": "Scripts/AoM09_TIF__01011B53.pex",
+      "patch": "scripts/patches/AoM09_TIF__01011B53.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomqge_tif__024d0386.psc",
+      "upstream_source_sha256": "09fbbcaffefe7c3d34480be138919712d5f6256a01088b4c3ee0ef4d5cd2f202",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomqge_tif__024d0386.pex"
+      },
+      "winning_pex_sha256": "580ad05d9a37fcf40576c0c0a354710c4c226deca88f704b5b89903fda6c5ade",
+      "output": "Scripts/AoMqGE_TIF__024D0386.pex",
+      "patch": "scripts/patches/AoMqGE_TIF__024D0386.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomqge_tif__024d0388.psc",
+      "upstream_source_sha256": "13f0e12d1e70e8860ddab37d0222bbd63d02e01022916fc0ae6ea26bb1c62d50",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomqge_tif__024d0388.pex"
+      },
+      "winning_pex_sha256": "e918f52b18b2c56ccd89dc77f507236c59afa421c6a2775742d4da7462b9127b",
+      "output": "Scripts/AoMqGE_TIF__024D0388.pex",
+      "patch": "scripts/patches/AoMqGE_TIF__024D0388.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomqge_tif__024d038a.psc",
+      "upstream_source_sha256": "ce8c7681ba10ecce8420bd99c943843c9e0396a5125cdd55a49b474ea6b5e05f",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomqge_tif__024d038a.pex"
+      },
+      "winning_pex_sha256": "43ed2fdb9ff69fccdca4d6e4833f2c7c7278c682952b7392568cf5d794882fec",
+      "output": "Scripts/AoMqGE_TIF__024D038A.pex",
+      "patch": "scripts/patches/AoMqGE_TIF__024D038A.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomqge_tif__024d038c.psc",
+      "upstream_source_sha256": "a16f53c6fb18f82c8d7185318c5acd5ee7f1d58cf8431f3d0dc32717210f7008",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomqge_tif__024d038c.pex"
+      },
+      "winning_pex_sha256": "e1582ea4562ce110936225db634d2f4cde5ce12a877f54b05cf59d61c06aa2b9",
+      "output": "Scripts/AoMqGE_TIF__024D038C.pex",
+      "patch": "scripts/patches/AoMqGE_TIF__024D038C.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/VIGILANT/Vigilant.bsa::scripts\\source\\aomqge_tif__024d038e.psc",
+      "upstream_source_sha256": "51afdcf3456df5bee650309af6663ea76916372acae7bbeb3dff090c619e946d",
+      "winning_pex": {
+        "path": "MO2\\mods\\VIGILANT\\Vigilant.bsa",
+        "member": "scripts\\aomqge_tif__024d038e.pex"
+      },
+      "winning_pex_sha256": "a464afa2de07d41dc732408a43bc095f5bad7cd09c8f82226a59863e6e1848f8",
+      "output": "Scripts/AoMqGE_TIF__024D038E.pex",
+      "patch": "scripts/patches/AoMqGE_TIF__024D038E.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/The Wheels of Lull/WheelsOfLull.bsa::scripts\\source\\tif__0403e17f.psc",
+      "upstream_source_sha256": "69e0665c9777fc7b7d484f5e4072faed4b7531d3f3df4ab07065cd5d1afbb202",
+      "winning_pex": {
+        "path": "MO2\\mods\\The Wheels of Lull\\WheelsOfLull.bsa",
+        "member": "scripts\\tif__0403e17f.pex"
+      },
+      "winning_pex_sha256": "9bf89129a49d9993f441d56e2c5422372264413a59e92f8e68e64249df7aba67",
+      "output": "Scripts/TIF__0403E17F.pex",
+      "patch": "scripts/patches/TIF__0403E17F.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Beyond Reach/arnima.bsa::scripts\\source\\arna_tif__042d3143.psc",
+      "upstream_source_sha256": "5a6de59fa45d4f0bc5d33df4699e2236f894fb96a9fb9ff3184a9d71f44da64d",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\arna_tif__042d3143.pex"
+      },
+      "winning_pex_sha256": "7e3be602028d0c009cccc4f69d6a23ca07485df05f71492eb6137d58659822c6",
+      "output": "Scripts/ARNA_TIF__042D3143.pex",
+      "patch": "scripts/patches/ARNA_TIF__042D3143.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Beyond Reach/arnima.bsa::scripts\\source\\arna_tif__04142e5f.psc",
+      "upstream_source_sha256": "0d3aa4d93b60e941f434ac5ffb4cdf46b94a03c35d0ab70b0314eed4dda4e807",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\arna_tif__04142e5f.pex"
+      },
+      "winning_pex_sha256": "6adf6c52e93a4f67cf698aadf901c0c9d46fa7b2156c88b53ac0c94e75c28064",
+      "output": "Scripts/ARNA_TIF__04142E5F.pex",
+      "patch": "scripts/patches/ARNA_TIF__04142E5F.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Beyond Reach/arnima.bsa::scripts\\source\\arna_tif__04076ccc.psc",
+      "upstream_source_sha256": "25eb5ee4ed4390d087ea44831e6c83e9698903521d2d2bbb2ae7663215bf786a",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\arna_tif__04076ccc.pex"
+      },
+      "winning_pex_sha256": "ffad419113bc8a598226240dd929132ed472249a63d74942c195fa183adafb87",
+      "output": "Scripts/ARNA_TIF__04076CCC.pex",
+      "patch": "scripts/patches/ARNA_TIF__04076CCC.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Beyond Reach/arnima.bsa::scripts\\source\\tif__04092260.psc",
+      "upstream_source_sha256": "0a726fd27aea0b2d44551cd7701533772fc86a05aae12d67ee1a540270b720ee",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\tif__04092260.pex"
+      },
+      "winning_pex_sha256": "b3caae88f516f2298c98cde249e4889b96c6bb06e401f1a7191632dbd7ac1975",
+      "output": "Scripts/TIF__04092260.pex",
+      "patch": "scripts/patches/TIF__04092260.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Beyond Reach/arnima.bsa::scripts\\source\\arna_tif__042d312f.psc",
+      "upstream_source_sha256": "2176fece7ba2d3b56aea52e5925c08dfd2d816391080bf3e4a2637abee276f57",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\arna_tif__042d312f.pex"
+      },
+      "winning_pex_sha256": "8a4ee5ab889dc848b08fe664393e7062fb6415c2dffc0dc2379592a73e834bfc",
+      "output": "Scripts/ARNA_TIF__042D312F.pex",
+      "patch": "scripts/patches/ARNA_TIF__042D312F.patch"
+    },
+    {
+      "upstream_source": "MO2/mods/Beyond Reach/arnima.bsa::scripts\\source\\arna_tif__0403ba04.psc",
+      "upstream_source_sha256": "8b2aca26d3f3e7b8b3e0f8774014140297bbf9194360c116d4f7243280f66353",
+      "winning_pex": {
+        "path": "MO2\\mods\\Beyond Reach\\arnima.bsa",
+        "member": "scripts\\arna_tif__0403ba04.pex"
+      },
+      "winning_pex_sha256": "138f8728a2826a8b04cad140a6c99b98eba828834b5190d15505e6fef6506884",
+      "output": "Scripts/ARNA_TIF__0403BA04.pex",
+      "patch": "scripts/patches/ARNA_TIF__0403BA04.patch"
+    }
+  ],
+  "coverage": [
+    {
+      "script": "TIF__04038EB8",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The dialogue fragment confirms before quest stages, actor moves, camera effects, or disabled references change."
+    },
+    {
+      "script": "TIF__0403E185",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The dialogue fragment confirms before quest stages, actor moves, camera effects, or disabled references change."
+    },
+    {
+      "script": "TIF__0429596E",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The dialogue fragment confirms before quest stages, actor moves, camera effects, or disabled references change."
+    },
+    {
+      "script": "TIF__0429596F",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The dialogue fragment confirms before quest stages, actor moves, camera effects, or disabled references change."
+    },
+    {
+      "script": "_Lull_SQ_LullMorTeleportScript",
+      "function": "OnEquipped",
+      "status": "pre-entry",
+      "reason": "This MISC teleport ball has no equipment slot. Its handler confirms before spawning an effect or moving the player."
+    },
+    {
+      "script": "_Lull_ArcheronTeleportBall",
+      "function": "OnEquipped",
+      "status": "pre-entry",
+      "reason": "This MISC teleport ball has no equipment slot. Confirmation precedes effects and all objective or quest-stage changes in each eligible branch."
+    },
+    {
+      "script": "_Lull_IdiotScript",
+      "function": "OnEquipped",
+      "status": "pre-entry",
+      "reason": "The lantern is MISC, not slotted equipment. Each branch confirms before adding equipment, teleporting, or changing usage globals."
+    },
+    {
+      "script": "_Lull_TramScript",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "The owning script confirms the branch-selected destination before MoveTo. Turn back performs no quest or trigger mutation."
+    },
+    {
+      "script": "_lull_UpgateMainScript",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "The owning script confirms the branch-selected destination before MoveTo. Turn back performs no quest or trigger mutation."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest08_02080E91",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:08220D precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest07_0206F53C",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:06F53A precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest06_0206A23B",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:06B546 precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest05_0205AE03",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:05AE05 precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest02_0213712B",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:106678 precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMQ02_0208F2F4",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:1435CA precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest04_02140225",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on Vigilant.esm:0CAA73 precedes the quest stage and its teleport."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest03_0213965A",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "Native confirmation before opening the Knight corpse precedes acquisition of the created Enola skull and stage 10."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest10_022A532E",
+      "function": "Fragment_6",
+      "status": "pre-entry",
+      "reason": "The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest11_022B9BAB",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest12_022BC395",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself."
+    },
+    {
+      "script": "QF_zzzGHReplayMq02_048C5FD1",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "GHReplayChaliceScript confirms the mission domain before resetting or starting the replay quest. Its later sleep/respawn move is already accepted."
+    },
+    {
+      "script": "QF_zzzGHReplayMq03_04967042",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "GHReplayChaliceScript confirms the mission domain before resetting or starting the replay quest. Its later sleep/respawn move is already accepted."
+    },
+    {
+      "script": "QF_zzzGHReplayMq04_04B505B7",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "GHReplayChaliceScript confirms the mission domain before resetting or starting the replay quest. Its later sleep/respawn move is already accepted."
+    },
+    {
+      "script": "QF_zzzGHReplayMq05_04F7C558",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "GHReplayChaliceScript confirms the mission domain before resetting or starting the replay quest. Its later sleep/respawn move is already accepted."
+    },
+    {
+      "script": "QF_zzzGHReplayMq06_0403B8F6",
+      "function": "Fragment_2",
+      "status": "pre-entry",
+      "reason": "GHReplayChaliceScript confirms the mission domain before resetting or starting the replay quest. Its later sleep/respawn move is already accepted."
+    },
+    {
+      "script": "QF_zzAoMMq06_01009E68",
+      "function": "Fragment_25",
+      "status": "pre-entry",
+      "reason": "The preceding player dialogue confirms before its stage changes. The later death or dagger-hit transport cannot be cancelled safely."
+    },
+    {
+      "script": "QF_zzzAoMqOwl_024419E5",
+      "function": "Fragment_7",
+      "status": "pre-entry",
+      "reason": "The preceding player dialogue confirms before its stage changes. The later death or dagger-hit transport cannot be cancelled safely."
+    },
+    {
+      "script": "QF_zzzCOqOwl_02444115",
+      "function": "Fragment_6",
+      "status": "pre-entry",
+      "reason": "The preceding player dialogue confirms before its stage changes. The later death or dagger-hit transport cannot be cancelled safely."
+    },
+    {
+      "script": "QF_zzzGHMq02Infection_049A5019",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The last clean mission dialogue confirms the Scuttling Void before the mission-resolution dream starts. The stage handler itself is not paused."
+    },
+    {
+      "script": "QF_zzzGHMq03BO_049A5034",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The last clean mission dialogue confirms the Scuttling Void before the mission-resolution dream starts. The stage handler itself is not paused."
+    },
+    {
+      "script": "QF_zzzGHMq04BO_04B369C2",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The last clean mission dialogue confirms the Scuttling Void before the mission-resolution dream starts. The stage handler itself is not paused."
+    },
+    {
+      "script": "Teleportarnima",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player."
+    },
+    {
+      "script": "lowerlaketeleport",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player."
+    },
+    {
+      "script": "outpostteleport",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player."
+    },
+    {
+      "script": "teleportdividearnima",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player."
+    },
+    {
+      "script": "teleportvalleyarnima",
+      "function": "OnActivate",
+      "status": "pre-entry",
+      "reason": "After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player."
+    },
+    {
+      "script": "HyliasDenialSpell",
+      "function": "onEffectStart",
+      "status": "pre-entry",
+      "reason": "The Tune of Ages effect has its own player travel menu. Its entry branch confirms before its global, return marker, explosions, or player position change."
+    },
+    {
+      "script": "QF_zzzCOSubQ01_02324E7E",
+      "function": "Fragment_0",
+      "status": "pre-entry",
+      "reason": "The martyr-branch dialogue CO_TIF__01066A38 confirms before stage80 enables the martyr trigger, fire, horn removal, or the forced NewLife move."
+    },
+    {
+      "script": "QF_zzzAoMMqGoodEnd_024D0376",
+      "function": "Fragment_16",
+      "status": "pre-entry",
+      "reason": "All five stage10 player dialogue choices confirm this dream before the later forced bad-ending capture. No half-executed bleedout handler is cancelled."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest09_022CAE30",
+      "function": "Fragment_5",
+      "status": "pre-entry",
+      "reason": "Native activation confirmation on corpse2C9AE8 precedes memory09 stage10 and its Bard scene; the stage20 move is already accepted."
+    },
+    {
+      "script": "QF__Lull_MQ06_04005912",
+      "function": "Fragment_3",
+      "status": "pre-entry",
+      "reason": "TIF__0403E17F confirms before MQ06.SetStage(10), so Turn back precedes the Thalmor marker, siege relocation, equipment changes, locks, and portal removal."
+    },
+    {
+      "script": "QF_ArnimaDagonArenaQuest_041DD48B",
+      "function": "Fragment_5",
+      "status": "pre-entry",
+      "reason": "The quarry stage70 dialogue, trigger, and activation confirm before combat setup. The Orc rescue stage55 dialogue also confirms before its arrest/unequip sequence. The later bleedout/scene arena transport is already accepted."
+    },
+    {
+      "script": "ARNA_QF_ArnimaMainquest13_043B67E6",
+      "function": "Fragment_10",
+      "status": "pre-entry",
+      "reason": "ARNA_TIF__04076CCC shows the no-respawn notice before stage140 changes objectives, scenes, or the Void transport."
+    },
+    {
+      "script": "ARNA_QF_ArnimaMainquest13_043B67E6",
+      "function": "Fragment_18",
+      "status": "internal",
+      "reason": "Stage200 moves within the Hollow/Void domain already entered at stage140; the stage140 dialogue supplies its first warning."
+    },
+    {
+      "script": "ARNA_QF_ArnimaOrcMainQuest5_040E70AA",
+      "function": "Fragment_8",
+      "status": "pre-entry",
+      "reason": "TIF__04092260 confirms the Void at the last clean stage65 dialogue, before the later forced stage100 transport."
+    },
+    {
+      "script": "_Lull_Bottom_Masspit",
+      "function": "OnTriggerEnter",
+      "status": "internal",
+      "reason": "This safety/reset trigger moves within the Lull mission already entered, usually within the same CELL. It is not an entrance and must retain its original fall/death behavior."
+    },
+    {
+      "script": "_Lull_DarkmerPitAdd",
+      "function": "OnTriggerEnter",
+      "status": "not-player",
+      "reason": "The source explicitly requires the entering actor base to equal Darkmer. akActionRef is not the player in this branch; this was a player-identity false positive in the original inventory."
+    },
+    {
+      "script": "_Lull_Forest_BossMasterScript",
+      "function": "OnDeath",
+      "status": "unguarded-phase",
+      "reason": "This boss-death return predates MQ06 stage10, the beginning of the guarded Lull siege interval. It is not a first entry into that interval."
+    },
+    {
+      "script": "_Lull_InstakillPitScript",
+      "function": "OnTriggerEnter",
+      "status": "internal",
+      "reason": "This safety/reset trigger moves within the Lull mission already entered, usually within the same CELL. It is not an entrance and must retain its original fall/death behavior."
+    },
+    {
+      "script": "_Reaper_DeathTeleport",
+      "function": "ondying",
+      "status": "forced-on-entry",
+      "reason": "An OnDying combat event transports the player after the Reaper encounter death. There is no cancellable travel interaction before this event; stopping it would strand the encounter after its lethal hit."
+    },
+    {
+      "script": "ARNA_QF_ArnimaMainQuest12_043B67E5",
+      "function": "Fragment_24",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "ARNA_QF_ArnimaMainQuest12Dami_040D7AD5",
+      "function": "Fragment_16",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "ARNA_QF_ArnimaOrcMainquest3_040E70A8",
+      "function": "Fragment_7",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "ARNA_QF_ArnimaOrcMainQuest4_040E70A9",
+      "function": "Fragment_17",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "ARNA_SF_arnimamainquest0Playe_04131B8F",
+      "function": "Fragment_0",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "CrbActSafetyFallingScript",
+      "function": "OnTriggerEnter",
+      "status": "internal",
+      "reason": "This is a safety reset, battle relocation, or ending within Unslaad after its exterior first entrance. The prospective exterior door confirms before the initial locked interval."
+    },
+    {
+      "script": "DLC1_QF_DLC1VQ05_01002850",
+      "function": "Fragment_0",
+      "status": "internal",
+      "reason": "DLC1VQ05 starts after Soul Cairn admission and relocates the player inside the already-entered domain."
+    },
+    {
+      "script": "DLC2MQ06MiraakBossBattle",
+      "function": "TeleportPlayerFromOffCliff",
+      "status": "internal",
+      "reason": "Miraak battle cliff recovery occurs inside the Black Book domain already accepted on reading the book."
+    },
+    {
+      "script": "QF__Lull_MQ07_05005913",
+      "function": "Fragment_7",
+      "status": "internal",
+      "reason": "This is the MQ07 resolution return after the siege. MQ07 stage10 releases the guarded Lull interval; the preceding MQ06 entry supplies its warning."
+    },
+    {
+      "script": "QF_arnimaevermorequest2_0203885D",
+      "function": "Fragment_5",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "QF_arnimamainquest6new_0202B523",
+      "function": "Fragment_2",
+      "status": "unguarded-phase",
+      "reason": "This relocation occurs before the late MQ14 guard interval or after OrcMQ4 stage55 releases its guard. ARNA_TIF__042D3143 and ARNA_TIF__04142E5F warn before those guarded quest intervals begin."
+    },
+    {
+      "script": "qf_da16_000242af",
+      "function": "Fragment_120",
+      "status": "internal",
+      "reason": "This is the Torpor memory return; the potion effect confirms before starting stage145 and the outward transfer."
+    },
+    {
+      "script": "QF_zzzBMMq03_01038526",
+      "function": "Fragment_18",
+      "status": "internal",
+      "reason": "This returns from Lamae dream to the Matron Chamber already entered through its prospective doorway; it is not the chamber first entry."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest01_0212C4F4",
+      "function": "Fragment_0",
+      "status": "forced-on-entry",
+      "reason": "The Inquisitor/Mara alias OnDeath sets memory stage10. The killing hit has already happened, so no cancellable travel choice remains. Pausing the quest fragment would leave the resolved combat encounter half-executed."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest02_0213712B",
+      "function": "Fragment_4",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest02_0213712B",
+      "function": "Fragment_16",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest03_0213965A",
+      "function": "Fragment_13",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest04_02140225",
+      "function": "Fragment_18",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest04_02140225",
+      "function": "Fragment_16",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest04_02140225",
+      "function": "Fragment_12",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest04_02140225",
+      "function": "Fragment_22",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest05_0205AE03",
+      "function": "Fragment_4",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest05_0205AE03",
+      "function": "Fragment_13",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest06_0206A23B",
+      "function": "Fragment_2",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest07_0206F53C",
+      "function": "Fragment_7",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest07_0206F53C",
+      "function": "Fragment_1",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest08_02080E91",
+      "function": "Fragment_24",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest08_02080E91",
+      "function": "Fragment_28",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest08_02080E91",
+      "function": "Fragment_16",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest08_02080E91",
+      "function": "Fragment_8",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest08_02080E91",
+      "function": "Fragment_37",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest09_022CAE30",
+      "function": "Fragment_26",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest09_022CAE30",
+      "function": "Fragment_25",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest09_022CAE30",
+      "function": "Fragment_17",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest10_022A532E",
+      "function": "Fragment_15",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest10_022A532E",
+      "function": "Fragment_47",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest10_022A532E",
+      "function": "Fragment_55",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest11_022B9BAB",
+      "function": "Fragment_9",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest11_022B9BAB",
+      "function": "Fragment_21",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest12_022BC395",
+      "function": "Fragment_16",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMemoryQuest12_022BC395",
+      "function": "Fragment_10",
+      "status": "internal",
+      "reason": "This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings."
+    },
+    {
+      "script": "QF_zzzCHMQ01_021363DB",
+      "function": "Fragment_19",
+      "status": "internal",
+      "reason": "This later Coldharbour quest, ending, Abyss, or exile-return move stays within or returns to the already-entered Coldharbour domain. The reviewed Coldharbour first choices supply its warning."
+    },
+    {
+      "script": "QF_zzzCHqSAExile_024EC7F3",
+      "function": "Fragment_1",
+      "status": "internal",
+      "reason": "This later Coldharbour quest, ending, Abyss, or exile-return move stays within or returns to the already-entered Coldharbour domain. The reviewed Coldharbour first choices supply its warning."
+    },
+    {
+      "script": "QF_zzzCrbMq05_03117B3F",
+      "function": "Fragment_42",
+      "status": "internal",
+      "reason": "This is a safety reset, battle relocation, or ending within Unslaad after its exterior first entrance. The prospective exterior door confirms before the initial locked interval."
+    },
+    {
+      "script": "QF_zzzCrbMq05_03117B3F",
+      "function": "Fragment_32",
+      "status": "internal",
+      "reason": "This is a safety reset, battle relocation, or ending within Unslaad after its exterior first entrance. The prospective exterior door confirms before the initial locked interval."
+    },
+    {
+      "script": "QF_zzzCrbMq07_031DFDFB",
+      "function": "Fragment_46",
+      "status": "internal",
+      "reason": "This is a safety reset, battle relocation, or ending within Unslaad after its exterior first entrance. The prospective exterior door confirms before the initial locked interval."
+    },
+    {
+      "script": "QF_zzzGHEndingOwl_04B8DFBE",
+      "function": "Fragment_22",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHEndingOwl_04B8DFBE",
+      "function": "Fragment_6",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq01_0468DC59",
+      "function": "Fragment_40",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq01_0468DC59",
+      "function": "Fragment_48",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq02_04825B58",
+      "function": "Fragment_75",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq03_0493DE55",
+      "function": "Fragment_83",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq03Sub01_04990493",
+      "function": "Fragment_25",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq04_04B0D81F",
+      "function": "Fragment_60",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq04Sub01_04B6A059",
+      "function": "Fragment_22",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05_04F345DC",
+      "function": "Fragment_51",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05_04F345DC",
+      "function": "Fragment_65",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05_04F345DC",
+      "function": "Fragment_48",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05_04F345DC",
+      "function": "Fragment_57",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05Sub07_0406492E",
+      "function": "Fragment_16",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05Sub07_0406492E",
+      "function": "Fragment_12",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05Sub07_0406492E",
+      "function": "Fragment_24",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05Sub07_0406492E",
+      "function": "Fragment_3",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05Sub07_0406492E",
+      "function": "Fragment_20",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq05Sub07_0406492E",
+      "function": "Fragment_8",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq06_04FAA801",
+      "function": "Fragment_54",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHMq06_04FAA801",
+      "function": "Fragment_22",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHReplayMq02_048C5FD1",
+      "function": "Fragment_26",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHReplayMq03_04967042",
+      "function": "Fragment_24",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHReplayMq04_04B505B7",
+      "function": "Fragment_16",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHReplayMq05_04F7C558",
+      "function": "Fragment_25",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHReplayMq05_04F7C558",
+      "function": "Fragment_17",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzGHReplayMq06_0403B8F6",
+      "function": "Fragment_25",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzLrhMq07_044DC6EA",
+      "function": "Fragment_14",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzLrhMq09_0451E7E0",
+      "function": "Fragment_14",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzLrhMq09_0451E7E0",
+      "function": "Fragment_22",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "QF_zzzLrhMq10_0453CF66",
+      "function": "Fragment_51",
+      "status": "unguarded-phase",
+      "reason": "This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows."
+    },
+    {
+      "script": "TSRQuest_05015038",
+      "function": "Fragment_120",
+      "status": "internal",
+      "reason": "This story relocation follows entry into the shared Teldryn ship/rest/vampire domain. Its boat and box first-entry activators already confirm."
+    }
+  ],
+  "precursors": [
+    {
+      "trigger": "Vigilant.esm:08220D",
+      "destination": "Vigilant.esm:07FA2D",
+      "quest": "Vigilant.esm:080E91",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0"
+    },
+    {
+      "trigger": "Vigilant.esm:06F53A",
+      "destination": "Vigilant.esm:06CA17",
+      "quest": "Vigilant.esm:06F53C",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0"
+    },
+    {
+      "trigger": "Vigilant.esm:06B546",
+      "destination": "Vigilant.esm:06B549",
+      "quest": "Vigilant.esm:06A23B",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0"
+    },
+    {
+      "trigger": "Vigilant.esm:05AE05",
+      "destination": "Vigilant.esm:05ADFE",
+      "quest": "Vigilant.esm:05AE03",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2"
+    },
+    {
+      "trigger": "Vigilant.esm:106678",
+      "destination": "Vigilant.esm:13712A",
+      "quest": "Vigilant.esm:13712B",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0"
+    },
+    {
+      "trigger": "Vigilant.esm:1435CA",
+      "destination": "Vigilant.esm:08F2F3",
+      "quest": "Vigilant.esm:08F2F4",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0"
+    },
+    {
+      "trigger": "Vigilant.esm:0CAA73",
+      "destination": "Vigilant.esm:13FC5D",
+      "quest": "Vigilant.esm:140225",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0"
+    },
+    {
+      "trigger": "Vigilant.esm:0E6A49",
+      "destination": "Vigilant.esm:137E61",
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse.",
+      "quest": "Vigilant.esm:13965A",
+      "first_stage": 0,
+      "end_stage": 10
+    },
+    {
+      "trigger": "Glenmoril.esm:0077A9",
+      "destination": "Glenmoril.esm:008401",
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "defaultsetStageActSCRIPT sets zzzLrhMq01 stage70. Confirmation precedes the stage-owned guarded hub sequence.",
+      "quest": "Glenmoril.esm:007733",
+      "first_stage": 0,
+      "end_stage": 80
+    },
+    {
+      "trigger": "Vigilant.esm:363ED1",
+      "destination": "Vigilant.esm:081E4C",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects."
+    },
+    {
+      "trigger": "arnima.esm:020E33",
+      "destination": "arnima.esm:020E7E",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "Teleportarnima selects the destination and confirms before enabling its stone or starting effects."
+    },
+    {
+      "trigger": "arnima.esm:022D48",
+      "destination": "arnima.esm:020E7E",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "lowerlaketeleport selects the destination and confirms before enabling its stone or starting effects."
+    },
+    {
+      "trigger": "arnima.esm:022D4A",
+      "destination": "arnima.esm:020E7E",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "outpostteleport selects the destination and confirms before enabling its stone or starting effects."
+    },
+    {
+      "trigger": "arnima.esm:022D47",
+      "destination": "arnima.esm:022D46",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "teleportdividearnima selects the destination and confirms before enabling its stone or starting effects."
+    },
+    {
+      "trigger": "arnima.esm:022D43",
+      "destination": "arnima.esm:020E7E",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "teleportvalleyarnima selects the destination and confirms before enabling its stone or starting effects."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:36718E",
+      "destination": "WheelsOfLull.esp:59186A",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "_Lull_ArcheronTeleportBall confirms the selected destination in its owning script; shader-only binding."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:25D29A",
+      "destination": "WheelsOfLull.esp:59186A",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "_Lull_SQ_LullMorTeleportScript confirms the selected destination in its owning script; shader-only binding."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:49E199",
+      "destination": "WheelsOfLull.esp:49E1A0",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "_Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:300998",
+      "destination": "WheelsOfLull.esp:30099E",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "_Lull_TramScript confirms the selected destination in its owning script; shader-only binding."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:36C34C",
+      "destination": "WheelsOfLull.esp:30099E",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "_Lull_TramScript confirms the selected destination in its owning script; shader-only binding."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:2C372C",
+      "destination": "WheelsOfLull.esp:2C374A",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "_lull_UpgateMainScript confirms the selected destination in its owning script; shader-only binding."
+    },
+    {
+      "trigger": "Vigilant.esm:2B9BAF",
+      "destination": "Vigilant.esm:2B8836",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry."
+    },
+    {
+      "trigger": "Vigilant.esm:2A5330",
+      "destination": "Vigilant.esm:292EAB",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry."
+    },
+    {
+      "trigger": "Vigilant.esm:2BC397",
+      "destination": "Vigilant.esm:2BC385",
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry."
+    },
+    {
+      "trigger": "Vigilant.esm:32622C",
+      "destination": "Vigilant.esm:081E4C",
+      "quest": "Vigilant.esm:324E7E",
+      "first_stage": 20,
+      "end_stage": 50,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state."
+    },
+    {
+      "trigger": "Unslaad.esm:020129",
+      "destination": "Unslaad.esm:020128",
+      "quest": "Unslaad.esm:02299D",
+      "first_stage": 15,
+      "end_stage": 50,
+      "intercept": true,
+      "kind": "door",
+      "evidence": "CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval."
+    },
+    {
+      "trigger": "Vigilant.esm:2C9AE8",
+      "destination": "Vigilant.esm:2C9AF5",
+      "quest": "Vigilant.esm:2CAE30",
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene."
+    },
+    {
+      "trigger": "Vigilant.esm:033C55",
+      "destination": "Vigilant.esm:034E6B",
+      "quest": "Vigilant.esm:038526",
+      "first_stage": 10,
+      "end_stage": 20,
+      "intercept": true,
+      "kind": "door",
+      "evidence": "Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber."
+    },
+    {
+      "trigger": "arnima.esm:0DB439",
+      "destination": "arnima.esm:1DD65A",
+      "intercept": true,
+      "kind": "precursor",
+      "evidence": "ArnimaDestroyonactivate sets Mainquest13 stage70; quarry scene starts Dagon quest before the later forced bleedout transport."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:000899",
+      "destination": "WheelsOfLull.esp:3571F9",
+      "quest": "WheelsOfLull.esp:005912",
+      "first_stage": 5,
+      "end_stage": 10,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator."
+    },
+    {
+      "trigger": "WheelsOfLull.esp:00089A",
+      "destination": "WheelsOfLull.esp:3571F9",
+      "quest": "WheelsOfLull.esp:005912",
+      "first_stage": 5,
+      "end_stage": 10,
+      "intercept": false,
+      "kind": "precursor",
+      "evidence": "MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator."
+    }
+  ],
+  "tests": [
+    {
+      "id": "S-TIF__04038EB8",
+      "entry": "TIF__04038EB8",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-TIF__0403E185",
+      "entry": "TIF__0403E185",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-TIF__0429596E",
+      "entry": "TIF__0429596E",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-TIF__0429596F",
+      "entry": "TIF__0429596F",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-_Lull_SQ_LullMorTeleportScript",
+      "entry": "_Lull_SQ_LullMorTeleportScript",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-_Lull_ArcheronTeleportBall",
+      "entry": "_Lull_ArcheronTeleportBall",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-_Lull_IdiotScript",
+      "entry": "_Lull_IdiotScript",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-_Lull_TramScript",
+      "entry": "_Lull_TramScript",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-_lull_UpgateMainScript",
+      "entry": "_lull_UpgateMainScript",
+      "steps": "Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning."
+    },
+    {
+      "id": "S-CHPelinalMemoryTriggerScript",
+      "entry": "CHPelinalMemoryTriggerScript",
+      "steps": "Walk into the memory trigger and accept its original menu. Choose Turn back at the death warning. Verify the quest is not started or advanced and the trigger stays enabled. Leave and re-enter, then accept both prompts and verify one teleport."
+    },
+    {
+      "id": "S-CHMorihausMemoryTriggerScript",
+      "entry": "CHMorihausMemoryTriggerScript",
+      "steps": "Walk into the memory trigger and accept its original menu. Choose Turn back at the death warning. Verify the quest is not started or advanced and the trigger stays enabled. Leave and re-enter, then accept both prompts and verify one teleport."
+    },
+    {
+      "id": "S-GHReplayChalice",
+      "entry": "Glenmoril replay chalices for missions 2 through 6",
+      "steps": "Use each completed-mission chalice from an unwarned save. Decline its original menu and verify no death warning. Then select Yes and Turn back at the warning. Verify the quest stays stopped and unreset, no sleep registration occurs, and the chalice leaves BUSY. Retry Yes and Enter, then complete its original sleep-driven travel."
+    },
+    {
+      "id": "S-AoM06_TIF__0100A3DA",
+      "entry": "AoM06_TIF__0100A3DA",
+      "steps": "Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning."
+    },
+    {
+      "id": "S-AoMqOwl_TIF__02442D7D",
+      "entry": "AoMqOwl_TIF__02442D7D",
+      "steps": "Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning."
+    },
+    {
+      "id": "S-COqOwl_TIF__02444129",
+      "entry": "COqOwl_TIF__02444129",
+      "steps": "Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning."
+    },
+    {
+      "id": "S-GhMq02_TIF__0484A21E",
+      "entry": "GhMq02_TIF__0484A21E",
+      "steps": "Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning."
+    },
+    {
+      "id": "S-GHMq03_TIF__0494D5B5",
+      "entry": "GHMq03_TIF__0494D5B5",
+      "steps": "Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning."
+    },
+    {
+      "id": "S-GHMq04_TIF__04B0D831",
+      "entry": "GHMq04_TIF__04B0D831",
+      "steps": "Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning."
+    },
+    {
+      "id": "S-Teleportarnima",
+      "entry": "Teleportarnima destination menu",
+      "steps": "For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt."
+    },
+    {
+      "id": "S-lowerlaketeleport",
+      "entry": "lowerlaketeleport destination menu",
+      "steps": "For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt."
+    },
+    {
+      "id": "S-outpostteleport",
+      "entry": "outpostteleport destination menu",
+      "steps": "For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt."
+    },
+    {
+      "id": "S-teleportdividearnima",
+      "entry": "teleportdividearnima destination menu",
+      "steps": "For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt."
+    },
+    {
+      "id": "S-teleportvalleyarnima",
+      "entry": "teleportvalleyarnima destination menu",
+      "steps": "For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt."
+    },
+    {
+      "id": "S-HyliasDenialSpell",
+      "entry": "Tune of Ages entry choice",
+      "steps": "Cast Tune of Ages outside its pocket cells and choose its travel option. Turn back must leave HyliasDenialGlobal and the return marker unchanged. Enter must run the original branch once. Test the return choice separately."
+    },
+    {
+      "id": "S-BM03_TIF__0103BC24",
+      "entry": "BM03_TIF__0103BC24",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-CO_TIF__01066A3F",
+      "entry": "CO_TIF__01066A3F",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-CO_TIF__01066A38",
+      "entry": "CO_TIF__01066A38",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-AoM09_TIF__01011B53",
+      "entry": "AoM09_TIF__01011B53",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-AoMqGE_TIF__024D0386",
+      "entry": "AoMqGE_TIF__024D0386",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-AoMqGE_TIF__024D0388",
+      "entry": "AoMqGE_TIF__024D0388",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-AoMqGE_TIF__024D038A",
+      "entry": "AoMqGE_TIF__024D038A",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-AoMqGE_TIF__024D038C",
+      "entry": "AoMqGE_TIF__024D038C",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-AoMqGE_TIF__024D038E",
+      "entry": "AoMqGE_TIF__024D038E",
+      "steps": "Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival."
+    },
+    {
+      "id": "S-UnslaadFirstDoor",
+      "entry": "Unslaad.esm:020129 at CrbMq01 stage15 through49",
+      "steps": "Enter through the enabled entrance from Skyrim. Turn back must retain the quest stage and exterior position. Enter must warn before loading Unslaad; subsequent falling safety resets and later quest relocation must not prompt again."
+    },
+    {
+      "id": "S-LullSiege",
+      "entry": "TIF__0403E17F starts MQ06 stage10",
+      "steps": "Take the portal dialogue before the siege. Turn back must leave MQ06 below10, the portal and Thalmor markers unchanged, and the player outside. Enter must perform the original siege setup once."
+    },
+    {
+      "id": "S-ARNA_TIF__042D3143",
+      "entry": "ARNA_TIF__042D3143 quest dialogue",
+      "steps": "Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning."
+    },
+    {
+      "id": "S-ARNA_TIF__04142E5F",
+      "entry": "ARNA_TIF__04142E5F quest dialogue",
+      "steps": "This line belongs to a scene that does not replay, so it shows the no-respawn notice (Continue only) instead of a Turn back choice. Verify the notice appears once before stage 30, the scene and quest continue unchanged, and no second warning appears on arrival."
+    },
+    {
+      "id": "S-ARNA_TIF__04076CCC",
+      "entry": "ARNA_TIF__04076CCC quest dialogue",
+      "steps": "This line belongs to a scene that does not replay, and the scene's own fragment also sets stage 140, so it shows the no-respawn notice (Continue only) instead of a Turn back choice. Verify the notice appears once before the Void transport, the transport runs once, and no second warning appears on arrival."
+    },
+    {
+      "id": "S-TIF__04092260",
+      "entry": "TIF__04092260 quest dialogue",
+      "steps": "Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning."
+    },
+    {
+      "id": "S-ARNA_TIF__042D312F",
+      "entry": "ARNA_TIF__042D312F quest dialogue",
+      "steps": "Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning."
+    },
+    {
+      "id": "S-ARNA_TIF__0403BA04",
+      "entry": "ARNA_TIF__0403BA04 quest dialogue",
+      "steps": "Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning."
+    }
+  ],
+  "domain_notes": [
+    {
+      "domain": "cidhna-mine",
+      "path": "Forced MS01 arrest after resisting the guards",
+      "role": "Forced first entry",
+      "reason": "Forced-on-entry. A resisted arrest can finish through quest or combat events rather than the surrender topic. At that point the crime/jail transition owns confiscation and quest startup. The voluntary surrender topic is covered separately; do not cancel MS02 after forced arrest has begun."
+    },
+    {
+      "domain": "beyond-reach-main",
+      "path": "ARNA_TIF__042D3143 stage220 and ARNA_TIF__04142E5F stage30",
+      "role": "First guarded quest commitment",
+      "reason": "Pre-entry. Owning dialogue confirms before starting the late MQ14 province lockdown or OrcMQ4 guarded rescue interval."
+    }
+  ]
+}

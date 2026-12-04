@@ -1,0 +1,12 @@
+--- GHMq03_TIF__0494D5B5.psc
++++ GHMq03_TIF__0494D5B5.psc
+@@ -6,6 +6,9 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x012C30, "Glenmoril.esm") as ObjectReference)
++	Return
++EndIf
+ GetOwningQuest().SetStage(280)
+ ;END CODE
+ EndFunction

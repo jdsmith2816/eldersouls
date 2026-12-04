@@ -1,0 +1,12 @@
+--- CO_TIF__01066A38.psc
++++ CO_TIF__01066A38.psc
+@@ -6,6 +6,9 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x324E7F, "Vigilant.esm") as ObjectReference)
++	Return
++EndIf
+ GetOwningQuest().SetStage(80)
+ ;END CODE
+ EndFunction

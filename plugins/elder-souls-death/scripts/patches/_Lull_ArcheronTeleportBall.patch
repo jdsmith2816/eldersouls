@@ -1,0 +1,24 @@
+--- _Lull_ArcheronTeleportBall.psc
++++ _Lull_ArcheronTeleportBall.psc
+@@ -8,6 +8,9 @@
+ Activator Property teleportFX auto
+ Event OnEquipped(Actor akActor)
+   if(Game.GetPlayer().GetParentCell() == cellMine1 || Game.GetPlayer().GetParentCell() == cellMine2 || Game.GetPlayer().GetParentCell() == cellMine3)
++		If !ESDeathEntry.Confirm(lullTeleport)
++			Return
++		EndIf
+ 		Game.GetPlayer().PlaceAtMe(teleportFX)
+ 		Utility.Wait(3)
+ 		Game.GetPlayer().MoveTo(lullTeleport)
+@@ -17,6 +20,11 @@
+   else
+ 		if(!archeronsMines.IsCompleted())
+ 			int bCurrentStage = archeronsMines.getstage()
++			if bCurrentStage >= 2
++				If !ESDeathEntry.Confirm(archeronTeleport)
++					Return
++				EndIf
++			endif
+ 			if bCurrentStage == 2
+ 				archeronsMines.SetObjectiveCompleted(2)
+ 				archeronsMines.setStage(5)

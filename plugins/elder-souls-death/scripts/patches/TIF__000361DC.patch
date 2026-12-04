@@ -1,0 +1,10 @@
+--- TIF__000361DC.psc
++++ TIF__000361DC.psc
+@@ -7,4 +7,7 @@
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x0368C6, "Skyrim.esm") as ObjectReference)
++	Return
++EndIf
+ GetOwningQuest().setstage(95)
+ ;END CODE

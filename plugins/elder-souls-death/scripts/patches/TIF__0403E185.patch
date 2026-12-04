@@ -1,0 +1,12 @@
+--- TIF__0403E185.psc
++++ TIF__0403E185.psc
+@@ -6,6 +6,9 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+ Actor akSpeaker = akSpeakerRef as Actor
+ ;BEGIN CODE
++If !ESDeathEntry.Confirm(PlayerCellMarker)
++	Return
++EndIf
+ Game.GetPlayer().MoveTo(PlayerCellMarker)
+ Fyr.MoveTo(FyrMarker)
+ Yagrum.MoveTo(YagrumMarker)

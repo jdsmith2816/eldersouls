@@ -1,0 +1,18 @@
+--- CHPelinalMemoryTriggerScript.psc
++++ CHPelinalMemoryTriggerScript.psc
+@@ -10,6 +10,15 @@
+ 	if MyQuest.IsCompleted() == 0
+ 		 b = MsgMenu.show()
+ 		if b==0 ;;YES
++			ObjectReference entryMarker
++			If MyQuest == Game.GetFormFromFile(0x2A532E, "Vigilant.esm")
++				entryMarker = Game.GetFormFromFile(0x292EAB, "Vigilant.esm") as ObjectReference
++			ElseIf MyQuest == Game.GetFormFromFile(0x2BC395, "Vigilant.esm")
++				entryMarker = Game.GetFormFromFile(0x2BC385, "Vigilant.esm") as ObjectReference
++			EndIf
++			If !ESDeathEntry.Confirm(entryMarker)
++				Return
++			EndIf
+ 			if MyQuest.IsRunning() == False
+ 				MyQuest.Start()
+ 			endif

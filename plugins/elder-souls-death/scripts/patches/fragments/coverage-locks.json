@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "scripts": [
+    {
+      "upstream_source": "MO2/mods/The Wheels of Lull/WheelsOfLull.bsa::scripts\\source\\_lull_boiling_whistlingkingfight.psc",
+      "upstream_source_sha256": "b0731c628e43b866e0b8dda7b9a91c38c90eb46256154293ea570faeb69a8033",
+      "winning_pex": {
+        "path": "MO2/mods/The Wheels of Lull/WheelsOfLull.bsa",
+        "member": "scripts\\_lull_boiling_whistlingkingfight.pex"
+      },
+      "winning_pex_sha256": "dfa7ab16afb1c8a6ccd667773fd5442d9f53694ee10f61ebe38a7f022f2748a7",
+      "output": "Scripts/_Lull_Boiling_WhistlingKingFight.pex",
+      "patch": "scripts/patches/_Lull_Boiling_WhistlingKingFight.patch"
+    }
+  ],
+  "coverage": [
+    {"script": "QF_zzzCHMemoryQuest01_0212C4F4", "function": "Fragment_4", "status": "internal", "reason": "Stage30 returns to Mara in Coldharbour after the stage10 memory entry."},
+    {"script": "QF_zzzCHMemoryQuest01_0212C4F4", "function": "Fragment_6", "status": "internal", "reason": "Stage110 returns to Mara in Coldharbour after the memory ending."},
+    {"script": "QF_zzzCHMemoryQuest03_0213965A", "function": "Fragment_2", "status": "internal", "reason": "Stage40 returns from the memory to the Knight in Coldharbour."},
+    {"script": "QF_zzzCHMemoryQuest03_0213965A", "function": "Fragment_4", "status": "internal", "reason": "Stage130 returns from the memory to the Knight in Coldharbour."},
+    {"script": "QF_zzzCrbMq05_03117B3F", "function": "Fragment_10", "status": "internal", "reason": "Stage30 relocates a distant player to Kedama for the Jacobee scene inside the already-entered Unslaad domain."},
+    {"script": "QF_zzzLrhMq01_0430E092", "function": "Fragment_23", "status": "unguarded-phase", "reason": "Stage110 is the wake-up return after the early hub stage70-80 guard has released."}
+  ],
+  "precursors": [
+    {"trigger": "WheelsOfLull.esp:2FB6F4", "destination": "WheelsOfLull.esp:18AB39", "intercept": false, "kind": "precursor", "evidence": "Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry."},
+    {"trigger": "Skyrim.esm:05423B", "destination": "Skyrim.esm:054239", "quest": "Skyrim.esm:021554", "first_stage": 0, "end_stage": 60, "intercept": true, "kind": "door", "evidence": "Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard."},
+    {"trigger": "Skyrim.esm:10DE05", "destination": "Skyrim.esm:0B647C", "quest": "Skyrim.esm:021554", "first_stage": 0, "end_stage": 60, "intercept": true, "kind": "door", "evidence": "Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard."}
+  ],
+  "tests": [
+    {"id": "S-FoundryLockTrigger", "entry": "_Lull_Boiling_WhistlingKingFight on WheelsOfLull.esp:2FB6F4", "steps": "Before the Whistling King trigger fires, send a follower into it first, unwarned. The warning must appear for that entry too. Turn back must leave doOnce false, both doors unlocked, controls enabled, and the boss unmoved. Walk the player in while the follower stands in the trigger and verify no second box stacks. Retry Enter; verify the original lock and boss sequence runs once."},
+    {"id": "S-Painting", "entry": "VIGILANT act IV painting Yes choice", "steps": "Select Yes then Turn back. Verify karma, quests, player position, and the painting BUSY state return unchanged. Activate it again and accept. The original Coldharbour startup must execute once."},
+    {"id": "S-Irkngthand", "entry": "Skyrim.esm:05423B and Skyrim.esm:10DE05 before TG08B stage60", "steps": "Use each Sanctuary entrance before the Mercer encounter starts. Turn back must leave the stage below45 and the doors and scene unchanged. Enter must run the original encounter. Revisit after stage60 and verify the released domain does not warn."}
+  ]
+}

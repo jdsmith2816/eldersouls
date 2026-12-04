@@ -1,0 +1,13 @@
+--- DA16TorporEffectScript.psc
++++ DA16TorporEffectScript.psc
+@@ -9,6 +9,10 @@
+ 
+ 	if akTarget == Game.GetPlayer()
+ 		if Game.GetPlayer().GetParentCell() == pNightcaller
++			If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x09DDE1, "Skyrim.esm") as ObjectReference)
++				Game.GetPlayer().AddItem(pDA16Torpor, 1, True)
++				Return
++			EndIf
+ 			utility.wait(0.1)
+ 			pDA16Quest.SetStage(145)
+ 		else

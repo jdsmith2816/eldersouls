@@ -1,0 +1,41 @@
+--- _lull_UpgateMainScript.psc
++++ _lull_UpgateMainScript.psc
+@@ -10,20 +10,38 @@
+ Event OnActivate(ObjectReference akActionRef)
+ 	int gateFail = Utility.RandomInt(0, 4)
+ 	if(gateFail == 2 && !deepSea.IsCompleted())
++		If !ESDeathEntry.Confirm(gateMarker6)
++			Return
++		EndIf
+ 		Game.GetPlayer().MoveTo(gateMarker6)
+ 		Debug.MessageBox("Something went wrong it seems.")
+ 	else
+ 		if(destinationGate.GetValue() == 0)
+ 			Debug.MessageBox("Doesn't look like it'll go anywhere.")
+ 		elseif(destinationGate.GetValue() == 1)
++			If !ESDeathEntry.Confirm(gateMarker1)
++				Return
++			EndIf
+ 			Game.GetPlayer().MoveTo(gateMarker1)
+ 		elseif(destinationGate.GetValue() == 2)
++			If !ESDeathEntry.Confirm(gateMarker2)
++				Return
++			EndIf
+ 			Game.GetPlayer().MoveTo(gateMarker2)
+ 		elseif(destinationGate.GetValue() == 3)
++			If !ESDeathEntry.Confirm(gateMarker3)
++				Return
++			EndIf
+ 			Game.GetPlayer().MoveTo(gateMarker3)
+ 		elseif(destinationGate.GetValue() == 4)
++			If !ESDeathEntry.Confirm(gateMarker4)
++				Return
++			EndIf
+ 			Game.GetPlayer().MoveTo(gateMarker4)
+ 		elseif(destinationGate.GetValue() == 5)
++			If !ESDeathEntry.Confirm(gateMarker5)
++				Return
++			EndIf
+ 			Game.GetPlayer().MoveTo(gateMarker5)
+ 		endif
+ 	endif

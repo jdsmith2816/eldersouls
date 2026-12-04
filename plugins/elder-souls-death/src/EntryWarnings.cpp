@@ -1,0 +1,630 @@
+#include "EntryWarnings.h"
+#include "DomainIndex.h"
+#include <SimpleIni.h>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <charconv>
+#include <chrono>
+#include <cstring>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <thread>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+namespace EntryWarnings
+{
+	namespace
+	{
+		using Clock = std::chrono::steady_clock;
+		using ScriptObject = RE::BSTSmartPointer<RE::BSScript::Object>;
+		constexpr auto kEntryTimeout = std::chrono::seconds(3);
+		enum class ShaderKind : std::uint8_t { Door, Portal, Book, Precursor };
+		struct GateBinding
+		{
+			FormSpec trigger;
+			FormSpec destination;
+			bool prospective;
+			FormSpec quest{};
+			std::int32_t firstStage{}, endStage{};
+			bool intercept{ true };
+			ShaderKind shader{ ShaderKind::Portal };
+		};
+#include "EntryBindings.h"
+#include "RealmDomains.h"
+		struct Destination { RE::TESObjectREFR* reference; bool prospective; bool gate{}; };
+		struct LoadedGate
+		{
+			Destination destination;
+			RE::TESQuest* quest;
+			std::int32_t firstStage, endStage;
+			bool intercept;
+			ShaderKind shader;
+		};
+		enum class EntryPhase { Querying, Confirming, Accepted };
+		struct PendingEntry
+		{
+			RE::ObjectRefHandle trigger;
+			RE::FormID playerCell;
+			RE::NiPoint3 playerPosition;
+			RE::TESBoundObject* object;
+			std::int32_t count;
+			std::int32_t request;
+			std::uint8_t argument;
+			bool defaultOnly;
+			std::uint64_t game;
+			EntryPhase phase{ EntryPhase::Querying };
+			Clock::time_point started{ Clock::now() };
+		};
+		struct EntryVisual
+		{
+			RE::ObjectRefHandle reference;
+			RE::NiPointer<RE::ShaderReferenceEffect> effect;
+			std::uint64_t query{};
+		};
+		using Activate = bool(RE::TESObjectREFR*, RE::TESObjectREFR*, std::uint8_t, RE::TESBoundObject*, std::int32_t, bool);
+		Activate* originalActivate{};
+		std::optional<PendingEntry> pending;
+		std::mutex pendingLock;
+		std::unordered_map<RE::FormID, LoadedGate> gates;
+		DomainIndex domainIndex;
+		std::unordered_set<RE::FormID> flagAllowlist;
+		std::unordered_map<RE::FormID, RE::FormID> shaderOverrides;
+		std::unordered_map<RE::FormID, EntryVisual> visuals;
+		std::atomic_uint64_t epoch{};
+		std::uint64_t querySequence{};
+		std::uint32_t requestSequence{};
+		std::array<RE::FormID, 4> shaders{ 0x3B6CB, 0x1C858, 0x64D67, 0x54223 };
+		std::int32_t shaderCandidate{ -1 };
+
+		ScriptObject Controller()
+		{
+			ScriptObject object;
+			auto data = RE::TESDataHandler::GetSingleton();
+			auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			auto quest = data ? data->LookupForm<RE::TESQuest>(0xDC56B, "Elder Souls - Death.esp") : nullptr;
+			if (quest && vm) {
+				auto handle = vm->GetObjectHandlePolicy()->GetHandleForObject(quest->GetFormType(), quest);
+				vm->FindBoundObject(handle, "ElderSouls_DeathScript", object);
+			}
+			return object;
+		}
+
+		std::optional<RE::FormID> ReadForm(std::string_view value)
+		{
+			if (value == "0") return 0;
+			const auto separator = value.rfind(':');
+			if (separator == value.npos) return std::nullopt;
+			auto number = value.substr(separator + 1);
+			if (number.starts_with("0x")) number.remove_prefix(2);
+			RE::FormID local{};
+			const auto parsed = std::from_chars(number.data(), number.data() + number.size(), local, 16);
+			if (parsed.ec != std::errc{} || parsed.ptr != number.data() + number.size()) return std::nullopt;
+			const std::string plugin{ value.substr(0, separator) };
+			auto form = RE::TESDataHandler::GetSingleton()->LookupForm(local, plugin);
+			return form ? std::optional{ form->GetFormID() } : std::nullopt;
+		}
+
+		void LoadShaderSettings()
+		{
+			CSimpleIniA ini;
+			ini.SetUnicode();
+			ini.LoadFile("Data/SKSE/Plugins/ElderSoulsDeath.ini");
+			constexpr std::array names{ "Door", "Portal", "Book", "Precursor" };
+			for (std::size_t i = 0; i < names.size(); ++i) {
+				const auto value = ini.GetValue("EntryShaders", names[i]);
+				if (!value) continue;
+				const auto id = ReadForm(value);
+				if (id && (!*id || RE::TESForm::LookupByID<RE::TESEffectShader>(*id))) shaders[i] = *id;
+				else logger::error("Invalid entry shader {}={}", names[i], value);
+			}
+			CSimpleIniA::TNamesDepend keys;
+			ini.GetAllKeys("EntryShaderOverrides", keys);
+			for (const auto& key : keys) {
+				const auto reference = ReadForm(key.pItem);
+				const auto shader = ReadForm(ini.GetValue("EntryShaderOverrides", key.pItem, ""));
+				if (reference && *reference && shader && (!*shader || RE::TESForm::LookupByID<RE::TESEffectShader>(*shader))) {
+					shaderOverrides[*reference] = *shader;
+				} else logger::error("Invalid entry shader override {}", key.pItem);
+			}
+		}
+
+		bool Candidate(RE::TESObjectREFR* reference)
+		{
+			auto base = reference->GetBaseObject();
+			return reference->extraList.HasType<RE::ExtraTeleport>() || gates.contains(reference->GetFormID()) ||
+				(base && gates.contains(base->GetFormID()));
+		}
+
+		Destination Resolve(RE::TESObjectREFR* reference, bool activation = true)
+		{
+			if (!reference) return {};
+			Destination ordinary{};
+			if (auto teleport = reference->extraList.GetByType<RE::ExtraTeleport>(); teleport && teleport->teleportData) {
+				ordinary = { teleport->teleportData->linkedDoor.get().get(), false };
+			}
+			auto found = gates.find(reference->GetFormID());
+			auto base = reference->GetBaseObject();
+			if (found == gates.end() && base) found = gates.find(base->GetFormID());
+			if (found == gates.end()) return ordinary;
+			const auto& gate = found->second;
+			if (activation && !gate.intercept) return ordinary;
+			if (gate.quest) {
+				const auto stage = gate.quest->GetCurrentStageID();
+				if (stage < gate.firstStage || stage >= gate.endStage) return ordinary;
+			}
+			return gate.destination;
+		}
+
+		void AppendLocations(DomainPlace& place, RE::BGSLocation* location)
+		{
+			for (int depth = 0; location && depth < 32; ++depth, location = location->parentLoc) {
+				place.locations.push_back(location->GetFormID());
+			}
+		}
+
+		DomainPlace PlaceOf(RE::TESObjectREFR* reference)
+		{
+			DomainPlace place;
+			if (auto cell = reference->GetParentCell()) place.cell = cell->GetFormID();
+			if (auto world = reference->GetWorldspace()) place.world = world->GetFormID();
+			AppendLocations(place, reference->GetCurrentLocation());
+			return place;
+		}
+
+		// Only gates and destinations inside a realm domain's cells, worlds or locations can need a warning. The cell's own
+		// location chain also counts, so every door DomainsAt places in a domain reaches Papyrus.
+		bool MayEnterDomain(const Destination& destination)
+		{
+			if (destination.gate) return true;
+			auto place = PlaceOf(destination.reference);
+			if (auto cell = destination.reference->GetParentCell()) AppendLocations(place, cell->GetLocation());
+			return domainIndex.Contains(place);
+		}
+
+		// Every domain that contains the place, in the generated policy's priority order.
+		std::vector<std::int32_t> DomainsAt(RE::StaticFunctionTag*, RE::TESObjectREFR* place)
+		{
+			return place ? domainIndex.At(PlaceOf(place)) : std::vector<std::int32_t>{};
+		}
+
+		bool IsWorldFastTravelBlocked(RE::StaticFunctionTag*, RE::TESWorldSpace* world)
+		{
+			return world && !flagAllowlist.contains(world->GetFormID()) && world->flags.any(RE::TESWorldSpace::Flag::kCantFastTravel);
+		}
+
+		// FormList.GetAt for the realm policy's form pool, which no script changes: the plugin's own entries.
+		RE::TESForm* FormAt(RE::StaticFunctionTag*, RE::BGSListForm* list, std::int32_t index)
+		{
+			return list && index >= 0 && static_cast<std::uint32_t>(index) < list->forms.size() ? list->forms[index] : nullptr;
+		}
+
+		void Stop(EntryVisual& visual)
+		{
+			if (visual.effect) visual.effect->finished = true;
+			visual.effect.reset();
+		}
+
+		RE::FormID ShaderFor(RE::TESObjectREFR* reference)
+		{
+			if (shaderCandidate >= 0) return shaders[shaderCandidate];
+			if (auto found = shaderOverrides.find(reference->GetFormID()); found != shaderOverrides.end()) return found->second;
+			auto base = reference->GetBaseObject();
+			auto found = gates.find(reference->GetFormID());
+			if (found == gates.end() && base) found = gates.find(base->GetFormID());
+			if (found != gates.end()) return shaders[static_cast<std::size_t>(found->second.shader)];
+			if (base && base->Is(RE::FormType::Door)) return shaders[0];
+			if (base && base->Is(RE::FormType::Book)) return shaders[2];
+			if (base && base->Is(RE::FormType::Activator)) return shaders[1];
+			return shaders[3];
+		}
+
+		class EntryShaderController final : public RE::ReferenceEffectController
+		{
+		public:
+			EntryShaderController(RE::ObjectRefHandle target, RE::TESEffectShader* shader) : target(target), shader(shader) {}
+			RE::TESObjectREFR* GetTargetReference() override { return target.get().get(); }
+			RE::BGSArtObject* GetHitEffectArt() override { return nullptr; }
+			RE::TESEffectShader* GetHitEffectShader() override { return shader; }
+			bool GetManagerHandlesSaveLoad() override { return false; }
+			bool GetClearWhenCellIsUnloaded() override { return true; }
+			bool GetUseSourcePosition() override { return false; }
+		private:
+			RE::ObjectRefHandle target;
+			RE::TESEffectShader* shader;
+		};
+
+		void Resume(PendingEntry entry)
+		{
+			auto reference = entry.trigger.get();
+			auto player = RE::PlayerCharacter::GetSingleton();
+			if (!reference || !player || !player->GetParentCell() || player->IsDead() ||
+				player->GetParentCell()->GetFormID() != entry.playerCell ||
+				player->GetPosition().GetDistance(entry.playerPosition) > 128.0F ||
+				reference->IsDisabled() || reference->IsDeleted()) {
+				logger::info("Discarded entry request {} after player or reference changed", entry.request);
+				return;
+			}
+			logger::info("Resuming player entry request {} on {:08X}", entry.request, reference->GetFormID());
+			originalActivate(reference.get(), player, entry.argument, entry.object, entry.count, entry.defaultOnly);
+		}
+
+		bool CompleteEntryConfirmation(RE::StaticFunctionTag*, std::int32_t request, bool enter)
+		{
+			std::scoped_lock lock(pendingLock);
+			if (!pending || pending->request != request || pending->game != epoch.load() ||
+				pending->phase == EntryPhase::Accepted) return false;
+			if (enter) pending->phase = EntryPhase::Accepted;
+			else pending.reset();
+			logger::info("Entry request {} completed: enter={}", request, enter);
+			return true;
+		}
+
+		void ContinueEntryConfirmation(RE::StaticFunctionTag*, std::int32_t request)
+		{
+			std::optional<PendingEntry> entry;
+			{
+				std::scoped_lock lock(pendingLock);
+				if (!pending || pending->request != request || pending->game != epoch.load() ||
+					pending->phase != EntryPhase::Accepted) return;
+				entry = std::exchange(pending, std::nullopt);
+			}
+			SKSE::GetTaskInterface()->AddTask([entry = *entry] {
+				if (entry.game == epoch.load()) Resume(entry);
+			});
+		}
+
+		bool IsEntryRequestPending(RE::StaticFunctionTag*, std::int32_t request)
+		{
+			std::scoped_lock lock(pendingLock);
+			return pending && pending->request == request && pending->game == epoch.load() && pending->phase == EntryPhase::Confirming;
+		}
+
+		void AllowEntry(std::int32_t request, const char* reason)
+		{
+			logger::warn("Entry request {} {}; allowing entry", request, reason);
+			if (CompleteEntryConfirmation(nullptr, request, true)) ContinueEntryConfirmation(nullptr, request);
+		}
+
+		bool PromptShowing(const PendingEntry& entry)
+		{
+			auto ui = RE::UI::GetSingleton();
+			return entry.phase == EntryPhase::Confirming && ui && ui->IsMenuOpen(RE::MessageBoxMenu::MENU_NAME);
+		}
+
+		bool Stale(const PendingEntry& entry)
+		{
+			return Clock::now() - entry.started >= kEntryTimeout && !PromptShowing(entry);
+		}
+
+		void ExpireRequest(std::int32_t request);
+
+		void ScheduleExpiry(std::int32_t request)
+		{
+			const auto game = epoch.load();
+			std::thread([game, request] {
+				std::this_thread::sleep_for(kEntryTimeout);
+				SKSE::GetTaskInterface()->AddTask([game, request] {
+					if (game == epoch.load()) ExpireRequest(request);
+				});
+			}).detach();
+		}
+
+		void ExpireRequest(std::int32_t request)
+		{
+			EntryPhase phase{};
+			{
+				std::scoped_lock lock(pendingLock);
+				if (!pending || pending->request != request) return;
+				if (PromptShowing(*pending)) {
+					ScheduleExpiry(request);
+					return;
+				}
+				if (!Stale(*pending)) return;
+				phase = pending->phase;
+				if (phase == EntryPhase::Accepted) {
+					logger::warn("Entry request {} was accepted but never continued; cleared", request);
+					pending.reset();
+					return;
+				}
+			}
+			AllowEntry(request, phase == EntryPhase::Querying ? "timed out waiting for the entry policy" : "timed out before its warning appeared");
+		}
+
+		class DomainResult final : public RE::BSScript::IStackCallbackFunctor
+		{
+		public:
+			DomainResult(std::uint64_t game, std::int32_t request) : game(game), request(request) {}
+			DomainResult(std::uint64_t game, RE::FormID reference, std::uint64_t query) : game(game), reference(reference), query(query) {}
+			void operator()(RE::BSScript::Variable value) override
+			{
+				const auto domain = value.IsInt() ? value.GetSInt() : -1;
+				const bool valid = value.IsInt();
+				SKSE::GetTaskInterface()->AddTask([game = game, request = request, reference = reference, query = query, domain, valid] {
+					if (game != epoch) return;
+					if (request) {
+						std::optional<PendingEntry> entry;
+						{
+							std::scoped_lock lock(pendingLock);
+							if (!pending || pending->request != request || pending->phase != EntryPhase::Querying) return;
+							entry = pending;
+						}
+						if (!valid) {
+							AllowEntry(request, "received no integer from the entry policy");
+						} else if (domain < 0) {
+							if (CompleteEntryConfirmation(nullptr, request, true)) ContinueEntryConfirmation(nullptr, request);
+						} else {
+							{
+								std::scoped_lock lock(pendingLock);
+								if (!pending || pending->request != request) return;
+								pending->phase = EntryPhase::Confirming;
+								pending->started = Clock::now();
+							}
+							ScheduleExpiry(request);
+							auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+							auto controller = Controller();
+							auto trigger = entry->trigger.get();
+							RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result;
+							if (!vm || !controller || !trigger || !vm->DispatchMethodCall(controller, "RequestEntryConfirmation",
+								RE::MakeFunctionArguments(trigger.get(), std::int32_t(domain), std::int32_t(request)), result)) {
+								AllowEntry(request, "could not dispatch its confirmation");
+							}
+						}
+					} else {
+						auto found = visuals.find(reference);
+						if (found == visuals.end() || found->second.query != query) return;
+						auto& visual = found->second;
+						visual.query = 0;
+						auto ref = visual.reference.get();
+						if (!valid || domain < 0 || !ref || !ref->Is3DLoaded() || ref->IsDisabled() || ref->IsDeleted()) {
+							Stop(visual);
+							return;
+						}
+						auto shader = RE::TESForm::LookupByID<RE::TESEffectShader>(ShaderFor(ref.get()));
+						if (visual.effect && (visual.effect->finished || visual.effect->effectData != shader)) Stop(visual);
+						if (!visual.effect && shader) {
+							auto controller = std::make_unique<EntryShaderController>(ref->CreateRefHandle(), shader);
+							RE::ReferenceEffect* effect{};
+							controller->Start(&effect);
+							if (effect) {
+								effect->ownController = true;
+								effect->lifetime = -1.0F;
+								controller.release();
+								visual.effect.reset(effect->As<RE::ShaderReferenceEffect>());
+							}
+							if (visual.effect) logger::info("Entry fog: reference={:08X}, domain={}, shader={:08X}",
+								reference, domain, shader->GetFormID());
+							else logger::warn("Entry shader could not attach: reference={:08X}, shader={:08X}",
+								reference, shader->GetFormID());
+						}
+					}
+				});
+			}
+			void SetObject(const ScriptObject&) override {}
+		private:
+			std::uint64_t game;
+			std::int32_t request{};
+			RE::FormID reference{};
+			std::uint64_t query{};
+		};
+
+		bool Query(Destination destination, RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result)
+		{
+			auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			auto controller = Controller();
+			return vm && controller && vm->DispatchMethodCall(controller,
+				destination.prospective ? "ScriptedEntryWarningDomain" : "EntryWarningDomain",
+				RE::MakeFunctionArguments(static_cast<RE::TESObjectREFR*>(destination.reference)), result);
+		}
+
+		bool GuardActivation(RE::TESObjectREFR* reference, RE::TESObjectREFR* activator, std::uint8_t argument,
+			RE::TESBoundObject* object, std::int32_t count, bool defaultOnly)
+		{
+			auto player = RE::PlayerCharacter::GetSingleton();
+			auto destination = Resolve(reference);
+			if (activator != player || !destination.reference || !player || !player->GetParentCell() || !MayEnterDomain(destination)) {
+				return originalActivate(reference, activator, argument, object, count, defaultOnly);
+			}
+			std::int32_t request;
+			{
+				std::scoped_lock lock(pendingLock);
+				if (pending && !Stale(*pending)) return true;
+				if (pending) logger::warn("Dropped stalled entry request {}", pending->request);
+				if (requestSequence == 0x7FFFFFFF) {
+					logger::error("Entry request identity exhausted; activation allowed without a warning");
+					pending.reset();
+					return originalActivate(reference, activator, argument, object, count, defaultOnly);
+				}
+				request = static_cast<std::int32_t>(++requestSequence);
+				pending = PendingEntry{ reference->CreateRefHandle(), player->GetParentCell()->GetFormID(), player->GetPosition(),
+					object, count, request, argument, defaultOnly, epoch.load() };
+			}
+			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result{ new DomainResult(epoch, request) };
+			if (!Query(destination, result)) {
+				logger::warn("Cannot query entry policy for {:08X}; allowing entry", reference->GetFormID());
+				{
+					std::scoped_lock lock(pendingLock);
+					pending.reset();
+				}
+				return originalActivate(reference, activator, argument, object, count, defaultOnly);
+			}
+			ScheduleExpiry(request);
+			return true;
+		}
+
+		void RefreshVisual(RE::FormID id, EntryVisual& visual)
+		{
+			if (visual.query) return;
+			auto ref = visual.reference.get();
+			auto destination = Resolve(ref.get(), false);
+			if (!ref || !ref->Is3DLoaded() || ref->IsDisabled() || ref->IsDeleted() || !destination.reference || !MayEnterDomain(destination)) {
+				Stop(visual);
+				return;
+			}
+			visual.query = ++querySequence;
+			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result{ new DomainResult(epoch, id, visual.query) };
+			if (!Query(destination, result)) {
+				visual.query = 0;
+				Stop(visual);
+			}
+		}
+
+		void RefreshEntryWarnings(RE::StaticFunctionTag*)
+		{
+			const auto game = epoch.load();
+			SKSE::GetTaskInterface()->AddTask([game] {
+				if (game != epoch.load()) return;
+				for (auto& [id, visual] : visuals) {
+					visual.query = 0;
+					RefreshVisual(id, visual);
+				}
+			});
+		}
+
+		void SetEntryShaderCandidate(RE::StaticFunctionTag*, std::int32_t candidate)
+		{
+			if (candidate < -1 || candidate >= static_cast<std::int32_t>(shaders.size())) return;
+			SKSE::GetTaskInterface()->AddTask([candidate] {
+				shaderCandidate = candidate;
+				for (auto& [id, visual] : visuals) {
+					visual.query = 0;
+					RefreshVisual(id, visual);
+				}
+			});
+		}
+
+		class AttachSink final : public RE::BSTEventSink<RE::TESCellAttachDetachEvent>
+		{
+			RE::BSEventNotifyControl ProcessEvent(const RE::TESCellAttachDetachEvent* event, RE::BSTEventSource<RE::TESCellAttachDetachEvent>*) override
+			{
+				if (!event || !event->reference) return RE::BSEventNotifyControl::kContinue;
+				auto handle = event->reference->CreateRefHandle();
+				const auto attached = event->attached;
+				const auto game = epoch.load();
+				SKSE::GetTaskInterface()->AddTask([handle, attached, game] {
+					if (game != epoch.load()) return;
+					auto ref = handle.get();
+					if (!ref) return;
+					const auto id = ref->GetFormID();
+					if (!attached) {
+						if (auto found = visuals.find(id); found != visuals.end()) {
+							Stop(found->second);
+							visuals.erase(found);
+						}
+					} else if (Candidate(ref.get())) {
+						auto [found, inserted] = visuals.try_emplace(id, EntryVisual{ handle });
+						RefreshVisual(id, found->second);
+					}
+				});
+				return RE::BSEventNotifyControl::kContinue;
+			}
+		} attachSink;
+	}
+
+	bool Install(std::uintptr_t pickAddress, std::uintptr_t activateAddress)
+	{
+		if (!pickAddress || !activateAddress) return false;
+		const auto call = pickAddress + 0x10D;
+		std::int32_t displacement;
+		std::memcpy(&displacement, reinterpret_cast<const void*>(call + 1), sizeof(displacement));
+		if (*reinterpret_cast<const std::uint8_t*>(call) != 0xE8 || call + 5 + displacement != activateAddress) {
+			const auto bytes = reinterpret_cast<const std::uint8_t*>(call);
+			logger::error("Entry activation hook disabled: expected E8 call to {:X}; found {:02X} {:02X} {:02X} {:02X} {:02X}, target {:X}",
+				activateAddress, bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], call + 5 + displacement);
+			return false;
+		}
+		try {
+			originalActivate = reinterpret_cast<Activate*>(SKSE::GetTrampoline().write_call<5>(call, GuardActivation));
+			return true;
+		} catch (const std::exception& error) {
+			const auto bytes = reinterpret_cast<const std::uint8_t*>(call);
+			logger::error("Entry activation hook installation failed: {}; expected E8 call to {:X}; found {:02X} {:02X} {:02X} {:02X} {:02X}",
+				error.what(), activateAddress, bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
+			return false;
+		}
+	}
+
+	void DataLoaded()
+	{
+		auto data = RE::TESDataHandler::GetSingleton();
+		LoadShaderSettings();
+		for (const auto& binding : kGateBindings) {
+			auto trigger = data->LookupForm(binding.trigger.local, binding.trigger.plugin);
+			auto destination = data->LookupForm<RE::TESObjectREFR>(binding.destination.local, binding.destination.plugin);
+			auto quest = binding.quest.plugin ? data->LookupForm<RE::TESQuest>(binding.quest.local, binding.quest.plugin) : nullptr;
+			if (trigger && destination && (!binding.quest.plugin || quest)) gates[trigger->GetFormID()] = {
+				{ destination, binding.prospective, true }, quest, binding.firstStage, binding.endStage, binding.intercept, binding.shader };
+		}
+		for (const auto& entry : kDomainForms) {
+			if (auto form = data->LookupForm(entry.form.local, entry.form.plugin)) domainIndex.Add(entry.domain, form->GetFormID());
+			else logger::error("Realm domain {} form {}:{:06X} is not loaded", kDomainKeys[entry.domain], entry.form.plugin, entry.form.local);
+		}
+		for (const auto& spec : kFlagAllowlist) {
+			if (auto form = data->LookupForm(spec.local, spec.plugin)) flagAllowlist.insert(form->GetFormID());
+		}
+		RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESCellAttachDetachEvent>(&attachSink);
+		logger::info("Guarded entry bindings loaded: {}; realm domain forms: {}; flag allow-list worlds: {}",
+			gates.size(), domainIndex.Size(), flagAllowlist.size());
+	}
+
+	void WorldLoaded()
+	{
+		const auto game = epoch.load();
+		SKSE::GetTaskInterface()->AddTask([game] {
+			if (game != epoch.load()) return;
+			auto world = RE::TES::GetSingleton();
+			if (!world) return;
+			world->ForEachReference([](RE::TESObjectREFR* reference) {
+				if (reference && reference->Is3DLoaded() && Candidate(reference)) {
+					visuals.try_emplace(reference->GetFormID(), EntryVisual{ reference->CreateRefHandle() });
+				}
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+			for (auto& [id, visual] : visuals) RefreshVisual(id, visual);
+		});
+	}
+
+	void Reset()
+	{
+		++epoch;
+		{
+			std::scoped_lock lock(pendingLock);
+			pending.reset();
+		}
+		for (auto& [id, visual] : visuals) Stop(visual);
+		visuals.clear();
+	}
+
+	void Save(SKSE::SerializationInterface* serial)
+	{
+		if (!serial->WriteRecord(0x45574152, 1, requestSequence)) logger::error("Cannot save entry request identity");
+	}
+
+	bool LoadRecord(SKSE::SerializationInterface* serial, std::uint32_t type, std::uint32_t version, std::uint32_t length)
+	{
+		if (type != 0x45574152) return false;
+		std::uint32_t saved{};
+		if (version == 1 && length == sizeof(saved) && serial->ReadRecordData(saved) == sizeof(saved)) {
+			requestSequence = std::max(requestSequence, std::min(saved, 0x7FFFFFFFU));
+		}
+		return true;
+	}
+
+	void Register(RE::BSScript::IVirtualMachine* vm)
+	{
+		vm->RegisterFunction("CompleteEntryConfirmation", "ESDeathNative", CompleteEntryConfirmation);
+		vm->RegisterFunction("ContinueEntryConfirmation", "ESDeathNative", ContinueEntryConfirmation);
+		vm->RegisterFunction("IsEntryRequestPending", "ESDeathNative", IsEntryRequestPending);
+		vm->RegisterFunction("RefreshEntryWarnings", "ESDeathNative", RefreshEntryWarnings);
+		vm->RegisterFunction("SetEntryShaderCandidate", "ESDeathNative", SetEntryShaderCandidate);
+		// Read-only lookups on the index built at load, form records, and a reference's cell and locations. They run on the
+		// calling Papyrus thread instead of waiting for the main thread's next frame.
+		vm->RegisterFunction("DomainsAt", "ESDeathNative", DomainsAt, true);
+		vm->RegisterFunction("IsWorldFastTravelBlocked", "ESDeathNative", IsWorldFastTravelBlocked, true);
+		vm->RegisterFunction("FormAt", "ESDeathNative", FormAt, true);
+	}
+}
