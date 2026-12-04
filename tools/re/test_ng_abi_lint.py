@@ -99,6 +99,28 @@ class NgAbiLintTests(unittest.TestCase):
         self.assertEqual(self.accessors(source), [])
         self.assertEqual(self.accessors("void take(RE::Actor*); void take(RE::MagicTarget*); void f(RE::Actor* actor) { take(actor); }"), [])
 
+    def test_quest_is_running_is_rejected(self):
+        for source in ("void f(RE::TESQuest* quest) { quest->IsRunning(); }",
+                       "void f(const RE::TESQuest& quest) { if (quest.IsRunning()) {} }",
+                       "void f(RE::TESForm* form) { form->As<RE::TESQuest>()->IsRunning(); }",
+                       "void f() { auto quest = RE::TESForm::LookupByID<RE::TESQuest>(0x14); quest->IsRunning(); }",
+                       "void f() { RE::TESForm::LookupByEditorID<RE::TESQuest>(\"DA01\")->IsRunning(); }",
+                       "void f(RE::TESQuest* quest) { quest->RE::TESQuest::IsRunning(); }"):
+            with self.subTest(source=source):
+                self.assertEqual(self.accessors(source), ["PapyrusQuestRunning"])
+        self.assertEqual(self.accessors(
+            "void f(RE::TESQuest* quest, RE::Actor* actor, RE::ActorState* state) {"
+            " quest->IsStopping(); actor->IsRunning(); state->IsRunning(); /* quest->IsRunning() */ }"), [])
+
+    def test_quest_is_running_names_the_replacement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "main.cpp"
+            path.write_text("bool f(RE::TESQuest* q)\n{\n return q->IsRunning();\n}\n", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(Path(lint.__file__)), str(path)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("main.cpp:3: TESQuest::IsRunning is NG's !IsStopping() && !promoteTask", result.stdout)
+            self.assertIn("plugins/elder-souls-death/src/QuestRunning.h); use PapyrusQuestRunning()", result.stdout)
+
     def test_cross_file_declaration_and_command_exit(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

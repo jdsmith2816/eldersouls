@@ -9,7 +9,9 @@ smart-pointer get(), function returns and locally declared function parameters.
 Checks direct calls, casts, initialization, assignment, return and arguments.
 It does not instantiate templates or expand macros, or resolve declarations in
 headers outside the scanned sources and the four NG actor/reference headers.
-Use the NG accessors explicitly at those boundaries. --self-test runs fixtures.
+Use the NG accessors explicitly at those boundaries. It also rejects calls to
+the NG methods in REPLACED, whose result differs from the game's on 1.6.1170.
+--self-test runs fixtures.
 """
 from __future__ import annotations
 
@@ -29,6 +31,14 @@ SKIP = {"const", "volatile", "inline", "static", "virtual", "constexpr", "explic
 NOT_TYPES = {"return", "if", "else", "while", "for", "switch", "case", "break", "continue", "throw", "delete", "new", "class", "struct", "namespace", "using", "public", "private", "protected"}
 MASK = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|R"(?P<tag>[^ ()\\\t\r\n]{0,16})\([\s\S]*?\)(?P=tag)"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 TOKEN = re.compile(r"[A-Za-z_]\w*|\d[\w.]*|::|->|&&|\|\||==|!=|<=|>=|[^\s]")
+# NG methods that disagree with the game on 1.6.1170: (receiver type, method) -> (replacement, why).
+REPLACED = {
+    ("TESQuest", "IsRunning"): (
+        "PapyrusQuestRunning",
+        "TESQuest::IsRunning is NG's !IsStopping() && !promoteTask, true for stopped quests; Papyrus "
+        "Quest.IsRunning is enabled, no stage wait, no promote task (plugins/elder-souls-death/src/QuestRunning.h)",
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -352,6 +362,9 @@ class Scanner:
         as_type = re.search(r"(?:->|\.)As<(.+)>\(\)$", expression)
         if as_type:
             return normalize(as_type[1])
+        lookup = re.fullmatch(r".*\bLookupBy\w+<(.+?)>\(.*\)", expression)
+        if lookup:
+            return normalize(lookup[1])
         if w[end - 1] == ")" and end - 1 in self.t.pairs:
             opening = self.t.pairs[end - 1]
             name_at = opening - 1
@@ -432,6 +445,9 @@ class Scanner:
                 smart = re.fullmatch(r"(?:NiPointer|BSTSmartPointer)<(.+)>", receiver)
                 if smart:
                     receiver = smart[1]
+                if (receiver, word) in REPLACED:
+                    replacement, why = REPLACED[receiver, word]
+                    self.hits.add(Hit(self.t.offsets[i], replacement, why))
                 for rule in self.rules:
                     event = re.fullmatch(r"BSTEvent(?:Source|Sink)<(.+)>", rule.base)
                     if event:

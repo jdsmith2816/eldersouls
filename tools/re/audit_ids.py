@@ -36,6 +36,8 @@ BYTES_ROW = re.compile(
     rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*{INT}\s*,\s*{INT}\s*,\s*\{{([^}}]*)\}}\s*,\s*\{{([^}}]*)\}}")
 CALL_ROW = re.compile(rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*{INT}\s*,\s*{INT}\s*,\s*(0xE8|0xE9)\s*\}}")
 VTABLE_ROW = re.compile(rf"RELOCATION_ID\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*{INT}\s*,\s*{INT}\s*\}}")
+AE_ID = re.compile(r"\bREL::ID\s*[\(\{]\s*(\d+)\s*[\)\}]")
+AE_CALL = re.compile(r"//\s*es-audit:\s*ae-only\s+(\d+)\s*\+\s*(0x[0-9A-Fa-f]+|\d+)\s+calls\s+(\d+)\s*$", re.MULTILINE)
 MAX_REFS = 8
 
 
@@ -120,18 +122,67 @@ def check_pair(se: addrlib.Image, ae: addrlib.Image, se_id: int, ae_id: int, se_
         return "VERIFIED", "claimed pair, leaf code identical in mnemonics"
     return "INCONCLUSIVE", "leaf code differs"
 
+def ae_only_calls(text: str) -> tuple[list[tuple[int, int, int]], list[str]]:
+    calls = [(int(m[1]), int(m[2], 0), int(m[3])) for m in AE_CALL.finditer(text)]
+    covered = {identifier for source, _, target in calls for identifier in (source, target)}
+    declared = {int(m[1]) for m in AE_ID.finditer(text)}
+    errors = [f"unannotated AE-only ID {identifier}" for identifier in sorted(declared - covered)]
+    errors += [f"annotation names undeclared AE-only ID {identifier}" for identifier in sorted(covered - declared)]
+    if text.count("es-audit: ae-only") != len(calls):
+        errors.append("malformed AE-only call annotation")
+    return calls, errors
+
+
+def check_ae_call(ae, source: int, offset: int, target: int) -> tuple[bool, str]:
+    if source not in ae.ids or target not in ae.ids:
+        return False, "missing AE ID"
+    site = ae.ids[source] + offset
+    if site < 0 or site + 5 > len(ae.mem):
+        return False, "call is outside the image"
+    actual = branch_target(ae, site, 0xE8)
+    return actual == ae.ids[target], f"AE {source}+{offset:#x} calls {target}; target={actual and hex(actual)}"
+
+
+def self_test() -> int:
+    from types import SimpleNamespace
+    memory = bytearray(32)
+    memory[0] = 0xE8
+    struct.pack_into("<i", memory, 1, 11)
+    image = SimpleNamespace(ids={1: 0, 2: 16, 3: 24}, mem=memory)
+    assert check_ae_call(image, 1, 0, 2)[0]
+    assert not check_ae_call(image, 1, 0, 3)[0]
+    assert not check_ae_call(image, 1, 1, 2)[0]
+    assert not check_ae_call(image, 1, 32, 2)[0]
+    assert not check_ae_call(image, 1, 0, 4)[0]
+    source = "REL::ID(1); REL::ID(2); // es-audit: ae-only 1+0x0 calls 2"
+    assert ae_only_calls(source) == ([(1, 0, 2)], [])
+    assert ae_only_calls("REL::ID(1)")[1] == ["unannotated AE-only ID 1"]
+    assert ae_only_calls(source + "\nREL::ID(3)")[1] == ["unannotated AE-only ID 3"]
+    assert ae_only_calls("// es-audit: ae-only 1+0 calls 2")[1]
+    assert ae_only_calls("REL::ID(1); // es-audit: ae-only invalid")[1]
+    print("Address Library audit self-test passed")
+    return 0
+
+
 
 def main(argv: list[str]) -> int:
+    if argv == ["--self-test"]:
+        return self_test()
     dirs = [Path(a) for a in argv] or sorted(p for p in PLUGINS.iterdir() if (p / "src").is_dir())
     pairs: dict[tuple[int, int, int, int], set[str]] = defaultdict(set)
     rows: list[tuple[str, int, int, int, int, bytes, bytes]] = []
     calls: list[tuple[str, int, int, int, int, int]] = []
     vtables: list[tuple[str, int, int, int, int]] = []
+    ae_calls: list[tuple[str, int, int, int]] = []
+    ae_errors: list[tuple[str, str]] = []
     for d in dirs:
         for src in sorted((d / "src").rglob("*")):
             if src.suffix not in (".cpp", ".h", ".hpp"):
                 continue
             text = src.read_text(encoding="utf-8", errors="replace")
+            annotated, errors = ae_only_calls(text)
+            ae_calls.extend((f"{d.name}/{src.name}", *call) for call in annotated)
+            ae_errors.extend((f"{d.name}/{src.name}", error) for error in errors)
             offset_spans = set()
             for m in PAIR_OFFSET.finditer(text):
                 pairs[(int(m[1]), int(m[2]), int(m[3], 0), int(m[4], 0))].add(d.name)
@@ -152,7 +203,13 @@ def main(argv: list[str]) -> int:
 
     se = addrlib.Image(addrlib.SE_EXE, addrlib.SE_DB)
     ae = addrlib.Image(addrlib.AE_EXE, addrlib.AE_DB)
-    mismatches = 0
+    mismatches = len(ae_errors)
+    for where, error in ae_errors:
+        print(f"MISMATCH     {where}: {error}")
+    for where, source, offset, target in ae_calls:
+        ok, detail = check_ae_call(ae, source, offset, target)
+        mismatches += not ok
+        print(f"{'VERIFIED' if ok else 'MISMATCH':<12} AE-only call {where}: {detail}")
 
     by_se: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
     for se_id, ae_id, so, ao in pairs:
@@ -210,7 +267,7 @@ def main(argv: list[str]) -> int:
               f"listed {listed}, SE has {se_all}, AE has {ae_all}")
 
     print(f"\n{len(pairs)} pairs, {len(rows)} byte rows, {len(calls)} call rows, "
-          f"{len(vtables)} vtable rows, {mismatches} mismatches")
+          f"{len(vtables)} vtable rows, {len(ae_calls)} AE-only call rows, {mismatches} mismatches")
     return 1 if mismatches else 0
 
 
