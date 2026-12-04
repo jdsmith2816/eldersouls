@@ -1,0 +1,47 @@
+# Classic archive and patch order
+
+Read this guide before you change Classic's mod list or plugins, or regenerate behaviors, grass or LOD. `AGENTS.md` holds the rules that apply to every task.
+
+Close MO2, Skyrim, and DynDOLOD before changing Classic. Do not close a running session someone else started to free the instance.
+
+## Order
+
+1. Install the available source archives with `python tools\upgrade\apply.py`. This disables their 1.5.3 predecessors without deleting the originals.
+2. Apply the plugin repairs with `python tools\fix\update_esm_collisions.py --apply`, then `python tools\fix\groupb.py --apply`. The Group B pass runs RoM, Serana, Soulmancer, and BeastHHBB in that order and threads the General Patch and Synthesis outputs between them. Without `--apply`, it stages and verifies under `.scratch\groupb\combined`; `--dry-run` also prints the installation plan without changing the lane. Replaced files are backed up under `.scratch\groupb\backup`.
+   Run `python tools\fix\dyndolod_scripts.py`, then `python tools\fix\dyndolod_messages.py --apply`. The script repair restores Zulfardin's shipped Tribute vendor, which did not work in 1.5.3, and compiles OCW's shipped quest-dressing source with the Steam Creation Kit.
+3. Regenerate behaviors, FaceGen, grass, and LOD only after those repaired plugins are installed. Generated outputs must reflect the final load order.
+   After TexGen and DynDOLOD complete, close the lane and install their outputs with `python tools\upgrade\install_lod.py xLODGen TexGen DynDOLOD`.
+
+Do not compile or launch Classic between archive installation and the patch pass.
+
+## Apply the manifest
+
+Rebuild Dear Diary's custom-skill label fix before applying the manifest: `python tools\recreate\csf-ui\build.py --ffdec <ffdec.jar>`.
+
+The build reads the pinned Dear Diary 3.0 Extended UI menu from the selected instance and writes only build artifacts under `tools\recreate\csf-ui\dist`. The manifest installs its StatsMenu above Dear Diary without replacing the Wood and Paper assets.
+
+Apply Classic's mod list changes (installs, mod and profile INI pins, overlays, Stock Game root files, enables and disables in every profile): `python tools\upgrade\apply.py` (MO2 closed; reads `tools\upgrade\manifest.toml`).
+
+- Preview without touching MO2: `--dry-run`.
+- Report config drift between each 1.5.3 mod and its successor: `python tools\upgrade\drift.py`.
+
+## Group B repairs
+
+`groupb.py` preserves its installed-original plugin inputs under `.scratch\groupb\combined\originals` before the first run. Keep that directory for repeatable rebuilds. The old mod folders remain read-only sources, not release providers.
+
+The Serana step keeps SDA 4.4.1's accepted features and thresholds. It repairs Bonds of Friendship's perk link in the General Patch and compiles the pinned Stage4 drain05 patch into `Elder Souls - Patches\Scripts\DLC1SeranaLevelingScript.pex`. No new plugin is added. Group B uses the selected instance from `tools\reconstruct\paths.py` and repairs broken preserved-original junctions after a lane rename before checking their pinned hashes.
+
+Run `python tools\fix\groupb.py --audit-only` to audit every active plugin's typed references and master order without rebuilding. It writes `.scratch\groupb\combined\applied-references.json` and exits nonzero if any issue exists. The staged pass records the original issues separately and refuses to apply if the replacements introduce another issue; it does not repair unrelated existing references.
+
+## Regenerate behaviors
+
+Regenerate behaviors: run the MO2 executable `Pandora`. It runs unattended with the patch selection in `MO2\mods\Elder Souls - Pandora Output\Pandora_Engine\ActiveMods.json` (recovered from the 1.5.3 Nemesis cache; `tools\reconstruct\data\behavior_patches.json`) and writes only to that mod. The output folder comes from the manifest overlay `tools\upgrade\overlay\Pandora Behaviour Engine+\Settings.json`; Pandora 5.0.0-beta ignores the `--output` argument, so keep the overlay.
+
+## Audit stale forwards
+
+Audit later overrides against every manifest replacement's old and new plugin fields without changing either instance: `python tools\upgrade\stale_forwards.py`.
+
+- Verify staged repairs with `--overlay-dir ".scratch/groupb/combined/first/out/Elder Souls - Patches" --out ".scratch/stale-forwards/staged"`; repeat `--overlay-dir` or `--overlay <plugin>` for other active replacements, and use `--insert-after <plugin>` or `--overlay-manifest <json>` for new active plugins.
+- Overlay mirrored merges, not inactive merge-input fixes.
+- Reports are `report.md` and `report.json` under `--out`, default `.scratch\stale-forwards`.
+- Synthetic fixtures: `python -m unittest discover -s tools/upgrade -p test_stale_forwards.py`.

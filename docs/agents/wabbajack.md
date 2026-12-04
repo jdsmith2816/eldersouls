@@ -1,0 +1,23 @@
+# Wabbajack
+
+Read this guide before you compile or test-install the list, write download metas, or publish release assets. `AGENTS.md` holds the boundaries for Wabbajack output, test installs and publishing.
+
+## Downloads and metas
+
+- Write missing download `.meta` files from the 1.5.3 list's sources and report Wabbajack blockers: `python tools\reconstruct\write_metas.py` (report `.scratch\download_metas.md`); validate with `python tools\reconstruct\check_wj_meta.py`.
+- In Wabbajack 4, a `manualURL` must pass `ServerWhitelist.yml` the same way a `directURL` does.
+- The ENB download needs `directURLHeaders=Referer:http://enbdev.com/download_mod_tesskyrimse.htm`; enbdev.com answers only with its download page as Referer.
+- `[General] matchAll=<archive>` in a mod's `meta.ini` makes Wabbajack patch that mod's renamed or edited files from that archive.
+- Read the Nexus OAuth token only through `nexus_token()` in `tools\reconstruct\download.py`. It refreshes the token 300 s early under the lock file `nexus-oauth-refresh.lock` beside the Wabbajack CLI. The refresh token rotates on use, so every process that shares Wabbajack's token store must hold that lock while it refreshes. The token backup is `.scratch\wj-token-backup\nexus-oauth-info`.
+
+## Compile
+
+A `CreateBSA` with zero `TEMP_BSA_FILES` directives means stale rows in Wabbajack's local `GlobalVFSCache5`. Delete those rows; the backup is `.scratch\wabbajack\GlobalVFSCache5.backup.sqlite`.
+
+## Release assets
+
+Name release assets with letters, digits and dashes only. GitHub collapses repeated dots in asset names, and the stored URL then returns 404.
+
+## Test installs
+
+The Wabbajack GUI writes the installer's chosen screen size into `SSEDisplayTweaks.ini` and `SkyrimPrefs.ini`. A CLI install keeps the shipped values, so check the shipped display settings in a CLI install.
