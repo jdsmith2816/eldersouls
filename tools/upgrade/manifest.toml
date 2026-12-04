@@ -129,6 +129,12 @@ why = "Same author, all-runtime build. Display Tweaks - ES Config stays above it
 pins = [{ mod = "Display Tweaks - ES Config", file = "SKSE/Plugins/SSEDisplayTweaks.ini", set = { "HAVOK.PhysicsDamagePatch" = false, "Controls.LockpickRotationSpeedFix" = false } }]
 
 [[mod]]
+name = "Widescreen Scale Removed"
+nexus = { mod = 136793, file = 834620 }   # 1.1.1
+above = "Display Tweaks (1.6.1170)"
+why = "Runtime 1.6.1130 changed the scale mode the game passes when it loads each menu movie, which squeezes HUD and menus on non-16:9 screens. This plugin restores 1.5.97's modes (HUD, loading and map show all; inventory, dialogue, stats and similar menus no border), so the list's menus draw as they did on 1.5.97."
+
+[[mod]]
 name = "ENB Helper (1.6.1170)"
 nexus = { mod = 23174, file = 322175 }    # 2.2.0 for 1.6.629 and up
 files = { "data" = "" }
