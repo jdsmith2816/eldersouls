@@ -1,0 +1,469 @@
+{
+  "sources": [
+    {
+      "plugin": "MM - Corprus Victims.esp",
+      "source": "MO2/mods/MM - Corprus Victims/optional/MM - Corprus Victims.esp",
+      "sha256": "187a794fa71113f72dc72c7ecd1e00ff588eec2c58f5dc615b1255ef4eab53d7",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Lords of Necromancy.esp",
+      "source": "MO2/mods/MM - Lords of Necromancy/optional/MM - Lords of Necromancy.esp",
+      "sha256": "73494c8e4265fd89fe6265e15f616db7c4364a8aec0aa4c1b3c56327c43b0979",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Czarts.esp",
+      "source": "MO2/mods/MM - Czarts/optional/MM - Czarts.esp",
+      "sha256": "fc0d4aefb26ae38d9eeb6df396aaaaee6462522ff1b82ab8b1d038beeee575e5",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Necrophages.esp",
+      "source": "MO2/mods/MM - Necrophages/optional/MM - Necrophages.esp",
+      "sha256": "3e2fb3ac056f1c9162270cf4a27eee5455cfc31d4765e194af6119ad5aa27765",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Covetous Demon.esp",
+      "source": "MO2/mods/MM - Covetous Demon/optional/MM - Covetous Demon.esp",
+      "sha256": "817f621a51719817ec69d7482323d0fd11752940adba137853ed2b9373d044dc",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Guardian Spectres.esp",
+      "source": "MO2/mods/MM - Guardian Spectres/optional/MM - Guardian Spectres.esp",
+      "sha256": "4d0e012eb167ee85b27d4d5a7ee59a2cc9d310f1e770ed05a3dc514ab830967f",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Arachnomorphs.esp",
+      "source": "MO2/mods/MM - Arachnomorphs/optional/MM - Arachnomorphs.esp",
+      "sha256": "dd20715a5ace66dc71291fefd38c506fc3f868dc77bb1475d4eafda5bedc217f",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Skaafins.esp",
+      "source": "MO2/mods/MM - Skaafin/optional/MM - Skaafins.esp",
+      "sha256": "06d92680d5383f1a5bdaab72201590efcccdd73451002921638a15fd4d94f289",
+      "direct": true
+    },
+    {
+      "plugin": "ogBogmort.esp",
+      "source": "MO2/mods/Bogmort/optional/ogBogmort.esp",
+      "sha256": "ac3a66093144f85e7f2fd85db4bf106115122c8071f1c98578836955752488ea",
+      "direct": false
+    },
+    {
+      "plugin": "MM - Mimics.esp",
+      "source": "MO2/mods/MM - Mimics/optional/MM - Mimics.esp",
+      "sha256": "60d86fb507614d58857e2eb89a7e480c1db2e3944833447b07bc386ffa844c64",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Draugr Patrols.esp",
+      "source": "MO2/mods/MM - Draugr Patrols/optional/MM - Draugr Patrols.esp",
+      "sha256": "13da22af0ab24c84f67b686284434b7eec6f00a30daf17dc93a4791a06e491b3",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Dwarven Driller.esp",
+      "source": "MO2/mods/MM - Dwarven Driller/optional/MM - Dwarven Driller.esp",
+      "sha256": "3b97c76dc370d29a7d817474001c868ed98c4683eca5d91291206c8da609a73f",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Dwarven Magetta.esp",
+      "source": "MO2/mods/MM - Dwarven Magetta/optional/MM - Dwarven Magetta.esp",
+      "sha256": "3050f22b7795230f13b0767cfe0e0aeef8931baee3f58f2de8db97a379b879a8",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Falmer Abyssraiders.esp",
+      "source": "MO2/mods/MM - Falmer Abyssraiders/optional/MM - Falmer Abyssraiders.esp",
+      "sha256": "af2d6540b3f2b636badc1b5361b1eebaac8a714e9568f405d8781f7461067938",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Giantesses.esp",
+      "source": "MO2/mods/MM - Giantesses/optional/MM - Giantesses.esp",
+      "sha256": "97012871f45bfc1d22b967c8b2900961a9f4367cae2d4c9ba0f977f3d14af43d",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Zombie Dogs.esp",
+      "source": "MO2/mods/MM - Zombie Dogs and Skinned Hounds/optional/MM - Zombie Dogs.esp",
+      "sha256": "9458ba1a6db8538bc339c19ea9c9f2b49ffe3bd6d2964a71fc24b8ac746901a8",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Ancient Nordic Sentinel.esp",
+      "source": "MO2/mods/MM - Ancient Nordic Sentinel/optional/MM - Ancient Nordic Sentinel.esp",
+      "sha256": "93e425eed66af60a7b56af3d63c943f32cad7c8948f74e3fbd6d512f74508f8e",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Cyclopes.esp",
+      "source": "MO2/mods/MM - Cyclopes/optional/MM - Cyclopes.esp",
+      "sha256": "5fe4e862695493a741aa321e385ef9f54890762a1b156066ddfd92898ef73aa2",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Werebats.esp",
+      "source": "MO2/mods/MM - Werebats/optional/MM - Werebats.esp",
+      "sha256": "36bd99a6c275fc52f161d692635e1033023a6e4ff280545c2c246e798328ae38",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Rock Atronachs.esp",
+      "source": "MO2/mods/MM - Rock Atronachs/optional/MM - Rock Atronachs.esp",
+      "sha256": "3c627c14bd009ac929bb8fd40b1bf4ff67f6dbc9f5738d45492d57828390ac63",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Ice Golem.esp",
+      "source": "MO2/mods/MM - Ice Golem/optional/MM - Ice Golem.esp",
+      "sha256": "a7813f0a376e62ffe4af2378a47e22de5dca5e43c98ea23812c725c8c54e76fa",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Balance and Tweaks Patch.esp",
+      "source": "MO2/mods/MM - Balance and Tweaks Patch/optional/MM - Balance and Tweaks Patch.esp",
+      "sha256": "2251879b913a7b443183c7814c239d28882304fc0035767fa0abb963366bc2ab",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Capra Demon.esp",
+      "source": "MO2/mods/MM - Capra Demon/optional/MM - Capra Demon.esp",
+      "sha256": "0b97fd7a32b714ed8dd26cfbf2d439c6883bd8a8071f72ef41bbf4ff6e8c891d",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Shadow Atronachs.esp",
+      "source": "MO2/mods/MM - Shadow Atronachs/optional/MM - Shadow Atronachs.esp",
+      "sha256": "1b643620da5a190759f86f935ef279ab85c59ce8517d482e74c38bc09cfa2a67",
+      "direct": true
+    },
+    {
+      "plugin": "MM - Taurus Demon.esp",
+      "source": "MO2/mods/MM - Taurus Demon/optional/MM - Taurus Demon.esp",
+      "sha256": "0bdb3de05a6134a1decf09252c95b0dccf3af2b899aed9c08f28dbe4ab669c9b",
+      "direct": true
+    }
+  ],
+  "records": [
+    {
+      "label": "00153A",
+      "source_key": "MM - Corprus Victims.esp:000841",
+      "field": "DATA.ImpactData",
+      "reason": "R1"
+    },
+    {
+      "label": "001FAD",
+      "source_key": "MM - Lords of Necromancy.esp:00FB27",
+      "field": "VMAD.script",
+      "reason": "MS01/MS02; keep all properties and spell durations"
+    },
+    {
+      "label": "014C2A",
+      "source_key": "MM - Lords of Necromancy.esp:014C2A",
+      "field": "VMAD.script",
+      "reason": "MS01/MS02; keep all properties and spell durations"
+    },
+    {
+      "label": "014C2B",
+      "source_key": "MM - Lords of Necromancy.esp:014C2B",
+      "field": "VMAD.script",
+      "reason": "MS01/MS02; keep all properties and spell durations"
+    },
+    {
+      "label": "014C32",
+      "source_key": "MM - Lords of Necromancy.esp:014C32",
+      "field": "VMAD.script",
+      "reason": "MS01/MS02; keep all properties and spell durations"
+    },
+    {
+      "label": "014C33",
+      "source_key": "MM - Lords of Necromancy.esp:014C33",
+      "field": "VMAD.script",
+      "reason": "MS01/MS02; keep all properties and spell durations"
+    },
+    {
+      "label": "014C34",
+      "source_key": "MM - Lords of Necromancy.esp:014C34",
+      "field": "VMAD.script",
+      "reason": "MS01/MS02; keep all properties and spell durations"
+    },
+    {
+      "label": "00167C",
+      "source_key": "MM - Czarts.esp:00084D",
+      "field": "VMAD.script",
+      "reason": "MS05; apply existing particles during the Czart's self hypnosis"
+    },
+    {
+      "label": "00167D",
+      "source_key": "MM - Czarts.esp:00084E",
+      "field": "VMAD.script",
+      "reason": "MS05; apply existing particles during the Czart's self hypnosis"
+    },
+    {
+      "label": "0020D4",
+      "source_key": "MM - Necrophages.esp:000803",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "0020D9",
+      "source_key": "MM - Necrophages.esp:000808",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "0020DC",
+      "source_key": "MM - Necrophages.esp:00080B",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "0020DD",
+      "source_key": "MM - Necrophages.esp:00080C",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "0020E0",
+      "source_key": "MM - Necrophages.esp:00080F",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "0020ED",
+      "source_key": "MM - Necrophages.esp:00081C",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "0020F1",
+      "source_key": "MM - Necrophages.esp:000820",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "002153",
+      "source_key": "MM - Necrophages.esp:000882",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "002176",
+      "source_key": "MM - Necrophages.esp:0008A5",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "002179",
+      "source_key": "MM - Necrophages.esp:0008A8",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "00217A",
+      "source_key": "MM - Necrophages.esp:0008A9",
+      "field": "VMAD.script",
+      "reason": "MS03; keep explosion and ingredient bindings"
+    },
+    {
+      "label": "00FFE4",
+      "source_key": "MM - Covetous Demon.esp:00FFE4",
+      "field": "FULL",
+      "reason": "Approved spelling correction"
+    },
+    {
+      "label": "001D5C",
+      "source_key": "MM - Guardian Spectres.esp:0008B8",
+      "field": "FULL",
+      "reason": "Approved spelling correction"
+    },
+    {
+      "label": "001098",
+      "source_key": "MM - Arachnomorphs.esp:005906",
+      "field": "FULL",
+      "reason": "Approved spelling correction"
+    },
+    {
+      "label": "002961",
+      "source_key": "MM - Skaafins.esp:00AA15",
+      "field": "FULL",
+      "reason": "Approved spelling correction"
+    },
+    {
+      "label": "02C67A",
+      "source_key": "ogBogmort.esp:02C67A",
+      "field": "VMAD.ogbm_PetActorScript.Sacrifice",
+      "reason": "MS11"
+    },
+    {
+      "label": "001FDA",
+      "source_key": "MM - Mimics.esp:000800",
+      "field": "ANAM",
+      "reason": "Use the supplied mimic skeleton for both sexes"
+    },
+    {
+      "label": "0016F7",
+      "source_key": "MM - Draugr Patrols.esp:000829",
+      "field": "MOD2",
+      "reason": "Use the source mod's supplied inventory shield model"
+    },
+    {
+      "label": "00180E",
+      "source_key": "MM - Dwarven Driller.esp:000801",
+      "field": "MOD3",
+      "reason": "Use the supplied driller model for the unused female field"
+    },
+    {
+      "label": "00183E",
+      "source_key": "MM - Dwarven Magetta.esp:000809",
+      "field": "ANAM",
+      "reason": "Correct the proven source folder without changing attenuation"
+    },
+    {
+      "label": "0018B0",
+      "source_key": "MM - Falmer Abyssraiders.esp:000800",
+      "field": "ANAM",
+      "reason": "Correct the proven source folder without changing attenuation"
+    },
+    {
+      "label": "00FB0A",
+      "source_key": "MM - Giantesses.esp:00FB0A",
+      "field": "ANAM",
+      "reason": "Correct the proven source folder without changing attenuation"
+    },
+    {
+      "label": "001555",
+      "source_key": "MM - Corprus Victims.esp:00085C",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "002E9D",
+      "source_key": "MM - Zombie Dogs.esp:005922",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "042576",
+      "source_key": "MM - Zombie Dogs.esp:042576",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "0337FE",
+      "source_key": "MM - Covetous Demon.esp:0337FE",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "0337FD",
+      "source_key": "MM - Covetous Demon.esp:0337FD",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "001056",
+      "source_key": "MM - Ancient Nordic Sentinel.esp:00081E",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "001057",
+      "source_key": "MM - Ancient Nordic Sentinel.esp:00081F",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "0015F9",
+      "source_key": "MM - Cyclopes.esp:00081E",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "002E2F",
+      "source_key": "MM - Werebats.esp:00AA11",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "0015F8",
+      "source_key": "MM - Cyclopes.esp:00081D",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "0015FC",
+      "source_key": "MM - Cyclopes.esp:000821",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "00104E",
+      "source_key": "MM - Ancient Nordic Sentinel.esp:000816",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "0021BF",
+      "source_key": "MM - Rock Atronachs.esp:005912",
+      "field": "BNAM",
+      "reason": "Approved loudness correction; audio payload and any source distortion are unchanged"
+    },
+    {
+      "label": "001ED7",
+      "source_key": "MM - Ice Golem.esp:000814",
+      "field": "DMDL",
+      "reason": "Keep monster hidden debris separate from vanilla gargoyle fragments"
+    },
+    {
+      "label": "001FDE",
+      "source_key": "MM - Mimics.esp:000804",
+      "field": "DMDL",
+      "reason": "Keep monster hidden debris separate from vanilla gargoyle fragments"
+    },
+    {
+      "label": "0016F7",
+      "source_key": "MM - Draugr Patrols.esp:000829",
+      "field": "MOD2",
+      "reason": "Use the source mod's supplied inventory shield model",
+      "provider": "MM - Balance and Tweaks Patch.esp"
+    },
+    {
+      "label": "00125D",
+      "source_key": "MM - Capra Demon.esp:0008A7",
+      "field": "ANAM",
+      "reason": "Point the track at the installed music folder the conversion did not rename"
+    },
+    {
+      "label": "000F8C",
+      "source_key": "MM - Guardian Spectres.esp:000F8C",
+      "field": "ANAM",
+      "reason": "Point the track at the installed music folder the conversion did not rename"
+    },
+    {
+      "label": "024B8B",
+      "source_key": "MM - Lords of Necromancy.esp:024B8B",
+      "field": "ANAM",
+      "reason": "Point the track at the installed music folder the conversion did not rename"
+    },
+    {
+      "label": "00294E",
+      "source_key": "MM - Shadow Atronachs.esp:000E7D",
+      "field": "ANAM",
+      "reason": "Point the track at the installed music folder the conversion did not rename"
+    },
+    {
+      "label": "002B64",
+      "source_key": "MM - Taurus Demon.esp:0009AB",
+      "field": "ANAM",
+      "reason": "Point the track at the music folder the conversion renamed without its record"
+    }
+  ]
+}

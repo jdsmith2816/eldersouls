@@ -1,0 +1,29 @@
+--- ogbm_SacrificeAliasScript.psc
++++ ogbm_SacrificeAliasScript.psc
+@@ -33,14 +33,18 @@
+ 
+ Event OnUpdateGameTime()
+-  If Self.GetRef() == None
++  ObjectReference sacrifice = Self.GetRef()
++  If sacrifice == None
++    Self.Clear()
++    ogbm_SacrificeFilled.SetValue(0 as Float)
++    Return
++  EndIf
++  sacrifice.PlaceActorAtMe(Thrall, 4, None)
++  sacrifice.MoveTo(WIDeadBodyCleanupCellMarker, 0.0, 0.0, 0.0, True)
++  sacrifice.RemoveAllItems(None, False, False)
++  Utility.Wait(5 as Float)
++  sacrifice.RemoveAllItems(QuestItemContainer, True, True)
++  If Self.GetRef() == sacrifice
+     Self.Clear()
+     ogbm_SacrificeFilled.SetValue(0 as Float)
+   EndIf
+-  Self.GetRef().PlaceActorAtMe(Thrall, 4, None)
+-  Self.GetRef().MoveTo(WIDeadBodyCleanupCellMarker, 0.0, 0.0, 0.0, True)
+-  Self.GetRef().RemoveAllItems(None, False, False)
+-  Utility.Wait(5 as Float)
+-  Self.GetRef().RemoveAllItems(QuestItemContainer, True, True)
+-  Self.Clear()
+-  ogbm_SacrificeFilled.SetValue(0 as Float)
+ EndEvent

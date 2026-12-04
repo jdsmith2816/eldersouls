@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "export_tool_sha256": "450d9c74dade66331d573cfad881ef3e55384b5478e019af6d90a82378d1a1ec",
+  "compiler_sha256": "32281080fd8c8382ced212cd9a3d0debca811954d8929cdf1a971d06b1d861a3",
+  "plugins": {
+    "Monsters Merged.esp": "e69d32973c0c1c9897bb2f166f7290f31adee7ae3214b67cca5b3b04eac930f3"
+  },
+  "scripts": [
+    {
+      "name": "DLC2dunSeekerInvisScript",
+      "provider": "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.bsa::scripts\\dlc2dunseekerinvisscript.pex",
+      "pex_sha256": "c82fcfabe281d1905b1c214fccaf602b0a97efb73b67eedd4d31c93925c4eb92",
+      "export_sha256": "ccc41a8bcd94b370abe36a8c1ccc223d660e7d7a7ef404803472efc9ad517662"
+    },
+    {
+      "name": "dunsaarthalmasterscript",
+      "provider": "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.bsa::scripts\\dunsaarthalmasterscript.pex",
+      "pex_sha256": "5ef0b8b3e0c20d2444c1d7aba6f60d330dbfa6d4f88e9f2aa8ab60e37dee9d29",
+      "export_sha256": "37f416f4f0480ac7ac6a44884f51bd5074d1961d66b9ec5b177a29c2768b9dfe"
+    },
+    {
+      "name": "ogbm_SacrificeAliasScript",
+      "provider": "MO2/mods/Bogmort/scripts/ogbm_sacrificealiasscript.pex",
+      "pex_sha256": "fb2bc9de8fcc4fe56561652ceb5739bdc0e77ee9f3d67017680e405e463041a4",
+      "export_sha256": "d52994ed3846f49a16793a0e24ae7d5e759a2d0e6e10f2266f8ea310418fc417"
+    }
+  ],
+  "assets": [
+    {
+      "source": "MO2/Stock Game/Data/Skyrim - Meshes0.bsa::meshes\\dlc01\\dungeons\\castle\\clutter\\casgargoylestatuechunks01.nif",
+      "sha256": "3939e905409058529cfa819c3dd4df184e9c63a0e45cf0991b224aa1d014bf82",
+      "output": "meshes/dlc01/dungeons/castle/clutter/casgargoylestatuechunks01.nif"
+    },
+    {
+      "source": "MO2/mods/MM - Mimics/Meshes/dlc01/dungeons/castle/clutter/casgargoylestatuechunks01.nif",
+      "sha256": "5ca9d9f4d6d98fa7594d71ecd470d1bcc05345b10a5d5aaa58274992721ea63c",
+      "output": "meshes/ElderSouls/Monsters/HiddenGargoyleDebris.nif"
+    }
+  ]
+}

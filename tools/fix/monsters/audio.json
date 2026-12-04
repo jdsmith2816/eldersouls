@@ -1,0 +1,291 @@
+{
+  "approval": "Curator approved all 12 groups and 13 SNDRs as loudness corrections, not clipping repairs.",
+  "changes": [
+    {
+      "form": "monsters merged.esp:001555",
+      "edid": "mihail_creature_corprusarium_sound_charger_draw_voice",
+      "old": 441,
+      "new": 1440,
+      "analog": "draugr",
+      "category": "voice or roar",
+      "excess_lu": 9.99,
+      "baseline_effective_lufs": -22.6,
+      "distortion_remains": false,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - corprus victims.esp\\charger\\stalkerdraw.wav",
+          "source": "MO2/mods/MM - Corprus Victims/sound/fx/MM - Corprus Victims.esp/charger/stalkerdraw.wav",
+          "sha256": "e265f9f6d505c165d8a942cbc6568a861401baad3cd3f6bb85355c5fe8f3587f",
+          "file_lufs": -8.2,
+          "old_effective_lufs": -12.61,
+          "expected_effective_lufs": -22.6,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:002E9D",
+      "edid": "mihailskinnedhoundsoundZOMBIE",
+      "old": 0,
+      "new": 885,
+      "analog": "dog",
+      "category": "voice or roar",
+      "excess_lu": 8.85,
+      "baseline_effective_lufs": -17.15,
+      "distortion_remains": false,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - zombie dogs.esp\\zombiedogsound.wav",
+          "source": "MO2/mods/MM - Zombie Dogs and Skinned Hounds/sound/fx/MM - Zombie Dogs.esp/zombiedogsound.wav",
+          "sha256": "2c947f2d910d21af7207ee8d2f92db7582a9149f249847c667a81696133dcced",
+          "file_lufs": -8.3,
+          "old_effective_lufs": -8.3,
+          "expected_effective_lufs": -17.15,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:042576",
+      "edid": "mihailzombiedogsound",
+      "old": 0,
+      "new": 885,
+      "analog": "dog",
+      "category": "voice or roar",
+      "excess_lu": 8.85,
+      "baseline_effective_lufs": -17.15,
+      "distortion_remains": false,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - zombie dogs.esp\\zombiedogsound.wav",
+          "source": "MO2/mods/MM - Zombie Dogs and Skinned Hounds/sound/fx/MM - Zombie Dogs.esp/zombiedogsound.wav",
+          "sha256": "2c947f2d910d21af7207ee8d2f92db7582a9149f249847c667a81696133dcced",
+          "file_lufs": -8.3,
+          "old_effective_lufs": -8.3,
+          "expected_effective_lufs": -17.15,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:0337FE",
+      "edid": "mihailcoveteusfootstep_4b",
+      "old": 0,
+      "new": 1690,
+      "analog": "mammoth",
+      "category": "footstep",
+      "excess_lu": 16.9,
+      "baseline_effective_lufs": -24.7,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - covetous demon.esp\\foot (2).wav",
+          "source": "MO2/mods/MM - Covetous Demon/sound/fx/MM - Covetous Demon.esp/foot (2).wav",
+          "sha256": "15b868841e7a6c4c60b7dbe965a5b9e724601d72c28830c10875e22f4a956dbe",
+          "file_lufs": -7.8,
+          "old_effective_lufs": -7.8,
+          "expected_effective_lufs": -24.7,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:0337FD",
+      "edid": "mihailcoveteusfootstep_4a",
+      "old": 0,
+      "new": 1600,
+      "analog": "mammoth",
+      "category": "footstep",
+      "excess_lu": 16.0,
+      "baseline_effective_lufs": -24.7,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - covetous demon.esp\\foot (1).wav",
+          "source": "MO2/mods/MM - Covetous Demon/sound/fx/MM - Covetous Demon.esp/foot (1).wav",
+          "sha256": "664c22e8f8b8e744e7c7fc6f0bef0d306ceecc58b8307b2e696d3af2bfd8b7d6",
+          "file_lufs": -8.7,
+          "old_effective_lufs": -8.7,
+          "expected_effective_lufs": -24.7,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:001056",
+      "edid": "NPCGiantFootWalkLSDNORDSENTYNEL",
+      "old": 0,
+      "new": 1140,
+      "analog": "giant",
+      "category": "footstep",
+      "excess_lu": 11.4,
+      "baseline_effective_lufs": -17.4,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - ancient nordic sentinel.esp\\l.wav",
+          "source": "MO2/mods/MM - Ancient Nordic Sentinel/sound/fx/MM - Ancient Nordic Sentinel.esp/l.wav",
+          "sha256": "3fc2d082ef004ff5fcf398b4863505e67c14be7f46c4810fdbae9aaa5a2ca38f",
+          "file_lufs": -6.0,
+          "old_effective_lufs": -6.0,
+          "expected_effective_lufs": -17.4,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:001057",
+      "edid": "NPCGiantFootWalkRSDNORDSENTYNEL",
+      "old": 0,
+      "new": 1040,
+      "analog": "giant",
+      "category": "footstep",
+      "excess_lu": 10.4,
+      "baseline_effective_lufs": -17.4,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - ancient nordic sentinel.esp\\r.wav",
+          "source": "MO2/mods/MM - Ancient Nordic Sentinel/sound/fx/MM - Ancient Nordic Sentinel.esp/r.wav",
+          "sha256": "963f1f0100a2f2a0445dd4ac23cd789556c698481e73585671a4df11d9f9b8b2",
+          "file_lufs": -7.0,
+          "old_effective_lufs": -7.0,
+          "expected_effective_lufs": -17.4,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:0015F9",
+      "edid": "mihailcyclopfootfront",
+      "old": 0,
+      "new": 1040,
+      "analog": "giant",
+      "category": "footstep",
+      "excess_lu": 10.4,
+      "baseline_effective_lufs": -17.4,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - cyclopes.esp\\npc_giant_foot_02.wav",
+          "source": "MO2/mods/MM - Cyclopes/sound/fx/MM - Cyclopes.esp/npc_giant_foot_02.wav",
+          "sha256": "857524b335f2720cec3547c2be46476fb1d5ac0345a7ab64fb75da3effd1c71a",
+          "file_lufs": -7.0,
+          "old_effective_lufs": -7.0,
+          "expected_effective_lufs": -17.4,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:002E2F",
+      "edid": "mihailwerebatshoutsound",
+      "old": 0,
+      "new": 1006,
+      "analog": "dragon",
+      "category": "voice or roar",
+      "excess_lu": 10.06,
+      "baseline_effective_lufs": -13.76,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - werebats.esp\\ex1_death1.wav",
+          "source": "MO2/mods/MM - Werebats/sound/fx/MM - Werebats.esp/ex1_death1.wav",
+          "sha256": "5b44aed91a0fa6c2370389d3770826e19787087eeafe28065385759f1b7e59ee",
+          "file_lufs": -3.7,
+          "old_effective_lufs": -3.7,
+          "expected_effective_lufs": -13.76,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:0015F8",
+      "edid": "mihailcyclopfootback",
+      "old": 0,
+      "new": 980,
+      "analog": "giant",
+      "category": "footstep",
+      "excess_lu": 9.8,
+      "baseline_effective_lufs": -17.4,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - cyclopes.esp\\npc_giant_foot_01.wav",
+          "source": "MO2/mods/MM - Cyclopes/sound/fx/MM - Cyclopes.esp/npc_giant_foot_01.wav",
+          "sha256": "99eedd22289e0f9046fe943e7846db0da2c9c63c12e4d148ccbfb819bff5d9fb",
+          "file_lufs": -7.6,
+          "old_effective_lufs": -7.6,
+          "expected_effective_lufs": -17.4,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:0015FC",
+      "edid": "FXMeleeMetalImpactLargeFleshcyclop",
+      "old": 0,
+      "new": 910,
+      "analog": "giant",
+      "category": "attack",
+      "excess_lu": 9.1,
+      "baseline_effective_lufs": -13.9,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - cyclopes.esp\\h.wav",
+          "source": "MO2/mods/MM - Cyclopes/sound/fx/MM - Cyclopes.esp/h.wav",
+          "sha256": "ec9000634a67eb2351cde39dcf2da4a3243b8e5588170dcb61ca5d9a44c89990",
+          "file_lufs": -4.8,
+          "old_effective_lufs": -4.8,
+          "expected_effective_lufs": -13.9,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:00104E",
+      "edid": "FXMeleePunchLargeNORDSENTYNEL",
+      "old": 0,
+      "new": 850,
+      "analog": "giant",
+      "category": "attack",
+      "excess_lu": 8.5,
+      "baseline_effective_lufs": -13.9,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - ancient nordic sentinel.esp\\h.wav",
+          "source": "MO2/mods/MM - Ancient Nordic Sentinel/sound/fx/MM - Ancient Nordic Sentinel.esp/h.wav",
+          "sha256": "3797b5b6d5d9d1a1e7ad28818cb51fb5a79928c5a7fae6afb6ab5a000f98d9c2",
+          "file_lufs": -5.4,
+          "old_effective_lufs": -5.4,
+          "expected_effective_lufs": -13.9,
+          "metric": "integrated"
+        }
+      ]
+    },
+    {
+      "form": "monsters merged.esp:0021BF",
+      "edid": "mihailrockatronachattacksound2",
+      "old": 0,
+      "new": 825,
+      "analog": "atronachfrost",
+      "category": "attack",
+      "excess_lu": 8.25,
+      "baseline_effective_lufs": -19.450000000000003,
+      "distortion_remains": true,
+      "files": [
+        {
+          "path": "sound\\fx\\mm - rock atronachs.esp\\2.wav",
+          "source": "MO2/mods/MM - Rock Atronachs/sound/fx/MM - Rock Atronachs.esp/2.wav",
+          "sha256": "94d0fa9a8999df33fc6070073bd9c917ce39864bc45a1b740a81151dcf81d0e2",
+          "file_lufs": -11.2,
+          "old_effective_lufs": -11.2,
+          "expected_effective_lufs": -19.45,
+          "metric": "integrated"
+        }
+      ]
+    }
+  ]
+}

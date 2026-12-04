@@ -1,0 +1,70 @@
+--- DLC2dunSeekerInvisScript.psc
++++ DLC2dunSeekerInvisScript.psc
+@@ -25,14 +25,23 @@
+ 
+ Event onUpdate()
+-  While !close
+-    If !Self.Is3DLoaded()
+-      close = True
+-      Self.GotoState("ReturnToNormal")
+-    EndIf
+-    If Self.getDistance(Game.getPlayer() as ObjectReference) < myDistance as Float
+-      close = True
+-      Self.GotoState("ReturnToNormal")
+-    EndIf
+-  EndWhile
++  If close || Self.GetState() != "Waiting"
++    Return
++  EndIf
++  If Self.IsDead() || !Self.Is3DLoaded() || Self.getDistance(Game.getPlayer()) < myDistance
++    Self.GotoState("ReturnToNormal")
++  Else
++    Self.RegisterForSingleUpdate(0.25)
++  EndIf
++EndEvent
++
++Event OnCellDetach()
++  Self.UnregisterForUpdate()
++  If !close
++    Self.GotoState("ReturnToNormal")
++  EndIf
++EndEvent
++
++Event OnDeath(Actor akKiller)
++  Self.GotoState("ReturnToNormal")
+ EndEvent
+ 
+@@ -42,9 +51,12 @@
+   Event onBeginState()
+     close = True
++    Self.UnregisterForUpdate()
+     Self.setAV("Variable01", 1 as Float)
+     Self.setAV("SpeedMult", mySpeedNormal as Float)
+-    Self.disable(0 as Bool)
+-    Self.enable(0 as Bool)
+-    Self.evaluatePackage()
++    If !Self.IsDead() && Self.Is3DLoaded()
++      Self.disable(0 as Bool)
++      Self.enable(0 as Bool)
++      Self.evaluatePackage()
++    EndIf
+     Self.SetAlpha(1 as Float, False)
+   EndEvent
+@@ -63,10 +75,16 @@
+           Self.setAV("SpeedMult", mySpeedMult as Float)
+           Utility.wait(1 as Float)
++          If close || Self.GetState() != "Waiting" || Self.IsDead() || !Self.Is3DLoaded()
++            Return
++          EndIf
+           Self.SetAlpha(0 as Float, False)
+           Self.evaluatePackage()
+           Self.disable(0 as Bool)
+           Self.enable(0 as Bool)
++          If close || Self.GetState() != "Waiting" || Self.IsDead() || !Self.Is3DLoaded()
++            Return
++          EndIf
+           Self.SetAlpha(0 as Float, False)
+-          Self.registerForSingleUpdate(0 as Float)
++          Self.registerForSingleUpdate(0.25)
+         EndIf
+       EndIf

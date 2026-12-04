@@ -1,0 +1,219 @@
+{
+  "record_patches": [
+    {
+      "record": "Monsters Merged.esp:001FDA",
+      "field": "ANAM",
+      "old": "Mihail Monsters and Animals\\Vampire Lord\\Chutlhoid\\skeletoncthulhoid.nif",
+      "new": "mihail monsters and animals\\vampire lord\\mimic\\skeletonmimic.nif",
+      "target_provider": {
+        "path": "MO2\\mods\\MM - Mimics\\meshes\\mihail monsters and animals\\vampire lord\\mimic\\skeletonmimic.nif",
+        "size": 21284,
+        "sha256": "8be2fa0765221d21db94fde98e393426bfbaf35f7852d8da4ef80a8f1c2297da"
+      },
+      "archive_source": {
+        "archive": "mimics (sse)-27711-1-1564112996.rar",
+        "bsa": "",
+        "member": "mimics\\Data\\Meshes\\Mihail Monsters and Animals\\Vampire Lord\\Mimic\\skeletonmimic.nif",
+        "path": "mimics/data/meshes/mihail monsters and animals/vampire lord/mimic/skeletonmimic.nif",
+        "size": 21284
+      }
+    },
+    {
+      "record": "Monsters Merged.esp:0016F7",
+      "field": "MOD2",
+      "old": "armor\\draugr\\shielddraugr.nif",
+      "new": "mihail monsters and animals\\draugr\\draugr patrols\\shielddraugr.nif",
+      "target_provider": {
+        "path": "MO2\\mods\\MM - Draugr Patrols\\meshes\\mihail monsters and animals\\draugr\\draugr patrols\\shielddraugr.nif",
+        "size": 23861,
+        "sha256": "5d182f290d1f55f20d0c5a7add3cfd72bf74cf6b1cdd4d7ca52af85a98a80dca"
+      },
+      "archive_source": {
+        "archive": "draugr patrols 1.2-26193-1-2-1614826615.rar",
+        "bsa": "",
+        "member": "mihaildraugrpatrols\\Data\\Meshes\\Mihail Monsters and Animals\\Draugr\\Draugr Patrols\\shielddraugr.nif",
+        "path": "mihaildraugrpatrols/data/meshes/mihail monsters and animals/draugr/draugr patrols/shielddraugr.nif",
+        "size": 23869
+      }
+    },
+    {
+      "record": "Monsters Merged.esp:00180E",
+      "field": "MOD3",
+      "old": "Mihail Monsters and Animals\\Frost Atronach\\Dwarven Driller\\1.nif",
+      "new": "mihail monsters and animals\\frost atronach\\dwarven driller\\mihaildwarvendriller.nif",
+      "target_provider": {
+        "path": "MO2\\mods\\MM - Dwarven Driller\\meshes\\mihail monsters and animals\\frost atronach\\dwarven driller\\mihaildwarvendriller.nif",
+        "size": 6299957,
+        "sha256": "47c499557eb2a145a0f6e759196e4c3b8f03d9a6b7ff0d6046405ce35a932404"
+      },
+      "archive_source": {
+        "archive": "dwarven driller (sse)-27979-1-1564865394.rar",
+        "bsa": "",
+        "member": "dwarven driller\\data\\Meshes\\Mihail Monsters and Animals\\Frost Atronach\\Dwarven Driller\\mihaildwarvendriller.nif",
+        "path": "dwarven driller/data/meshes/mihail monsters and animals/frost atronach/dwarven driller/mihaildwarvendriller.nif",
+        "size": 6299957
+      }
+    },
+    {
+      "record": "monsters merged.esp:00183E",
+      "field": "ANAM",
+      "old": "fx\\mm - dwarven driller.esp\\voicemagetta.wav",
+      "new": "fx\\mm - dwarven magetta.esp\\voicemagetta.wav",
+      "target_provider": {
+        "path": "MO2\\mods\\MM - Dwarven Magetta\\sound\\fx\\mm - dwarven magetta.esp\\voicemagetta.wav",
+        "size": 5013654,
+        "sha256": "a2fc530f29653772e0b7edc83fbb08324a8efe9f1fc011745ca088219b85b4b4"
+      },
+      "archive_source": {
+        "archive": "dwarven magetta (sse)-27518-1-1563603106.rar",
+        "bsa": "",
+        "member": "magetta\\data\\sound\\fx\\mihaildwarvenmageta.esp\\voicemagetta.wav",
+        "path": "magetta/data/sound/fx/mihaildwarvenmageta.esp/voicemagetta.wav",
+        "size": 5013654
+      }
+    },
+    {
+      "record": "monsters merged.esp:0018B0",
+      "field": "ANAM",
+      "old": "fx\\mm - falmer abyssraiders.esp\\draugrhorsemansound.wav",
+      "new": "fx\\mm - draugr cavalry.esp\\draugrhorsemansound.wav",
+      "target_provider": {
+        "path": "MO2\\mods\\MM - Draugr Cavalry\\sound\\fx\\mm - draugr cavalry.esp\\draugrhorsemansound.wav",
+        "size": 7229590,
+        "sha256": "9c828ff5e273b5b8ba72452f66071c493bf7e6cee963e273ad7f750fa0087b5b"
+      },
+      "archive_source": {
+        "archive": "draugr cavalry (sse) 1.1-27241-1-1-1584288782.rar",
+        "bsa": "",
+        "member": "Draugr Cavalry\\Data\\sound\\fx\\draugrcavalry.esp\\draugrhorsemansound.wav",
+        "path": "draugr cavalry/data/sound/fx/draugrcavalry.esp/draugrhorsemansound.wav",
+        "size": 7229590
+      }
+    },
+    {
+      "record": "monsters merged.esp:00FB0A",
+      "field": "ANAM",
+      "old": "fx\\mm - giantesses\\npc_giant_conscious_01_lp.wav",
+      "new": "fx\\mm - giantesses.esp\\npc_giant_conscious_01_lp.wav",
+      "target_provider": {
+        "path": "MO2\\mods\\MM - Giantesses\\sound\\fx\\mm - giantesses.esp\\npc_giant_conscious_01_lp.wav",
+        "size": 209770,
+        "sha256": "6a05422abfaabb337e084f89f26575ba472c7e23278f002bed220538962ffbac"
+      },
+      "archive_source": {
+        "archive": "giantesses SSE-44490-1-1610940703.rar",
+        "bsa": "",
+        "member": "GIANTESSES\\Data\\Sound\\fx\\mihailgiantesses.esp\\npc_giant_conscious_01_lp.wav",
+        "path": "giantesses/data/sound/fx/mihailgiantesses.esp/npc_giant_conscious_01_lp.wav",
+        "size": 209770
+      }
+    }
+  ],
+  "mesh_patches": [
+    {
+      "mesh": "meshes/mihail monsters and animals/chaurus/giant centipede/mihailcentipedemandible.nif",
+      "provider": {
+        "file": "MO2/mods/MM - Giant Centipedes/Meshes/Mihail Monsters and Animals/Chaurus/Giant Centipede/mihailcentipedemandible.nif",
+        "member": null
+      },
+      "input_size": 12684,
+      "input_sha256": "351e81ca65a11477903dd600410e0523df51ed4781bed1fbad2657b4622deb20",
+      "changes": [
+        {
+          "block": 8,
+          "block_type": "BSShaderTextureSet",
+          "texture_slot": 1,
+          "old": "textures\\mihail monsters and animals\\chaurus\\giant centipede\\1_n.dds",
+          "new": "textures\\mihail monsters and animals\\chaurus\\giant centipede\\normal.dds",
+          "texture_provider": {
+            "path": "MO2\\mods\\MM - Giant Centipedes\\textures\\mihail monsters and animals\\chaurus\\giant centipede\\normal.dds",
+            "size": 699192,
+            "sha256": "a4fbd19569c331d723c062cbf8c38ceedc0f3e23d52be3161eeed0a2591301c0"
+          }
+        }
+      ]
+    },
+    {
+      "mesh": "meshes/mihail monsters and animals/giant/cyrodiilian minotaur/mihailcyrominotaurlord.nif",
+      "provider": {
+        "file": "MO2/mods/MM - Cyrodilic Minotaurs/Meshes/Mihail Monsters and Animals/giant/cyrodiilian minotaur/mihailcyrominotaurLORD.nif",
+        "member": null
+      },
+      "input_size": 1293280,
+      "input_sha256": "fe6325f8cbe6973540bffed0e27c77849e5b863e9ac5cf8dd7e1171a3b486373",
+      "changes": [
+        {
+          "block": 98,
+          "block_type": "BSShaderTextureSet",
+          "texture_slot": 1,
+          "old": "textures\\mihail monsters and animals\\giant\\cyrodiilian minotaur\\clothes\\tsuncuirass2_n.dds",
+          "new": "textures\\mihail monsters and animals\\giant\\cyrodiilian minotaur\\clothes\\tsuncuirass_n.dds",
+          "texture_provider": {
+            "path": "MO2\\mods\\MM - Cyrodilic Minotaurs\\textures\\mihail monsters and animals\\giant\\cyrodiilian minotaur\\clothes\\tsuncuirass_n.dds",
+            "size": 1398228,
+            "sha256": "7c593cbcb66aa83b8ec91e1cf5016c8718c4c67bc79975eaa950fb3a05100b33"
+          }
+        },
+        {
+          "block": 105,
+          "block_type": "BSShaderTextureSet",
+          "texture_slot": 1,
+          "old": "textures\\mihail monsters and animals\\giant\\cyrodiilian minotaur\\clothes\\tsuncuirass2_n.dds",
+          "new": "textures\\mihail monsters and animals\\giant\\cyrodiilian minotaur\\clothes\\tsuncuirass_n.dds",
+          "texture_provider": {
+            "path": "MO2\\mods\\MM - Cyrodilic Minotaurs\\textures\\mihail monsters and animals\\giant\\cyrodiilian minotaur\\clothes\\tsuncuirass_n.dds",
+            "size": 1398228,
+            "sha256": "7c593cbcb66aa83b8ec91e1cf5016c8718c4c67bc79975eaa950fb3a05100b33"
+          }
+        }
+      ]
+    },
+    {
+      "mesh": "meshes/mihail monsters and animals/human/goblins/mihailgoblin6.nif",
+      "provider": {
+        "file": "MO2/mods/MM - Goblins/Meshes/Mihail Monsters and Animals/Human/Goblins/mihailgoblin6.nif",
+        "member": null
+      },
+      "input_size": 1705243,
+      "input_sha256": "b2618128564de187119e93bd2650af361b3b24321bb6d61420e645ffe3538741",
+      "changes": [
+        {
+          "block": 91,
+          "block_type": "BSShaderTextureSet",
+          "texture_slot": 1,
+          "old": "Textures\\Mihail Monsters and Animals\\Human\\Goblins\\armor\\studdedarmorfem01_body_d_n.dds",
+          "new": "textures\\mihail monsters and animals\\human\\goblins\\armor\\studdedarmorfem01_body_n.dds",
+          "texture_provider": {
+            "path": "MO2\\mods\\MM - Goblins\\textures\\mihail monsters and animals\\human\\goblins\\armor\\studdedarmorfem01_body_n.dds",
+            "size": 1398256,
+            "sha256": "6407c31ec75289af418dcd3933595510c9abcf207f2fe092764a72a13019571b"
+          }
+        },
+        {
+          "block": 104,
+          "block_type": "BSShaderTextureSet",
+          "texture_slot": 1,
+          "old": "Textures\\Mihail Monsters and Animals\\Human\\Goblins\\armor\\orc_armor_male_helmet_d_n.dds",
+          "new": "textures\\mihail monsters and animals\\human\\goblins\\armor\\orc_armor_male_helmet_n.dds",
+          "texture_provider": {
+            "path": "MO2\\mods\\MM - Goblins\\textures\\mihail monsters and animals\\human\\goblins\\armor\\orc_armor_male_helmet_n.dds",
+            "size": 349680,
+            "sha256": "c7f6a93e43c3e1e29af0de8e09bec410ea97b17b4c8ed520236ddc1788817163"
+          }
+        },
+        {
+          "block": 110,
+          "block_type": "BSShaderTextureSet",
+          "texture_slot": 1,
+          "old": "Textures\\Mihail Monsters and Animals\\Human\\Goblins\\armor\\clavicus_vile_mask_d_n.dds",
+          "new": "textures\\mihail monsters and animals\\human\\goblins\\armor\\clavicus_vile_mask_n.dds",
+          "texture_provider": {
+            "path": "MO2\\mods\\MM - Goblins\\textures\\mihail monsters and animals\\human\\goblins\\armor\\clavicus_vile_mask_n.dds",
+            "size": 174904,
+            "sha256": "97fa28ec3b5dbf3243952b5fb5f9c599fe1e7eedd62f79352a72ac563f75fa75"
+          }
+        }
+      ]
+    }
+  ]
+}

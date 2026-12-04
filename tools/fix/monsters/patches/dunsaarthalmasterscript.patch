@@ -1,0 +1,10 @@
+--- dunsaarthalmasterscript.psc
++++ dunsaarthalmasterscript.psc
+@@ -85,6 +85,6 @@
+     currentForm = 2
+   ElseIf randHolder == 3
++    Self.removeSpell(flameAbility)
+     Self.removeSpell(frostAbility)
+-    Self.removeSpell(stormAbility)
+     Self.addSpell(stormAbility, False)
+     currentForm = 3

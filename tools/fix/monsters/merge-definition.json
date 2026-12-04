@@ -1,0 +1,1074 @@
+{
+  "schema_version": 1,
+  "profile": "Skyrim SE",
+  "merges": [
+    {
+      "name": "Monsters Merged",
+      "filename": "Monsters Merged.esp",
+      "method": "Clobber",
+      "loadOrder": [
+        "Skyrim.esm",
+        "Update.esm",
+        "Dawnguard.esm",
+        "HearthFires.esm",
+        "Dragonborn.esm",
+        "Unofficial Skyrim Special Edition Patch.esp",
+        "Weapons Armor Clothing & Clutter Fixes.esp",
+        "Dark_Forests_FULL.esp",
+        "Forgotten DungeonsSSE.esm",
+        "HammetDungeons.esm",
+        "Book Covers Skyrim.esp",
+        "Castle Volkihar Rebuilt.esp",
+        "DiverseWerewolvesCollection.esp",
+        "Elemental_Staffs.esp",
+        "specialeditionfollowers.esp",
+        "Legendary Skyrim Crossbows.esp",
+        "Relationship Dialogue Overhaul.esp",
+        "Denizens of Morthal__Lollia.esp",
+        "MysticismMagic.esp",
+        "OCW_Obscure's_CollegeofWinterhold.esp",
+        "Alternate Start - Live Another Life.esp",
+        "EnhancedLightsandFX.esp",
+        "EnhancedLightsandFX - Enhancer.esp",
+        "Morrowloot Miscellania - Dremora Bound Weapons.esp",
+        "Morrowloot Miscellania - Hybrid Loot.esp",
+        "Morrowloot Miscellania - Item Distribution.esp",
+        "Soulmancer Soundtrack - NoVindDun.esp",
+        "RealisticWaterTwo.esp",
+        "1Clannfear.esp",
+        "1Durzog.esp",
+        "1Echatere.esp",
+        "1Guars.esp",
+        "1Hungers.esp",
+        "1KwamaCreatures.esp",
+        "1Scamp.esp",
+        "1Welwas.esp",
+        "BloodHorkers.esp",
+        "MM - Air Atronach.esp",
+        "MM - Ancient Nordic Sentinel.esp",
+        "MM - Ancient Skeletons.esp",
+        "MM - Arachnomorphs.esp",
+        "MM - Ash Golem.esp",
+        "MM - Barghests and Hell Hounds.esp",
+        "MM - Batwing Demons.esp",
+        "MM - Bone Colossus.esp",
+        "MM - Capra Demon.esp",
+        "MM - Coral Atronachs.esp",
+        "MM - Corprus Victims.esp",
+        "MM - Covetous Demon.esp",
+        "MM - Crystal Golems.esp",
+        "MM - Cyclopes.esp",
+        "MM - Cyrodilic Minotaurs.esp",
+        "MM - Czarts.esp",
+        "MM - Daedroths.esp",
+        "MM - Draugr Cavalry.esp",
+        "MM - Draugr Patrols.esp",
+        "MM - Dwarven Colossus.esp",
+        "MM - Dwarven Defenders.esp",
+        "MM - Dwarven Driller.esp",
+        "MM - Dwarven Magetta.esp",
+        "MM - Dwarven Sentinels.esp",
+        "MM - Elemental Triad.esp",
+        "MM - Falmer Abyssraiders.esp",
+        "MM - Flame Turmoils.esp",
+        "MM - Flesh Golems.esp",
+        "MM - Foglings.esp",
+        "MM - Ghouls.esp",
+        "MM - Giant Centipedes.esp",
+        "MM - Giant Mantis.esp",
+        "MM - Giantesses.esp",
+        "MM - Goblins.esp",
+        "MM - Golden Saints.esp",
+        "MM - Gravelords.esp",
+        "MM - Guardian Spectres.esp",
+        "MM - Hym.esp",
+        "MM - Ice Golem.esp",
+        "MM - Ice Titans.esp",
+        "MM - Iron Atronach.esp",
+        "MM - Iron Golem.esp",
+        "MM - Liches.esp",
+        "MM - Lords of Necromancy.esp",
+        "MM - Mimics.esp",
+        "MM - Minotaurs.esp",
+        "MM - Mourning Souls.esp",
+        "MM - Necrophages.esp",
+        "MM - Ogrim.esp",
+        "MM - Rock Atronachs.esp",
+        "MM - Rock Golems.esp",
+        "MM - Rotten Maidens.esp",
+        "MM - Sea Giants.esp",
+        "MM - Shadow Atronachs.esp",
+        "MM - Skaafins.esp",
+        "MM - Storm Golem.esp",
+        "MM - Taurus Demon.esp",
+        "MM - Thri-Kreen Warriors.esp",
+        "MM - Undead Werewolves.esp",
+        "MM - Vampire Beasts.esp",
+        "MM - Vampire Lord Expansion.esp",
+        "MM - Verminous Fabricants.esp",
+        "MM - War Revenants.esp",
+        "MM - Watchers.esp",
+        "MM - Werebats.esp",
+        "MM - Wraiths.esp",
+        "MM - Zombie Dogs.esp",
+        "MM - Zombies.esp",
+        "MM - Balance and Tweaks Patch.esp",
+        "MM - Consistency Patch.esp",
+        "ogBogmort.esp",
+        "ogCannibalDraugr.esp",
+        "BriDraugrOverhaul.esp",
+        "BriDraugrOverhaul - Cannibal Draugr Patch.esp",
+        "BriDraugrOverhaul - WACCF Patch.esp",
+        "Draugr Upgrades and Improvements.esp",
+        "Draugr Upgrades and Improvements - BriDO Patch.esp",
+        "Draugr Upgrades and Improvements - Cannibal Draugr Patch.esp",
+        "Draugr Upgrades and Improvements - Cannibal Draugr BriDO Patch.esp",
+        "Monsters Merged - ASLAL Patch.esp",
+        "Monsters Merged - BCS Patch.esp",
+        "Monsters Merged - Blackreach Railroad Patch.esp",
+        "Monsters Merged - BloodHorkers Patch.esp",
+        "Monsters Merged - Cannibal Draugr Patch.esp",
+        "Monsters Merged - Castle Volkihar Rebuilt Patch.esp",
+        "Monsters Merged - CFTO Patch.esp",
+        "Monsters Merged - Dark Forests Patch.esp",
+        "Monsters Merged - Denizens of Morthal Patch.esp",
+        "Monsters Merged - Elemental Staffs Patch.esp",
+        "Monsters Merged - ELFX Patch.esp",
+        "Monsters Merged - ELFX Enhancer Patch.esp",
+        "Monsters Merged - EWP Patch.esp",
+        "Monsters Merged - Forgotten Dungeons Patch.esp",
+        "Monsters Merged - Hammet Dungeons Patch.esp",
+        "Monsters Merged - LSC Patch.esp",
+        "Monsters Merged - MMDBW Patch.esp",
+        "Monsters Merged - MMHL Patch.esp",
+        "Monsters Merged - MMID Patch.esp",
+        "Monsters Merged - More Werewolves Patch.esp",
+        "Monsters Merged - Mysticism Patch.esp",
+        "Monsters Merged - OCW Patch.esp",
+        "Monsters Merged - RDO Patch.esp",
+        "Monsters Merged - RW2 Patch.esp",
+        "Monsters Merged - SEF Patch.esp",
+        "Monsters Merged - Soulmancer Music Patch.esp",
+        "Monsters Merged - TSR Patch.esp",
+        "Monsters Merged - WACCF Patch.esp",
+        "Monsters Merged - Weathered Road Signs Patch.esp",
+        "Monsters Merged - Consistency Patch.esp",
+        "Monsters Merged - Fixes.esp"
+      ],
+      "archiveAction": "Extract",
+      "buildMergedArchive": false,
+      "useGameLoadOrder": false,
+      "handleFaceData": true,
+      "handleVoiceData": true,
+      "handleBillboards": true,
+      "handleStringFiles": true,
+      "handleTranslations": true,
+      "handleIniFiles": true,
+      "handleDialogViews": true,
+      "copyGeneralAssets": false,
+      "dateBuilt": "2021-01-27T19:21:30.160Z",
+      "plugins": [
+        {
+          "filename": "1Clannfear.esp",
+          "dataFolder": "mods/4th - Clannfears - ES Replacer",
+          "sourcePath": "mods/4th - Clannfears - ES Replacer/optional/1Clannfear.esp"
+        },
+        {
+          "filename": "1Durzog.esp",
+          "dataFolder": "mods/4th - Durzogs - ES Replacer",
+          "sourcePath": "mods/4th - Durzogs - ES Replacer/optional/1Durzog.esp"
+        },
+        {
+          "filename": "1Echatere.esp",
+          "dataFolder": "mods/4th - Echatere - ES Replacer",
+          "sourcePath": "mods/4th - Echatere - ES Replacer/optional/1Echatere.esp"
+        },
+        {
+          "filename": "1Guars.esp",
+          "dataFolder": "mods/4th - Guars - ES Replacer",
+          "sourcePath": "mods/4th - Guars - ES Replacer/optional/1Guars.esp"
+        },
+        {
+          "filename": "1Hungers.esp",
+          "dataFolder": "mods/4th - Hungers - ES Replacer",
+          "sourcePath": "mods/4th - Hungers - ES Replacer/optional/1Hungers.esp"
+        },
+        {
+          "filename": "1KwamaCreatures.esp",
+          "dataFolder": "mods/4th - Kwama Creatures - ES Replacer",
+          "sourcePath": "mods/4th - Kwama Creatures - ES Replacer/optional/1KwamaCreatures.esp"
+        },
+        {
+          "filename": "1Scamp.esp",
+          "dataFolder": "mods/4th - Scamps - Falmer Animations and Flames",
+          "sourcePath": "mods/4th - Scamps - Falmer Animations and Flames/optional/1Scamp.esp"
+        },
+        {
+          "filename": "1Welwas.esp",
+          "dataFolder": "mods/4th - Welwas - ES Replacer",
+          "sourcePath": "mods/4th - Welwas - ES Replacer/optional/1Welwas.esp"
+        },
+        {
+          "filename": "BloodHorkers.esp",
+          "dataFolder": "mods/The Blood Horker",
+          "sourcePath": "mods/The Blood Horker/optional/BloodHorkers.esp"
+        },
+        {
+          "filename": "MM - Air Atronach.esp",
+          "dataFolder": "mods/MM - Air Atronach",
+          "sourcePath": "mods/MM - Air Atronach/optional/MM - Air Atronach.esp"
+        },
+        {
+          "filename": "MM - Ancient Nordic Sentinel.esp",
+          "dataFolder": "mods/MM - Ancient Nordic Sentinel",
+          "sourcePath": "mods/MM - Ancient Nordic Sentinel/optional/MM - Ancient Nordic Sentinel.esp"
+        },
+        {
+          "filename": "MM - Ancient Skeletons.esp",
+          "dataFolder": "mods/MM - Ancient Skeletons",
+          "sourcePath": "mods/MM - Ancient Skeletons/optional/MM - Ancient Skeletons.esp"
+        },
+        {
+          "filename": "MM - Arachnomorphs.esp",
+          "dataFolder": "mods/MM - Arachnomorphs",
+          "sourcePath": "mods/MM - Arachnomorphs/optional/MM - Arachnomorphs.esp"
+        },
+        {
+          "filename": "MM - Ash Golem.esp",
+          "dataFolder": "mods/MM - Ash Golem",
+          "sourcePath": "mods/MM - Ash Golem/optional/MM - Ash Golem.esp"
+        },
+        {
+          "filename": "MM - Barghests and Hell Hounds.esp",
+          "dataFolder": "mods/MM - Barghests and Hell Hounds",
+          "sourcePath": "mods/MM - Barghests and Hell Hounds/optional/MM - Barghests and Hell Hounds.esp"
+        },
+        {
+          "filename": "MM - Batwing Demons.esp",
+          "dataFolder": "mods/MM - Batwing Demons",
+          "sourcePath": "mods/MM - Batwing Demons/optional/MM - Batwing Demons.esp"
+        },
+        {
+          "filename": "MM - Bone Colossus.esp",
+          "dataFolder": "mods/MM - Bone Colossus",
+          "sourcePath": "mods/MM - Bone Colossus/optional/MM - Bone Colossus.esp"
+        },
+        {
+          "filename": "MM - Capra Demon.esp",
+          "dataFolder": "mods/MM - Capra Demon",
+          "sourcePath": "mods/MM - Capra Demon/optional/MM - Capra Demon.esp"
+        },
+        {
+          "filename": "MM - Coral Atronachs.esp",
+          "dataFolder": "mods/MM - Coral Atronachs",
+          "sourcePath": "mods/MM - Coral Atronachs/optional/MM - Coral Atronachs.esp"
+        },
+        {
+          "filename": "MM - Corprus Victims.esp",
+          "dataFolder": "mods/MM - Corprus Victims",
+          "sourcePath": "mods/MM - Corprus Victims/optional/MM - Corprus Victims.esp"
+        },
+        {
+          "filename": "MM - Covetous Demon.esp",
+          "dataFolder": "mods/MM - Covetous Demon",
+          "sourcePath": "mods/MM - Covetous Demon/optional/MM - Covetous Demon.esp"
+        },
+        {
+          "filename": "MM - Crystal Golems.esp",
+          "dataFolder": "mods/MM - Crystal Golems",
+          "sourcePath": "mods/MM - Crystal Golems/optional/MM - Crystal Golems.esp"
+        },
+        {
+          "filename": "MM - Cyclopes.esp",
+          "dataFolder": "mods/MM - Cyclopes",
+          "sourcePath": "mods/MM - Cyclopes/optional/MM - Cyclopes.esp"
+        },
+        {
+          "filename": "MM - Cyrodilic Minotaurs.esp",
+          "dataFolder": "mods/MM - Cyrodilic Minotaurs",
+          "sourcePath": "mods/MM - Cyrodilic Minotaurs/optional/MM - Cyrodilic Minotaurs.esp"
+        },
+        {
+          "filename": "MM - Czarts.esp",
+          "dataFolder": "mods/MM - Czarts",
+          "sourcePath": "mods/MM - Czarts/optional/MM - Czarts.esp"
+        },
+        {
+          "filename": "MM - Daedroths.esp",
+          "dataFolder": "mods/MM - Daedroths",
+          "sourcePath": "mods/MM - Daedroths/optional/MM - Daedroths.esp"
+        },
+        {
+          "filename": "MM - Draugr Cavalry.esp",
+          "dataFolder": "mods/MM - Draugr Cavalry",
+          "sourcePath": "mods/MM - Draugr Cavalry/optional/MM - Draugr Cavalry.esp"
+        },
+        {
+          "filename": "MM - Draugr Patrols.esp",
+          "dataFolder": "mods/MM - Draugr Patrols",
+          "sourcePath": "mods/MM - Draugr Patrols/optional/MM - Draugr Patrols.esp"
+        },
+        {
+          "filename": "MM - Dwarven Colossus.esp",
+          "dataFolder": "mods/MM - Dwarven Colossus",
+          "sourcePath": "mods/MM - Dwarven Colossus/optional/MM - Dwarven Colossus.esp"
+        },
+        {
+          "filename": "MM - Dwarven Defenders.esp",
+          "dataFolder": "mods/MM - Dwarven Defenders",
+          "sourcePath": "mods/MM - Dwarven Defenders/optional/MM - Dwarven Defenders.esp"
+        },
+        {
+          "filename": "MM - Dwarven Driller.esp",
+          "dataFolder": "mods/MM - Dwarven Driller",
+          "sourcePath": "mods/MM - Dwarven Driller/optional/MM - Dwarven Driller.esp"
+        },
+        {
+          "filename": "MM - Dwarven Magetta.esp",
+          "dataFolder": "mods/MM - Dwarven Magetta",
+          "sourcePath": "mods/MM - Dwarven Magetta/optional/MM - Dwarven Magetta.esp"
+        },
+        {
+          "filename": "MM - Dwarven Sentinels.esp",
+          "dataFolder": "mods/MM - Dwarven Sentinels",
+          "sourcePath": "mods/MM - Dwarven Sentinels/optional/MM - Dwarven Sentinels.esp"
+        },
+        {
+          "filename": "MM - Elemental Triad.esp",
+          "dataFolder": "mods/MM - Elemental Triad",
+          "sourcePath": "mods/MM - Elemental Triad/optional/MM - Elemental Triad.esp"
+        },
+        {
+          "filename": "MM - Falmer Abyssraiders.esp",
+          "dataFolder": "mods/MM - Falmer Abyssraiders",
+          "sourcePath": "mods/MM - Falmer Abyssraiders/optional/MM - Falmer Abyssraiders.esp"
+        },
+        {
+          "filename": "MM - Flame Turmoils.esp",
+          "dataFolder": "mods/MM - Flame Turmoils",
+          "sourcePath": "mods/MM - Flame Turmoils/optional/MM - Flame Turmoils.esp"
+        },
+        {
+          "filename": "MM - Flesh Golems.esp",
+          "dataFolder": "mods/MM - Flesh Golems",
+          "sourcePath": "mods/MM - Flesh Golems/optional/MM - Flesh Golems.esp"
+        },
+        {
+          "filename": "MM - Foglings.esp",
+          "dataFolder": "mods/MM - Foglings",
+          "sourcePath": "mods/MM - Foglings/optional/MM - Foglings.esp"
+        },
+        {
+          "filename": "MM - Ghouls.esp",
+          "dataFolder": "mods/MM - Ghouls",
+          "sourcePath": "mods/MM - Ghouls/optional/MM - Ghouls.esp"
+        },
+        {
+          "filename": "MM - Giant Centipedes.esp",
+          "dataFolder": "mods/MM - Giant Centipedes",
+          "sourcePath": "mods/MM - Giant Centipedes/optional/MM - Giant Centipedes.esp"
+        },
+        {
+          "filename": "MM - Giant Mantis.esp",
+          "dataFolder": "mods/MM - Giant Mantis",
+          "sourcePath": "mods/MM - Giant Mantis/optional/MM - Giant Mantis.esp"
+        },
+        {
+          "filename": "MM - Giantesses.esp",
+          "dataFolder": "mods/MM - Giantesses",
+          "sourcePath": "mods/MM - Giantesses/optional/MM - Giantesses.esp"
+        },
+        {
+          "filename": "MM - Goblins.esp",
+          "dataFolder": "mods/MM - Goblins",
+          "sourcePath": "mods/MM - Goblins/optional/MM - Goblins.esp"
+        },
+        {
+          "filename": "MM - Golden Saints.esp",
+          "dataFolder": "mods/MM - Golden Saints",
+          "sourcePath": "mods/MM - Golden Saints/optional/MM - Golden Saints.esp"
+        },
+        {
+          "filename": "MM - Gravelords.esp",
+          "dataFolder": "mods/MM - Gravelords",
+          "sourcePath": "mods/MM - Gravelords/optional/MM - Gravelords.esp"
+        },
+        {
+          "filename": "MM - Guardian Spectres.esp",
+          "dataFolder": "mods/MM - Guardian Spectres",
+          "sourcePath": "mods/MM - Guardian Spectres/optional/MM - Guardian Spectres.esp"
+        },
+        {
+          "filename": "MM - Hym.esp",
+          "dataFolder": "mods/MM - Hym",
+          "sourcePath": "mods/MM - Hym/optional/MM - Hym.esp"
+        },
+        {
+          "filename": "MM - Ice Golem.esp",
+          "dataFolder": "mods/MM - Ice Golem",
+          "sourcePath": "mods/MM - Ice Golem/optional/MM - Ice Golem.esp"
+        },
+        {
+          "filename": "MM - Ice Titans.esp",
+          "dataFolder": "mods/MM - Ice Titans",
+          "sourcePath": "mods/MM - Ice Titans/optional/MM - Ice Titans.esp"
+        },
+        {
+          "filename": "MM - Iron Atronach.esp",
+          "dataFolder": "mods/MM - Iron Atronach",
+          "sourcePath": "mods/MM - Iron Atronach/optional/MM - Iron Atronach.esp"
+        },
+        {
+          "filename": "MM - Iron Golem.esp",
+          "dataFolder": "mods/MM - Iron Golem",
+          "sourcePath": "mods/MM - Iron Golem/optional/MM - Iron Golem.esp"
+        },
+        {
+          "filename": "MM - Liches.esp",
+          "dataFolder": "mods/MM - Liches",
+          "sourcePath": "mods/MM - Liches/optional/MM - Liches.esp"
+        },
+        {
+          "filename": "MM - Lords of Necromancy.esp",
+          "dataFolder": "mods/MM - Lords of Necromancy",
+          "sourcePath": "mods/MM - Lords of Necromancy/optional/MM - Lords of Necromancy.esp"
+        },
+        {
+          "filename": "MM - Mimics.esp",
+          "dataFolder": "mods/MM - Mimics",
+          "sourcePath": "mods/MM - Mimics/optional/MM - Mimics.esp"
+        },
+        {
+          "filename": "MM - Minotaurs.esp",
+          "dataFolder": "mods/MM - Minotaurs",
+          "sourcePath": "mods/MM - Minotaurs/optional/MM - Minotaurs.esp"
+        },
+        {
+          "filename": "MM - Mourning Souls.esp",
+          "dataFolder": "mods/MM - Mourning Souls",
+          "sourcePath": "mods/MM - Mourning Souls/optional/MM - Mourning Souls.esp"
+        },
+        {
+          "filename": "MM - Necrophages.esp",
+          "dataFolder": "mods/MM - Necrophages",
+          "sourcePath": "mods/MM - Necrophages/optional/MM - Necrophages.esp"
+        },
+        {
+          "filename": "MM - Ogrim.esp",
+          "dataFolder": "mods/MM - Ogrim",
+          "sourcePath": "mods/MM - Ogrim/optional/MM - Ogrim.esp"
+        },
+        {
+          "filename": "MM - Rock Atronachs.esp",
+          "dataFolder": "mods/MM - Rock Atronachs",
+          "sourcePath": "mods/MM - Rock Atronachs/optional/MM - Rock Atronachs.esp"
+        },
+        {
+          "filename": "MM - Rock Golems.esp",
+          "dataFolder": "mods/MM - Rock Golems",
+          "sourcePath": "mods/MM - Rock Golems/optional/MM - Rock Golems.esp"
+        },
+        {
+          "filename": "MM - Rotten Maidens.esp",
+          "dataFolder": "mods/MM - Rotten Maidens",
+          "sourcePath": "mods/MM - Rotten Maidens/optional/MM - Rotten Maidens.esp"
+        },
+        {
+          "filename": "MM - Sea Giants.esp",
+          "dataFolder": "mods/MM - Sea Giants",
+          "sourcePath": "mods/MM - Sea Giants/optional/MM - Sea Giants.esp"
+        },
+        {
+          "filename": "MM - Shadow Atronachs.esp",
+          "dataFolder": "mods/MM - Shadow Atronachs",
+          "sourcePath": "mods/MM - Shadow Atronachs/optional/MM - Shadow Atronachs.esp"
+        },
+        {
+          "filename": "MM - Skaafins.esp",
+          "dataFolder": "mods/MM - Skaafin",
+          "sourcePath": "mods/MM - Skaafin/optional/MM - Skaafins.esp"
+        },
+        {
+          "filename": "MM - Storm Golem.esp",
+          "dataFolder": "mods/MM - Storm Golem",
+          "sourcePath": "mods/MM - Storm Golem/optional/MM - Storm Golem.esp"
+        },
+        {
+          "filename": "MM - Taurus Demon.esp",
+          "dataFolder": "mods/MM - Taurus Demon",
+          "sourcePath": "mods/MM - Taurus Demon/optional/MM - Taurus Demon.esp"
+        },
+        {
+          "filename": "MM - Thri-Kreen Warriors.esp",
+          "dataFolder": "mods/MM - Thri-Kreen Warriors",
+          "sourcePath": "mods/MM - Thri-Kreen Warriors/optional/MM - Thri-Kreen Warriors.esp"
+        },
+        {
+          "filename": "MM - Undead Werewolves.esp",
+          "dataFolder": "mods/MM - Undead Werewolves",
+          "sourcePath": "mods/MM - Undead Werewolves/optional/MM - Undead Werewolves.esp"
+        },
+        {
+          "filename": "MM - Vampire Beasts.esp",
+          "dataFolder": "mods/MM - Vampire Beasts",
+          "sourcePath": "mods/MM - Vampire Beasts/optional/MM - Vampire Beasts.esp"
+        },
+        {
+          "filename": "MM - Vampire Lord Expansion.esp",
+          "dataFolder": "mods/MM - Vampire Lord Expansion",
+          "sourcePath": "mods/MM - Vampire Lord Expansion/optional/MM - Vampire Lord Expansion.esp"
+        },
+        {
+          "filename": "MM - Verminous Fabricants.esp",
+          "dataFolder": "mods/MM - Verminous Fabricants",
+          "sourcePath": "mods/MM - Verminous Fabricants/optional/MM - Verminous Fabricants.esp"
+        },
+        {
+          "filename": "MM - War Revenants.esp",
+          "dataFolder": "mods/MM - War Revenants",
+          "sourcePath": "mods/MM - War Revenants/optional/MM - War Revenants.esp"
+        },
+        {
+          "filename": "MM - Watchers.esp",
+          "dataFolder": "mods/MM - Watchers",
+          "sourcePath": "mods/MM - Watchers/optional/MM - Watchers.esp"
+        },
+        {
+          "filename": "MM - Werebats.esp",
+          "dataFolder": "mods/MM - Werebats",
+          "sourcePath": "mods/MM - Werebats/optional/MM - Werebats.esp"
+        },
+        {
+          "filename": "MM - Wraiths.esp",
+          "dataFolder": "mods/MM - Wraiths",
+          "sourcePath": "mods/MM - Wraiths/optional/MM - Wraiths.esp"
+        },
+        {
+          "filename": "MM - Zombie Dogs.esp",
+          "dataFolder": "mods/MM - Zombie Dogs and Skinned Hounds",
+          "sourcePath": "mods/MM - Zombie Dogs and Skinned Hounds/optional/MM - Zombie Dogs.esp"
+        },
+        {
+          "filename": "MM - Zombies.esp",
+          "dataFolder": "mods/MM - Zombies",
+          "sourcePath": "mods/MM - Zombies/optional/MM - Zombies.esp"
+        },
+        {
+          "filename": "MM - Balance and Tweaks Patch.esp",
+          "dataFolder": "mods/MM - Balance and Tweaks Patch",
+          "sourcePath": "mods/MM - Balance and Tweaks Patch/optional/MM - Balance and Tweaks Patch.esp"
+        },
+        {
+          "filename": "MM - Consistency Patch.esp",
+          "dataFolder": "mods/MM - Consistency Patch",
+          "sourcePath": "mods/MM - Consistency Patch/optional/MM - Consistency Patch.esp"
+        },
+        {
+          "filename": "ogBogmort.esp",
+          "dataFolder": "mods/Bogmort",
+          "sourcePath": "mods/Bogmort/optional/ogBogmort.esp"
+        },
+        {
+          "filename": "ogCannibalDraugr.esp",
+          "dataFolder": "mods/Cannibal Draugr on Solstheim",
+          "sourcePath": "mods/Cannibal Draugr on Solstheim/optional/ogCannibalDraugr.esp"
+        },
+        {
+          "filename": "BriDraugrOverhaul.esp",
+          "dataFolder": "mods/Briraka's Draugr Overhaul",
+          "sourcePath": "mods/Briraka's Draugr Overhaul/optional/BriDraugrOverhaul.esp"
+        },
+        {
+          "filename": "BriDraugrOverhaul - Cannibal Draugr Patch.esp",
+          "dataFolder": "mods/Briraka's Draugr Overhaul - Cannibal Draugr Patch",
+          "sourcePath": "mods/Briraka's Draugr Overhaul - Cannibal Draugr Patch/optional/BriDraugrOverhaul - Cannibal Draugr Patch.esp"
+        },
+        {
+          "filename": "BriDraugrOverhaul - WACCF Patch.esp",
+          "dataFolder": "mods/Briraka's Draugr Overhaul - WACCF Patch",
+          "sourcePath": "mods/Briraka's Draugr Overhaul - WACCF Patch/optional/BriDraugrOverhaul - WACCF Patch.esp"
+        },
+        {
+          "filename": "Draugr Upgrades and Improvements.esp",
+          "dataFolder": "mods/Draugr Upgrades and Improvements",
+          "sourcePath": "mods/Draugr Upgrades and Improvements/optional/Draugr Upgrades and Improvements.esp"
+        },
+        {
+          "filename": "Draugr Upgrades and Improvements - BriDO Patch.esp",
+          "dataFolder": "mods/Draugr Upgrades and Improvements - BriDO Patch",
+          "sourcePath": "mods/Draugr Upgrades and Improvements - BriDO Patch/optional/Draugr Upgrades and Improvements - BriDO Patch.esp"
+        },
+        {
+          "filename": "Draugr Upgrades and Improvements - Cannibal Draugr Patch.esp",
+          "dataFolder": "mods/Draugr Upgrades and Improvements - Cannibal Draugr Patch",
+          "sourcePath": "mods/Draugr Upgrades and Improvements - Cannibal Draugr Patch/optional/Draugr Upgrades and Improvements - Cannibal Draugr Patch.esp"
+        },
+        {
+          "filename": "Draugr Upgrades and Improvements - Cannibal Draugr BriDO Patch.esp",
+          "dataFolder": "mods/Draugr Upgrades and Improvements - Cannibal Draugr BriDO Patch",
+          "sourcePath": "mods/Draugr Upgrades and Improvements - Cannibal Draugr BriDO Patch/optional/Draugr Upgrades and Improvements - Cannibal Draugr BriDO Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - ASLAL Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - ASLAL Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - BCS Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - BCS Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Blackreach Railroad Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Blackreach Railroad Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - BloodHorkers Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - BloodHorkers Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Cannibal Draugr Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Cannibal Draugr Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Castle Volkihar Rebuilt Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Castle Volkihar Rebuilt Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - CFTO Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - CFTO Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Dark Forests Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Dark Forests Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Denizens of Morthal Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Denizens of Morthal Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Elemental Staffs Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Elemental Staffs Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - ELFX Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - ELFX Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - ELFX Enhancer Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - ELFX Enhancer Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - EWP Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - EWP Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Forgotten Dungeons Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Forgotten Dungeons Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Hammet Dungeons Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Hammet Dungeons Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - LSC Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - LSC Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - MMDBW Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - MMDBW Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - MMHL Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - MMHL Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - MMID Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - MMID Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - More Werewolves Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - More Werewolves Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Mysticism Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Mysticism Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - OCW Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - OCW Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - RDO Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - RDO Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - RW2 Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - RW2 Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - SEF Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - SEF Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Soulmancer Music Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Soulmancer Music Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - TSR Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - TSR Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - WACCF Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - WACCF Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Weathered Road Signs Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Patches",
+          "sourcePath": "mods/Monsters Merged - Patches/optional/Monsters Merged - Weathered Road Signs Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Consistency Patch.esp",
+          "dataFolder": "mods/Monsters Merged - Consistency Patch",
+          "sourcePath": "mods/Monsters Merged - Consistency Patch/optional/Monsters Merged - Consistency Patch.esp"
+        },
+        {
+          "filename": "Monsters Merged - Fixes.esp",
+          "dataFolder": "mods/Elder Souls - Monsters Fixes",
+          "sourcePath": "mods/Elder Souls - Monsters Fixes/optional/Monsters Merged - Fixes.esp"
+        }
+      ]
+    },
+    {
+      "name": "New Equippables Merged",
+      "filename": "New Equippables Merged.esp",
+      "method": "Clobber",
+      "loadOrder": [
+        "Skyrim.esm",
+        "Update.esm",
+        "Dawnguard.esm",
+        "HearthFires.esm",
+        "Dragonborn.esm",
+        "Unofficial Skyrim Special Edition Patch.esp",
+        "Weapons Armor Clothing & Clutter Fixes.esp",
+        "Vigilant.esm",
+        "DIVERSE SKYRIM.esp",
+        "SaveTheIcerunner.esp",
+        "Vigilant Voiced.esp",
+        "Heritage.esp",
+        "Legendary Skyrim Crossbows.esp",
+        "NewArmoury.esp",
+        "PrvtI_HeavyArmory.esp",
+        "WarmongerArmory_SSE.esp",
+        "Audio Overhaul Skyrim.esp",
+        "Immersive Sounds - Compendium.esp",
+        "Arch-Knight Judicator.esp",
+        "AshenNordicSword.esp",
+        "AtmoranAxe.esp",
+        "BBDS.esp",
+        "Black Mage Armor SE.esp",
+        "DCR_KingCrusaderMegaPack_SSE.esp",
+        "DIS_Armor_Fractions.esp",
+        "DIS_Armor_Fractions_Diverse Skyrim.esp",
+        "DIS_Armor_Fractions_Heritage.esp",
+        "DIS_Armor_Fractions_Vigilant.esp",
+        "DIS_Armor_Fractions_WACCF.esp",
+        "DragonBoneWeaponsComplete.esp",
+        "DrakeKnightGreatsword.esp",
+        "DrakeKnightSword.esp",
+        "DS3 Weapon Pack.esp",
+        "EtherealOakShield.esp",
+        "FGCAbyssalGaoler.esp",
+        "FGCCrystalStraightSword.esp",
+        "FGCDraconicBrigandAxe.esp",
+        "FGCDraugrslayerGreatsword.esp",
+        "FGCEgilRapier.esp",
+        "FGCEgilRapier - Animated Armoury Patch.esp",
+        "FGCHelegelStraightSword.esp",
+        "FGCVerdantAxe.esp",
+        "HeavyGreatsword.esp",
+        "ImperialEliteGreatsword.esp",
+        "LorkhanMoonlightGreatswordPack.esp",
+        "LostLongSwords.esp",
+        "MaceOfTheInsolent.esp",
+        "mihailnecromasterrobes.esp",
+        "mihailtoxindoctoroutfit.esp",
+        "Reaper Weapon Kit 2.0.esp",
+        "ReaperPaladin.esp",
+        "Revenants of the Forbidden Order.esp",
+        "ScytheOfTheCrow.esp",
+        "Stalhrim_Paladin.esp",
+        "Vampire Greatsword.esp",
+        "New Equippables Merge Consistency Patch.esp"
+      ],
+      "archiveAction": "Extract",
+      "buildMergedArchive": false,
+      "useGameLoadOrder": false,
+      "handleFaceData": true,
+      "handleVoiceData": true,
+      "handleBillboards": true,
+      "handleStringFiles": true,
+      "handleTranslations": true,
+      "handleIniFiles": true,
+      "handleDialogViews": true,
+      "copyGeneralAssets": false,
+      "dateBuilt": "2021-03-09T03:26:20.499Z",
+      "plugins": [
+        {
+          "filename": "Arch-Knight Judicator.esp",
+          "dataFolder": "mods/Arch-Knight Judicator Armor and Greatsword",
+          "hash": "2c62889057e6594b8bc561a608369b7b",
+          "sourcePath": "mods/Arch-Knight Judicator Armor and Greatsword/optional/Arch-Knight Judicator.esp"
+        },
+        {
+          "filename": "AshenNordicSword.esp",
+          "dataFolder": "mods/Ashen Nordic Sword",
+          "hash": "bc3d50f9cb84a402a5f098fc98393bbe",
+          "sourcePath": "mods/Ashen Nordic Sword/optional/AshenNordicSword.esp"
+        },
+        {
+          "filename": "AtmoranAxe.esp",
+          "dataFolder": "mods/Atmoran Axe",
+          "hash": "a6605be4ca19e89663a05ccdc01439a3",
+          "sourcePath": "mods/Atmoran Axe/optional/AtmoranAxe.esp"
+        },
+        {
+          "filename": "BBDS.esp",
+          "dataFolder": "mods/Soulsborne Themed Collection",
+          "hash": "b94435c38a0ab17eacf826c201c4b827",
+          "sourcePath": "mods/Soulsborne Themed Collection/optional/BBDS.esp"
+        },
+        {
+          "filename": "Black Mage Armor SE.esp",
+          "dataFolder": "mods/Black Mage Armor",
+          "hash": "a0f134021f6335d7f6ac8bd2bd7feb29",
+          "sourcePath": "mods/Black Mage Armor/optional/Black Mage Armor SE.esp"
+        },
+        {
+          "filename": "DCR_KingCrusaderMegaPack_SSE.esp",
+          "dataFolder": "mods/DCR - King Crusader Mega Pack",
+          "hash": "fdc88db5a20bc2333db6e0bc1fb3f083",
+          "sourcePath": "mods/DCR - King Crusader Mega Pack/optional/DCR_KingCrusaderMegaPack_SSE.esp"
+        },
+        {
+          "filename": "DIS_Armor_Fractions.esp",
+          "dataFolder": "mods/Unplayable Faction Armors",
+          "hash": "07785cdbdda8287cc0f0cceed09419a3",
+          "sourcePath": "mods/Unplayable Faction Armors/optional/DIS_Armor_Fractions.esp"
+        },
+        {
+          "filename": "DIS_Armor_Fractions_Diverse Skyrim.esp",
+          "dataFolder": "mods/Unplayable Faction Armors - DIVERSE Skyrim Patch",
+          "hash": "8f13f58c5a9918695272a09e73c69c70",
+          "sourcePath": "mods/Unplayable Faction Armors - DIVERSE Skyrim Patch/optional/DIS_Armor_Fractions_Diverse Skyrim.esp"
+        },
+        {
+          "filename": "DIS_Armor_Fractions_Heritage.esp",
+          "dataFolder": "mods/Unplayable Faction Armors - Heritage Patch",
+          "hash": "a902b3a7ac7e34acf2656f7514e310df",
+          "sourcePath": "mods/Unplayable Faction Armors - Heritage Patch/optional/DIS_Armor_Fractions_Heritage.esp"
+        },
+        {
+          "filename": "DIS_Armor_Fractions_Vigilant.esp",
+          "dataFolder": "mods/Unplayable Faction Armors - VIGILANT Patch",
+          "hash": "e0ec0e42e27e88be81f1370fdcd8c072",
+          "sourcePath": "mods/Unplayable Faction Armors - VIGILANT Patch/optional/DIS_Armor_Fractions_Vigilant.esp"
+        },
+        {
+          "filename": "DIS_Armor_Fractions_WACCF.esp",
+          "dataFolder": "mods/Unplayable Faction Armors - WACCF Patch",
+          "hash": "c7f707a86e472f8c6aa6d23a03d9079b",
+          "sourcePath": "mods/Unplayable Faction Armors - WACCF Patch/optional/DIS_Armor_Fractions_WACCF.esp"
+        },
+        {
+          "filename": "DragonBoneWeaponsComplete.esp",
+          "dataFolder": "mods/Dragon Bone Weapons Complete",
+          "hash": "5c914a513240895dd14c8a61c1052f9f",
+          "sourcePath": "mods/Dragon Bone Weapons Complete/optional/DragonBoneWeaponsComplete.esp"
+        },
+        {
+          "filename": "DrakeKnightGreatsword.esp",
+          "dataFolder": "mods/Drake Knight Greatsword",
+          "hash": "8bf0a2a64f761db70ef3d5528b59a3d3",
+          "sourcePath": "mods/Drake Knight Greatsword/optional/DrakeKnightGreatsword.esp"
+        },
+        {
+          "filename": "DrakeKnightSword.esp",
+          "dataFolder": "mods/Drake Knight Sword",
+          "hash": "48619a862f5ba6ed33cd13e6523b19dc",
+          "sourcePath": "mods/Drake Knight Sword/optional/DrakeKnightSword.esp"
+        },
+        {
+          "filename": "DS3 Weapon Pack.esp",
+          "dataFolder": "mods/Dark Souls 3 Weapon Pack",
+          "hash": "2774c7ca71e481a84e2d7e92ad5d88e4",
+          "sourcePath": "mods/Dark Souls 3 Weapon Pack/optional/DS3 Weapon Pack.esp"
+        },
+        {
+          "filename": "EtherealOakShield.esp",
+          "dataFolder": "mods/Ethereal Oak Shield",
+          "hash": "919b31711d0599e77e4a35263044ff93",
+          "sourcePath": "mods/Ethereal Oak Shield/optional/EtherealOakShield.esp"
+        },
+        {
+          "filename": "FGCAbyssalGaoler.esp",
+          "dataFolder": "mods/Abyssal Gaoler",
+          "hash": "939e9ff35176a8610fb14eec0a067a6f",
+          "sourcePath": "mods/Abyssal Gaoler/optional/FGCAbyssalGaoler.esp"
+        },
+        {
+          "filename": "FGCCrystalStraightSword.esp",
+          "dataFolder": "mods/Crystal Straight Sword",
+          "hash": "e7614ce35077f0b5105a54070c593d69",
+          "sourcePath": "mods/Crystal Straight Sword/optional/FGCCrystalStraightSword.esp"
+        },
+        {
+          "filename": "FGCDraconicBrigandAxe.esp",
+          "dataFolder": "mods/Draconic Brigand Axe Reborn",
+          "hash": "4e2c67b1071080938caeed037738ef88",
+          "sourcePath": "mods/Draconic Brigand Axe Reborn/optional/FGCDraconicBrigandAxe.esp"
+        },
+        {
+          "filename": "FGCDraugrslayerGreatsword.esp",
+          "dataFolder": "mods/Draugrslayer Greatsword Reborn",
+          "hash": "c9ed0a6ef878f0c1f7d615fabe2c081e",
+          "sourcePath": "mods/Draugrslayer Greatsword Reborn/optional/FGCDraugrslayerGreatsword.esp"
+        },
+        {
+          "filename": "FGCEgilRapier.esp",
+          "dataFolder": "mods/Egil's Rapier",
+          "hash": "c38ea57e3d3e38055168ddb3312310ba",
+          "sourcePath": "mods/Egil's Rapier/optional/FGCEgilRapier.esp"
+        },
+        {
+          "filename": "FGCEgilRapier - Animated Armoury Patch.esp",
+          "dataFolder": "mods/Egil's Rapier - Animated Armoury Patch",
+          "hash": "d6b11ea8b58bd84ff86bee73f412e510",
+          "sourcePath": "mods/Egil's Rapier - Animated Armoury Patch/optional/FGCEgilRapier - Animated Armoury Patch.esp"
+        },
+        {
+          "filename": "FGCHelegelStraightSword.esp",
+          "dataFolder": "mods/Helegel Straight Sword",
+          "hash": "416486e1ff5a2aeb9e9886b71b9e2771",
+          "sourcePath": "mods/Helegel Straight Sword/optional/FGCHelegelStraightSword.esp"
+        },
+        {
+          "filename": "FGCVerdantAxe.esp",
+          "dataFolder": "mods/Verdant's Axe",
+          "hash": "5cea7a0cc795621d59eccda94486afd3",
+          "sourcePath": "mods/Verdant's Axe/optional/FGCVerdantAxe.esp"
+        },
+        {
+          "filename": "HeavyGreatsword.esp",
+          "dataFolder": "mods/The Heavy Greatsword",
+          "hash": "ba313aacc1e9e2e4e3fe2bfd2f79d5a6",
+          "sourcePath": "mods/The Heavy Greatsword/optional/HeavyGreatsword.esp"
+        },
+        {
+          "filename": "ImperialEliteGreatsword.esp",
+          "dataFolder": "mods/Imperial Elite Greatsword",
+          "hash": "c38142218b3caaa8a0af20273d3dce12",
+          "sourcePath": "mods/Imperial Elite Greatsword/optional/ImperialEliteGreatsword.esp"
+        },
+        {
+          "filename": "LorkhanMoonlightGreatswordPack.esp",
+          "dataFolder": "mods/Lorkhan Moonlight Greatsword Reborn",
+          "hash": "7d2700fb7a48ac8003aa051410c978a6",
+          "sourcePath": "mods/Lorkhan Moonlight Greatsword Reborn/optional/LorkhanMoonlightGreatswordPack.esp"
+        },
+        {
+          "filename": "LostLongSwords.esp",
+          "dataFolder": "mods/Lost Long Swords",
+          "hash": "2f32db71144ad35133c0e53e00a3e1b0",
+          "sourcePath": "mods/Lost Long Swords/optional/LostLongSwords.esp"
+        },
+        {
+          "filename": "MaceOfTheInsolent.esp",
+          "dataFolder": "mods/Mace and Shield Of The Insolent",
+          "hash": "c91d03ad2013d1d9506c0c14e01606a3",
+          "sourcePath": "mods/Mace and Shield Of The Insolent/optional/MaceOfTheInsolent.esp"
+        },
+        {
+          "filename": "mihailnecromasterrobes.esp",
+          "dataFolder": "mods/Necromaster Robes",
+          "hash": "3f2bfa7cee69361971ad19ffc8e6f23c",
+          "sourcePath": "mods/Necromaster Robes/optional/mihailnecromasterrobes.esp"
+        },
+        {
+          "filename": "mihailtoxindoctoroutfit.esp",
+          "dataFolder": "mods/Toxin Doctor Outfit",
+          "hash": "409623cb855304233e792566605e27c9",
+          "sourcePath": "mods/Toxin Doctor Outfit/optional/mihailtoxindoctoroutfit.esp"
+        },
+        {
+          "filename": "Reaper Weapon Kit 2.0.esp",
+          "dataFolder": "mods/Reaper Weapon Kit",
+          "hash": "9d976220f5846f9fa7e501dd5a228838",
+          "sourcePath": "mods/Reaper Weapon Kit/optional/Reaper Weapon Kit 2.0.esp"
+        },
+        {
+          "filename": "ReaperPaladin.esp",
+          "dataFolder": "mods/Reaper Paladin Armor Set",
+          "hash": "1fe2e554497a15ec3702252abf56fdd7",
+          "sourcePath": "mods/Reaper Paladin Armor Set/optional/ReaperPaladin.esp"
+        },
+        {
+          "filename": "Revenants of the Forbidden Order.esp",
+          "dataFolder": "mods/Revenants of the Forbidden Order",
+          "hash": "cfacc18477fb71c72f9b72c2b305f041",
+          "sourcePath": "mods/Revenants of the Forbidden Order/optional/Revenants of the Forbidden Order.esp"
+        },
+        {
+          "filename": "ScytheOfTheCrow.esp",
+          "dataFolder": "mods/Scythe Of The Crow Mother",
+          "hash": "70ea5454d50f7dafdd40188a03382765",
+          "sourcePath": "mods/Scythe Of The Crow Mother/optional/ScytheOfTheCrow.esp"
+        },
+        {
+          "filename": "Stalhrim_Paladin.esp",
+          "dataFolder": "mods/Stalhrim Paladin Armor",
+          "hash": "01474d173c794c20a32cc70ba4f1ff55",
+          "sourcePath": "mods/Stalhrim Paladin Armor/optional/Stalhrim_Paladin.esp"
+        },
+        {
+          "filename": "Vampire Greatsword.esp",
+          "dataFolder": "mods/Vampire Greatsword",
+          "hash": "5c3dc4653270b7c015da642133816caa",
+          "sourcePath": "mods/Vampire Greatsword/optional/Vampire Greatsword.esp"
+        },
+        {
+          "filename": "New Equippables Merge Consistency Patch.esp",
+          "dataFolder": "mods/New Equippables Merge Consistency Patch",
+          "hash": "b93a558cb818da6456dba5deba7f6673",
+          "sourcePath": "mods/New Equippables Merge Consistency Patch/optional/New Equippables Merge Consistency Patch.esp"
+        }
+      ]
+    }
+  ]
+}

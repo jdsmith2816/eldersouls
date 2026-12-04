@@ -1,0 +1,92 @@
+[
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\impactdecals\\decalwaterimpact01.dds",
+    "data_path": "textures/impactdecals/decalwaterimpact01.dds",
+    "sha256": "13ef300b934623134e9aa0641041cce4368cf73548c6d305ffefd0024d83f6f3"
+  },
+  {
+    "mod_id": 26185,
+    "file_id": 449790,
+    "version": "3",
+    "archive": "ancient ice golem (se-ae) v3-26185-3-1702039048.rar",
+    "archive_sha256": "87bd947eca5064b7ff324d94c3cf0bf3eced7badc9f20f0cbc0cdd479e83c68f",
+    "member": "Ice Golem (SE)\\Data\\Meshes\\Mihail Monsters and Animals\\Lurker\\Ice Golem\\ashpileghost01.nif",
+    "data_path": "meshes/mihail monsters and animals/lurker/ice golem/ashpileghost01.nif",
+    "sha256": "3313f648bcba715cca6bb7c0843e82970afc2f1f0a0bb3f46066f8253a5fbedd"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradwindrune.dds",
+    "data_path": "textures/effects/gradients/gradwindrune.dds",
+    "sha256": "454d839a4c7d373302628c179f248b3528e9d9fe16dc1242a0bdd14c6307144c"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradcyclone01.dds",
+    "data_path": "textures/effects/gradients/gradcyclone01.dds",
+    "sha256": "b4c6b2f9ba81bec021a1292ac69350c66bc254e5623c51429111a0dc79495657"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradbrownbright.dds",
+    "data_path": "textures/effects/gradients/gradbrownbright.dds",
+    "sha256": "5a760d225a9324ca6543db5343253499c4500199ff1a15381c94f3056b386a22"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradwindstorm.dds",
+    "data_path": "textures/effects/gradients/gradwindstorm.dds",
+    "sha256": "d0af81163cc807b80b745084e514d92c037fb73c6336f17b5ab6ab8d3e80c96d"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradwindcloak01.dds",
+    "data_path": "textures/effects/gradients/gradwindcloak01.dds",
+    "sha256": "292d88a3769b54d30ae4d1b347ece4cac876e247ad3e4550eda5c4cb8f1e0359"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradfrosticeformgray.dds",
+    "data_path": "textures/effects/gradients/gradfrosticeformgray.dds",
+    "sha256": "f5b06a7840fc5267bd8067700e679db656b8ab9621d1a8a5e150816279f2df49"
+  },
+  {
+    "mod_id": 33737,
+    "file_id": 578698,
+    "version": "2",
+    "archive": "coral atronachs (se-ae) v2-33737-2-1735825530.rar",
+    "archive_sha256": "6110bde7f0ae88ebabdf1b4e7fb34082ec425c95b3a7c35ac1d35cc90cac48b5",
+    "member": "Coral Atronachs (SE)\\Data\\Textures\\effects\\gradients\\gradwindstormbright.dds",
+    "data_path": "textures/effects/gradients/gradwindstormbright.dds",
+    "sha256": "1edcaf7f2bd19cc0d15ce5fef6c150e8200617829dbef2ad668704610d216c9e"
+  }
+]
