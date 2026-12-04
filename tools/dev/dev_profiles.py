@@ -11,6 +11,7 @@ without the aggregate recreation mod or changes to the release mod selection.
 All profiles also get "Elder Souls Dev Window (dev)": the list's Display Tweaks config with a
 small, unstretched, unlocked window.
 
+All dev profiles set bAlwaysActive before startup so minimized games advance their engine timer.
 The release profile is never written, and existing dev saves are kept. MO2 must be closed.
 """
 
@@ -85,11 +86,20 @@ def make_profile(name: str, recreation: bool, classic: bool = False) -> None:
     first_mod = next(i for i, l in enumerate(out) if not l.startswith("#"))
     out[first_mod:first_mod] = ["+" + DEVBENCH, "+" + WINDOW_MOD] + (["+" + DEV_MOD] if recreation else [])
     (dst / "modlist.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    ini = dst / "Skyrim.ini"
+    text = ini.read_text(encoding="utf-8-sig")
+    general = re.search(r"(?ims)^\[General\][ \t]*(?:\n|\Z).*?(?=^\[|\Z)", text)
+    if general is None:
+        text += "\n[General]\nbAlwaysActive=1\n"
+    else:
+        section, replaced = re.subn(r"(?im)^bAlwaysActive[ \t]*=[^\r\n]*", "bAlwaysActive=1", general.group())
+        if not replaced:
+            header, _, rest = section.partition("\n")
+            section = header + "\nbAlwaysActive=1\n" + rest
+        text = text[:general.start()] + section + text[general.end():]
     if classic:
-        ini = dst / "Skyrim.ini"
-        text = ini.read_text(encoding="utf-8-sig")
         text = re.sub(r"(?m)^(bEnableLogging|bEnableTrace|bLoadDebugInformation)[ \t]*=[ \t]*0[ \t]*$", r"\1=1", text)
-        ini.write_text(text, encoding="utf-8")
+    ini.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
