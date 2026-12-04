@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "plugin_sha256": "c06e2fa4ddfba8fb190328c285209ed3f387bb96c02bf5183364ff764b68718f",
+  "export_tool_sha256": "450d9c74dade66331d573cfad881ef3e55384b5478e019af6d90a82378d1a1ec",
+  "compiler_sha256": "32281080fd8c8382ced212cd9a3d0debca811954d8929cdf1a971d06b1d861a3",
+  "script": {
+    "name": "DLC1SeranaLevelingScript",
+    "member": "scripts\\dlc1seranalevelingscript.pex",
+    "pex_sha256": "5244c47b43e827c3324618a7681725c61a98e57a8a56edd6d42449ae3b21416b",
+    "export_sha256": "bc95aeeb1a75c656304ca58211f22663b63d01f6e5801993da86eecde6958281"
+  }
+}

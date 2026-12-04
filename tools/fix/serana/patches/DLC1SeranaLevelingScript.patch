@@ -1,0 +1,9 @@
+--- DLC1SeranaLevelingScript.psc
++++ DLC1SeranaLevelingScript.psc
+@@ -46,5 +46,5 @@
+         Self.RemoveSpell(crVampireDrain03)
+         Self.RemoveSpell(crVampireDrain04)
+-        Self.RemoveSpell(crVampireDrain04)
++        Self.RemoveSpell(crVampireDrain05)
+         Self.RemoveSpell(RaiseZombieLeftHand)
+         Self.RemoveSpell(ReanimateCorpseLeftHand)

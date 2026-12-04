@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from esp_edit import Group, Plugin
+from check_wj_meta import parse_ini
 from wjlib import BsaReader
 
 ARCHIVES = {
@@ -53,8 +54,8 @@ def unpack(downloads, scratch):
         with archive.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
                 raise ValueError(f"Wrong archive bytes: {archive}")
-        meta = archive.with_name(archive.name + ".meta").read_text(encoding="utf-8")
-        if f"fileID={file_id}" not in meta or "modID=38480" not in meta:
+        meta = parse_ini(archive.with_name(archive.name + ".meta")).get("General", {})
+        if int(meta.get("fileID", "0")) != file_id or int(meta.get("modID", "0")) != 38480:
             raise ValueError(f"Wrong Nexus metadata: {archive}")
         target = scratch / "inputs" / label
         target.mkdir(parents=True, exist_ok=True)

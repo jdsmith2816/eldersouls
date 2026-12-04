@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 sys.path.insert(0, str(Path(__file__).parent / "serana"))
 from esp_edit import Plugin
 from esp_raw import restore
+from paths import MO2
 
 GP = "Elder Souls - General Patch.esp"
 SYN = "Synthesis.esp"
@@ -69,6 +70,10 @@ def closed():
 def junction(source, target):
     if target.exists():
         return
+    if target.is_junction():
+        target.rmdir()
+    elif target.is_symlink():
+        target.unlink()
     target.parent.mkdir(parents=True, exist_ok=True)
     if os.name == "nt":
         subprocess.run(["cmd", "/c", "mklink", "/J", str(target), str(source.resolve())],
@@ -81,6 +86,13 @@ def originals(lane, work):
     view = work / "originals"
     marker = view / "inputs.json"
     if marker.exists():
+        folders = [view, view / "mods"]
+        folders += [view / "mods" / name for name in MUTABLE]
+        for folder in folders:
+            if folder.is_dir():
+                for target in folder.iterdir():
+                    if target.is_junction() or target.is_symlink():
+                        junction(lane / target.relative_to(view), target)
         for rel, digest in json.loads(marker.read_text()).items():
             if sha(view / rel) != digest:
                 raise ValueError(f"Preserved original changed: {rel}")
@@ -188,6 +200,7 @@ def pipeline(view, work, gp, synthesis):
     out = work / "out"
     shutil.copytree(rom, out, dirs_exist_ok=True)
     shutil.copytree(beast / "out", out, dirs_exist_ok=True)
+    shutil.copytree(serana / "Scripts", out / PATCHES / "Scripts", dirs_exist_ok=True)
     verification = {}
     for name in (GP, SYN):
         final = out / PATCHES / name
@@ -274,7 +287,7 @@ def install_plan(lane, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
+    parser.add_argument("--lane", type=Path, default=MO2)
     parser.add_argument("--work", type=Path, default=ROOT / ".scratch/groupb/combined")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")

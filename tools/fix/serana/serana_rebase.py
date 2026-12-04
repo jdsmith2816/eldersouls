@@ -3,6 +3,7 @@
 Reads the installed originals of the Classic lane (never writes to it), the SDA 4.4.1 archive and the
 SDA Wintersun Patch 4.0 archive from MO2/downloads, and writes:
   <out>/Elder Souls - General Patch.esp   the input General Patch with only the Serana-owned records rebuilt
+  <out>/Scripts/DLC1SeranaLevelingScript.pex   the pinned Stage4 drain05 repair
   <out>/report.json                         per-record merge decisions and the static verification
 
 usage: python tools/fix/serana/serana_rebase.py [--lane DIR] [--general-patch ESP] [--out DIR]
@@ -28,6 +29,7 @@ from injection_inventory import inventory
 from paths import ROOT
 from pex import read_pex
 from wjlib import BsaReader
+from script_fixes import build_script, checked
 
 TOOL = HERE / "SeranaRebase"
 GP = "Elder Souls - General Patch.esp"
@@ -166,6 +168,8 @@ def main() -> None:
     gp_input = (args.general_patch or Path(providers[GP.casefold()])).resolve()
     if gp_input.name.casefold() != GP.casefold():
         raise ValueError(f"--general-patch must be named {GP}; FormIDs of its own records depend on the name")
+    pins = json.loads((HERE / "inputs.json").read_text())
+    checked(sda441.read_bytes(), pins["plugin_sha256"], SDA)
     by_name = {p["name"].casefold(): p for p in data["plugins"]}
     keys = {n: {(r["owner"].casefold(), r["id"]): (r["type"], r["editorId"]) for r in by_name[n.casefold()]["records"]} for n in load_order}
     keys[GP] = records_of(gp_input, GP)
@@ -233,6 +237,7 @@ def main() -> None:
     keep = {parse(r["key"]) for r in merge["records"] if r["action"] != "unchanged"} | {parse(k) for k in merge["parentTopics"]}
     restored = restore(str(gp_input), str(out / GP), keep)
     byte_diff = raw_diff(str(gp_input), str(out / GP))
+    script_fix = build_script(sda_dir / "SeranaDialogAddon.bsa", state / "drain05", out)
 
     # Static verification of every record this repair wrote.
     lo_new = {n: (new if n == SDA else keys[n]) for n in load_order}
@@ -303,6 +308,7 @@ def main() -> None:
                                     "unsetInVanillaToo": preexisting})
     report = {"generalPatch": {"input": str(gp_input), "output": str(out / GP), "sha256": sha(out / GP)},
               "da10ScriptSource": source, "merge": merge, "restoredUnownedRecords": len(restored),
+              "drain05Script": script_fix,
               "byteDiff": {k: byte_diff[k] for k in ("added", "changed", "removed", "sameBytes")}, "scripts": scripts_checked, "problems": problems,
               "sdaScriptDependencies": dependencies(scripts, sda_dir / "SeranaDialogAddon.bsa"),
               "wintersunPatch": wintersun_check(wsda_dir, lane, sda441, state)}

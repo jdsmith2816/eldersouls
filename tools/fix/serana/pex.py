@@ -25,7 +25,8 @@ class Reader:
 
 
 def read_pex(data: bytes) -> dict:
-    """Return {object name: {"parent", "properties": {name: type}, "variables": {name: type}, "functions": set, "types": set}}, names lower-cased."""
+    """Return {object name: {"parent", "properties": {name: type}, "variables": {name: type}, "functions": set, "types": set,
+    "calls": {(script, function)} called statically, "methods": {function} called on an object}}, names lower-cased."""
     r = Reader(data)
     if r.take("I") != 0xFA57C0DE:
         raise ValueError("Not a Skyrim pex file")
@@ -46,7 +47,7 @@ def read_pex(data: bytes) -> dict:
         kind = r.take("B")
         return {0: lambda: None, 1: s, 2: s, 3: lambda: r.take("i"), 4: lambda: r.take("f"), 5: lambda: r.take("B")}[kind]()
 
-    types, calls = set(), set()
+    types, calls, methods = set(), set(), set()
 
     def function():
         types.add(s())
@@ -61,6 +62,8 @@ def read_pex(data: bytes) -> dict:
         for _ in range(r.take("H")):
             op = r.take("B")
             args = [value() for _ in range(ARGS[op])]
+            if op == 23:  # callmethod: the first argument names the called function
+                methods.add(args[0].lower())
             if op == 25:  # callstatic: the first two arguments name the called script and function
                 types.add(args[0])
                 calls.add((args[0].lower(), args[1].lower()))
@@ -105,6 +108,6 @@ def read_pex(data: bytes) -> dict:
                 function()
         objects[name.lower()] = {"parent": parent, "properties": properties, "variables": variables, "functions": functions,
                                  "types": {t.lower().removesuffix("[]") for t in types | set(variables.values()) | set(properties.values()) | {parent} if t},
-                                 "calls": set(calls)}
+                                 "calls": set(calls), "methods": set(methods)}
         r.pos = end
     return objects

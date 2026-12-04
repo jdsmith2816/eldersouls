@@ -116,6 +116,7 @@ static class Rebase
         }
 
         report.Add(Da10(gp, plan.Da10, owned));
+        report.Add(Friendship(gp, plan.Sda441, owned));
         // Masters: keep the input list and add any newly referenced plugin in load-order position.
         var needed = gp.EnumerateMajorRecords().Where(r => owned.Contains(r.FormKey) || IsParentTopic(r, owned, gp))
             .SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey.ModKey).Append(r.FormKey.ModKey)).Where(m => m != gp.ModKey && !m.IsNull).ToHashSet();
@@ -202,6 +203,32 @@ static class Rebase
             links = quest.EnumerateFormLinks().Select(l => l.FormKey.ToString()).Distinct().Order().ToList(),
             scripts = Scripts(quest),
             baseScripts = Scripts(Plugins.Record(plan.Base, key, "QUST")!),
+        };
+    }
+
+    static object Friendship(SkyrimMod gp, string sdaPath, HashSet<FormKey> owned)
+    {
+        var sda = Plugins.Get(sdaPath);
+        var key = new FormKey(sda.ModKey, 0x74A855);
+        var perk = new FormKey(sda.ModKey, 0x74A854);
+        var upstream = sda.MagicEffects[key];
+        if (upstream.PerkToApply.FormKey != new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), 0x10D969))
+            throw new InvalidDataException("SDA friendship perk input changed");
+        if (!sda.Perks.ContainsKey(perk))
+            throw new InvalidDataException("SDA friendship +3% perk is missing");
+        var bond = upstream.DeepCopy();
+        bond.PerkToApply.SetTo(perk);
+        var changed = !gp.MagicEffects.TryGetValue(key, out var existing) || !Merger.Eq(bond, existing);
+        gp.MagicEffects.Set(bond);
+        owned.Add(key);
+        return new
+        {
+            key = key.ToString(), type = "MGEF", editorId = bond.EditorID,
+            action = changed ? "replaced" : "unchanged",
+            log = new[] { "DATA.PerkToApply: use SDA's advertised +3% perk" },
+            conflicts = Array.Empty<string>(),
+            links = bond.EnumerateFormLinks().Select(l => l.FormKey.ToString()).Distinct().Order().ToList(),
+            scripts = Scripts(bond), baseScripts = Scripts(upstream),
         };
     }
 
