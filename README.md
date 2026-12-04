@@ -186,15 +186,42 @@ This means that any additional mods you have installed on top of the Modlist wil
 
 Updating is like installing. You only have to make sure that you select the same path and tick the _overwrite existing Modlist_ button.
 
+## Updating a mod
+
+Maintainers can audit later plugin overrides before or after an upgrade without changing either instance. The audit compares the old version, the new version, the earlier load-order value, and every later override. It also lists the mod's entries from `tools/upgrade/fixes.toml`, including what to re-check and re-apply.
+
+- Audit all third-party replacements in the Classic manifest: `python tools/upgrade/stale_forwards.py`.
+- Audit one installed upgrade: `python tools/upgrade/stale_forwards.py --mod "Serana Dialogue Add-On" --old "lanes/original/mods/Serana Dialogue Add-On"`.
+- Assess a candidate before installing it: `python tools/upgrade/stale_forwards.py --mod "Serana Dialogue Add-On" --old "old-version.zip" --new "candidate-version.7z" --out ".scratch/stale-forwards/sda-candidate"`.
+- Verify staged repairs against the release load order: `python tools/upgrade/stale_forwards.py --overlay-dir ".scratch/groupb/combined/first/out/Elder Souls - Patches" --out ".scratch/stale-forwards/staged"`.
+
+`--old` and `--new` accept a plugin file, a mod folder, or an archive. Archive basenames resolve in `MO2/downloads` if they are not found in the working directory. The tool extracts only plugins into `.scratch`. If an archive has several installer variants with the same plugin name, select the intended extracted plugin or folder instead. Omit `--new` to use the installed version. Use `--current` and `--profile` for another instance or load order. Use `--original` for a preserved pre-upgrade instance when historical downstream provenance matters.
+
+Repeat `--overlay` for individual staged plugins or `--overlay-dir` for directories of top-level plugins. Same-named active plugins keep their release positions. Directories are not searched recursively. Overlay the mirrored merged plugin to verify merge-input repairs; do not enable inactive merge-input fixes plugins.
+
+For a new active plugin, supply `--insert-after "Existing.esp"` with `--overlay "staged/New.esp"`. New `--overlay` plugins keep their flag order, followed by directory plugins sorted by filename within each directory. For separate anchors, use `--overlay-manifest overlays.json` with a JSON array such as `[{"name":"New.esp","path":"staged/New.esp","after":"Existing.esp"}]`. Manifest paths are relative to the manifest file. Anchors can name another inserted plugin. Missing anchors, cycles, and duplicate overlay names are errors. The reference check uses the same staged candidate graph.
+
+The report header lists each applied overlay's path, zero-based load-order position, and SHA-256 hash. It also counts excluded CELL Persistent/Temporary, WRLD SubCells/SubCellsUnknown, and DIAL Responses group containers. These containers add child records; a missing child is not a deletion. Scalar fields on these records and the child records themselves remain audited.
+
+A stale or reverting field is "shadowed (not effective)" when the final winning plugin restores the new value. The report keeps these findings under a separate heading and names the final plugin. Shadowed findings do not contribute to stale or possible counts and do not fail the audit.
+
+The default reports are `.scratch/stale-forwards/report.md` and `report.json`. `--json` also prints the complete JSON report. Exit code 0 means no reverting findings, 1 means stale, reverting, or reference findings, and 2 means an input or tool error. Repository-built manifest successors are explicitly excluded from the third-party sweep. An explicitly requested ad-hoc input is always audited.
+
+Review gameplay fields first. A stale forward matches the old mod's change. A possible stale field reverts the new change and also appears in the historical downstream plugin. An intentional field differs from the old version, new version, and earlier value. These verdicts propose work; they do not authorize replacing deliberate list edits. Generated outputs need regeneration, the General Patch needs the Group B pass, and third-party fixes need a list patch and a fix-ledger entry.
+
+For a manual spot-check, use SSEEdit's "Create delta patch using..." on scratch copies of OLD and NEW. Reopen OLD, its delta, the other mod, and the compatibility patch. Inspect only the reported changed fields. A delta contains whole changed records, not a safe field-level merge, so do not load it last as an automatic fix. The report lists the exact input files for its top findings.
+
 # Noteworthy Mods
 
 ## Elder Souls - Death
 
-This mod implements the Soulsborne-style leveling and death system into Skyrim. Gold is used as a substitute for Souls. When you sleep in a bed, you will be able to spend your current gold to level up your skills. You may also use training books to increase your skills. To level up, you must sleep in a bed.
+This mod implements Soulsborne-style death and skill training. Gold replaces Souls. After an uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, check the remaining gold, then Confirm or Cancel. Loading the save that sleep made opens the panel again; Cancel or Escape closes it without spending gold or changing ranks. Each rank raises the next rank's price. Training books also increase skills.
 
-Additionally, upon sleeping in an owned or rented bed, that location will be marked as your current Respawn Point. On death, a Gravemarker will be spawned at your location containing all of your currently held gold, and you will be teleported to your most recent Respawn Point. If you die again, your previous Gravemarker will be replaced, and the original Gravemarker will be unobtainable.
+An uninterrupted sleep in an owned or rented bed sets your respawn point. Dungeon beds do not set a checkpoint unless their location is also marked as a player home. On an ordinary death, you lose the gold you carry and return to your respawn point. One grave holds the recoverable amount, with a light beam and the quest objective "Recover your lost gold". Recovering the grave pays once. Dying again replaces the previous grave and its gold.
 
-Your ability to save is limited as well. There are two ways to save the game. The first way to save the game, you must sleep in a bed. When you activate a bed, you will be given an item called Elder Scroll - Break. This is a one-time consumable that will allow you to save once wherever you wish. The other allows for one "Elder Scroll - Break" to be added within 15 minutes. It does not stack. You wont get another scroll until you use the current one in your inventory after that another will be added in 15 minutes unless you find a bed before that. This was added to insure you could save when in a long dungeon with no beds present.
+Some quest areas and jails cannot safely return you to a bed. A warning appears the first time you enter a guarded location. Defeat there, or while a quest disables fast travel, causes a normal death and reload without changing your previous grave.
+
+Saving is limited. An uninterrupted sleep saves after updating your respawn point; an interrupted sleep does neither. Reading the Elder Scroll (Break) saves where you stand and removes the scroll. You cannot read it in combat, while jumping or falling, or while a quest or another mod has disabled saving: the scroll stays in your inventory and a message says why. If the game cannot write the save, the scroll also stays and a message says so. A missing scroll returns about every 15 minutes of play, and an uninterrupted sleep also returns it. You never hold more than one. The game also saves when you start a new character, when you first reach a safe place after a jail or other unsafe start, and when you light a bonfire. Each of these saves is a new numbered save; none replaces an older one. To save normally instead, set `bRestrictSaving=0` in `SKSE\Plugins\ElderSoulsDeath.ini`; sleep and bonfires then still set your respawn point, and the scroll is removed.
 
 ## Camera
 
@@ -422,6 +449,11 @@ Elder Souls Classic hosts these files on its own GitHub release because their or
 - Nilheim by tarlazo
 - Skyrim Particle Patch for ENB by mindflux
 - Markarth HD and Windhelm HD by elecgs
+
+Elder Souls - UI adapts other authors' work:
+
+- Horse Stamina HUD by Parapets ([source](https://github.com/Exit-9B/Horse-Stamina-HUD), MIT license) - the mount stamina meter hook in `ElderSoulsUI.dll`
+- Breath Meter by Ckw25 - the idea of a breath bar; no code or art is used
 
 # Contact
 
