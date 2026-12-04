@@ -9,3 +9,11 @@ steam_game = "C:/Program Files (x86)/Steam/steamapps/common/Skyrim Special Editi
 
 # Papyrus script export tool
 papyrus_export = "C:/Tools/Papyrus/export.exe"
+
+# Optional local wording check. Each entry has a pattern (with * for a word suffix) and a reason.
+[wording]
+avoid = []
+
+# Optional commit-message-only whole-word rules. Filenames do not count as word mentions.
+[commit_wording]
+avoid = []

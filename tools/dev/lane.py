@@ -42,6 +42,7 @@ QUEUE_LOG = ROOT / ".scratch" / "game-queue.log"
 SYNC_LOG = ROOT / ".scratch" / "lane-sync.log"
 DEFAULT_ROLE = "classic"  # the list an instance holds when lane.toml records no `role`; the 1.5.3 list is "original"
 STALE = 15 * 60  # seconds without a heartbeat before `claim --force` may take a claim whose game is gone
+MENU_IDLE = 5 * 60  # seconds of observed main-menu state before queue flags a holder
 CLAIM_POLL = 5.0  # seconds between `claim --wait` checks
 CLAIM_CODES = """exit codes:
   0  WHO holds the instance's game slot
@@ -863,6 +864,28 @@ def require_claim(target: Path, who: str) -> None:
                          f"Claim it first: `{wait_line}`.")
 
 
+def idle_slot(entry: dict, now: float) -> str:
+    """Observe a holder's game, retaining menu time separately from its agent heartbeat."""
+    target = MAIN if entry["instance"] == MAIN.name else LANES / entry["instance"]
+    games = [process for process in instance_processes(target)
+             if process["Name"].casefold() == "skyrimse.exe"]
+    view = None
+    if len(games) == 1:
+        try:
+            view = devbench_view(devbench_port(target))
+        except (OSError, ValueError):
+            pass
+    if view is None or view[0] or "Main Menu" not in view[1] or "Loading Menu" in view[1]:
+        entry.pop("menu_since", None)
+        entry.pop("menu_pid", None)
+        return " [game state unknown]" if games and view is None else ""
+    pid = games[0]["ProcessId"]
+    if entry.get("menu_pid") != pid:
+        entry["menu_pid"], entry["menu_since"] = pid, now
+    since = entry.setdefault("menu_since", now)
+    return " [IDLE: main menu, no loaded save for 5+ min]" if now - since > MENU_IDLE else ""
+
+
 def show_queue(front: str | None) -> None:
     now = time.time()
     with game_queue() as entries:
@@ -872,6 +895,7 @@ def show_queue(front: str | None) -> None:
                 raise ValueError(f"{front} has no place in the queue.")
             entries[:] = moved + [entry for entry in entries if entry["who"] != front]
             log_queue(f"moved {front} to the front of the queue")
+        idle = {id(entry): idle_slot(entry, now) for entry in entries if entry["held"]}
         rows = list(entries)
     if not rows:
         print("No claims.")
@@ -882,7 +906,7 @@ def show_queue(front: str | None) -> None:
         for entry in line:
             stale = f" [no heartbeat for {STALE // 60}+ min]" if now - entry["heartbeat"] > STALE else ""
             place = "holder" if entry["held"] else waiting.index(entry) + 1
-            print(f"  {place}: {describe(entry, now)}{stale}")
+            print(f"  {place}: {describe(entry, now)}{stale}{idle.get(id(entry), '')}")
 
 
 def latest_launch(target: Path) -> tuple[str, float] | None:
@@ -972,7 +996,7 @@ def process_logs(process: dict) -> Path | None:
 
 
 def devbench_view(port: int) -> tuple[bool, set[str]] | None:
-    """(player loaded, open menu names) from DevBench, or None when it does not answer within a second."""
+    """(player loaded, open menu names) from DevBench, or None on unknown state; each call has a one-second timeout."""
     def call(tool: str, args: dict) -> dict:
         request = urllib.request.Request(
             f"http://127.0.0.1:{port}/api/tool/{tool}",
@@ -982,7 +1006,9 @@ def devbench_view(port: int) -> tuple[bool, set[str]] | None:
             return json.loads(response.read())
 
     try:
-        loaded = call("inspect", {"kind": "state"}).get("playerLoaded") is True
+        loaded = call("inspect", {"kind": "state"}).get("playerLoaded")
+        if type(loaded) is not bool:
+            return None
         menus = call("menu", {"action": "list"}).get("openMenus", [])
     except (OSError, ValueError):
         return None

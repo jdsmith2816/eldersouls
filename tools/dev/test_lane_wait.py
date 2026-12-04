@@ -180,5 +180,17 @@ class WaitTests(unittest.TestCase):
         self.assertIn(f"crash log: {crash}", out.getvalue())
 
 
+class ViewTests(unittest.TestCase):
+    def test_unknown_player_state_is_not_a_confirmed_unloaded_player(self):
+        for body in (b'{}', b'{"playerLoaded": null}', b'{"playerLoaded": "false"}', b'{"error": "busy"}'):
+            with self.subTest(body=body), patch.object(lane.urllib.request, "urlopen", return_value=io.BytesIO(body)):
+                self.assertIsNone(lane.devbench_view(1))
+
+    def test_unanswered_probe_is_unknown_and_has_a_short_timeout(self):
+        with patch.object(lane.urllib.request, "urlopen", side_effect=TimeoutError) as request:
+            self.assertIsNone(lane.devbench_view(1))
+            self.assertLessEqual(request.call_args.kwargs["timeout"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

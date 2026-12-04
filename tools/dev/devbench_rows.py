@@ -39,7 +39,7 @@ HANG_SECONDS = 60  # How long the main thread may stay unanswered before the row
 PROBE_TIMEOUT = 15
 PROBE_INTERVAL = 2
 UNSTARTED_RETRIES = 30  # Resends of a call DevBench never started because a load screen held the main thread.
-LOAD_BEGIN_SECONDS = 30  # A requested load that has not begun by then never will; the batch relaunches the game.
+LOAD_BEGIN_SECONDS = 30  # Seconds before a requested load that has not begun is classified as stuck.
 PASSING = {"pass", "manual", "not-applicable"}
 LOST = {"hang", "crash"}
 RELAUNCH = LOST | {"stuck"}  # Verdicts after which the session cannot run another row.
@@ -180,7 +180,8 @@ class RowTimeout(Exception):
 
 
 class LoadStuck(RowTimeout):
-    """A requested save load did not begin within LOAD_BEGIN_SECONDS; a batch relaunches the game after it."""
+    """A save load did not begin within LOAD_BEGIN_SECONDS. The shared runner stops on two identical failures;
+    otherwise it calls the supplied restart callback before the next item, or stops if none was supplied."""
 
 
 class NotApplicable(Exception):

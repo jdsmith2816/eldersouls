@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python tools/check_paths.py --message "$1"

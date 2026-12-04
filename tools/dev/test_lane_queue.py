@@ -39,6 +39,8 @@ class QueueTests(unittest.TestCase):
         self.launch = stack.enter_context(patch.object(lane, "launch"))
         self.launch_flat = stack.enter_context(patch.object(lane, "launch_flat"))
         stack.enter_context(patch.object(lane, "refuse_under_tests"))
+        stack.enter_context(patch.object(lane, "devbench_port", return_value=8921))
+        self.view = stack.enter_context(patch.object(lane, "devbench_view", return_value=None))
 
     def fake_processes(self, instance=None):
         return [process for process in self.processes
@@ -143,6 +145,53 @@ class QueueTests(unittest.TestCase):
         log = self.log.read_text(encoding="utf-8")
         self.assertIn("B forced out A on MO2, holding since", log)
         self.assertTrue(log.rstrip().endswith("from the MO2 slot: A's session ended"), log)
+
+    def test_main_menu_idle_time_is_not_the_agent_heartbeat(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.game(self.main / "Stock Game" / "SkyrimSE.exe")
+        self.view.return_value = (False, {"Main Menu"})
+        self.assertNotIn("IDLE", self.queue())
+        self.now += 300
+        self.assertNotIn("IDLE", self.queue(), "the threshold is strictly more than five minutes")
+        self.now += 1
+        self.run_lane("claim", "main", "--who", "A")
+        output = self.queue()
+        self.assertIn("heartbeat 0 min ago", output)
+        self.assertIn("IDLE: main menu, no loaded save for 5+ min", output)
+        self.assertIn("holder: A", output, "a warning never revokes the claim")
+
+    def test_loaded_unknown_loading_and_restarted_games_reset_idle_time(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.game(self.main / "Stock Game" / "SkyrimSE.exe")
+        for interruption in ((True, {"HUD Menu"}), None, (False, {"Loading Menu", "Main Menu"})):
+            self.view.return_value = (False, {"Main Menu"})
+            self.queue()
+            self.now += 301
+            self.view.return_value = interruption
+            output = self.queue()
+            self.assertNotIn("IDLE", output)
+            if interruption is None:
+                self.assertIn("game state unknown", output)
+            self.view.return_value = (False, {"Main Menu"})
+            self.assertNotIn("IDLE", self.queue(), "new menu observations start a new interval")
+        self.now += 301
+        self.processes[0]["ProcessId"] = 99
+        self.assertNotIn("IDLE", self.queue(), "a new game process starts a new interval")
+        self.processes.clear()
+        self.now += 301
+        self.assertNotIn("IDLE", self.queue(), "a closed game is not an idle game")
+
+    def test_a_flat_holder_is_probed_without_probing_waiters(self):
+        self.run_lane("claim", "flat", "--who", "A")
+        self.game(self.root / "lanes" / "flat" / "Game" / "SkyrimSE.exe")
+        self.run_lane("claim", "flat", "--who", "B")
+        self.view.return_value = (False, {"Main Menu"})
+        self.queue()
+        self.assertEqual(self.view.call_count, 1)
+        self.now += 301
+        output = self.queue()
+        self.assertIn("holder: A", output)
+        self.assertEqual(output.count("IDLE"), 1)
 
     def test_release_is_idempotent(self):
         self.assertEqual(self.run_lane("release", "main", "--who", "A"), (0, "A has no place in the MO2 queue.\n"))
