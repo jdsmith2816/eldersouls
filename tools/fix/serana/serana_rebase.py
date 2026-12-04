@@ -129,7 +129,7 @@ class Scripts:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--lane", type=Path, default=ROOT / "lanes" / "classic")
+    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
     parser.add_argument("--profile", default="1. Elder Souls")
     parser.add_argument("--general-patch", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch" / "groupb" / "serana" / "out")

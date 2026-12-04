@@ -14,7 +14,7 @@ from pathlib import Path
 
 import apply
 from install_tools import update_executables
-from paths import EDITOR_DEPLOYMENT, GAME, MO2, ROOT, instance_processes, local_path
+from paths import EDITOR_DEPLOYMENT, GAME, MO2, ORIGINAL, ROOT, instance_processes, local_path
 
 CKPE = {
     834144: "0a37f827127ca9c604922a8f106bb48951736aeb53b44b548094d9c7ba8d3731",
@@ -36,8 +36,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adapter", type=int, help="Pin the authoring editor's DXGI adapter index")
     args = parser.parse_args()
-    if MO2 == ROOT / "MO2":
-        raise SystemExit("Select the authoring lane with ES_MO2; the reference is read-only.")
+    if MO2 == ORIGINAL:
+        raise SystemExit("The 1.5.3 reference lanes/original is read-only; select the Classic instance.")
     processes = instance_processes()
     if processes:
         raise SystemExit(f"Close the running lane through tools/dev/lane.py first: {processes}")

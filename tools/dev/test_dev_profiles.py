@@ -15,7 +15,7 @@ class ProfileTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.instance = self.root / "lanes/classic"
+        self.instance = self.root / "MO2"
         self.release = self.instance / "profiles/1. Elder Souls"
         self.profile = self.instance / "profiles/Dev - Classic"
         self.modlist = (
@@ -33,7 +33,7 @@ class ProfileTests(unittest.TestCase):
         self.put(self.release / "saves/release.skse", "release cosave")
         self.put(self.profile / "saves/release.ess", "existing dev save")
         self.put(self.profile / "saves/dev.skse", "existing dev cosave")
-        original = self.root / "MO2/profiles/Dev - Original/saves"
+        original = self.root / "lanes/original/profiles/Dev - Original/saves"
         self.put(original / "imported.ess", "original save")
         self.put(original / "imported.skse", "original cosave")
         self.put(original / "release.ess", "must not overwrite")

@@ -59,7 +59,7 @@ def inventory(lane: Path, profile: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", type=Path, default=ROOT / "lanes" / "classic")
+    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
     parser.add_argument("--profile", default="1. Elder Souls")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

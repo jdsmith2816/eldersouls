@@ -85,4 +85,4 @@ def check(work: Path, original: Path, output_root: Path | None = None):
 
 
 if __name__ == "__main__":
-    check(ROOT / ".scratch/groupb/rom", ROOT / "lanes/classic/mods/Reliquary of Myth - Artifact Overhaul")
+    check(ROOT / ".scratch/groupb/rom", ROOT / "MO2/mods/Reliquary of Myth - Artifact Overhaul")

@@ -42,7 +42,7 @@ from pathlib import Path
 
 from wjlib import BsaReader, long_path, octodiff_apply, wj_hash_bytes, wj_hash_file, write_bsa
 
-from paths import DATA, DOWNLOADS, GAME, MO2 as OUT, REPORTS, SEVENZIP, STATE_DIR, WABBAJACK
+from paths import DATA, DOWNLOADS, GAME, MO2 as OUT, REPORTS, SEVENZIP, STATE_DIR, WABBAJACK, require_original
 
 TMP = STATE_DIR / "tmp"
 BSA_STAGING = STATE_DIR / "bsa_staging"
@@ -247,6 +247,7 @@ def install_archive(zf, archive, src, directives):
 
 
 def main():
+    require_original()
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--only-report", action="store_true")

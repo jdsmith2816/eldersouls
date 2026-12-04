@@ -249,6 +249,24 @@ def swap(a: Path, b: Path) -> None:
     print(f"Swapped {a} and {b}; shared downloads remain at {SHARED}.")
 
 
+def rename(old: Path, new: Path) -> None:
+    if old.parent != LANES or new.parent != LANES:
+        raise ValueError("Rename accepts lane names.")
+    require_instance(old)
+    require_closed(old)
+    if new.exists():
+        raise ValueError(f"Already exists: {new}")
+    downloads = instance_path(old, "download_directory", SHARED)
+    old.rename(new)
+    rewrite(new, old, downloads)
+    for path in LANES.glob("*/lane.toml"):
+        data = metadata(path.parent)
+        if Path(data["source"]) == old:
+            data["source"] = str(new)
+            save_metadata(path.parent, data)
+    print(f"Renamed {old} to {new}.")
+
+
 def close_processes(target: Path, name: str) -> list[dict]:
     processes = instance_processes(target)
     unknown = [process["ProcessId"] for process in processes if not process.get("ExecutablePath")]
@@ -551,6 +569,9 @@ def main() -> None:
     exchange = commands.add_parser("swap", help="exchange two closed instance folders; accepts MO2 or lane names")
     exchange.add_argument("a")
     exchange.add_argument("b")
+    move = commands.add_parser("rename", help="rename a closed lane and rewrite its own paths")
+    move.add_argument("old")
+    move.add_argument("new")
     start = commands.add_parser("launch", help="launch through Explorer, minimized without activation; or close this instance")
     start.add_argument("instance", help="lane name or main")
     start.add_argument("--profile", help="MO2 profile (default: the instance's selected profile)")
@@ -586,6 +607,8 @@ def main() -> None:
             print(f"Deleted {target}.")
         elif args.command == "swap":
             swap(instance(args.a), instance(args.b))
+        elif args.command == "rename":
+            rename(lane_path(args.old), lane_path(args.new))
         else:
             print("name\tsource\tsize (GiB)\tDevBench port\tlast sync")
             for path in sorted(LANES.glob("*/lane.toml")):

@@ -4,10 +4,9 @@ These generators recreate the installed package behavior and quest categories wi
 
 ## Commands
 
-Run in the repository root. In PowerShell:
+Run in the repository root:
 
 ```powershell
-$env:ES_MO2='lanes/classic'
 python tools/recreate/classic_plugins.py
 python tools/recreate/classic_plugins.py --verify-only
 ```

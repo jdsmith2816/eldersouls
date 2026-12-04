@@ -105,15 +105,15 @@ def providers(instance: Path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--instance", type=Path, default=ROOT / "lanes/classic")
+    ap.add_argument("--instance", type=Path, default=ROOT / "MO2")
     ap.add_argument("--archive", type=Path, default=ROOT / "MO2/downloads" / ARCHIVE)
     ap.add_argument("--out", type=Path, default=ROOT / ".scratch/groupb/rom/out")
     ap.add_argument("--extracted", type=Path, help="Reuse an extracted copy of the hash-checked archive")
     ap.add_argument("--original", type=Path, help="Read-only installed 3.8.0 mod folder")
     ap.add_argument("--general-patch", type=Path, help="Current General Patch from the ordered scratch pass")
     ap.add_argument("--synthesis", type=Path, help="Current Synthesis plugin from the ordered scratch pass")
-    ap.add_argument("--compiler", type=Path, default=ROOT / "MO2/Stock Game/Papyrus Compiler/PapyrusCompiler.exe")
-    ap.add_argument("--imports", type=Path, default=ROOT / "MO2/Stock Game/Data/Scripts/Source")
+    ap.add_argument("--compiler", type=Path, default=ROOT / "lanes/original/Stock Game/Papyrus Compiler/PapyrusCompiler.exe")
+    ap.add_argument("--imports", type=Path, default=ROOT / "lanes/original/Stock Game/Data/Scripts/Source")
     args = ap.parse_args()
     args.instance, args.out = args.instance.resolve(), args.out.resolve()
     if not args.out.is_relative_to(ROOT / ".scratch"):

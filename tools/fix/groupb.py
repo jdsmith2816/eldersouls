@@ -274,7 +274,7 @@ def install_plan(lane, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", type=Path, default=ROOT / "lanes/classic")
+    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
     parser.add_argument("--work", type=Path, default=ROOT / ".scratch/groupb/combined")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")

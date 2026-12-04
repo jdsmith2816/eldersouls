@@ -66,7 +66,7 @@ def make_profile(name: str, recreation: bool, classic: bool = False) -> None:
     saves.mkdir(parents=True, exist_ok=True)
     origins = [RELEASE / "saves"]
     if classic:
-        origins.append(ROOT / "MO2/profiles/Dev - Original/saves")
+        origins.append(ROOT / "lanes/original/profiles/Dev - Original/saves")
     for origin in origins:
         for source in origin.glob("*"):
             if source.is_file() and source.suffix.lower() in {".ess", ".skse"} and not (saves / source.name).exists():

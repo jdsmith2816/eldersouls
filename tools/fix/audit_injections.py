@@ -75,8 +75,8 @@ def audit(current, baseline):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", type=Path, default=ROOT / "lanes" / "classic")
-    parser.add_argument("--original", type=Path, default=ROOT / "MO2")
+    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
+    parser.add_argument("--original", type=Path, default=ROOT / "lanes" / "original")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     current = inventory(args.lane.resolve(), "1. Elder Souls")

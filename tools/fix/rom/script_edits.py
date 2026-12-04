@@ -91,7 +91,7 @@ EndState''' + text[end:]
         (target / relative).unlink(missing_ok=True)
     include = [sources, imports, root / ".scratch/stock-1170/Data/Source/Scripts"]
     # Resolve native API declaration inputs already present in this reconstruction.
-    for instance in [root / "lanes/classic", root / "MO2"]:
+    for instance in [root / "MO2", root / "lanes/original"]:
         for path in (instance / "mods").glob("*/Scripts/Source/PO3_SKSEFunctions.psc"):
             include.append(path.parent)
         for path in (instance / "mods").glob("*/Source/Scripts/PO3_SKSEFunctions.psc"):

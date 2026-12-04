@@ -8,7 +8,7 @@ The built file is `dist/Interface/dialoguemenu.swf`. `tools/upgrade/manifest.tom
 
 The menu follows these local inputs:
 
-- `lanes/classic/mods/EZ2C Dialogue Menu - ES Config/Interface/dialoguemenu.cfg`, decoded as UTF-16LE.
+- `MO2/mods/EZ2C Dialogue Menu - ES Config/Interface/dialoguemenu.cfg`, decoded as UTF-16LE.
 - The game's dialogue menu callback and input interface.
 
 The build constructs its own empty SWF and compiles `src/DialogueMenu.as` into it. The game supplies `$EverywhereFont` at runtime.
@@ -92,7 +92,7 @@ Run from the repository root. Replace the FFDec path with your extracted `ffdec.
 
 ```text
 python tools/recreate/ezmenu/build.py --ffdec .scratch/ezmenu-tools/ffdec/ffdec.jar --export .scratch/ezmenu-tools/rebuilt
-node tools/recreate/ezmenu/verify.cjs .scratch/ezmenu-tools/rebuilt/scripts/frame_1/DoAction.as "lanes/classic/mods/EZ2C Dialogue Menu - ES Config/Interface/dialoguemenu.cfg"
+node tools/recreate/ezmenu/verify.cjs .scratch/ezmenu-tools/rebuilt/scripts/frame_1/DoAction.as "MO2/mods/EZ2C Dialogue Menu - ES Config/Interface/dialoguemenu.cfg"
 ```
 
 `--out` changes the destination SWF. The default is `tools/recreate/ezmenu/dist/Interface/dialoguemenu.swf`. `--export` exports the compiled script for the static logic check.

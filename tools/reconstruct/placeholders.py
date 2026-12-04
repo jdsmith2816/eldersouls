@@ -19,7 +19,7 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path
 
-from install import GAME, STATE_DIR, OUT, STATE_FILE, WABBAJACK
+from install import GAME, STATE_DIR, OUT, STATE_FILE, WABBAJACK, require_original
 from wjlib import long_path
 
 PLUGIN_EXTS = (".esp", ".esm", ".esl")
@@ -48,6 +48,7 @@ def read_lines(path):
 
 
 def main():
+    require_original()
     with zipfile.ZipFile(WABBAJACK) as z:
         ml = json.loads(z.read("modlist"))
     state = json.loads(STATE_FILE.read_text(encoding="utf-8"))

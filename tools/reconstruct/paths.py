@@ -45,8 +45,10 @@ def instance_processes(instance: Path | None = None) -> list[dict]:
             or Path(process["ExecutablePath"]).resolve().is_relative_to(instance.resolve())]
 
 
+MAIN = ROOT / "MO2"
+ORIGINAL = ROOT / "lanes" / "original"
 MO2 = (ROOT / os.environ.get("ES_MO2", "MO2")).resolve()
-DOWNLOADS = instance_path(MO2, "download_directory", ROOT / "MO2" / "downloads")
+DOWNLOADS = instance_path(MO2, "download_directory", MAIN / "downloads")
 GAME = instance_path(MO2, "gamePath", MO2 / "Stock Game")
 OUTPUTS = ROOT / "Outputs"
 REPORTS = OUTPUTS / "reports"
@@ -67,6 +69,12 @@ def local_path(key: str) -> Path:
     if key not in _LOCAL:
         raise SystemExit(f"Set '{key}' in {_LOCAL_FILE} (template: tools/local.example.toml).")
     return Path(_LOCAL[key])
+
+
+def require_original() -> None:
+    """Refuse to write the 1.5.3 reconstruction into the Classic instance."""
+    if MO2 == MAIN:
+        raise SystemExit("MO2 is the Classic instance; select the 1.5.3 reference with ES_MO2=lanes/original.")
 
 
 def editor_deployment(instance: Path) -> dict[str, str]:

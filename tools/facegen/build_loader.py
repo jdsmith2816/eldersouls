@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "upgrade"))
 import apply
-from paths import GAME, MO2, ROOT, SEVENZIP
+from paths import GAME, MO2, ORIGINAL, ROOT, SEVENZIP
 from prepare import REVISION
 from wjlib import BsaReader
 
@@ -25,8 +25,8 @@ SOURCE_HASH = "830cca66348750fd52a94a76f1e499616af40d4b99eeaa3dc0e25a94ceda7fa5"
 
 
 def main() -> None:
-    if MO2 == ROOT / "MO2":
-        raise SystemExit("Select the authoring lane with ES_MO2.")
+    if MO2 == ORIGINAL:
+        raise SystemExit("The 1.5.3 reference lanes/original is read-only; select the Classic instance.")
     state = ROOT / ".scratch" / "facegen"
     data = state / "input-data"
     data.mkdir(parents=True, exist_ok=True)

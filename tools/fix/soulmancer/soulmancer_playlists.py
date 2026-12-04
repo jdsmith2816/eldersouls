@@ -246,7 +246,7 @@ def verify_audio(lane, old_soundtrack, new_soundtrack):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--lane", type=Path, default=ROOT / "lanes" / "classic")
+    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
     parser.add_argument("--downloads", type=Path, default=DOWNLOADS)
     parser.add_argument("--gp-in", type=Path, help="General Patch to edit (default: the lane's pinned original)")
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch" / "groupb" / "soulmancer" / "out")

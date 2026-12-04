@@ -43,7 +43,7 @@ def original(lane, state, rel, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", type=Path, default=ROOT / "lanes" / "classic")
+    parser.add_argument("--lane", type=Path, default=ROOT / "MO2")
     parser.add_argument("--state", type=Path, default=ROOT / ".scratch" / "update-esm-collisions")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()

@@ -1,6 +1,6 @@
 """Mirror LOD working folders into the selected MO2 instance's combined LOD output mod.
 
-Usage: ES_MO2=lanes/classic python tools/upgrade/install_lod.py [--dry-run] LAYER [LAYER ...]
+Usage: python tools/upgrade/install_lod.py [--dry-run] LAYER [LAYER ...]
 Each LAYER is a folder under Outputs/LOD (xLODGen, TexGen, DynDOLOD). The mod ends up holding
 exactly the union of the layers plus meta.ini; files present in no layer are removed. Files whose
 size and modification time already match are not copied again, so reruns are cheap and converge.

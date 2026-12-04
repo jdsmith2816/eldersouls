@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "upgrade"))
 import apply
-from paths import GAME, MO2, ROOT, instance_processes
+from paths import GAME, MO2, ORIGINAL, ROOT, instance_processes
 
 PROFILE = "FaceGen - Classic"
 MOD = "FaceGen - Authoring Loaders (do not ship)"
@@ -19,8 +19,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pass_name", choices=LOADERS)
     args = parser.parse_args()
-    if MO2 == ROOT / "MO2" or instance_processes():
-        raise SystemExit("Select a closed authoring lane with ES_MO2.")
+    if MO2 == ORIGINAL or instance_processes():
+        raise SystemExit("Select the closed Classic instance (not lanes/original).")
     state = ROOT / ".scratch" / "facegen"
     target = MO2 / "mods" / MOD
     target.mkdir(parents=True, exist_ok=True)

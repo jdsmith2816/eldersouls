@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import GAME, MO2, ROOT, instance_processes
+from paths import GAME, MO2, ORIGINAL, ROOT, instance_processes
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dev"))
 from lane import tool_processes
 
@@ -40,8 +40,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["hide", "restore"])
     args = parser.parse_args()
-    if MO2 == ROOT / "MO2" or instance_processes() or tool_processes(MO2):
-        raise SystemExit("Select a closed authoring lane with ES_MO2; close MO2, the game, and lane tools first.")
+    if MO2 == ORIGINAL or instance_processes() or tool_processes(MO2):
+        raise SystemExit("Select the closed Classic instance (not lanes/original); close MO2, the game, and lane tools first.")
     state = ROOT / ".scratch" / "facegen"
     instance = MO2.relative_to(ROOT).as_posix()
     backup = state / "hidden" / instance

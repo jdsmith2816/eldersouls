@@ -1,6 +1,6 @@
 """Install tools.toml in a closed upgrade lane, preserving list-specific settings.
 
-Usage: ES_MO2=lanes/classic python tools/upgrade/install_tools.py [--dry-run]
+Usage: python tools/upgrade/install_tools.py [--dry-run]
 Original tool folders and ModOrganizer.ini are backed up outside the instance.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from configparser import ConfigParser
 from pathlib import Path
 
 import apply
-from paths import GAME, MO2, ROOT, instance_processes
+from paths import GAME, MO2, ORIGINAL, ROOT, instance_processes
 
 MANIFEST = Path(__file__).with_name("tools.toml")
 MARKER = ".elder-souls-tool.json"
@@ -272,8 +272,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if MO2 == ROOT / "MO2":
-        raise SystemExit("Select an upgrade lane with ES_MO2; the frozen reference is read-only.")
+    if MO2 == ORIGINAL:
+        raise SystemExit("The 1.5.3 reference lanes/original is read-only; select the Classic instance.")
     processes = instance_processes(MO2)
     if processes:
         raise SystemExit(f"Close MO2 and Skyrim in the selected lane before installing tools: {processes}")

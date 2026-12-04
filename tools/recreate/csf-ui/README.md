@@ -4,14 +4,13 @@ This patch hides skill markers with no Custom Skills data instead of showing `un
 
 ## Build
 
-Install Java and JPEXS FFDec 20.1.0. From the repository root, select the instance and run the build in PowerShell:
+Install Java and JPEXS FFDec 20.1.0. From the repository root, run the build:
 
 ```powershell
-$env:ES_MO2 = 'lanes/classic'
 python tools\recreate\csf-ui\build.py --ffdec <ffdec.jar>
 ```
 
-Without `ES_MO2`, the build uses `MO2`. Instance paths come from `tools/reconstruct/paths.py`.
+The build reads the `MO2` instance; set `ES_MO2` to read another. Instance paths come from `tools/reconstruct/paths.py`.
 
 The input is `mods/Dear Diary/interface/statsmenu.swf` in that instance. The build requires Dear Diary 3.0 Extended UI 16:9 with SHA-256 `658999cc9921ff5e2b5c9a604d701e2a52a89fde7791c75ea4ba3b1b2a035a1a`.
 

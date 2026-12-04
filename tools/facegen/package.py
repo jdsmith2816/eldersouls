@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import MO2, ROOT, instance_processes
+from paths import MO2, ORIGINAL, ROOT, instance_processes
 from esp_edit import Plugin
 from wjlib import BsaReader
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,8 +36,8 @@ def save(path, value):
 
 
 def closed():
-    if MO2 == ROOT / "MO2" or instance_processes() or tool_processes(MO2):
-        raise ValueError("Select a closed authoring lane with ES_MO2; do not close another worker's session")
+    if MO2 == ORIGINAL or instance_processes() or tool_processes(MO2):
+        raise ValueError("Select the closed Classic instance (not lanes/original); do not close another worker's session")
 
 
 def collect(sample):

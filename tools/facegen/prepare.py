@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "upgrade"))
 import apply
 from install_tools import update_executables
-from paths import GAME, MO2, ROOT, instance_processes
+from paths import GAME, MO2, ORIGINAL, ROOT, instance_processes
 
 PROFILE = "Elder Souls FaceGen authoring"
 PROFILE_ID = "d372293c-d6e1-4ca1-83d1-02b6b802864c"
@@ -18,8 +18,8 @@ REVISION = "4fcb79fced0f0d56b86cb67fb0dce86c7ebda296"
 
 
 def main() -> None:
-    if MO2 == ROOT / "MO2" or instance_processes():
-        raise SystemExit("Select a closed authoring lane with ES_MO2.")
+    if MO2 == ORIGINAL or instance_processes():
+        raise SystemExit("Select the closed Classic instance (not lanes/original).")
     state = ROOT / ".scratch" / "facegen"
     state.mkdir(parents=True, exist_ok=True)
     tool = MO2 / "tools" / "Synthesis"

@@ -16,13 +16,14 @@ from pathlib import Path
 
 from esp_edit import Plugin
 
-from paths import DATA, MO2, STATE_DIR
+from paths import DATA, MO2, STATE_DIR, require_original
 
 MOD = MO2 / "mods" / "Dark Souls 3 Weapon Pack" / "optional"
 BACKUP = STATE_DIR / "ds3_russian_backup"
 
 
 def main():
+    require_original()
     mapping = json.loads((DATA / "ds3_english_names.json").read_text(encoding="utf-8"))
     BACKUP.mkdir(exist_ok=True)
     for name, entries in mapping.items():

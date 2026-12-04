@@ -98,4 +98,4 @@ def verify(work: Path, instance: Path, assembler: Path, output_root: Path | None
 
 
 if __name__ == "__main__":
-    verify(ROOT / ".scratch/groupb/rom", ROOT / "lanes/classic", ROOT / "MO2/Stock Game/Papyrus Compiler/PapyrusAssembler.exe")
+    verify(ROOT / ".scratch/groupb/rom", ROOT / "MO2", ROOT / "lanes/original/Stock Game/Papyrus Compiler/PapyrusAssembler.exe")

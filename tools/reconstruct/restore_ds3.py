@@ -1,7 +1,7 @@
 """Restore Classic's DS3 files from the public 1.1.5 archive and original 1.5.3 patches.
 
 Run: python tools/reconstruct/restore_ds3.py
-Only lanes/classic/mods/Dark Souls 3 Weapon Pack is changed. Existing replaced
+Only MO2/mods/Dark Souls 3 Weapon Pack is changed. Existing replaced
 or omitted files are preserved under .scratch/ds3/backup, keyed by their hash.
 The unused New Armoury patch and unreferenced WP_A_1013_n texture are omitted:
 neither can be reproduced from this archive and the original list's patches.
@@ -27,7 +27,7 @@ OMIT = {
     "textures/xerperious/ds3/wp_a_1013_n.dds",
 }
 WORK = ROOT / ".scratch" / "ds3"
-INSTANCE = ROOT / "lanes" / "classic"
+INSTANCE = ROOT / "MO2"
 
 
 def require_closed():
