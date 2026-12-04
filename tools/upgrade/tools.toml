@@ -1,5 +1,6 @@
 # Tool binaries are separate from the in-game mod manifest.
-# Run with ES_MO2 selecting a closed upgrade lane.
+# Run with the Classic instance closed. {OUTPUTS} is the Outputs folder beside the instance;
+# tool backups, caches, logs and LOD working output go there, never into the instance.
 
 [[tool]]
 name = "xEdit"
@@ -69,19 +70,19 @@ preserve = ["profiles/**"]
 [[executable]]
 title = "xEdit"
 binary = "{MO2}/tools/xEdit/SSEEdit64.exe"
-arguments = '-IKnowWhatImDoing -sse -D:"{GAME}/Data"'
+arguments = '-IKnowWhatImDoing -sse -D:"{GAME}/Data" -B:"{OUTPUTS}/xEdit/Backups/" -C:"{OUTPUTS}/xEdit/Cache/" -R:"{OUTPUTS}/xEdit/SSEEdit_log.txt"'
 working_directory = "{MO2}/tools/xEdit"
 
 [[executable]]
 title = "xEdit QAC"
 binary = "{MO2}/tools/xEdit/SSEEdit64.exe"
-arguments = '-IKnowWhatImDoing -sse -quickautoclean -D:"{GAME}/Data"'
+arguments = '-IKnowWhatImDoing -sse -quickautoclean -D:"{GAME}/Data" -B:"{OUTPUTS}/xEdit/Backups/" -C:"{OUTPUTS}/xEdit/Cache/" -R:"{OUTPUTS}/xEdit/SSEEdit_log.txt"'
 working_directory = "{MO2}/tools/xEdit"
 
 [[executable]]
 title = "xEdit VQSC"
 binary = "{MO2}/tools/xEdit/SSEEdit64.exe"
-arguments = '-IKnowWhatImDoing -sse -veryquickshowconflicts -D:"{GAME}/Data"'
+arguments = '-IKnowWhatImDoing -sse -veryquickshowconflicts -D:"{GAME}/Data" -B:"{OUTPUTS}/xEdit/Backups/" -C:"{OUTPUTS}/xEdit/Cache/" -R:"{OUTPUTS}/xEdit/SSEEdit_log.txt"'
 working_directory = "{MO2}/tools/xEdit"
 
 [[executable]]
@@ -93,19 +94,19 @@ working_directory = "{MO2}/tools/zEdit"
 [[executable]]
 title = "xLodgen"
 binary = "{MO2}/tools/xLODGen/xLODGenx64.exe"
-arguments = '-SSE -D:"{GAME}/Data" -o:"{MO2}/tools/xLODGen/Output"'
+arguments = '-lodgen -SSE -D:"{GAME}/Data" -o:"{OUTPUTS}/LOD/xLODGen"'
 working_directory = "{MO2}/tools/xLODGen"
 
 [[executable]]
 title = "TexGen"
 binary = "{MO2}/tools/DynDOLOD/TexGenx64.exe"
-arguments = '-SSE -D:"{GAME}/Data"'
+arguments = '-SSE -D:"{GAME}/Data" -o:"{OUTPUTS}/LOD/TexGen/"'
 working_directory = "{MO2}/tools/DynDOLOD"
 
 [[executable]]
 title = "Dyndolod"
 binary = "{MO2}/tools/DynDOLOD/DynDOLODx64.exe"
-arguments = '-SSE -D:"{GAME}/Data"'
+arguments = '-SSE -D:"{GAME}/Data" -o:"{OUTPUTS}/LOD/DynDOLOD/"'
 working_directory = "{MO2}/tools/DynDOLOD"
 
 [[executable]]
@@ -128,7 +129,7 @@ working_directory = "{MO2}/mods/Pandora Behaviour Engine+"
 
 [[executable]]
 title = "Creation Kit"
-binary = "{GAME}/CreationKit.exe"
+binary = "{GAME}/ckpe_loader.exe"
 arguments = ""
 working_directory = "{GAME}"
 

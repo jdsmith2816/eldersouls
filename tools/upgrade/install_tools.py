@@ -24,7 +24,11 @@ MARKER = ".elder-souls-tool.json"
 
 
 def expand(value: str) -> str:
-    return value.format(MO2=MO2.as_posix(), GAME=GAME.as_posix(), COMSPEC=os.environ["COMSPEC"])
+    outputs = (ROOT / "Outputs").as_posix()
+    if MO2.is_relative_to(ROOT):
+        # Relative to the instance, so Wabbajack remaps it to a folder beside each player's install.
+        outputs = MO2.as_posix() + "/.." * len(MO2.relative_to(ROOT).parts) + "/Outputs"
+    return value.format(MO2=MO2.as_posix(), GAME=GAME.as_posix(), OUTPUTS=outputs, COMSPEC=os.environ["COMSPEC"])
 
 
 def ini_values(path: Path) -> dict[tuple[str, str], str]:
