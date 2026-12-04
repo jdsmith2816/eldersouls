@@ -33,6 +33,8 @@ The repo root holds the gitignored instance, so every path derives from one root
 - Never run a test install over the instance; install into `Validation\`.
 - Header-only dummy plugins (listed in `.scratch\reconstruct\dummies.json`, `CNAM` "RECONSTRUCTION DUMMY") stand in for missing generated plugins and must never ship.
 - `MO2\mods\DevBench (dev only)` is a test harness with an unauthenticated localhost server. Enable it only in the `Dev - *` profiles; never in `1. Elder Souls`, never in the list.
+- Never publish the `.wabbajack` (no Wabbajack gallery listing, no public download) until the curator has stress-tested the list. Release assets the list downloads may be published.
+- The repo is public. It never holds other authors' full files of any type (scripts, SWFs, meshes). Keep builders and patches against hash-pinned inputs, and build the outputs into `.scratch` or a build folder.
 
 ## Mechanics rule
 
@@ -44,14 +46,16 @@ Classic changes no mechanics. For each 1.5.97-only native plugin, in order of pr
 
 Recreated: zxlice BackStab and Parry, zxlice hitStop, Simple Lock-On, Gameplay Tweaks (the six features the preset enables), Better Stealing, MiscFix, Stagger Direction Fix. Replaced: Enhanced Invisibility 1.4.2 (1.6.1170 option, `iUninterruptedActions = 1`, `iMakeUndetectable = 0`, rendering fixes off) for both Uninterrupted mods; EVLaS for DVLaSS (visual only).
 
-Recreated DLLs and the list's own generated outputs are published as GitHub release assets. Other authors' files that Nexus no longer serves get manual-source metas and are not re-hosted.
+Recreated DLLs and the list's own generated outputs are published as GitHub release assets. Other authors' files that Nexus no longer serves get manual-source metas. Re-host one only with its author's permission, listed in `tools\wabbajack\sources.py` and credited in `README.md`.
+
+Versions: keep each 1.5.3 version unless the runtime forces a change. A forced upgrade takes the newest version that keeps 1.5.3 behavior and adds no masters and no Creation Club content. Tools (xEdit, DynDOLOD, Synthesis, the Creation Kit) use their latest versions.
 
 ## Runtime
 
 - Target 1.6.1170. `MO2\Stock Game` holds real 1.6.1170 files, built from the current Steam install (1.7.104) with binary patches that Wabbajack ships as game-file patches, so installers need only a current Steam Skyrim and every tool reads the same files. 1.6.1170 leaves the fewest native plugins without a build.
 - SKSE 2.2.6, not 2.2.8: newer loaders reject Address Library plugins built before 2025-05-26 that lack the format-5 flag.
 - "Cleaned Vanilla ESMs" holds Quick Auto Clean output of the 1.6.1170 masters, produced by patch rather than by an xEdit run.
-- USSEP moves to a 1.6.1130-era release (4.3.0a or later); the 61 plugins that master it, the zEdit merges and the Synthesis patch need rechecking.
+- USSEP stays at 4.2.4b (the 1.5.3 version) for Classic; moving to a current release is post-Classic work.
 
 ## Commands
 
@@ -61,7 +65,7 @@ Recreated DLLs and the list's own generated outputs are published as GitHub rele
 - Restore the exact 1.5.3 DS3 outputs in the closed Classic instance from the manual 1.1.5 archive and original list patches: `python tools\reconstruct\restore_ds3.py`. This verifies all recoverable output hashes, backs up replaced files under `.scratch\ds3\backup`, and omits the unused New Armoury patch and the unreferenced `wp_a_1013` textures, which cannot be rebuilt from that source.
 - Classify SKSE plugins by declared runtime: `python tools\reconstruct\skse_audit.py [FOLDER]`.
 - Launch MO2 or one of its executables with `python tools\dev\lane.py launch main [--profile "Dev - Classic"] [--exe SKSE]`. This uses Explorer and a windowless VBScript to start MO2 minimized without activation; an MO2 started as a child of the calling shell can fail to spawn virtual-file-system processes ("Cannot start ...: access denied").
-- Regenerate behaviors: run the MO2 executable `Pandora`. It runs unattended with the patch selection in `MO2\mods\Elder Souls - Pandora Output\Pandora_Engine\ActiveMods.json` (recovered from the 1.5.3 Nemesis cache; `tools\reconstruct\data\behavior_patches.json`) and writes only to that mod.
+- Regenerate behaviors: run the MO2 executable `Pandora`. It runs unattended with the patch selection in `MO2\mods\Elder Souls - Pandora Output\Pandora_Engine\ActiveMods.json` (recovered from the 1.5.3 Nemesis cache; `tools\reconstruct\data\behavior_patches.json`) and writes only to that mod. The output folder comes from the manifest overlay `tools\upgrade\overlay\Pandora Behaviour Engine+\Settings.json`; Pandora 5.0.0-beta ignores the `--output` argument, so keep the overlay.
 - Apply Classic's mod list changes (installs, mod and profile INI pins, overlays, Stock Game root files, enables and disables in every profile): `python tools\upgrade\apply.py` (MO2 closed; reads `tools\upgrade\manifest.toml`). Preview without touching MO2: `--dry-run`. Report config drift between each 1.5.3 mod and its successor: `python tools\upgrade\drift.py`.
 - Rebuild Dear Diary's custom-skill label fix before applying the manifest: `python tools\recreate\csf-ui\build.py --ffdec <ffdec.jar>`. The build reads the pinned Dear Diary 3.0 Extended UI menu from the selected instance and writes only build artifacts under `tools\recreate\csf-ui\dist`. The manifest installs its StatsMenu above Dear Diary without replacing the Wood and Paper assets.
 - Write missing download `.meta` files from the 1.5.3 list's sources and report Wabbajack blockers: `python tools\reconstruct\write_metas.py` (report `.scratch\download_metas.md`); validate with `python tools\reconstruct\check_wj_meta.py`.
