@@ -423,13 +423,13 @@
     "fingerprint": "debf9ee7e375456d13525ebc47204573ff811e083146590bf68483318b380d2f",
     "evidence": "RelicsofHyruleDragonborn.esp:07B304 Kinolangdanzel04: 2 direct gate calls; 0 direct player entries. The filtered physical return route is retained in the audit evidence. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance."
   },
-  "cells:RelicsofHyruleDragonborn.esp:0CB0D1:abee350c9193b905737cf2633af2733a06c1edd42248df4e86df1ef80da29f22": {
+  "cells:RelicsofHyruleDragonborn.esp:0CB0D1:360f57c8cd2ae4c5f243f563b2d7527535fa6ed0368fca14e59e0e07f4252780": {
     "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-gate",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
+    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
+    "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "abee350c9193b905737cf2633af2733a06c1edd42248df4e86df1ef80da29f22",
-    "evidence": "RelicsofHyruleDragonborn.esp:0CB0D1 LinkBetweenWorlds: 4 direct gate calls; 2 direct player entries. The filtered physical return route is retained in the audit evidence. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance."
+    "fingerprint": "360f57c8cd2ae4c5f243f563b2d7527535fa6ed0368fca14e59e0e07f4252780",
+    "evidence": "RelicsofHyruleDragonborn.esp:0CB0D1 LinkBetweenWorlds retains 4 direct gate calls, 2 direct player entries and the filtered physical return route. rebind_overrides.py matches the accepted baseline evidence abee350c9193b905737cf2633af2733a06c1edd42248df4e86df1ef80da29f22 apart from selected PEX fields. The hash-pinned HyliasDenialSpell patch adds only ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before entry side effects. Its return branch and landing bindings are unchanged. This remains static evidence, not a new guarded domain or proof of an unconditional return. Do not enable the unproved fallback from this acceptance. Re-review when the override code, binding, destination or evidence changes."
   },
   "cells:RelicsofHyruleDragonborn.esp:1656F5:0ed7835d83b8dda146bf033dd8208ec1e6433aadfd749b75aa9645d4cd812437": {
     "classification": "Reviewed baseline static candidate",
@@ -671,13 +671,13 @@
     "fingerprint": "50d62fefda93a935e8a75acb3969060e86086456d4fe30af1272d127d4dd859e",
     "evidence": "RelicsofHyruleDragonborn.esp:CC7FBC Ruptured05c: 0 direct gate calls; 0 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance."
   },
-  "cells:RelicsofHyruleDragonborn.esp:D345C5:46e6b23e022854da48c7fa56bd787c9679a7a063ef68f552775b59270daef392": {
+  "cells:RelicsofHyruleDragonborn.esp:D345C5:57ceede42578eb310b049992fb64a170db6274c2755eeb7064bb8a199a918a90": {
     "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-scripted-entry",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
+    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
+    "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "46e6b23e022854da48c7fa56bd787c9679a7a063ef68f552775b59270daef392",
-    "evidence": "RelicsofHyruleDragonborn.esp:D345C5 HyliasDenial: 0 direct gate calls; 3 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance."
+    "fingerprint": "57ceede42578eb310b049992fb64a170db6274c2755eeb7064bb8a199a918a90",
+    "evidence": "RelicsofHyruleDragonborn.esp:D345C5 HyliasDenial retains 0 direct gate calls and 3 direct player entries. rebind_overrides.py matches the accepted baseline evidence 46e6b23e022854da48c7fa56bd787c9679a7a063ef68f552775b59270daef392 apart from selected PEX fields. The hash-pinned HyliasDenialSpell patch adds only ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before entry side effects. Its return branch and landing bindings are unchanged. The filtered door graph proves no ordinary return; this is not proof of a trap. This remains static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override code, binding, destination or evidence changes."
   },
   "cells:RelicsofHyruleDragonborn.esp:E75DB3:1592e07e912cf3106d9fd511522dc99345503760b081f082e82cba4898498889": {
     "classification": "Reviewed baseline static candidate",
@@ -3519,21 +3519,21 @@
     "fingerprint": "33b792c2d934f49e91f6e557cea40fd537fece3be2b487fb3fee7d1e3ce05892",
     "evidence": "AAALiminalRootScript.OnActivate instruction 16: game.FastTravel(Providence and Pestilence.esp:048D27 DeadTeleportMarker). Resolved landing Providence and Pestilence.esp:029E88; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:2C416D:0dc88a132e225cb3af311bce53603e8f67e4be45e773f861a86462ac1a56e0c2": {
+  "teleports:RelicsofHyruleDragonborn.esp:2C416D:d2de12b624cb8fa82f3818be2eae20fcb0fd9c89c18f26fc7ed3a05cd668ed1e": {
     "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-scripted-entry",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
+    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
+    "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "0dc88a132e225cb3af311bce53603e8f67e4be45e773f861a86462ac1a56e0c2",
-    "evidence": "HyliasDenialSpell.onEffectStart instruction 71: game.GetPlayer().moveto(RelicsofHyruleDragonborn.esp:2C4171 ArchiveOutMarkerCurrents, 0.0, 0.0, 0.0, True). Resolved landing RelicsofHyruleDragonborn.esp:0CB0D1; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
+    "fingerprint": "d2de12b624cb8fa82f3818be2eae20fcb0fd9c89c18f26fc7ed3a05cd668ed1e",
+    "evidence": "HyliasDenialSpell.onEffectStart instruction 70, upstream 71, moves the player to RelicsofHyruleDragonborn.esp:2C4171 ArchiveOutMarkerCurrents in RelicsofHyruleDragonborn.esp:0CB0D1. rebind_overrides.py matches the accepted baseline evidence 0dc88a132e225cb3af311bce53603e8f67e4be45e773f861a86462ac1a56e0c2 apart from selected PEX fields. The hash-pinned source only adds the Confirm guard before the entry branch; this return branch, call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:2C419C:f2f54fa0cdaacb1a70416bbcdc7dd1dbdb0d0985ee8bdaa81dd819278943f552": {
+  "teleports:RelicsofHyruleDragonborn.esp:2C419C:96efb35a93de067976f86986ea3f37b2b84e62e8bd59e1ca0902018963f76e54": {
     "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-scripted-entry",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
+    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
+    "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "f2f54fa0cdaacb1a70416bbcdc7dd1dbdb0d0985ee8bdaa81dd819278943f552",
-    "evidence": "HyliasDenialSpell.onEffectStart instruction 71: game.GetPlayer().moveto(RelicsofHyruleDragonborn.esp:2C419B ArchiveOutMarkerAges, 0.0, 0.0, 0.0, True). Resolved landing RelicsofHyruleDragonborn.esp:0CB0D1; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
+    "fingerprint": "96efb35a93de067976f86986ea3f37b2b84e62e8bd59e1ca0902018963f76e54",
+    "evidence": "HyliasDenialSpell.onEffectStart instruction 70, upstream 71, moves the player to RelicsofHyruleDragonborn.esp:2C419B ArchiveOutMarkerAges in RelicsofHyruleDragonborn.esp:0CB0D1. rebind_overrides.py matches the accepted baseline evidence f2f54fa0cdaacb1a70416bbcdc7dd1dbdb0d0985ee8bdaa81dd819278943f552 apart from selected PEX fields. The hash-pinned source only adds the Confirm guard before the entry branch; this return branch, call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
   "teleports:RelicsofHyruleDragonborn.esp:0AD2D0:cd2787347af443ef62ba29db405fcd34fecae58e986c0df0952b65bef864bed1": {
     "classification": "Reviewed baseline static candidate",
@@ -3599,21 +3599,21 @@
     "fingerprint": "143cb861fc55b67ca5a8bb643ef62fbc7e9b8f5e2c10ed47b31d4fa585bc9e93",
     "evidence": "HyliasDenial.OnActivate instruction 3: game.GetPlayer().moveto(RelicsofHyruleDragonborn.esp:D34618 HyliaDenialReturnXMarkerDUPLICATE001, 0.0, 0.0, 0.0, True). Resolved landing RelicsofHyruleDragonborn.esp:D345C5; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:D34619:87ed2e5bccc94f1e8b076b0d29c3d4a79989b212225d22bb8a266f1d76f4943d": {
+  "teleports:RelicsofHyruleDragonborn.esp:D34619:c74590af08b5947f157c8cc965be6314069e5ede85ee89c84924a9789856ee90": {
     "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-scripted-entry",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
+    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
+    "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "87ed2e5bccc94f1e8b076b0d29c3d4a79989b212225d22bb8a266f1d76f4943d",
-    "evidence": "HyliasDenialSpell.onEffectStart instruction 71: game.GetPlayer().moveto(RelicsofHyruleDragonborn.esp:D34618 HyliaDenialReturnXMarkerDUPLICATE001, 0.0, 0.0, 0.0, True). Resolved landing RelicsofHyruleDragonborn.esp:D345C5; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
+    "fingerprint": "c74590af08b5947f157c8cc965be6314069e5ede85ee89c84924a9789856ee90",
+    "evidence": "HyliasDenialSpell.onEffectStart instruction 70, upstream 71, moves the player to RelicsofHyruleDragonborn.esp:D34618 HyliaDenialReturnXMarkerDUPLICATE001 in RelicsofHyruleDragonborn.esp:D345C5. rebind_overrides.py matches the accepted baseline evidence 87ed2e5bccc94f1e8b076b0d29c3d4a79989b212225d22bb8a266f1d76f4943d apart from selected PEX fields. The hash-pinned source only adds the Confirm guard before the entry branch; this return branch, call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:D34619:60bc06989a7d0c81dcf903d636594d33c832c93ec3cb7178e01090571720648d": {
+  "teleports:RelicsofHyruleDragonborn.esp:D34619:00e11cb4aa311b3585422ed325adfca62857246ca2e891e052a080493ad8d69c": {
     "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-scripted-entry",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
+    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
+    "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "60bc06989a7d0c81dcf903d636594d33c832c93ec3cb7178e01090571720648d",
-    "evidence": "HyliasDenialSpell.onEffectStart instruction 96: game.GetPlayer().moveto(RelicsofHyruleDragonborn.esp:D34614 HyliaDenialInMarkerDUPLICATE001, 0.0, 0.0, 0.0, True). Resolved landing RelicsofHyruleDragonborn.esp:D345C5; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
+    "fingerprint": "00e11cb4aa311b3585422ed325adfca62857246ca2e891e052a080493ad8d69c",
+    "evidence": "HyliasDenialSpell.onEffectStart instruction 99, upstream 96, moves the player to RelicsofHyruleDragonborn.esp:D34614 HyliaDenialInMarkerDUPLICATE001 in RelicsofHyruleDragonborn.esp:D345C5. rebind_overrides.py matches the accepted baseline evidence 60bc06989a7d0c81dcf903d636594d33c832c93ec3cb7178e01090571720648d apart from selected PEX fields. The hash-pinned source only adds ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before this entry branch changes its global, return marker, effects or player position. Call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
   "teleports:ShalidorsMigrantPortals.esp:0012E1:47960ab54d5716f3159b2f521178cba45941f72e53ec197814c05f21fdac52d6": {
     "classification": "Reviewed baseline static candidate",

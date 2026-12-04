@@ -73,6 +73,43 @@ why = "Test both supported files"
         self.assertIn({"profile": "SkyrimPrefs.ini", "set": {"General.bFreebiesSeen": 1}},
                       [{key: pin[key] for key in ("profile", "set")} for pin in manifest["pin"]])
 
+class PriorityTests(unittest.TestCase):
+    def test_only_priority_preserves_other_mods_and_disabled_profiles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = "# fixture\n+Hyrule patch\n+Relics of Hyrule\n+Other\n+Elder Souls - Death\n"
+            profiles = root / "profiles"
+            for name, death in (("Release", "+"), ("Dev", "+"), ("Disabled", "-")):
+                folder = profiles / name
+                folder.mkdir(parents=True)
+                (folder / "modlist.txt").write_text(
+                    original.replace("+Elder Souls - Death", death + "Elder Souls - Death"), encoding="utf-8")
+            manifest = {"priority": [{"name": "Elder Souls - Death", "above": "Relics of Hyrule", "why": "Entry warnings"}]}
+            before = {p: p.read_bytes() for p in profiles.glob("*/modlist.txt")}
+            with patch.object(upgrade, "MO2", root), patch.object(upgrade, "load_manifest", return_value=manifest), \
+                    patch.object(upgrade, "instance_processes", return_value=[]), \
+                    patch("sys.argv", ["apply.py", "--only", "Elder Souls - Death", "--dry-run"]), \
+                    redirect_stdout(io.StringIO()) as output:
+                upgrade.main()
+                self.assertIn("Elder Souls - Death above Relics of Hyrule", output.getvalue())
+                self.assertEqual(before, {p: p.read_bytes() for p in profiles.glob("*/modlist.txt")})
+                with patch("sys.argv", ["apply.py", "--only", "Elder Souls - Death"]):
+                    upgrade.main()
+                after = {p: p.read_bytes() for p in profiles.glob("*/modlist.txt")}
+                with patch("sys.argv", ["apply.py", "--only", "Elder Souls - Death"]):
+                    upgrade.main()
+                self.assertEqual(after, {p: p.read_bytes() for p in profiles.glob("*/modlist.txt")})
+            expected = "# fixture\n+Hyrule patch\n+Elder Souls - Death\n+Relics of Hyrule\n+Other\n"
+            for name in ("Release", "Dev"):
+                self.assertEqual((profiles / name / "modlist.txt").read_text(), expected)
+            self.assertEqual((profiles / "Disabled/modlist.txt").read_bytes(), before[profiles / "Disabled/modlist.txt"])
+
+    def test_manifest_death_priority(self):
+        entries = upgrade.load_manifest()["priority"]
+        self.assertEqual([(entry["name"], entry["above"]) for entry in entries],
+                         [("Elder Souls - Death", "Relics of Hyrule")])
+
+
 
 class ClassicConfigTests(unittest.TestCase):
     def test_grass_baseline_and_new_policies(self):

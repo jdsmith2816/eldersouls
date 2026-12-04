@@ -19,10 +19,16 @@
 #   set = { "Section.key" = value }; why explains the release setting.
 # [[disable]] turns a mod off in matching profiles (all by default); its folder stays for reference.
 # [[remove]] deletes exact paths inside an installed mod: mod = "Mod", paths = ["path"], why = "...".
+# [[priority]] moves an already-enabled mod above its anchor without installing or enabling it.
 # [[plugin]] sets a plugin's enabled state in the named profile patterns; after inserts missing entries
 #   without moving existing plugins. mod associates it with --only and a successfully built mod.
 # A [[mod]] hook names a repository Python file with preflight(mo2, dry) and apply(mo2, dry).
 # Successors of a mod on the same Nexus page are named "<old name> (1.6.1170)"; recreations "<old name> (Recreation)".
+
+[[priority]]
+name = "Elder Souls - Death"
+above = "Relics of Hyrule"
+why = "The rebuilt entry-warning PEX must win over Relics of Hyrule, GLENMORIL and Pit Fighter. Hyrule's compatibility patches retain their higher priority."
 
 # Behaviors and animation replacement ------------------------------------------------------------------
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 import hashlib
 import json
 from pathlib import Path
@@ -18,6 +18,7 @@ from scan import run
 from scan.config import ROOT, OUT, MO2, PROFILE, source_path
 from scan.papyrus import code_sha256
 from scan.player import player_reference
+from wjlib import BsaReader
 
 HERE = Path(__file__).resolve().parent
 DEATH = re.compile(r'essential|deferredkill|resurrect|nobleedout|nodeath|onenterbleedout|ondeath', re.I)
@@ -54,14 +55,10 @@ def code_identity(value, identity):
     return identity.get(value, value) if isinstance(value, str) else value
 
 
-def verified_compiled_overrides(manifest_path, overrides, summaries):
-    """Return the overrides whose selected PEX has the code of the manifest's verified build of the reviewed source.
-
-    Papyrus builds of one source differ in bytes, so the selected PEX is matched to the
-    manifest's PEX by code hash, not by file hash.
-    """
+def verified_compiled_overrides(manifest_path, overrides, summaries, providers=None):
+    """Return verified builds and whether each required override wins by code hash."""
     manifest_path = Path(manifest_path)
-    if not overrides.get('scripts') or not manifest_path.is_file():
+    if not overrides.get('scripts'):
         return {}
     compiled = load(manifest_path)
     override_path = ROOT / '.scratch/death-entry/script-overrides.json'
@@ -69,28 +66,50 @@ def verified_compiled_overrides(manifest_path, overrides, summaries):
     if (compiled.get('override_manifest') != override_path.relative_to(ROOT).as_posix()
             or hashlib.sha256(override_bytes).hexdigest() != compiled.get('override_manifest_sha256')
             or json.loads(override_bytes) != overrides):
-        return {}
+        raise ValueError('Compiled Death override manifest does not match the reviewed override inputs')
     rows = {row['source']: row for row in compiled['scripts']}
     selected = {script['name'].casefold(): script for script in summaries}
     verified = {}
     for override in overrides['scripts']:
         row = rows.get(override['source'])
         original = override.get('winning_pex_sha256')
-        if not row or not original or row['source_sha256'] != override.get('source_sha256'):
+        if not original:
             continue
+        if not row or row['source_sha256'] != override.get('source_sha256'):
+            raise ValueError(f"Missing or stale compiled Death override: {override['source']}")
         source = ROOT / row['source']
         pex = manifest_path.parent / (source.stem + '.pex')
         if override['output'].casefold() != ('Scripts/' + pex.name).casefold():
-            continue
+            raise ValueError(f"Compiled Death override has a different output: {override['source']}")
+        if (not source.is_file() or not pex.is_file()
+                or hashlib.sha256(source.read_bytes()).hexdigest() != row['source_sha256']):
+            raise ValueError(f"Missing or changed Death override source: {override['source']}")
+        built = pex.read_bytes()
+        if hashlib.sha256(built).hexdigest() != row['pex_sha256']:
+            raise ValueError(f"Missing or changed compiled Death override: {pex}")
+        code = code_sha256(built)
         script = selected.get(source.stem.casefold())
-        if not source.is_file() or not pex.is_file() or not script or '::' in script['source']:
-            continue
-        built, installed = pex.read_bytes(), (ROOT / script['source']).read_bytes()
-        if (hashlib.sha256(source.read_bytes()).hexdigest() == row['source_sha256']
-                and hashlib.sha256(built).hexdigest() == row['pex_sha256']
-                and hashlib.sha256(installed).hexdigest() == script['sha256']
-                and code_sha256(installed) == code_sha256(built)):
-            verified[source.stem.casefold()] = {'original': original, 'compiled': script['sha256'], 'code': code_sha256(built)}
+        provider = (providers or {}).get('scripts/' + source.stem.casefold() + '.pex')
+        installed = None
+        selected_source = (provider['path'] + ('::' + provider['member'] if provider['member'] else '')
+                           if provider else script['source'] if script else None)
+        if selected_source:
+            path, separator, member = selected_source.partition('::')
+            if separator:
+                with closing(BsaReader(ROOT / path)) as archive:
+                    installed = archive.read(member)
+            else:
+                installed = (ROOT / path).read_bytes()
+        selected_hash = hashlib.sha256(installed).hexdigest() if installed is not None else None
+        matches = bool(installed is not None
+                       and (not script or selected_hash == script['sha256'])
+                       and code_sha256(installed) == code)
+        parts = selected_source.replace('\\', '/').split('/') if selected_source else []
+        winner = parts[parts.index('mods') + 1] if 'mods' in parts else selected_source
+        verified[source.stem.casefold()] = {
+            'original': original, 'compiled': selected_hash if matches else None, 'code': code,
+            'selected_source': selected_source, 'selected_winner': winner,
+            'selected_sha256': selected_hash}
     return verified
 
 
@@ -107,7 +126,7 @@ def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidenc
     reviewed = reviewed_data['realms']
     baseline_reviews = reviewed_data.get('baseline_reviews', {})
     compiled_overrides = compiled_overrides or {}
-    identity = {row['compiled']: 'pex-code-sha256:' + row['code'] for row in compiled_overrides.values()}
+    identity = {row['compiled']: 'pex-code-sha256:' + row['code'] for row in compiled_overrides.values() if row['compiled']}
     domains = {domain['key']: domain for domain in policy['domains']}
     permanent_domains = {key for key, domain in domains.items()
                          if domain['classification'] == 'Locked' and not domain.get('windows')}
@@ -167,6 +186,13 @@ def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidenc
                                'winner': record.get('winner'), 'reason': reason, 'evidence': evidence,
                                'suggested_classification': suggestion, 'review_key': review_key,
                                'fingerprint': digest})
+
+    for name, override in compiled_overrides.items():
+        if not override['compiled']:
+            winner = override['selected_winner'] or 'no selected provider'
+            add('required_script_overrides', 'script:' + name, override,
+                'Restore the compiled Death override as the selected winner',
+                f'Required Death override is not selected; winning mod: {winner}.', reviewable=False)
 
     returnable_destinations = {'Skyrim.esm:00003C'}
     realm_rows = {row['id']: row for row in realms['worldspaces'] + realms['interiors']}
@@ -391,7 +417,8 @@ def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidenc
             name = Path(override['source']).stem.casefold()
             current = script_hashes.get(name)
             overrides.append({**override, 'selected_pex_sha256': current,
-                              'matches_reviewed_pex': bool(current and current == override.get('winning_pex_sha256'))})
+                              'matches_reviewed_pex': bool(current and current == override.get('winning_pex_sha256')),
+                              'matches_compiled_override': bool(compiled_overrides.get(name, {}).get('compiled'))})
         inventory['entry_precursors'] = {'reviewed_entries': entry_evidence['review']['entries'], 'script_overrides': overrides,
             'qualification': 'Hand-reviewed precursor implementations supplement local caller chains. Cross-script inference is not exhaustive. Compare the selected PEX hashes before reusing a review.'}
     errors = data['errors'] + load(OUT / 'script-errors.json') + load(OUT / 'supplement-errors.json')
@@ -421,7 +448,7 @@ def main(argv=None):
         entry_evidence = {'review': load(ROOT / 'plugins/elder-souls-death/entry-review.json'),
                           'overrides': load(ROOT / '.scratch/death-entry/script-overrides.json')}
         compiled_overrides = verified_compiled_overrides(args.stage / 'compiled/compile.json', entry_evidence['overrides'],
-                                                         load(OUT / 'script-summary.json'))
+                                                         load(OUT / 'script-summary.json'), load(OUT / 'script-provider-inventory.json'))
         result = audit(load(args.policy), load(args.guard_policy), load(args.corrections),
                        load(args.stage / 'generated-source/realm-records.json'), load(args.stage / 'plugin/guard-records.json'),
                        load(args.decisions), entry_evidence, compiled_overrides)

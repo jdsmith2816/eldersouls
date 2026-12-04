@@ -58,6 +58,9 @@ def load_manifest() -> dict:
     for entry in manifest.get("remove", []):
         if not {"mod", "paths", "why"} <= entry.keys() or not isinstance(entry["paths"], list):
             sys.exit("manifest: [[remove]] needs mod, paths and why")
+    for entry in manifest.get("priority", []):
+        if not {"name", "above", "why"} <= entry.keys():
+            sys.exit("manifest: [[priority]] needs name, above and why")
     for entry in manifest.get("plugin", []):
         if not {"name", "enabled", "profiles", "why"} <= entry.keys() or type(entry["enabled"]) is not bool:
             sys.exit("manifest: [[plugin]] needs name, enabled = true/false, profiles and why")
@@ -421,8 +424,9 @@ def update_modlist(path: Path, mods: list[dict], disabled: set[str], dry: bool) 
     if lines == old:
         return
     if dry:
-        before = set(old)
-        print(f"modlist   {path.parent.name}: " + ", ".join(l for l in lines if l not in before))
+        changes = [f"{entry['name']} above {entry.get('above') or entry['replaces'][0]}" for entry in mods]
+        changes.extend("-" + name for name in sorted(disabled) if "+" + name in old)
+        print(f"modlist   {path.parent.name}: " + ", ".join(changes))
     else:
         path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\r\n")
         print(f"updated   {path.parent.name}")
@@ -482,15 +486,16 @@ def update_plugins(profile: Path, entries: list[dict], dry: bool) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true", help="print the planned changes; touch nothing")
-    parser.add_argument("--only", action="append", metavar="MOD", help="install only this manifest mod; skip global overlays, removals and pins")
+    parser.add_argument("--only", action="append", metavar="MOD", help="apply only this manifest mod or priority; skip global overlays, removals and pins")
     args = parser.parse_args()
     dry = args.dry_run
     manifest = load_manifest()
     if args.only:
-        missing = set(args.only) - {entry["name"] for entry in manifest.get("mod", [])}
+        missing = set(args.only) - {entry["name"] for key in ("mod", "priority") for entry in manifest.get(key, [])}
         if missing:
             parser.error(f"Unknown manifest mods: {', '.join(sorted(missing))}")
-        manifest = {"mod": [entry for entry in manifest["mod"] if entry["name"] in args.only],
+        manifest = {"mod": [entry for entry in manifest.get("mod", []) if entry["name"] in args.only],
+                    "priority": [entry for entry in manifest.get("priority", []) if entry["name"] in args.only],
                     "plugin": [entry for entry in manifest.get("plugin", []) if entry.get("mod") in args.only]}
     if not dry and instance_processes(MO2):
         sys.exit(f"Close MO2 and Skyrim in {MO2} first; MO2 rewrites modlist.txt on exit.")
@@ -523,6 +528,9 @@ def main() -> None:
         disabled = ({entry["name"] for entry in manifest.get("disable", []) if matches_profile(entry, modlist.parent)}
                     | {name for entry in profile_mods for name in entry.get("replaces", [])})
         update_modlist(modlist, profile_mods, disabled, dry)
+        enabled = {line[1:] for line in modlist.read_text(encoding="utf-8").splitlines() if line.startswith("+")}
+        priorities = [entry for entry in manifest.get("priority", []) if entry["name"] in enabled]
+        update_modlist(modlist, priorities, set(), dry)
         update_plugins(modlist.parent, [entry for entry in manifest.get("plugin", [])
                                       if "mod" not in entry or entry["mod"] in {mod["name"] for mod in profile_mods}], dry)
 

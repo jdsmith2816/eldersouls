@@ -46,6 +46,7 @@ class AuditRulesFixture(unittest.TestCase):
                          'realms.json': {'worldspaces': [], 'interiors': [], 'quest_gate_events': []},
                          'transitions.json': [], 'reviewed_realms.json': {'realms': {}},
                          'script-summary.json': [], 'script-errors.json': [], 'supplement-errors.json': [],
+                         'script-provider-inventory.json': {},
                          'realm_policy.json': {'domains': [], 'flag_allowlist': []},
                          'guard_policy.json': {}, 'realm_corrections.json': {},
                          'realm-records.json': {'forms': [], 'domains': 0}, 'guard-records.json': {'keywords': []},
@@ -353,16 +354,38 @@ class AuditRulesFixture(unittest.TestCase):
             self.assertNotEqual(installed_hash, hashlib.sha256(pex.read_bytes()).hexdigest())
             self.assertEqual({key: (row['original'], row['compiled']) for key, row in verified.items()},
                              {'trigger': ('reviewed-upstream-pex', installed_hash)})
+            providers = {'scripts/trigger.pex': {'path': summaries[0]['source'], 'member': None}}
+            without_summary = audit_mods.verified_compiled_overrides(compile_path, overrides, [], providers)
+            self.assertEqual(without_summary['trigger']['compiled'], installed_hash)
             source.write_bytes(b'changed source')
-            self.assertEqual(audit_mods.verified_compiled_overrides(compile_path, overrides, summaries), {})
+            with self.assertRaises(ValueError):
+                audit_mods.verified_compiled_overrides(compile_path, overrides, summaries)
             source.write_bytes(b'reviewed patched source')
             installed.write_bytes(fixture_pex(2, [('::b_var', 'Actor'), ('::a_var', 'Actor')]))
             summaries[0]['sha256'] = hashlib.sha256(installed.read_bytes()).hexdigest()
-            self.assertEqual(audit_mods.verified_compiled_overrides(compile_path, overrides, summaries), {})
+            mismatched = audit_mods.verified_compiled_overrides(compile_path, overrides, summaries)
+            self.assertIsNone(mismatched['trigger']['compiled'])
+            self.assertEqual(mismatched['trigger']['selected_winner'], 'Death')
+            self.compiled_overrides = mismatched
+            finding = self.result()['unclassified']['required_script_overrides'][0]
+            self.assertIn('winning mod: Death', finding['reason'])
+            self.payloads['audit_decisions.json'][finding['review_key']] = {
+                'classification': 'accepted', 'evidence': 'fixture', 'reason_code': 'fixture',
+                'reviewer': 'fixture', 'date': '2026-12-04', 'fingerprint': finding['fingerprint']}
+            self.assertEqual(self.result()['unclassified_count'], 1)
             installed.write_bytes(fixture_pex(2, [('::b_var', 'Cell'), ('::a_var', 'Actor')]))
             summaries[0]['sha256'] = installed_hash
             manifest.write_text(json.dumps(overrides) + '\n', encoding='utf-8')
-            self.assertEqual(audit_mods.verified_compiled_overrides(compile_path, overrides, summaries), {})
+            with self.assertRaises(ValueError):
+                audit_mods.verified_compiled_overrides(compile_path, overrides, summaries)
+
+    def test_missing_required_script_is_reported(self):
+        self.compiled_overrides['trigger'] = {
+            'original': 'upstream', 'compiled': None, 'code': 'required-code',
+            'selected_source': None, 'selected_winner': None, 'selected_sha256': None}
+        finding = self.result()['unclassified']['required_script_overrides'][0]
+        self.assertEqual(finding['id'], 'script:trigger')
+        self.assertIn('no selected provider', finding['reason'])
 
     def test_missing_required_domain_cannot_be_accepted(self):
         world = 'Example.esp:000100'

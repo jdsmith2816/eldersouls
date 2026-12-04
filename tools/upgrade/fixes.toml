@@ -6268,3 +6268,20 @@ status = "applied"
 recheck = "GuardRecords fails the build when a warned info is no longer a goodbye line without links or a plugin after Elder Souls - Death.esp overrides it; verify.py fails when this affected list differs from the build. If a start's claim stops deferring, the build drops its info: update this list."
 repo_paths = ["tools/recreate/death/start_claims.py", "tools/recreate/death/build_plugin.py", "tools/recreate/death/GuardRecords/StatueWarning.cs", "tools/recreate/death/guard_policy.json"]
 evidence = ["tools/recreate/death/start_claims.py", "https://github.com/jdsmith2816/eldersouls/issues/228"]
+
+[[fix]]
+id = "death-entry-warning-loose-priority"
+mod = "Elder Souls - Death"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned death-system integration."
+version = "Classic"
+affected = ["Scripts/hyliasdenialspell.pex", "Scripts/GHMQ02_TIF__0484A21E.pex", "Scripts/GHMQ03_TIF__0494D5B5.pex", "Scripts/GHMQ04_TIF__04B0D831.pex", "Scripts/GHReplayChaliceScript.pex", "Pit Fighter entry-warning fragments"]
+problem = "Higher-priority loose copies from Relics of Hyrule, GLENMORIL and Pit Fighter replace 19 rebuilt Death entry-warning scripts in Classic. The audit previously accepted the reviewed upstream copies without requiring the compiled overrides to win."
+symptom = "[INFERENCE] These scripted entries skip the guarded-domain warning and confirmation."
+fix = "Move only the enabled Death mod immediately above Relics of Hyrule, below Hyrule's compatibility patches. Require every verified compiled entry override to match the selected PEX by code hash; priority failures cannot be accepted as reviewed exceptions."
+apply = "python tools/upgrade/apply.py --only \"Elder Souls - Death\""
+classification = "runtime-upgrade breakage"
+status = "applied"
+recheck = "After changing the Death build or mod priorities, run audit_mods.py against the installed stage and script_conflicts.py. Every required override must win; leave Hyrule's compatibility patches above Death."
+repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "tools/recreate/death/audit_mods.py"]
+evidence = ["tools/recreate/death/audit_mods.py", "tools/upgrade/manifest.toml", "https://github.com/jdsmith2816/eldersouls/issues/231"]
