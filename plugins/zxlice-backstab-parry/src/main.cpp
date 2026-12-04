@@ -382,9 +382,10 @@ namespace
 
 	struct Backstab final : RE::BSTEventSink<RE::BSAnimationGraphEvent>
 	{
-		RE::Actor* target{};
+		RE::ActorHandle target;
 		bool active{}, backAttack{};
 		Time lastHit{Clock::now()};
+		void Reset() { target.reset(); active = backAttack = false; }
 		RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent* event, RE::BSTEventSource<RE::BSAnimationGraphEvent>*) override
 		{
 			if (!event || event->holder != player) return RE::BSEventNotifyControl::kContinue;
@@ -392,9 +393,9 @@ namespace
 			if (Tag(tag, "PowerAttack_Start_End")) {
 				auto found = Native::Find(60, 55); if (!found) found = Native::Find(90, 85);
 				if (!Rear(found)) return RE::BSEventNotifyControl::kContinue;
-				target = found;
-				if ((!protect->effects.empty() && target->AsMagicTarget()->HasMagicEffect(protect->effects[0]->baseEffect)) || (!settings.followers && target->IsPlayerTeammate())) return RE::BSEventNotifyControl::kContinue;
-				if (moves.Select(target, false)) { Message(1); backAttack = false; active = true; }
+				target = found->GetHandle();
+				if ((!protect->effects.empty() && found->AsMagicTarget()->HasMagicEffect(protect->effects[0]->baseEffect)) || (!settings.followers && found->IsPlayerTeammate())) return RE::BSEventNotifyControl::kContinue;
+				if (moves.Select(found, false)) { Message(1); backAttack = false; active = true; }
 				else if (std::chrono::duration_cast<std::chrono::seconds>(Clock::now() - lastHit).count() > 3) {
 					Message(2); backAttack = true;
 					auto type = Type(moves.weapon);
@@ -403,15 +404,16 @@ namespace
 					active = true;
 				}
 			} else if (active) {
+				const auto actor = target.get();
 				if (Tag(tag, "HitFrame")) {
 					lastHit = Clock::now();
 					if (backAttack) {
-						if (sound && target) { Sound(true); Stagger(target, 0.4F); moves.Damage(target, false); active = backAttack = false; }
-					} else if (target && GraphBool(player, "zxl_InKillMove")) {
-						Native::Shake(0.9F, 0.3F); moves.Damage(target, false);
-						if (NoKnockdown(target) && moves.finalHit) { Notify(target, "zxlPairEnd"); Stagger(target, 0.4F); active = false; }
+						if (sound && actor) { Sound(true); Stagger(actor.get(), 0.4F); moves.Damage(actor.get(), false); active = backAttack = false; }
+					} else if (actor && GraphBool(player, "zxl_InKillMove")) {
+						Native::Shake(0.9F, 0.3F); moves.Damage(actor.get(), false);
+						if (NoKnockdown(actor.get()) && moves.finalHit) { Notify(actor.get(), "zxlPairEnd"); Stagger(actor.get(), 0.4F); active = false; }
 					}
-				} else if (Tag(tag, "zxlPushAway")) { if (target && !NoKnockdown(target)) Native::Push(target, -0.5F); }
+				} else if (Tag(tag, "zxlPushAway")) { if (actor && !NoKnockdown(actor.get())) Native::Push(actor.get(), -0.5F); }
 				else if (Tag(tag, "RollWinStart") || Tag(tag, "zxlPairEnd")) active = false;
 			}
 			return RE::BSEventNotifyControl::kContinue;
@@ -420,9 +422,10 @@ namespace
 
 	struct Parry final : RE::BSTEventSink<RE::BSAnimationGraphEvent>
 	{
-		RE::Actor* target{};
+		RE::ActorHandle target;
 		bool armed{}, pending{}, ready{}, executing{}, previousSuccess{};
 		Time lastBlock{Clock::now()}, pendingStart{}, success{};
+		void Reset() { target.reset(); armed = pending = ready = executing = previousSuccess = false; }
 		RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent* event, RE::BSTEventSource<RE::BSAnimationGraphEvent>*) override
 		{
 			if (!event || event->holder != player) return RE::BSEventNotifyControl::kContinue;
@@ -437,35 +440,36 @@ namespace
 				if (Milliseconds(lastBlock) > settings.timed) return RE::BSEventNotifyControl::kContinue;
 				auto found = Native::Find(80, 75);
 				if (!found || found->IsDead(true)) return RE::BSEventNotifyControl::kContinue;
-				target = found;
-				if ((!settings.followers && target->IsPlayerTeammate()) || !moves.Eligible(target, true) || !Attacking(target)) return RE::BSEventNotifyControl::kContinue;
+				target = found->GetHandle();
+				if ((!settings.followers && found->IsPlayerTeammate()) || !moves.Eligible(found, true) || !Attacking(found)) return RE::BSEventNotifyControl::kContinue;
 				pending = true; pendingStart = Clock::now();
 			}
+			const auto actor = pending || ready || executing ? target.get() : RE::NiPointer<RE::Actor>{};
 			if (pending && (tag == "bashStop" || tag == "bashExit" || tag == "HitFrame" || tag == "InitialWinBegin" || tag == "InitialWinEnd")) {
 				if (Tag(tag, "HitFrame")) pending = false;
-				if (!target) { pending = false; return RE::BSEventNotifyControl::kContinue; }
-				if (target->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kHit && TargetCone(target)) Notify(player, "wardBreak");
-				if (Attacking(target) && Position(target)) {
-					Message(0); success = Clock::now(); Native::Shake(1, 0.8F); Notify(target, "parry_BleedOutStart"); Sound(false);
+				if (!actor) { pending = false; return RE::BSEventNotifyControl::kContinue; }
+				if (actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kHit && TargetCone(actor.get())) Notify(player, "wardBreak");
+				if (Attacking(actor.get()) && Position(actor.get())) {
+					Message(0); success = Clock::now(); Native::Shake(1, 0.8F); Notify(actor.get(), "parry_BleedOutStart"); Sound(false);
 					previousSuccess = true; pending = false; ready = true;
 					return RE::BSEventNotifyControl::kContinue;
 				}
 			}
 			if (ready && Tag(tag, "PowerAttack_Start_End")) {
 				if (Milliseconds(success) > 2500) { ready = false; return RE::BSEventNotifyControl::kContinue; }
-				if (target && !target->IsDead(true) && Position(target)) {
-					Message(3); moves.Select(target, true); ready = false; executing = true;
+				if (actor && !actor->IsDead(true) && Position(actor.get())) {
+					Message(3); moves.Select(actor.get(), true); ready = false; executing = true;
 					logger::debug("STATE: To Execution State");
 					return RE::BSEventNotifyControl::kContinue;
 				}
 			}
 			if (executing) {
-				if (Tag(tag, "HitFrame") && target && GraphBool(player, "zxl_InKillMove")) {
-					moves.Damage(target, true);
-					if (NoKnockdown(target) && moves.finalHit) { Notify(target, "zxlPairEnd"); Stagger(target, 0.9F, true); executing = false; }
+				if (Tag(tag, "HitFrame") && actor && GraphBool(player, "zxl_InKillMove")) {
+					moves.Damage(actor.get(), true);
+					if (NoKnockdown(actor.get()) && moves.finalHit) { Notify(actor.get(), "zxlPairEnd"); Stagger(actor.get(), 0.9F, true); executing = false; }
 					Native::Shake(0.9F, 0.3F);
 				} else if (Tag(tag, "zxlPushAway")) {
-					if (target && !NoKnockdown(target)) Native::Push(target, moves.force);
+					if (actor && !NoKnockdown(actor.get())) Native::Push(actor.get(), moves.force);
 					executing = false;
 				}
 			}
@@ -473,11 +477,16 @@ namespace
 		}
 	};
 
+	Backstab backstab;
+	Parry parry;
+
 	struct LoadGame final : RE::BSTEventSink<RE::TESLoadGameEvent>
 	{
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESLoadGameEvent*, RE::BSTEventSource<RE::TESLoadGameEvent>*) override
 		{
 			player = RE::PlayerCharacter::GetSingleton();
+			backstab.Reset();
+			parry.Reset();
 			auto data = RE::TESDataHandler::GetSingleton();
 			sound = data->LookupForm<RE::BGSSoundDescriptorForm>(0xC06CE, "Skyrim.esm");
 			protect = data->LookupForm<RE::SpellItem>(0x803, "zxlice backstab and parry.esp");
@@ -489,8 +498,6 @@ namespace
 			else {
 				RE::BSTSmartPointer<RE::BSAnimationGraphManager> manager;
 				if (player->GetAnimationGraphManager(manager) && manager && !manager->graphs.empty() && manager->graphs[0]) {
-					static Backstab backstab;
-					static Parry parry;
 					auto source = static_cast<RE::BSTEventSource<RE::BSAnimationGraphEvent>*>(manager->graphs[0].get());
 					if (settings.backstab) source->AddEventSink(&backstab);
 					if (settings.parry) source->AddEventSink(&parry);
