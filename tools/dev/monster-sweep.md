@@ -91,6 +91,8 @@ Before each batch, the runner reloads the clean cage fixture. `monster_stage.py`
 
 Pitch and camera distance come from the eye-to-body-centre difference and measured bounds. Native angles wrap at two pi; the pitch check compares their normalized difference. Huge subjects retain their actual camera readback without a pitch-tolerance failure. Projected bounds determine the field of view. Each frame records its pose, pitch, distance, bounds and actual subject position. One warm candle light illuminates the subject. Captures hide the HUD and restore its visibility. The player remains in god mode at its original scale.
 
+Before every capture, the runner closes Book, MessageBox, Lockpicking, Container and Barter menus through DevBench. It waits until none remains in `openMenus`. Message boxes use their cancel button through the menu tool because hiding the window alone does not dismiss their callback. A menu that stays open prevents the capture.
+
 ### Keep actor 3D synchronized
 
 `EnableAI(False)` is not a valid visual freeze before relocation. In the live wolf test, `MoveTo` and `GetPosition` reported the new location while the rendered body stayed at its old location. `EnableAI(True)` with `SetDontMove(True)` updated the rendered body and stopped movement. Visual captures use that combination, then release `SetDontMove`. Disabling the subject itself remains valid for the paired hidden-model image.

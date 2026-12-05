@@ -421,6 +421,20 @@ class SweepRow(rows.Row):
         raise monster_stage.HarnessFault(f"Melee stage missed navmesh reach: player is {distance:.1f} units from the actor, not 90 to 170")
 
 
+    def capture(self, label):
+        blocking = {"Book Menu", "MessageBoxMenu", "Lockpicking Menu", "ContainerMenu", "BarterMenu"}
+        for name in self.menus():
+            if name not in blocking:
+                continue
+            if name == "MessageBoxMenu":
+                message = self.invoke("menu", dict(action="describe"), "describe capture message box")
+                self.invoke("menu", dict(action="accept", index=max(0, message.get("cancelIndex") or 0)),
+                            "dismiss capture message box")
+            else:
+                self.invoke("menu", dict(action="close", name=name), "close capture menu " + name)
+        self.until("capture menus did not close", lambda: not blocking.intersection(self.menus()), timeout=10)
+        return super().capture(label)
+
     def capture_actor(self, monster, ref, check):
         actor = bool(self.ref(ref).get("actor"))
         manifest = self.out / "frames.json"

@@ -1032,6 +1032,42 @@ class CleanupAndLoggerTests(unittest.TestCase):
 
 
 class FrameBrightnessTests(unittest.TestCase):
+    def test_capture_closes_blocking_menus_and_waits_for_confirmation(self):
+        row = object.__new__(sweep.SweepRow)
+        names = ["Book Menu", "MessageBoxMenu", "Lockpicking Menu", "ContainerMenu", "BarterMenu"]
+        row.menus = Mock(side_effect=[names + ["HUD Menu"], ["Book Menu"], ["HUD Menu"]])
+        row.invoke = Mock(return_value=dict(cancelIndex=1))
+        row.until = lambda *args, **kwargs: ScenarioRow.until(row, *args, **kwargs)
+        with patch.object(sweep.rows.Row, "capture", return_value=Path("frame.png")) as capture:
+            self.assertEqual(row.capture("alive"), Path("frame.png"))
+        capture.assert_called_once_with("alive")
+        self.assertEqual(row.menus.call_count, 3)
+        self.assertEqual([c.args[1] for c in row.invoke.call_args_list],
+                         [dict(action="close", name="Book Menu"), dict(action="describe"),
+                          dict(action="accept", index=1), dict(action="close", name="Lockpicking Menu"),
+                          dict(action="close", name="ContainerMenu"), dict(action="close", name="BarterMenu")])
+
+    def test_capture_never_records_a_frame_while_a_blocking_menu_remains(self):
+        row = object.__new__(sweep.SweepRow)
+        row.menus = Mock(return_value=["Book Menu"])
+        row.invoke = Mock()
+        row.until = lambda *args, **kwargs: ScenarioRow.until(row, *args, **kwargs)
+        with patch.object(sweep.rows.Row, "capture") as capture:
+            with self.assertRaisesRegex(sweep.rows.RowTimeout, "capture menus did not close"):
+                row.capture("alive")
+        capture.assert_not_called()
+
+    def test_capture_message_box_without_cancel_uses_the_default_button(self):
+        for cancel in (None, -1):
+            with self.subTest(cancel=cancel):
+                row = object.__new__(sweep.SweepRow)
+                row.menus = Mock(side_effect=[["MessageBoxMenu"], []])
+                row.invoke = Mock(return_value=dict(cancelIndex=cancel))
+                row.until = lambda *args, **kwargs: ScenarioRow.until(row, *args, **kwargs)
+                with patch.object(sweep.rows.Row, "capture"):
+                    row.capture("alive")
+                self.assertEqual(row.invoke.call_args.args[1], dict(action="accept", index=0))
+
     def test_dark_capture_retries_once_and_never_passes_as_evidence(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as directory:
