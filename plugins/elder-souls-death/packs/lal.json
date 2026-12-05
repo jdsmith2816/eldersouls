@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "lal",
+  "requires": [
+    "Alternate Start - Live Another Life.esp"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [],
+  "start_gates": [
+    {
+      "quest": "Alternate Start - Live Another Life.esp:000DAF",
+      "until_completed": true
+    },
+    {
+      "quest": "Alternate Start - Live Another Life.esp:000DAF",
+      "start_stages": [
+        20
+      ],
+      "end_quest": "Skyrim.esm:03372B",
+      "end_until_completed": true
+    }
+  ]
+}
