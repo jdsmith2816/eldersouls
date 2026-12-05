@@ -23,7 +23,7 @@ from dev_profiles import WINDOW_SETTINGS  # noqa: E402
 LANES = ROOT / "lanes"
 GAME = "Game"
 DEVBENCH_CONFIG = Path(GAME, "Data/SKSE/Plugins/devbench/config.json")
-DEVBENCH_FILES = {"data/skse/plugins/devbench/config.json", "data/skse/plugins/devbench/runtime.json"}
+DEVBENCH_FILES = {"data/skse/plugins/devbench/config.json"}
 DISPLAY_TWEAKS = "data/skse/plugins/ssedisplaytweaks.ini"
 # Files the lane writes instead of linking, and how check labels a correct one.
 GENERATED = {**dict.fromkeys(DEVBENCH_FILES, "DevBench port copy"), DISPLAY_TWEAKS: "dev window copy"}
@@ -38,12 +38,13 @@ LOADING_UNCAPPED = {"LoadingScreenFramerateLimit": "120", "LoadingScreenFramerat
 # write through to MO2's file, and both games write the same file at once.
 COPY_SUFFIXES = frozenset({".ini", ".json", ".toml", ".txt", ".log", ".yaml", ".yml", ".xml", ".csv", ".cfg"})
 COPY_DIRS = ("enbcache/", "data/shadercache/")
+# DevBench publishes endpoint discovery after startup; only config.json is deployed with the lane's port.
+RUNTIME_FILES = {"data/skse/plugins/devbench/runtime.json", "data/skse/plugins/devbench/mcp-bridge.json"}
 
 
 def runtime_written(key: str) -> bool:
-    """Logs and caches a running game writes into its own tree: MO2's game rewrites them in their mod folders
-    (such as SKSE/Plugins/*.log) and a flat game in Game, so check skips them instead of comparing either copy."""
-    return key.endswith(".log") or key.startswith(COPY_DIRS)
+    """Output a running game writes into its own tree, not input that must match MO2's winning file."""
+    return key in RUNTIME_FILES or key.endswith(".log") or key.startswith(COPY_DIRS)
 
 
 def skipped_at_root(name: str) -> bool:
@@ -300,7 +301,7 @@ def check(lane: Path, instance: Path, profile: str, port: int, resolution: str, 
             failures.append(f"not {winner}'s file: {key}")
     print(f"{len(providers):,} paths in MO2's view, {len(deployed):,} deployed; "
           + ", ".join(f"{count:,} {what}" for what, count in tally.items())
-          + f"; {len(runtime):,} runtime-written logs and caches not compared; {len(failures)} failures")
+          + f"; {len(runtime):,} runtime-written files not compared; {len(failures)} failures")
     for path, expected in spot.items():
         chain = providers.get(path.casefold(), [])
         target = deployed.get(path.casefold())

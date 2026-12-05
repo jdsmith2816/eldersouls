@@ -101,6 +101,32 @@ class DeployTests(unittest.TestCase):
         self.game("Data/Interface/hudmenu.swf").write_text("stale")
         self.assertIn("not High's file: data/interface/hudmenu.swf", self.check())
 
+    def test_check_skips_devbench_runtime_output_from_either_game(self):
+        outputs = ("runtime.json", "mcp-bridge.json")
+        for name in outputs:
+            source = self.instance / "overwrite/SKSE/Plugins/devbench" / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(json.dumps({"port": 8921}))
+        self.deploy()
+        for name in outputs:
+            source = self.instance / "overwrite/SKSE/Plugins/devbench" / name
+            target = self.game("Data/SKSE/Plugins/devbench") / name
+            source.write_text(json.dumps({"port": 8922}))
+            target.write_text(json.dumps({"port": PORT}))
+        self.assertEqual(self.check(), [])
+        for name in outputs:
+            (self.game("Data/SKSE/Plugins/devbench") / name).unlink()
+        self.assertEqual(self.check(), [])
+        for name in outputs:
+            (self.instance / "overwrite/SKSE/Plugins/devbench" / name).unlink()
+            (self.game("Data/SKSE/Plugins/devbench") / name).write_text(json.dumps({"port": PORT}))
+        self.assertEqual(self.check(), [])
+
+    def test_check_rejects_the_wrong_devbench_config_port(self):
+        self.deploy()
+        self.game("Data/SKSE/Plugins/devbench/config.json").write_text(json.dumps({"port": 8921, "enabled": True}))
+        self.assertEqual(self.check(), ["not High's file: data/skse/plugins/devbench/config.json"])
+
     def test_check_skips_logs_and_caches_either_game_rewrites(self):
         log = self.instance / "mods/High/SKSE/Plugins/ActorLimitFix.log"
         log.write_text("deploy-time log")
