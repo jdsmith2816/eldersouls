@@ -337,6 +337,7 @@ class ConflictChains(unittest.TestCase):
                  row("One.esp", {"LargeReferences": [1], "MaxHeight": {"CellData": {"$bytes": "AA=="}}}, "Worldspace"),
                  row("Synthesis.esp", {}, "Worldspace")]
         current = self.run_chain(chain, owned=["synthesis.esp"])
+        current[0]["winner_is_master"] = False
         audit.classify(current, [])
         self.assertEqual(next(f for f in current[0]["lost"] if f["field"].startswith("LargeReferences"))["classification"], "intentional")
         self.assertEqual(next(f for f in current[0]["lost"] if f["field"].startswith("MaxHeight"))["classification"], "benign")
@@ -405,6 +406,38 @@ class ConflictChains(unittest.TestCase):
             current = self.run_chain(chain, owned=["patch.esp"])
             audit.classify(current, [], [decision], input_hashes=hashes)
             self.assertEqual(current[0]["classification"], expected)
+
+    def test_default_reviews_preserve_the_fingerprinted_verdict(self):
+        decisions = audit.json.loads(audit.DEFAULT_DECISIONS.read_text(encoding="utf-8"))
+        decision = next(d for d in decisions if d["record"] == "015b1b:glenmoril.esm")
+        current = [{"kind": decision["kind"], "record": decision["record"], "type": "GlobalShort",
+                    "source": decision["source"], "winner": decision["winner"], "proposal": "Review the fields.",
+                    "lost": [{"field": field, **values} for field, values in decision["fields"].items()]}]
+        audit.classify(current, [], decisions, input_hashes=decision["inputs"])
+        self.assertEqual(current[0]["classification"], "intentional")
+        current[0]["lost"][0]["winner"] = 99
+        audit.classify(current, [], decisions, input_hashes=decision["inputs"])
+        self.assertEqual(current[0]["classification"], "likely defect")
+
+    def test_absent_rnam_in_any_non_master_is_not_a_reference_deletion(self):
+        chain = [row("Skyrim.esm", {}, "Worldspace"),
+                 row("DynDOLOD.esm", {"LargeReferences": [1], "LodWaterHeight": 20}, "Worldspace"),
+                 row("Terrain.esp", {"LodWaterHeight": 10}, "Worldspace")]
+        for master, expected in ((False, "intentional"), (True, "likely defect"), (None, "likely defect")):
+            with self.subTest(master=master):
+                current = self.run_chain(chain, owned=["terrain.esp"])
+                current[0]["winner_is_master"] = master
+                audit.classify(current, [])
+                fields = {f["field"]: f["classification"] for f in current[0]["lost"]}
+                self.assertEqual(fields["LargeReferences[0]"], expected)
+                self.assertEqual(fields["LodWaterHeight"], "likely defect")
+                self.assertEqual(current[0]["classification"], "likely defect")
+        chain[-1]["flat"]["LargeReferences[0]"] = 2
+        current = self.run_chain(chain, owned=["terrain.esp"])
+        current[0]["winner_is_master"] = False
+        audit.classify(current, [])
+        self.assertEqual(next(f for f in current[0]["lost"] if f["field"] == "LargeReferences[0]")["classification"],
+                         "likely defect")
 
 
 def sub(tag, value):
@@ -528,6 +561,8 @@ class BinaryExporter(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             classified = audit.json.loads((work / "records.json").read_text(encoding="utf-8"))
             self.assertEqual(classified["findings"][0]["classification"], "intentional")
+            self.assertEqual(classified["review_decisions"]["path"], audit.sf.relative(audit.DEFAULT_DECISIONS))
+            self.assertEqual(classified["review_decisions"]["sha256"], audit.sf.digest(audit.DEFAULT_DECISIONS))
             plugin(instance / "mods/Elder Souls - Patches/Patch.esp", [glob(1)], ["Skyrim.esm", "One.esp"])
             changed, changed_meta = audit.snapshot(instance, audit.sf.PROFILE, work, "fixture", reuse=True)
             self.assertEqual(changed, [])

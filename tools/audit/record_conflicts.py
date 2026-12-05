@@ -2,6 +2,8 @@
 
 Run: python tools/audit/record_conflicts.py
 Outputs: .scratch/conflict-audit/records.md and records.json.
+Exact reviewed verdicts default to tools/audit/record_decisions.json. Context
+fingerprints and field values must still match; --decisions selects another file.
 A finding is an audit candidate, not permission to change another author's mod.
 """
 from __future__ import annotations
@@ -19,6 +21,7 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DECISIONS = Path(__file__).with_name("record_decisions.json")
 sys.path.insert(0, str(ROOT / "tools/upgrade"))
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 import stale_forwards as sf
@@ -299,7 +302,8 @@ def generated_loss(row, field):
     generators = {"dyndolod.esm", "dyndolod.esp", "occlusion.esp"}
     if row.get("generated_udr_repair"):
         return "DynDOLOD converts an opposite-player disabled reference at Z=-30000 into an invisible XMarker, removes its enable parent and initially-disabled flag, and preserves all other fields except its generated EditorID. No script attachment is present. This matches the large-reference UDR workaround. https://dyndolod.info/DynDOLOD-Reference#19-Fix-causes-that-trigger-large-reference-bugs-in-third-party-plugins"
-    if row["type"] == "Worldspace" and name.startswith("LargeReferences[") and value == ABSENT and winner in generators | {"synthesis.esp"}:
+    if (row["type"] == "Worldspace" and name.startswith("LargeReferences[") and
+            value == ABSENT and row.get("winner_is_master") is False):
         return "RNAM belongs to the ESM that adds the reference; its absence in an ESP override does not delete that ESM's large references. https://dyndolod.info/Help/Large-References#Technical-Details"
     if winner not in generators:
         return None
@@ -603,7 +607,8 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch/conflict-audit")
     parser.add_argument("--reuse-export", action="store_true")
     parser.add_argument("--reclassify", action="store_true", help="Reclassify the previous report and original field cache after verifying all plugin hashes")
-    parser.add_argument("--decisions", type=Path, help="JSON array of exact reviewed field-loss decisions")
+    parser.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS,
+                        help="JSON array of exact reviewed field-loss decisions; defaults to tracked record_decisions.json")
     parser.add_argument("--overlay-dir", type=Path, action="append", default=[], help="Read top-level staged replacements without installing them; repeatable.")
     parser.add_argument("--overlay", type=Path, action="append", default=[], help="Read one staged replacement without installing it; repeatable.")
     args = parser.parse_args()
@@ -624,6 +629,16 @@ def main():
         current, current_meta = snapshot(args.current.resolve(), args.profile, args.out, "classic", args.reuse_export, overlay_args=args)
         original, original_meta = snapshot(args.original.resolve(), args.profile, args.out, "original", args.reuse_export,
                                            baseline_targets={row["record"] for row in current})
+    for rows, meta in ((current, current_meta), (original, original_meta)):
+        master_flags = {}
+        for plugin in meta["plugins"]:
+            with (ROOT / plugin["path"]).open("rb") as stream:
+                header = stream.read(12)
+            if len(header) != 12 or header[:4] != b"TES4":
+                raise ValueError(f"Invalid plugin header: {plugin['path']}")
+            master_flags[plugin["plugin"].casefold()] = bool(int.from_bytes(header[8:12], "little") & 1)
+        for row in rows:
+            row["winner_is_master"] = master_flags[row["winner"].casefold()]
     decisions = json.loads(args.decisions.read_text(encoding="utf-8")) if args.decisions else []
     for decision in decisions:
         if decision["classification"] not in {"intentional", "benign", "likely defect"} or not decision["evidence"].strip():
