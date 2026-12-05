@@ -137,8 +137,8 @@ namespace
 			logger::error("Mount stamina hook disabled: ActorValueMeter slot {} holds {:X}, expected {:X}", fillPctSlot.aeSlot, found, addresses[1]);
 			return;
 		}
-		REL::safe_write(slot, reinterpret_cast<std::uintptr_t>(&MountFillPct));
 		originalFillPct = reinterpret_cast<FillPct*>(addresses[1]);
+		REL::safe_write(slot, reinterpret_cast<std::uintptr_t>(&MountFillPct));
 	}
 }
 

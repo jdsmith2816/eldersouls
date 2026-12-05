@@ -32,20 +32,20 @@ namespace
 
 	// Writes through the graph manager's variable cache. An actor's graph-variable read adds the variable to that
 	// cache while the cache has room, so nothing is written when the variable does not exist, the cache is full, or
-	// the actor has no graph manager. The engine reads and fills the cache under the cache's graph lock (AE), so the
-	// entry and the variable it points into are written under that lock too.
+	// the actor has no graph manager. The manager's update lock keeps the variable value set alive, and the cache's
+	// graph lock (AE) protects the entries. This is the engine's lock order during graph teardown and cache rebuild.
 	void StoreDirection(RE::Actor* a_actor, float a_direction)
 	{
 		const RE::BSFixedString name{ kStoredDirection };
 		float current;
 		RE::BSTSmartPointer<RE::BSAnimationGraphManager> manager;
-		if (!a_actor->GetGraphVariableFloat(name, current) || !a_actor->GetAnimationGraphManager(manager) || !manager) {
-			return;
-		}
+		if (!a_actor->GetAnimationGraphManager(manager) || !manager) return;
+		RE::BSSpinLockGuard updateGuard(manager->GetRuntimeData().updateLock);
+		if (!a_actor->GetGraphVariableFloat(name, current)) return;
 		auto& cache = manager->variableCache;
 		const auto write = [&] {
 			for (auto& entry : cache.variableCache) {
-				if (entry.variableName == name) {
+				if (entry.variableName == name && entry.variable) {
 					entry.variable->f = a_direction;
 					return;
 				}
