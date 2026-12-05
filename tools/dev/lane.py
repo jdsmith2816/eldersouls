@@ -44,6 +44,7 @@ SYNC_LOG = ROOT / ".scratch" / "lane-sync.log"
 DEFAULT_ROLE = "classic"  # the list an instance holds when lane.toml records no `role`; the 1.5.3 list is "original"
 STALE = 15 * 60  # seconds without a heartbeat before `claim --force` may take a claim whose game is gone
 MENU_IDLE = 5 * 60  # seconds of observed main-menu state before queue flags a game
+GAME_IDLE = 3 * 60  # seconds of observed loaded state with no main-thread tool before queue flags a game
 CLAIM_POLL = 5.0  # seconds between `claim --wait` checks
 CLAIM_CODES = """exit codes:
   0  WHO holds the instance's game slot
@@ -1022,9 +1023,28 @@ def require_claim(target: Path, who: str) -> None:
                      + f". Claim it first: `{wait_line}`.")
 
 
-def observe_games(now: float, seen: dict[str, float]) -> tuple[list[dict], dict[str, float]]:
+def load_activity(path: Path) -> dict[str, dict]:
+    """{pid@created: {task, since}} from the activity file, or {} when it is missing or unreadable.
+    A value that is not an int frame and a number clock is dropped, so unknown stays unknown."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    clean = {}
+    for key, value in raw.items():
+        if not isinstance(value, dict):
+            continue
+        task, since = value.get("task"), value.get("since")
+        if type(task) is int and type(since) in (int, float):
+            clean[str(key)] = {"task": task, "since": float(since)}
+    return clean
+
+
+def observe_games(now: float, seen: dict[str, float], activity: dict[str, dict]) -> tuple[list[dict], dict[str, float], dict[str, dict]]:
     processes = instance_processes()
-    menus, games = {}, []
+    menus, quiet, games = {}, {}, []
     for process in processes:
         lane = process_instance(process)
         try:
@@ -1036,13 +1056,17 @@ def observe_games(now: float, seen: dict[str, float]) -> tuple[list[dict], dict[
         games.append(game)
         if process["Name"].casefold() != "skyrimse.exe":
             continue
-        view = None
+        view = before = after = None
         if lane is not None and sum(other["Name"] == process["Name"] and process_instance(other) == lane
                                     for other in processes) == 1:
             try:
-                view = devbench_view(devbench_port(lane))
+                port = devbench_port(lane)
+                before = devbench_task_frame(port)
+                view = devbench_view(port)
+                if type(before) is int:
+                    after = devbench_task_frame(port)
             except (OSError, ValueError):
-                pass
+                view = before = after = None
         if view is None:
             game["state"] = "game state unknown"
         elif created is not None and not view[0] and "Main Menu" in view[1] and "Loading Menu" not in view[1]:
@@ -1052,7 +1076,15 @@ def observe_games(now: float, seen: dict[str, float]) -> tuple[list[dict], dict[
         else:
             game["state"] = ("main menu, duration unknown" if not view[0] and "Main Menu" in view[1]
                              and "Loading Menu" not in view[1] else "in game" if GOALS["loaded"](*view) else "loading")
-    return games, menus
+        if (view is not None and created is not None and GOALS["loaded"](*view)
+                and type(before) is int and type(after) is int):
+            key = f"{process['ProcessId']}@{created}"
+            prior = activity.get(key)
+            since = prior["since"] if prior and prior.get("task") == before else now
+            quiet[key] = {"task": after, "since": since}
+            if now - since > GAME_IDLE:
+                game["quiet"] = f"{(now - since) / 60:.0f}"
+    return games, menus, quiet
 
 
 def show_queue(front: str | None) -> None:
@@ -1069,10 +1101,14 @@ def show_queue(front: str | None) -> None:
         entries.sort(key=lambda entry: is_idle_claim(entry) and not entry["held"])
         drop_abandoned(entries, now)
         record = QUEUE.with_name(QUEUE.stem + "-menu.json")
+        activity_record = QUEUE.with_name(QUEUE.stem + "-activity.json")
         seen = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
-        games, menus = observe_games(now, seen)
+        activity = load_activity(activity_record)
+        games, menus, quiet = observe_games(now, seen, activity)
         if menus != seen:
             record.write_text(json.dumps(menus), encoding="utf-8")
+        if quiet != activity:
+            activity_record.write_text(json.dumps(quiet), encoding="utf-8")
         rows = list(entries)
     if not rows and not games:
         print("No claims.")
@@ -1096,7 +1132,8 @@ def show_queue(front: str | None) -> None:
             print(f"  game: {named([game['process']])}, " + ", ".join(filter(None, (
                 f"held by {holder['who']}" if holder else "UNCLAIMED",
                 "age unknown" if game["age"] is None else f"up {game['age'] / 60:.0f} min", game["state"])))
-                + (" [IDLE: main menu, no loaded save for 5+ min]" if game["idle"] else ""))
+                + (" [IDLE: main menu, no loaded save for 5+ min]" if game["idle"] else
+                   f" [IDLE: in game, no tool activity for {game['quiet']} min]" if game.get("quiet") else ""))
         if running and holder is None:
             alerts.append(f"!!! UNCLAIMED GAME in the {slot} slot: {named([game['process'] for game in running])}. "
                           "Find its owner before taking any action; claims wait until it closes.")
@@ -1303,6 +1340,21 @@ def refuse_shared_logs(target: Path, logs: Path) -> None:
             f"SkyrimSE.exe (PID {process['ProcessId']}, {process['ExecutablePath']}) writes its logs to {logs}, "
             "where this game would write too. A `Dev - *` profile of an MO2 instance with plugins\\es_profile_logs.py "
             "writes them into the profile (tools\\dev\\dev_profiles.py installs the plugin); otherwise close that game.")
+
+
+def devbench_task_frame(port: int) -> int | None:
+    """The engine frame of the last completed main-thread task, or None when DevBench does not say.
+    inspect kind=health answers off the main thread and does not itself complete a task."""
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/api/tool/inspect",
+        data=json.dumps({"kind": "health"}).encode(), headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=1) as response:
+            frame = json.loads(response.read()).get("lastTaskFrame")
+    except (OSError, ValueError):
+        return None
+    return frame if type(frame) is int else None
 
 
 def devbench_view(port: int) -> tuple[bool, set[str]] | None:

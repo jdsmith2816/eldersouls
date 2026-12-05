@@ -45,6 +45,7 @@ class QueueTests(unittest.TestCase):
         stack.enter_context(patch.object(lane, "refuse_under_tests"))
         stack.enter_context(patch.object(lane, "devbench_port", return_value=8921))
         self.view = stack.enter_context(patch.object(lane, "devbench_view", return_value=None))
+        self.task = stack.enter_context(patch.object(lane, "devbench_task_frame", return_value=None))
         for lane_name in ("gt", "original"):
             target = self.root / "lanes" / lane_name
             target.mkdir()
@@ -467,6 +468,68 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(result, {"Idle": True, "Normal": False})
         self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (3, '["Normal"]\n'))
+
+    def test_an_active_loaded_game_is_not_flagged(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.game(self.main / "Stock Game" / "SkyrimSE.exe")
+        self.view.return_value = (True, {"HUD Menu"})
+        frames = iter(range(1, 100))
+        self.task.side_effect = lambda port: next(frames)
+        self.queue()
+        self.now += lane.GAME_IDLE + 1
+        output = self.queue()
+        self.assertNotIn("IDLE", output)
+        self.assertIn("in game", output)
+        self.assertIn("holder: A", output)
+
+    def test_a_loaded_game_with_no_tool_activity_is_flagged_after_three_minutes(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.game(self.main / "Stock Game" / "SkyrimSE.exe")
+        self.view.return_value = (True, {"HUD Menu"})
+        calls = {"n": 0}
+
+        def frame(port):
+            calls["n"] += 1
+            step = (calls["n"] - 1) // 2
+            return 10 + step + (calls["n"] - 1) % 2
+
+        self.task.side_effect = frame
+        self.assertNotIn("IDLE", self.queue())
+        self.now += lane.GAME_IDLE
+        self.assertNotIn("IDLE", self.queue(), "the threshold is strictly more than three minutes")
+        self.now += 1
+        output = self.queue()
+        self.assertIn("IDLE: in game, no tool activity for 3 min", output)
+        self.assertNotIn("main menu", output)
+        self.assertIn("holder: A", output, "a warning never revokes the claim")
+        self.assertNotIn("released", output)
+
+    def test_an_unknown_activity_signal_is_not_idle(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.game(self.main / "Stock Game" / "SkyrimSE.exe")
+        self.view.return_value = (True, {"HUD Menu"})
+        self.task.return_value = None
+        self.queue()
+        self.now += lane.GAME_IDLE + 1
+        output = self.queue()
+        self.assertIn("in game", output)
+        self.assertNotIn("IDLE", output)
+
+    def test_a_restarted_game_resets_the_tool_idle_timer(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.game(self.main / "Stock Game" / "SkyrimSE.exe")
+        self.view.return_value = (True, {"HUD Menu"})
+        self.task.return_value = 40
+        self.queue()
+        self.now += 100
+        self.queue()
+        self.created[1] = self.now
+        self.now += 100
+        self.assertNotIn("IDLE", self.queue(), "a new creation time starts a new interval")
+        self.now += lane.GAME_IDLE + 1
+        output = self.queue()
+        self.assertIn("IDLE: in game, no tool activity for 3 min", output)
+        self.assertIn("holder: A", output)
 
 
 if __name__ == "__main__":
