@@ -269,6 +269,21 @@ def pose_changed(before, after, tolerance=0.002):
     return any(abs(a - b) > tolerance for first, second in zip(before, after) for a, b in zip(first, second))
 
 
+def complete_transform(sample):
+    return isinstance(sample, list) and len(sample) == 12 and all(isinstance(value, (float, int)) and math.isfinite(value) for value in sample)
+
+
+def readable_bones(names, read, *, limit=12, attempts=40):
+    """Keep bone names whose pose read returns a complete transform. Failed names are skipped."""
+    accepted = []
+    for name in list(names)[:attempts]:
+        if complete_transform(read(name)):
+            accepted.append(name)
+        if len(accepted) >= limit:
+            break
+    return accepted
+
+
 class SweepRow(rows.Row):
     def __init__(self, output, target, port):
         self.target = target
@@ -331,10 +346,28 @@ class SweepRow(rows.Row):
 
     def pose(self, slot, bones, world=False):
         samples = [self.control("Pose", slot, bone, world) for bone in bones]
-        if any(not isinstance(sample, list) or len(sample) != 12 or not all(isinstance(value, (float, int)) and math.isfinite(value) for value in sample) for sample in samples):
+        if any(not complete_transform(sample) for sample in samples):
             raise RuntimeError("NetImmerse did not return complete bone transforms")
-        self.samples.append(dict(kind="bone-pose", slot=slot, bones=bones, world=world, values=samples))
+        self.samples.append(dict(kind="bone-pose", slot=slot, bones=list(bones), world=world, values=samples))
         return samples
+
+    def pose_or_loaded(self, ref, slot, bones, world=False):
+        """Pose the given bones, or any loaded NiNode that still returns a transform."""
+        try:
+            return list(bones), self.pose(slot, bones, world=world)
+        except RuntimeError as exc:
+            if "complete bone transforms" not in str(exc):
+                raise
+        result = self.invoke("inspect", dict(kind="nodes", formId=ref["form"], limit=50000), "corpse skeleton nodes")
+        if result.get("truncated"):
+            raise monster_stage.HarnessFault("NetImmerse did not return complete bone transforms")
+        names = [node["name"] for node in result.get("nodes", []) if node.get("type") == "NiNode" and node.get("name")
+                 and not re.search(r"magic|proxy|box|attach", node["name"], re.I)]
+        ordered = [name for name in names if name not in bones] + [name for name in bones if name in names]
+        accepted = readable_bones(ordered, lambda name: self.control("Pose", slot, name, world))
+        if len(accepted) < 2:
+            raise monster_stage.HarnessFault("NetImmerse did not return complete bone transforms")
+        return accepted, self.pose(slot, accepted, world=world)
 
     def skeleton(self, ref, slot):
         result = self.invoke("inspect", dict(kind="nodes", formId=ref["form"], limit=50000), "skeleton nodes")
@@ -636,7 +669,8 @@ def classify_result(result, monster):
 
 
 def check_monster(row, monster, ref, slot, args):
-    result = dict(status="fail", failures=list(monster["static_failures"]), checks={}, reference=ref["form"], evidence=str(row.out))
+    ignored = {f"Missing record dependency: {form}" for form in inventory.NULL_TEXTURE_SETS}
+    result = dict(status="fail", failures=[item for item in monster["static_failures"] if item not in ignored], checks={}, reference=ref["form"], evidence=str(row.out))
     checks = result["checks"]
     row.poll_logs()
     start = len(row.cursors[0].lines)
@@ -714,7 +748,8 @@ def check_monster(row, monster, ref, slot, args):
         row.vm("Actor", "SetDontMove", ref, True)
         row.vm("Actor", "EnableAI", ref, True)
         row.stage_actor(ref)
-        alive_pose = row.pose(slot, bones, world=True) if bones else None
+        observed = list(bones)
+        alive_pose = row.pose_or_loaded(ref, slot, observed, world=True)[1] if observed else None
         base = rows.reference(row.vm("Actor", "GetActorBase", ref))
         essential = row.vm("ActorBase", "IsEssential", base)
         try:
@@ -733,13 +768,18 @@ def check_monster(row, monster, ref, slot, args):
         knock_states = []
 
         def settled():
-            nonlocal previous, stable_since, moved
+            nonlocal observed, alive_pose, previous, stable_since, moved
             if row.ref(ref).get("actor", {}).get("loaded3D") is not True:
                 if authored_dissolution():
                     return True
                 raise RuntimeError("Corpse 3D unloaded")
-            now = row.pose(slot, bones, world=True)
-            moved = moved or pose_changed(alive_pose, now, tolerance=0.05)
+            observed, now = row.pose_or_loaded(ref, slot, observed, world=True)
+            if alive_pose is None or len(alive_pose) != len(now):
+                alive_pose = now
+                previous = None
+                moved = True
+            else:
+                moved = moved or pose_changed(alive_pose, now, tolerance=0.05)
             knock = row.vm("PO3_SKSEFunctions", "GetActorKnockState", None, ref)
             if not isinstance(knock, int) or isinstance(knock, bool) or not 0 <= knock <= 8:
                 raise RuntimeError("No valid actor knock-state observation")

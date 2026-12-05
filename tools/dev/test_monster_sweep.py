@@ -354,6 +354,12 @@ class ErrorTests(unittest.TestCase):
         self.assertFalse(sweep.pose_changed([[0.0] * 12], [[0.0] * 12]))
         self.assertTrue(sweep.pose_changed([[0.0] * 12], [[0.01] + [0.0] * 11]))
 
+    def test_corpse_bone_fallback_skips_names_that_do_not_return_transforms(self):
+        def read(name):
+            return None if name == "NPC Head" else [0.0] * 12
+        self.assertEqual(sweep.readable_bones(["NPC Head", "NPC Spine", "NPC Pelvis"], read), ["NPC Spine", "NPC Pelvis"])
+        self.assertEqual(sweep.readable_bones(["NPC Head"], read), [])
+
     def test_external_actor_and_load_errors_are_not_actor_owned_script_failures(self):
         monster = dict(id="creatures.esp:000801", scripts=[dict(script=dict(name="WolfScript"))])
         lines = ["[12/4] Error: bad graph", "stack:", "  [Active effect on (FF001234)].UDBattleReady.Go()",
@@ -441,6 +447,9 @@ class ScenarioRow:
     def pose(self, slot, bones, world=False):
         self.step += 1
         return [[0.0 if self.fault == "animation" else self.step * 0.1] * 12 for _ in bones]
+
+    def pose_or_loaded(self, ref, slot, bones, world=False):
+        return list(bones), self.pose(slot, bones, world=world)
 
     def control(self, function, *args):
         if function == "GetHits":
