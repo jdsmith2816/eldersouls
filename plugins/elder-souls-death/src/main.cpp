@@ -735,7 +735,7 @@ namespace
 	bool GuardDecapitation(RE::Actor* actor)
 	{
 		if ((protectedPlayer.load() || (deathArmed.load() && blockPlayerKillmoves)) && actor == RE::PlayerCharacter::GetSingleton()) {
-			logger::info("Blocked player decapitation during accepted death");
+			logger::info("Blocked decapitation of the player");
 			return false;
 		}
 		return originalDecapitate(actor);
@@ -746,8 +746,7 @@ namespace
 	bool GuardIdle(RE::AIProcess* process, RE::Actor* actor, RE::DEFAULT_OBJECT action, RE::TESIdleForm* idle, bool check, bool force, RE::TESObjectREFR* target)
 	{
 		auto player = RE::PlayerCharacter::GetSingleton();
-		if ((protectedPlayer.load() && (target == player || (actor == player && target && target != player))) ||
-			(deathArmed.load() && blockPlayerKillmoves && target == player && actor && actor != player && actor->IsHostileToActor(player))) {
+		if (protectedPlayer.load() && (target == player || (actor == player && target && target != player))) {
 			const auto key = std::uint64_t(actor ? actor->GetFormID() : 0) << 32 | (idle ? idle->GetFormID() : 0);
 			if (lastBlockedIdle.exchange(key) != key) {
 				logger::info("Blocked paired idle involving protected player: actor={:08X}, idle={:08X}", actor ? actor->GetFormID() : 0, idle ? idle->GetFormID() : 0);
@@ -1126,6 +1125,20 @@ namespace
 		}
 		return result + "]}";
 	}
+
+	bool TryPairedIdle(RE::StaticFunctionTag*, RE::Actor* actor, RE::BSFixedString idleName, RE::TESObjectREFR* target)
+	{
+		auto idle = RE::TESForm::LookupByEditorID<RE::TESIdleForm>(idleName.c_str());
+		auto process = actor ? actor->GetActorRuntimeData().currentProcess : nullptr;
+		if (!idle || !process) return false;
+		return process->SetupSpecialIdle(actor, RE::DEFAULT_OBJECT::kActionIdle, idle, true, false, target);
+	}
+
+	bool TryDecapitate(RE::StaticFunctionTag*, RE::Actor* actor)
+	{
+		return actor && actor->Decapitate();
+	}
+
 #endif
 
 	bool Register(RE::BSScript::IVirtualMachine* vm)
@@ -1135,6 +1148,8 @@ namespace
 		vm->RegisterFunction("RecoveryProbe", kScript, RecoveryProbe);
 		vm->RegisterFunction("QueuePresentationProbe", kScript, QueuePresentationProbe);
 		vm->RegisterFunction("ReadPresentationProbe", kScript, ReadPresentationProbe);
+		vm->RegisterFunction("TryPairedIdle", kScript, TryPairedIdle);
+		vm->RegisterFunction("TryDecapitate", kScript, TryDecapitate);
 #endif
 		vm->RegisterFunction("BeginDeathProtection", kScript, BeginDeathProtection);
 		vm->RegisterFunction("EndDeathProtection", kScript, EndDeathProtection);

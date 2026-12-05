@@ -12,6 +12,8 @@ if(ES_DEATH_DIAGNOSTICS)
 	string(APPEND ES_DEATH_NATIVE_SOURCE "Bool Function RecoveryProbe(Bool removeRagdoll, Bool releaseCollapse) Global Native\n")
 	string(APPEND ES_DEATH_NATIVE_SOURCE "Int Function QueuePresentationProbe(Int cameraState) Global Native\n")
 	string(APPEND ES_DEATH_NATIVE_SOURCE "String Function ReadPresentationProbe(Int request) Global Native\n")
+	string(APPEND ES_DEATH_NATIVE_SOURCE "Bool Function TryPairedIdle(Actor actor, String idleName, ObjectReference target) Global Native\n")
+	string(APPEND ES_DEATH_NATIVE_SOURCE "Bool Function TryDecapitate(Actor actor) Global Native\n")
 endif()
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/scripts/Source/ESDeathNative.psc"
 	CONTENT "${ES_DEATH_NATIVE_SOURCE}")
