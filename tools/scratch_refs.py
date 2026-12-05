@@ -98,7 +98,8 @@ def overlaps(pattern: str, folder: str) -> bool:
 
 def scan(root: Path) -> list[Reference]:
     names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
-    sources = {root / name for name in names if name and not name.startswith("plugins/extern/")}
+    own = {"tools/scratch_refs.py", "tools/test_scratch_refs.py"}
+    sources = {root / name for name in names if name and not name.startswith("plugins/extern/") and name not in own}
     scratch = root / ".scratch"
     for directory, dirs, files in os.walk(scratch, followlinks=False):
         parent = Path(directory)
