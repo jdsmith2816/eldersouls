@@ -1034,7 +1034,7 @@ Bool Function CompleteRespawn(Int token)
         Return false
     EndIf
     ESDeathNative.EndDeathProtection()
-    If idleControlsKnown
+    If transitionOwned && idleControlsKnown
         Debug.Trace("[Elder Souls Death] Restore idle controls movement=" + movement + " fighting=" + fighting + " looking=" + looking)
         Game.EnablePlayerControls(movement, fighting, camSwitch, looking, sneaking, menu, activate, journal)
     ElseIf transitionOwned

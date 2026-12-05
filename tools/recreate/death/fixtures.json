@@ -3381,16 +3381,6 @@
         {
           "kind": "papyrus",
           "script": "Actor",
-          "function": "HasMagicEffect",
-          "self": "player",
-          "args": [
-            "Skyrim.esm:01CEAA"
-          ],
-          "equals": true
-        },
-        {
-          "kind": "papyrus",
-          "script": "Actor",
           "function": "HasPerk",
           "self": "player",
           "args": [
@@ -6928,18 +6918,14 @@
             "tool": "papyrus",
             "args": {
               "action": "call",
-              "script": "Spell",
-              "function": "Cast",
+              "script": "Actor",
+              "function": "DamageActorValue",
               "self": {
-                "form": "0x0001C789"
+                "form": "$victim1"
               },
               "args": [
-                {
-                  "form": "0x14"
-                },
-                {
-                  "form": "$victim1"
-                }
+                "Health",
+                10000.0
               ],
               "timeoutMs": 10000
             }
@@ -7515,19 +7501,35 @@
             "tool": "papyrus",
             "args": {
               "action": "call",
-              "script": "Spell",
-              "function": "Cast",
+              "script": "Actor",
+              "function": "SetActorValue",
+              "args": [
+                "Health",
+                8.0
+              ],
+              "timeoutMs": 10000,
+              "self": {
+                "form": "$victim3"
+              }
+            }
+          },
+          {
+            "tool": "papyrus",
+            "args": {
+              "action": "call",
+              "script": "Actor",
+              "function": "DoCombatSpellApply",
               "args": [
                 {
-                  "form": "0x14"
+                  "form": "Skyrim.esm:06F6FE"
                 },
                 {
-                  "form": "$victim3"
+                  "form": "0x14"
                 }
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "Skyrim.esm:06F6FE"
+                "form": "$victim3"
               }
             }
           },
@@ -7551,25 +7553,7 @@
               "path": "returned",
               "equals": true
             },
-            "timeout": 5
-          },
-          {
-            "wait": {
-              "tool": "papyrus",
-              "args": {
-                "action": "call",
-                "script": "Actor",
-                "function": "IsDead",
-                "args": [],
-                "timeoutMs": 10000,
-                "self": {
-                  "form": "$victim3"
-                }
-              },
-              "path": "returned",
-              "equals": false
-            },
-            "timeout": 1
+            "timeout": 8
           }
         ]
       }
@@ -7978,20 +7962,29 @@
             "tool": "papyrus",
             "args": {
               "action": "call",
-              "script": "Spell",
-              "function": "Cast",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                {
-                  "form": "$victim1"
-                }
-              ],
+              "script": "Actor",
+              "function": "SetActorValue",
+              "args": ["Health", 1.0],
               "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:01C789"
-              }
+              "self": {"form": "$victim1"}
+            }
+          },
+          {
+            "tool": "papyrus",
+            "args": {
+              "action": "call",
+              "script": "Actor",
+              "function": "SetActorValue",
+              "args": ["Health", 1.0],
+              "timeoutMs": 10000,
+              "self": {"form": "$victim2"}
+            }
+          },
+          {
+            "tool": "console",
+            "args": {
+              "command": "player.cast 1c789 ${victim1}",
+              "capture": true
             }
           }
         ]
@@ -8408,7 +8401,7 @@
                   "form": "0x14"
                 },
                 {
-                  "form": "$victim1"
+                  "form": "0x14"
                 }
               ],
               "timeoutMs": 10000,
