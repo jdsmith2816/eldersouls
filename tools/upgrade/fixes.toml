@@ -38,6 +38,22 @@
 schema_version = 1
 
 [[fix]]
+id = "rdo-inherited-mcm-script-packaging-gap"
+mod = "Relationship Dialogue Overhaul - MCM"
+nexus = { mod = 9951, file = 117437 }
+version = "MCM 1.3 over RDO Final; script recovery from Update and MCM 1.1"
+affected = ["355 existing VMAD bindings, including Khajiit marriage, spouse relocation, store income and meal gifts", "20 absent scripts selected by Elder Souls - RDO Missing Scripts"]
+problem = "Inherited from 1.5.3: the MCM replacement plugin refers to scripts that RDO Final does not ship. The original Wabbajack directives installed only three MCM scripts and omitted this optional payload. This is a packaging gap, not a Classic regression."
+symptom = "The added Khajiit dialogue can speak without completing its marriage, relocation, income or meal result. Other missing results fail to advance their existing quests or comment timers."
+fix = "Install only the 20 absent compatible PEXs from Nexus 44601 file 810215, pinned by SHA-256 in the manifest. Replace no existing script or plugin. Omit the optional update plugin, six incompatible follower-relax results, four uninitialized stage-20 results, one incompatible MCM helper and the unfinished Edda alias."
+apply = "python tools/upgrade/apply.py --only \"Elder Souls - RDO Missing Scripts\" after closing the instance. Staged only; not installed into the release instance by this change."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Before retaining this selection after an RDO update, verify its archive hash, the exact absent-file list and the winning VMAD/property/call contracts. Remove recovered files if the new upstream package supplies them. Do not replace the installed RDO plugin or scripts with the optional update."
+repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "tools/upgrade/test_rdo_scripts.py", "tools/audit/script_conflicts.py", "tools/audit/test_script_conflicts.py"]
+evidence = ["tools/upgrade/manifest.toml", "tools/upgrade/test_rdo_scripts.py", "https://www.nexusmods.com/skyrimspecialedition/mods/44601", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "manifest-crash-logger-sse-ae-vr-net-script-framework"
 mod = ".NET Script Framework"
 nexus = { mod = 59818, file = 825684 }

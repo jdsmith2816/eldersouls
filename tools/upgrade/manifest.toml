@@ -1,7 +1,7 @@
 # Classic's changes to the 1.5.3 mod list, applied by tools/upgrade/apply.py (preview: apply.py --dry-run).
 #
 # [[mod]] installs into MO2/mods/<name> and enables it in matching profiles. Keys:
-#   nexus = { mod, file }   the Nexus file; its archive lives in MO2/downloads (fetched with a .meta if missing)
+#   nexus = { mod, file, sha256? } the Nexus file, optionally hash-pinned; its archive lives in MO2/downloads
 #   source = "plugins/..."  or a local build in the repo (recreations; built by plugins\build.cmd)
 #   http = { url, sha256, filename?, headers? }  a hash-pinned HTTP archive; filename avoids reused upstream
 #                           basenames; headers are "Name:value" strings the host requires
@@ -671,6 +671,34 @@ why = "Available 4.8.3 source for the original core and mask selections. Run too
 "02 ROM - WMA DPM Patch/RoM - WMA Patch.esp" = "optional/RoM - WMA Patch.esp"
 "02 ROM - REB Patch/Meshes/Reliquary/Ebonyblade/reliquary_weapon_1stpersonebonyblade1h.nif" = "Meshes/Reliquary/Ebonyblade/reliquary_weapon_1stpersonebonyblade1h.nif"
 "02 ROM - REB Patch/Meshes/Reliquary/Ebonyblade/reliquary_weapon_ebonyblade1h.nif" = "Meshes/Reliquary/Ebonyblade/reliquary_weapon_ebonyblade1h.nif"
+
+[[mod]]
+name = "Elder Souls - RDO Missing Scripts"
+nexus = { mod = 44601, file = 810215, sha256 = "288e42627ba1e8024791de20bb35fd9fbf300a07a588c59cc4167d33b1d2e688" }
+above = "Relationship Dialogue Overhaul - MCM"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Repair an inherited 1.5.3 packaging gap in RDO's MCM replacement plugin. Add only absent scripts for 355 existing bindings, including Khajiit marriage, spouse relocation, store income and meals. Keep every installed script and plugin; omit the optional update plugin and incompatible helpers."
+[mod.files]
+"scripts/inviseyesfix.pex" = "scripts"
+"scripts/rdo_calmactorseffect.pex" = "scripts"
+"scripts/rdo_defaultidlecommenttimer.pex" = "scripts"
+"scripts/rdo_ffriftengrelkaqitemaliasscript.pex" = "scripts"
+"scripts/rdo_giveplayerpotionitemtif.pex" = "scripts"
+"scripts/rdo_hirelingcommentfdelf.pex" = "scripts"
+"scripts/rdo_hirelingcommentfnord.pex" = "scripts"
+"scripts/rdo_hirelingcommentmbrute.pex" = "scripts"
+"scripts/rdo_hirelingcommentmdelf.pex" = "scripts"
+"scripts/rdo_hirelingcommentmdelfcy.pex" = "scripts"
+"scripts/rdo_hirelingcommentmevnt.pex" = "scripts"
+"scripts/rdo_hirelingcommentmnord.pex" = "scripts"
+"scripts/rdo_hirelingcommentmye.pex" = "scripts"
+"scripts/rdo_marriageaskagree.pex" = "scripts"
+"scripts/rdo_marriageweddinghousechoice.pex" = "scripts"
+"scripts/rdo_nextidlecommentmcnd.pex" = "scripts"
+"scripts/rdo_ownquestsetstage10.pex" = "scripts"
+"scripts/rdo_ownquestsetstage200.pex" = "scripts"
+"scripts/rdo_ownquestsetstage40.pex" = "scripts"
+"scripts/rdo_spousegivegold.pex" = "scripts"
 
 [[mod]]
 name = "Serana Dialogue Add-On (1.6.1170)"

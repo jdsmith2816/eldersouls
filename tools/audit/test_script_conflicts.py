@@ -18,8 +18,8 @@ def record(tag, fid, subs, flags=0):
     return tag + struct.pack("<IIIIHH", len(body), flags, fid, 0, 44, 0) + body
 
 
-def attachment(name, properties=()):
-    raw = text(name) + b"\x00" + struct.pack("<H", len(properties))
+def attachment(name, properties=(), status=0):
+    raw = text(name) + bytes([status]) + struct.pack("<H", len(properties))
     for prop, value in properties:
         raw += text(prop) + b"\x03\x00" + struct.pack("<i", value)
     return raw
@@ -175,6 +175,36 @@ class AuditTests(unittest.TestCase):
         result = audit.property_audit(records, {})
         self.assertEqual(result["missing_scripts"][0]["script"], "absent")
 
+
+    def test_removed_primary_and_alias_scripts_do_not_create_findings(self):
+        raw = struct.pack("<HHH", 5, 2, 4)
+        raw += attachment("LocalMissing")
+        raw += attachment("InheritedMissing", status=1)
+        raw += attachment("RemovedMissing", status=3)
+        raw += attachment("Shared", [("Obsolete", 7)], status=3)
+        raw += struct.pack("<BH", 2, 0) + text("") + struct.pack("<H", 1)
+        raw += struct.pack("<HhIHHH", 0, 7, 0x14, 5, 2, 2)
+        raw += attachment("RemovedAlias", status=3)
+        raw += attachment("InheritedAlias", status=1)
+        self.lane(["Fixture"], active=("A.esp",))
+        self.plugin("Fixture", "A.esp", [record(b"QUST", 0x800, [(b"VMAD", raw)])])
+        records, errors = audit.attachments(audit.release(self.root, "1. Elder Souls"))
+        self.assertFalse(errors)
+        obj = audit.script_contract(pex())["objects"]["shared"]
+        result = audit.property_audit(records, {"shared": (obj, {})})
+        self.assertEqual([r["script"] for r in result["missing_scripts"]],
+                         ["localmissing", "inheritedmissing", "inheritedalias"])
+        self.assertFalse(result["stale"])
+        self.assertFalse(result["unset"])
+        self.assertEqual(result["attachment_count"], 0)
+        self.assertEqual(result["attached_scripts"], 0)
+
+    def test_pre_status_vmad_scripts_remain_live(self):
+        raw = struct.pack("<HHH", 3, 2, 1) + text("LegacyMissing") + struct.pack("<H", 0)
+        scripts = audit.vmad(raw, lambda fid: str(fid))
+        records = {"id": dict(key="id", type="MGEF", edid="Legacy", plugin="Fixture.esp", scripts=scripts)}
+        result = audit.property_audit(records, {})
+        self.assertEqual([r["script"] for r in result["missing_scripts"]], ["legacymissing"])
     def test_signature_parameter_names_are_not_signature_changes(self):
         a = audit.script_contract(pex(params=[("old", "Actor")]))
         b = audit.script_contract(pex(params=[("renamed", "Actor")]))

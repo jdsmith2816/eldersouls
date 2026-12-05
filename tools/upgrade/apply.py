@@ -153,6 +153,12 @@ def unpack(entry: dict, tmp: Path, dry: bool) -> Path | None:
                 print(f"fetch     nexus {mod}/{file}")
                 return None
             archive = fetch_archive(mod, file, game)
+        expected = entry["nexus"].get("sha256")
+        if expected:
+            with archive.open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            if actual != expected.lower():
+                raise ValueError(f"SHA-256 mismatch for {archive.name}: expected {expected}, got {actual}")
     subprocess.run([str(SEVENZIP), "x", "-y", f"-o{tmp}", str(archive)], check=True, capture_output=True)
     return tmp
 

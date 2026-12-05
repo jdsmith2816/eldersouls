@@ -295,6 +295,8 @@ def property_audit(records, index):
     usage = defaultdict(list)
     for record in records.values():
         for script in record["scripts"]:
+            if script.get("status", 0) == 3:
+                continue
             name = script["name"].casefold()
             props = declarations(name, index)
             location = {k: record[k] for k in ("key", "type", "edid", "plugin")}
@@ -561,6 +563,7 @@ def render(report):
     if report.get("input_snapshot"):
         lines += [f"Input state comes from `{report['input_snapshot']}`. Classification was rerun without rescanning the instances.", ""]
     lines += ["", "## Findings", "", "The JSON contains every provider, overridden copy, declaration, call site, per-copy loss, and property candidate. Identical 1.5.3 winners are intentional baseline parity, not proof that the old behavior is correct.", "",
+              "VMAD script status 3 means inherited then removed. These entries are retained in the attachment inventory but excluded from missing-script and property findings.", "",
               "Declared-but-unset properties are candidates, not asserted runtime None. Native code, inherited code, save state and other scripts can assign them. Events use the Papyrus On-prefix convention because PEX does not encode an event/function distinction.", "",
               "Counts: " + json.dumps(report["finding_counts"], sort_keys=True) + ".", "", "## Top findings", ""]
     for n, finding in enumerate(report.get("top_findings") or report["findings"][:10], 1):
