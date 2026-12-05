@@ -150,13 +150,27 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     # The 1.5.3 phoenix hook, its training messages, and records nothing reads: the spoof_Mode globals,
     # the unused HealAll effect, and the GoldRequired global the training panel replaced.
     retired = {OWN | local for local in (0x9063C, 0xAA0A, 0xAA0E, 0xA4A5A, 0xAA0B, 0x9A841, 0xCD266, 0x1827, 0x1D8A, 0x1D8B,
-                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B)}
+                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B, 0xDC56C)}
+    retired |= {0x44C, 0x44D, 0x44E, 0x44F, 0x451, 0x452, 0x453, 0x454, 0x455, 0x457, 0x458, 0x459, 0x45A, 0x45B, 0x45C,
+                0xFEAD5, 0xFEAD6, 0xFEAD7, 0xFEAD8, 0xFEAD9, 0xFEADA}
     def remove_retired(nodes):
         nodes[:] = [node for node in nodes if not isinstance(node, Record) or node.fid not in retired]
         for node in nodes:
             if isinstance(node, Group):
                 remove_retired(node.children)
     remove_retired(plugin.nodes)
+    kept = []
+    skip_data = False
+    for tag, data in plugin.header.subs:
+        if skip_data:
+            skip_data = False
+            continue
+        if tag == b"MAST" and data.rstrip(b"\0") == b"Adamant.esp":
+            skip_data = True
+            continue
+        kept.append((tag, data))
+    plugin.header.subs = kept
+    plugin.header.dirty = True
     records[OWN | 0xD746A].set(b"FNAM", b"l")
     # Copy only the stock wayshrine's visual fields. No shrine script or activation logic.
     dawnguard = Plugin(MO2 / "Stock Game/Data/Dawnguard.esm")

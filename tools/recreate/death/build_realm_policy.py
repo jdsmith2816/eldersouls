@@ -55,7 +55,7 @@ def generate(output: Path) -> dict:
     lines = [f"Scriptname {POLICY_SCRIPT} extends Quest", "", "FormList Property Forms Auto",
              "Bool[] suspendedOwners", "", "Event OnInit()", "    suspendedOwners = new Bool[128]", "EndEvent", "",
              "Int Function DomainCount()", f"    Return {len(domains)}", "EndFunction", ""]
-    # Spatial tests run natively from plugins/elder-souls-death/src/RealmDomains.h, and pool reads go through
+    # Spatial tests run natively from the packs under plugins/elder-souls-death/packs, and pool reads go through
     # ESDeathNative.FormAt: both return without a frame wait, where each FormList.GetAt waits for the next frame.
     # The forms stay in the typed pool so GuardRecords still validates every reviewed identity.
     for _slot, domain in ordered:

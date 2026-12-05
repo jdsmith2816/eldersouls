@@ -72,7 +72,7 @@ Function SetEntryShaderCandidate(Int candidate) Global Native
 | `RecoverySeconds` | Return seconds since the first sample, excluding time `UI.GameIsPaused` was true. Recovery deadlines use this clock. A console, journal, or other pausing menu does not consume them. |
 | `SaveGateSample` | Return `savingActive` and `savingBlocked` from one native call on the VM's current main-thread turn. A gate fails only when that sample shows ownership active and the save bit open. A later call can observe a completed reveal. |
 | `IsGoldOnKillEnabled` | Return the startup value of `[Gold] bGoldOnKill`. The controller uses this only to gate kill rewards. |
-| `IsSkillTrainingEnabled` | Return the startup value of `[Gold] bSkillTraining`. The controller uses this only to gate the post-sleep training panel. |
+| `IsSkillTrainingEnabled` | Return the startup value of `[Gold] bSkillTraining`. The controller uses this to gate the post-sleep training panel. The native plugin also applies it at data load. |
 | `IsGraveGoldEnabled` | Return the startup value of `[Gold] bGraveHoldsGold`. The controller uses this only to gate death debit and the recoverable gold ledger. |
 | `IsSaveRestricted` | Return the startup value of `[Saving] bRestrictSaving`. The controller applies it at initialization and on every load. |
 | `IsSavingBlocked` | Return bit 0 (`kDisableSaving`) of the player's `byCharGenFlag`. Every engine save path refuses while it is set: the Journal, quicksave, autosaves, the console `save` and script saves. |
@@ -368,7 +368,8 @@ bBlockPlayerKillmoves=1
 bQuestReloadDeaths=1
 ```
 
-All switches default to 1 when the file or key is absent. Set a switch to 0 to turn its feature off. Restart Skyrim after editing the file. Startup logs record the effective values. Turning all three gold switches off leaves respawn, YOU DIED, the beam, the objective, and guarded-zone handling active.
+All switches default to 1 when the file or key is absent. Set a switch to 0 to turn its feature off. Restart Skyrim after editing the file. Startup logs record the effective values. Turning all three gold switches off leaves respawn, YOU DIED, the beam, the objective, and guarded-zone handling active. `bSkillTraining=1` sets the 15 trained skills' use multipliers to 0, the six lockpick use amounts to 0, and `iTrainingNumAllowedPerLevel` to 0, so those skills do not gain experience from use and trainers do not sell training. `bSkillTraining=0` leaves those values with the winning records, so skills gain from use and trainers sell training. The post-sleep panel stays hidden when the switch is off.
+
 
 `bRestrictSaving=1` limits saving to sleep, the Elder Scroll (Break), a lit bonfire, the start of a character and the first safe spot after a jail start. With `bRestrictSaving=0`, the Journal, quicksave, the console and the game's own autosaves work as in vanilla; sleep and bonfires still set the respawn point without saving, the Elder Scroll is taken away, and saving stays blocked only during a respawn. The controller applies the switch to every loaded save, so a save made under one setting follows the current one. Saving never changes gold, training, graves or respawn, and the gold switches never change saving.
 

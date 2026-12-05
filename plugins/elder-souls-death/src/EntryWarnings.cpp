@@ -1,6 +1,8 @@
 #include "EntryWarnings.h"
 #include "PackLoader.h"
+#include "SkillSettings.h"
 #include "DomainIndex.h"
+
 #include <SimpleIni.h>
 #include <algorithm>
 #include <array>
@@ -589,6 +591,7 @@ namespace EntryWarnings
 		if (warningsAvailable) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESCellAttachDetachEvent>(&attachSink);
 		logger::info("Guarded entry bindings loaded: {}; realm domain forms: {}; flag allow-list worlds: {}",
 			gates.size(), domainIndex.Size(), flagAllowlist.size());
+		SkillSettings::Apply();
 	}
 
 	void WorldLoaded()
