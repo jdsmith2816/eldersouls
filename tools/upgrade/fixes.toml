@@ -6494,3 +6494,35 @@ status = "applied"
 recheck = "Rebase the hash-pinned inputs after any terrain or generated metadata update. Rerun the overlay audit and the screenshot batch. Remove the edge operation if both winning LANDs already agree."
 repo_paths = ["tools/fix/landscape.py", "tools/fix/landscape/plan.json", "tools/audit/landscape_seams.py", "tools/audit/landscape_seams_patch.cs", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_seams.py"]
+
+[[fix]]
+id = "es-ui-glenmoril-gimmick-key"
+mod = "GLENMORIL"
+nexus = { mod = 32998, file = 180706 }
+version = "0.81.0.r1"
+affected = ["scripts/RevMCMScript.pex", "scripts/source/RevMCMScript.psc", "Glenmoril.esm:015B1B zRevKeyGimmickWeapon"]
+problem = "The Reiterpallasch effect registers G from zRevKeyGimmickWeapon. Its global, MCM initial value and reset default all use 34, also Souls Quick Menu's use key."
+symptom = "G uses the selected quick-menu item and fires the Reiterpallasch while its effect is active."
+fix = "Move the global, menu initial value and reset default to H (35). The cleaned MCM preset overrides the global; the MCM successor supplies the patched script and source. Souls Quick Menu stays on G. Existing saves need an MCM rebind."
+apply = "python tools/recreate/es-ui/build.py --ffdec <ffdec.jar> --verify stages the UI and MCM payloads without installing them; tools/upgrade/apply.py installs the successor."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "Rerun audit_keys.py after any control-map or hotkey change. Rebase only after reviewing the pinned RevMCMScript and translated Glenmoril.esm inputs. Remove this patch if upstream no longer binds G."
+repo_paths = ["tools/recreate/es-ui/build.py", "tools/recreate/es-ui/Plugin/Program.cs", "tools/recreate/es-ui/test_effect_keys.py", "tools/recreate/es-ui/audit_keys.py"]
+evidence = ["tools/recreate/es-ui/README.md", "https://github.com/jdsmith2816/eldersouls/issues/153"]
+
+[[fix]]
+id = "es-ui-forgotten-magic-storm-gate-key"
+mod = "Forgotten Magic Redone"
+nexus = { mod = 12711, file = 35591 }
+version = "1.65SE"
+affected = ["scripts/vMCMscript.pex", "scripts/source/vMCMscript.psc"]
+problem = "Storm Gate copies the MCM's keySGT property, initially 34 (G), into its effect listener. Souls Quick Menu uses G too."
+symptom = "G uses the selected quick-menu item and activates Storm Gate while its effect is active."
+fix = "Change keySGT's auto-property initial value to N (49) in the hash-pinned menu script and shipped source. Leave the effect script unchanged because it always copies config.keySGT before registering its key. Existing saves need an MCM rebind."
+apply = "python tools/recreate/es-ui/build.py --ffdec <ffdec.jar> --verify stages the UI and MCM payloads without installing them; tools/upgrade/apply.py installs the successor."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "Rerun audit_keys.py after any control-map or hotkey change. Check for plugin VMAD overrides of keySGT and changes to the pinned vMCMscript before rebasing. Remove this patch if upstream no longer binds G."
+repo_paths = ["tools/recreate/es-ui/build.py", "tools/recreate/es-ui/test_effect_keys.py", "tools/recreate/es-ui/audit_keys.py"]
+evidence = ["tools/recreate/es-ui/README.md", "https://github.com/jdsmith2816/eldersouls/issues/153"]

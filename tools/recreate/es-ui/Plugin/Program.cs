@@ -1,10 +1,11 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Binary.Parameters;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
-if (args.Length != 2)
-    throw new ArgumentException("Usage: Plugin <output.esp> <preset-input.esp>");
+if (args.Length != 3)
+    throw new ArgumentException("Usage: Plugin <output.esp> <preset-input.esp> <Glenmoril.esm>");
 var key = ModKey.FromNameAndExtension(Path.GetFileName(args[0]));
 var mod = new SkyrimMod(key, SkyrimRelease.SkyrimSE);
 mod.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
@@ -72,6 +73,17 @@ if (preset.EnumerateMajorRecords().Any(record =>
 foreach (var master in preset.ModHeader.MasterReferences.Where(master => obsolete.Contains(master.Master)).ToArray())
     preset.ModHeader.MasterReferences.Remove(master);
 var presetPath = Path.Combine(Path.GetDirectoryName(args[0])!, preset.ModKey.ToString());
+using var glenmoril = SkyrimMod.CreateFromBinaryOverlay(args[2], SkyrimRelease.SkyrimSE);
+var gimmick = glenmoril.Globals.OfType<IGlobalShortGetter>()
+    .Single(record => record.EditorID == "zRevKeyGimmickWeapon");
+if (gimmick.FormKey.ID != 0x015B1B || gimmick.Data != 34 ||
+    preset.Globals.Any(record => record.FormKey == gimmick.FormKey))
+    throw new InvalidDataException("The pinned GLENMORIL gimmick global changed.");
+var patchedGimmick = gimmick.DeepCopy();
+patchedGimmick.Data = 35;
+preset.Globals.Add(patchedGimmick);
+if (preset.ModHeader.MasterReferences.All(master => master.Master != glenmoril.ModKey))
+    preset.ModHeader.MasterReferences.Add(new MasterReference { Master = glenmoril.ModKey });
 var masterOrder = preset.ModHeader.MasterReferences.Select(master => master.Master).ToArray();
 preset.BeginWrite.ToPath(presetPath).WithNoLoadOrder()
     .WithMastersListContent(MastersListContentOption.NoCheck).WithMastersListOrdering(masterOrder).Write();

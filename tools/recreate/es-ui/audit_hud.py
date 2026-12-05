@@ -40,6 +40,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", default="Dev - Classic")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--staged", action="store_true", help="audit dist UI and MCM payloads in place of installed copies")
     args = parser.parse_args()
     audit = json.loads((HERE / "dist/build-audit.json").read_text(encoding="utf-8"))
     mcm_hashes = {path.lower(): digest for path, digest in audit["mcmArtifacts"].items()}
@@ -54,7 +55,8 @@ def main() -> None:
         (profile / "loadorder.txt").read_text(encoding="utf-8-sig").splitlines())}
     loose, archives, readers = {}, [], []
     controlmaps, configured_control_paths = [], []
-    roots = [("overwrite", MO2 / "overwrite")] + [(name, MO2 / "mods" / name) for name in mod_names] + [("Stock Game", GAME / "Data")]
+    staged = {"Elder Souls - UI": HERE / "dist", audit["mcmModName"]: HERE / "dist/mcm"} if args.staged else {}
+    roots = [("overwrite", MO2 / "overwrite")] + [(name, staged.get(name, MO2 / "mods" / name)) for name in mod_names] + [("Stock Game", GAME / "Data")]
     for mod, root in roots:
         if not root.is_dir():
             raise ValueError(f"Enabled mod directory is missing: {root}")
@@ -179,7 +181,7 @@ def main() -> None:
                 custom_remaps.append({"path": str(path.relative_to(MO2)),
                                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
         control_winner = winners.get("interface/controls/pc/controlmap.txt")
-        result = {"profile": args.profile, "owners": rows, "uncovered": uncovered, "passed": not uncovered,
+        result = {"profile": args.profile, "staged": args.staged, "owners": rows, "uncovered": uncovered, "passed": not uncovered,
                   "controlmapProviders": controlmaps, "customControlPaths": configured_control_paths,
                   "customRemaps": custom_remaps,
                   "controlmapWinner": {"mod": control_winner[0],

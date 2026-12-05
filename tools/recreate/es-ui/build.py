@@ -489,6 +489,52 @@ def patch_dodge_menu(run, assembler: Path, work: Path, output: Path) -> dict[str
     return {path.relative_to(output / "mcm").as_posix(): sha256(path) for path in (compiled, source)}
 
 
+def patch_effect_keys(run, assembler: Path, work: Path, output: Path) -> dict[str, str]:
+    """Move effect-only G bindings to H (gimmick) and N (Storm Gate)."""
+    artifacts = {}
+    patches = (
+        ("GLENMORIL", "RevMCMScript",
+         "7ecb7c2ed3e5f6c3036ec62363cbf55fcc355208945b5c7c8e156f2b7bd0a06d",
+         "8622d7c6607aa3fa0a3c14ae724dd8fe74d1165fc287a2731406a34e6905ae32",
+         ((r"(\.variable _GimmickKey Int\s+\.userFlags 0[^\n]*\s+\.initialValue) 34\b", r"\g<1> 35"),
+          (r"(Assign _GimmickKey) 34\b", r"\g<1> 35")),
+         (("Int _GimmickKey = 34 ; G", "Int _GimmickKey = 35 ; H"),
+          ("_GimmickKey = 34", "_GimmickKey = 35"))),
+        ("Forgotten Magic Redone", "vMCMscript",
+         "d23790074dadb6eaa09e3e6d4c3cd694b0457523e5d7692494ca8564831f9de5",
+         "3448cb671fc65f7aa783afc7de9357a730b0653377f8e743d901a2dba72cae3d",
+         ((r"(\.variable ::keySGT_var Int\s+\.userFlags 0[^\n]*\s+\.initialValue) 34\b", r"\g<1> 49"),),
+         (("int property keySGT=34 Auto", "int property keySGT=49 Auto"),)),
+    )
+    for mod, name, pex_pin, source_pin, operands, anchors in patches:
+        base = MO2 / "mods" / mod / "scripts"
+        compiled_input, source_input = base / f"{name}.pex", base / "source" / f"{name}.psc"
+        if sha256(compiled_input) != pex_pin or sha256(source_input) != source_pin:
+            raise ValueError(f"The effect-key input changed: {mod}/{name}")
+        stage = work / name
+        stage.mkdir()
+        shutil.copyfile(compiled_input, stage / compiled_input.name)
+        run([str(assembler), name, "-D"], cwd=stage)
+        text = (stage / f"{name}.disassemble.pas").read_text(encoding="utf-8")
+        for pattern, replacement in operands:
+            text, count = re.subn(pattern, replacement, text, flags=re.I)
+            if count != 1:
+                raise ValueError(f"Expected one effect-key operand in {name}: {pattern}")
+        (stage / f"{name}.pas").write_text(text, encoding="utf-8")
+        run([str(assembler), name], cwd=stage)
+        compiled = output / "mcm/scripts" / compiled_input.name
+        compiled.write_bytes(normalize(restore_debug(compiled_input.read_bytes(), (stage / compiled_input.name).read_bytes())))
+        text = source_input.read_text(encoding="utf-8")
+        for old, new in anchors:
+            if text.count(old) != 1:
+                raise ValueError(f"Expected one effect-key source anchor in {name}: {old}")
+            text = text.replace(old, new, 1)
+        source = output / "mcm/scripts/source" / source_input.name
+        source.write_text(text, encoding="utf-8", newline="\n")
+        artifacts.update({path.relative_to(output / "mcm").as_posix(): sha256(path) for path in (compiled, source)})
+    return artifacts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffdec", type=Path, required=True)
@@ -532,6 +578,7 @@ def main() -> None:
             mcm_artifacts.update(patch_sqm_menu(run, args.compiler.with_name("PapyrusAssembler.exe"), work, output))
             mcm_artifacts.update(patch_effects_menu(run, args.compiler.with_name("PapyrusAssembler.exe"), work, output))
             mcm_artifacts.update(patch_dodge_menu(run, args.compiler.with_name("PapyrusAssembler.exe"), work, output))
+            mcm_artifacts.update(patch_effect_keys(run, args.compiler.with_name("PapyrusAssembler.exe"), work, output))
             run(ffdec + ["-swf2xml", str(source / "hudmenu.swf"), str(work / "hud.xml")])
             run(ffdec + ["-swf2xml", str(source / "exported/widgets/amotsymbolwidget.swf"), str(work / "signet.xml")])
             run(ffdec + ["-swf2xml", str(source / "exported/widgets/wm/wm_goldcount.swf"), str(work / "gold.xml")])
@@ -584,7 +631,11 @@ def main() -> None:
                     raise ValueError(f"Papyrus did not produce {compiled.name}")
                 compiled.write_bytes(normalize(compiled.read_bytes()))
                 shutil.copyfile(script, output / "scripts/source" / script.name)
-            run(["dotnet", "run", "--project", str(HERE / "Plugin/Plugin.csproj"), "--", str(output / "Elder Souls - UI.esp"), str(preset)])
+            glenmoril = MO2 / "mods/GLENMORIL - English Translation/Glenmoril.esm"
+            if sha256(glenmoril) != "49bf015abdd817d626ed9bfcaf7c5dd5838062c01570cb893fd66f2792737664":
+                raise ValueError("The GLENMORIL global input differs from its pin")
+            run(["dotnet", "run", "--project", str(HERE / "Plugin/Plugin.csproj"), "--",
+                 str(output / "Elder Souls - UI.esp"), str(preset), str(glenmoril)])
             cleaned_preset = output / "mcm/Elder Souls - MCM Config Patch.esp"
             shutil.move(output / cleaned_preset.name, cleaned_preset)
             mcm_artifacts[cleaned_preset.name] = sha256(cleaned_preset)

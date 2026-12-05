@@ -169,6 +169,10 @@ The plugin contains only a start-game-enabled presentation quest and its forced 
 
 Development installation changes only `Dev - Classic`. `Elder Souls - UI` wins the HUD, loader and menu movies. `Elder Souls - MCM Configuration (Elder Souls - UI)` supplies the filtered MCM files, cleaned preset and patched SQM and SkyUI menus. The original MCM folder stays byte-intact. The release migration in `tools/upgrade/manifest.toml` is applied to the Classic instance by `tools/upgrade/apply.py`.
 
+The MCM successor also moves GLENMORIL's Reiterpallasch gimmick to H and Forgotten Magic Redone's Storm Gate to N. Souls Quick Menu stays on G. The build patches the hash-pinned menu scripts and GLENMORIL's global in the cleaned preset; GLENMORIL's reset-to-default option also uses H. Existing saves retain serialized MCM values and changed globals. Rebind both keys through their MCMs when updating an existing save.
+
+`audit_keys.py --output <report.json>` exports the enabled release profile's control maps, compiled script defaults and key instructions, INI and JSON settings, FISS presets, and key globals. It includes active BSA members and records the winning input hashes. `python -m unittest discover -s tools/recreate/es-ui -p "test_*.py"` checks the built defaults and verifies that no other script behavior changed. `audit_hud.py --staged --profile "1. Elder Souls" --output <report.json>` checks the built UI and MCM payloads against the real profile without installing them.
+
 ## Measurement
 
 With the development game loaded at the requested resolution, run:
