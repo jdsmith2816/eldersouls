@@ -5463,6 +5463,54 @@ repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py"]
 evidence = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "zxlice-backstab-null-papyrus-vm"
+mod = "zxlice BackStab and Parry"
+nexus = { mod = 43436, file = 178759 }
+version = "1.1.2.0"
+affected = ["SKSE/Plugins/zxlice backstab and parry.dll"]
+problem = "The original 1.5.97 DLL resolves PushActorAway ID 55682 at RVAs 0x1971 and 0xEB7F, then calls it at 0x199A and 0xEBA0 with RCX=0 and EDX=0. The recreation inherited that null Papyrus VM. On 1.6.1170, delayed push after a cell unload reaches the native's error reporter, which dereferences the null VM."
+symptom = "A rear power attack followed by leaving the target's cell can crash the game when its delayed push fires."
+fix = "Pass the engine VM singleton and stack ID 0 to every relocated Papyrus native in this recreation. Skip a push whose target is absent or no longer in high process. Preserve conf.ini, animation events, forces, damage amounts and timings."
+apply = "Build plugins/zxlice-backstab-parry, then apply only zxlice BackStab and Parry (Recreation) through tools/upgrade/apply.py with MO2 closed. This change stages the DLL only."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After a rebuild, pass the null-VM ABI lint and the rear-power-attack combat-soak moveto regression. If upstream removes the Papyrus-native calls, retire the corresponding call-site fix."
+repo_paths = ["plugins/zxlice-backstab-parry/src/main.cpp", "tools/re/ng_abi_lint.py", "tools/re/test_ng_abi_lint.py"]
+evidence = ["plugins/zxlice-backstab-parry/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "zxlice-hitstop-null-papyrus-vm"
+mod = "zxlice hitStop"
+nexus = { mod = 42811, file = 174342 }
+version = "0.9.3.0a"
+affected = ["SKSE/Plugins/zxlice hitstop.dll"]
+problem = "The recreated camera-shake call passes a null Papyrus VM. The current 1.6.1170 ShakeCamera native ignores the VM, but the call violates the native's VM argument contract."
+symptom = "No hitStop crash is established. This removes the same null-VM call pattern found in the BackStab crash."
+fix = "Pass the engine VM singleton and stack ID 0. Preserve hitStop.ini, shake strength and duration, and the original null source that selects the player's position."
+apply = "Build plugins/zxlice-hitstop, then apply only zxlice hitStop (Recreation) through tools/upgrade/apply.py with MO2 closed. This change stages the DLL only."
+classification = "parity restoration"
+status = "applied"
+recheck = "Run the null-VM ABI lint after changes to the camera-shake wrapper. Compare shake arguments against the original preset."
+repo_paths = ["plugins/zxlice-hitstop/src/main.cpp", "tools/re/ng_abi_lint.py", "tools/re/test_ng_abi_lint.py"]
+evidence = ["plugins/zxlice-hitstop/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "gameplay-tweaks-null-papyrus-vm"
+mod = "Gameplay Tweaks"
+nexus = { mod = 41953, file = 170314 }
+version = "5.0.0.0"
+affected = ["SKSE/Plugins/GamePlayTweaks.dll"]
+problem = "The recreated IsDetectedBy call disguises the Papyrus VM and stack ID as integer arguments and passes zero for both. The native dereferences the VM when reporting a missing observer."
+symptom = "No detection crash is established with the existing non-null observer guard. This removes the same null-VM call pattern found in the BackStab crash."
+fix = "Use the native's VM pointer and 32-bit stack ID types. Pass the engine VM singleton and stack ID 0. Preserve the observer guards, detection decisions and preset."
+apply = "Build plugins/gameplay-tweaks, then apply only Gameplay Tweaks (Recreation) through tools/upgrade/apply.py with MO2 closed. This change stages the DLL only."
+classification = "parity restoration"
+status = "applied"
+recheck = "Run the null-VM ABI lint after changing detection calls. Check IsDetectedBy's argument order against the target runtime."
+repo_paths = ["plugins/gameplay-tweaks/src/main.cpp", "tools/re/ng_abi_lint.py", "tools/re/test_ng_abi_lint.py"]
+evidence = ["plugins/gameplay-tweaks/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "death-entry-cidhna-surrender"
 mod = "Cleaned Vanilla ESMs"
 nexus = { mod = 0, file = 0 }

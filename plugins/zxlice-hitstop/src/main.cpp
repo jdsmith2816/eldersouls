@@ -69,7 +69,7 @@ namespace
 		// Both wrappers use the player's position when source is null.
 		using Function = void(RE::BSScript::IVirtualMachine*, std::uint32_t, RE::StaticFunctionTag*, RE::TESObjectREFR*, float, float);
 		static REL::Relocation<Function> shake{ RELOCATION_ID(54861, 55494) };
-		shake(nullptr, 0, nullptr, nullptr, a_shake.strength, a_shake.duration);
+		shake(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, nullptr, nullptr, a_shake.strength, a_shake.duration);
 	}
 
 	void SetSpeed(RE::Actor* a_actor, float a_speed)

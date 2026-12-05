@@ -164,43 +164,48 @@ namespace
 		using VM = RE::BSScript::IVirtualMachine;
 		void Cast(RE::SpellItem* spell, RE::TESObjectREFR* source, RE::TESObjectREFR* target)
 		{
-			using Fn = void(VM*, std::uint32_t, RE::SpellItem*, RE::TESObjectREFR*, RE::TESObjectREFR*);
+			if (!spell || !source) return;
+			using Fn = bool(VM*, std::uint32_t, RE::SpellItem*, RE::TESObjectREFR*, RE::TESObjectREFR*);
 			static REL::Relocation<Fn> fn{ RELOCATION_ID(55149, 55747) };
-			fn(nullptr, 0, spell, source, target);
+			fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, spell, source, target);
 		}
 		void Shake(float strength, float duration)
 		{
 			if (!settings.camera) return;
 			using Fn = void(VM*, std::uint32_t, RE::StaticFunctionTag*, RE::TESObjectREFR*, float, float);
 			static REL::Relocation<Fn> fn{ RELOCATION_ID(54861, 55494) };
-			fn(nullptr, 0, nullptr, nullptr, strength, duration);
+			fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, nullptr, nullptr, strength, duration);
 		}
 		void Push(RE::Actor* target, float force)
 		{
+			if (!player || !target) return;
+			const auto process = target->GetActorRuntimeData().currentProcess;
+			if (!process || !process->InHighProcess()) return;
 			using Fn = void(VM*, std::uint32_t, RE::TESObjectREFR*, RE::Actor*, float);
 			static REL::Relocation<Fn> fn{ RELOCATION_ID(55682, 56213) };
-			fn(nullptr, 0, player, target, force);
+			fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, player, target, force);
 		}
 		void Damage(RE::Actor* actor, const char* value, float amount)
 		{
-			using Fn = void(VM*, std::uint32_t, RE::Actor*, const RE::BSFixedString*, float, std::uint32_t);
+			if (!actor) return;
+			using Fn = void(VM*, std::uint32_t, RE::Actor*, const RE::BSFixedString*, float);
 			static REL::Relocation<Fn> fn{ RELOCATION_ID(53860, 54660) };
 			const RE::BSFixedString name(value);
-			fn(nullptr, 0x40, actor, &name, amount, 0);
+			fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, actor, &name, amount);
 		}
 		RE::Actor* Find(float offset, float radius)
 		{
 			using Fn = RE::Actor*(VM*, std::uint32_t, RE::StaticFunctionTag*, float, float, float, float);
 			static REL::Relocation<Fn> fn{ RELOCATION_ID(54829, 55462) };
 			auto p = player->GetPosition(); auto yaw = player->GetAngleZ();
-			auto result = fn(nullptr, 0, nullptr, p.x + std::sin(yaw) * offset, p.y + std::cos(yaw) * offset, p.z, radius);
+			auto result = fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, nullptr, p.x + std::sin(yaw) * offset, p.y + std::cos(yaw) * offset, p.z, radius);
 			return result && result->Is(RE::FormType::ActorCharacter) ? result : nullptr;
 		}
 		float Distance(RE::Actor* target)
 		{
 			using Fn = float(VM*, std::uint32_t, RE::TESObjectREFR*, RE::TESObjectREFR*);
 			static REL::Relocation<Fn> fn{ RELOCATION_ID(55641, 56170) };
-			return fn(nullptr, 0, player, target);
+			return fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, player, target);
 		}
 		bool Condition(RE::Actor* actor, bool powerAttack)
 		{

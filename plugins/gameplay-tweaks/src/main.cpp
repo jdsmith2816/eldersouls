@@ -270,9 +270,9 @@ namespace
 		auto& result = *reinterpret_cast<std::int32_t*>(ctx.rbp + 0xD0);
 		result = std::max(result, -1000);
 		if (!observer || !target || !player || observer == target || observer == player || target == player || observer->IsPlayerTeammate() || !target->IsPlayerTeammate()) return;
-		using Detect = bool(std::uintptr_t, std::uintptr_t, RE::Actor*, RE::Actor*);
+		using Detect = bool(RE::BSScript::IVirtualMachine*, std::uint32_t, RE::Actor*, RE::Actor*);
 		static REL::Relocation<Detect> canDetect{ RELOCATION_ID(53894, 54706) };
-		if (g.playerGate && canDetect(0, 0, player, observer)) return;
+		if (g.playerGate && canDetect(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, player, observer)) return;
 		bool hide = g.bleed && target->AsActorState()->IsBleedingOut();
 		if (!hide && (!g.noCombat || (!target->IsInCombat() && !player->IsInCombat()))) {
 			hide = g.sneak && target->IsSneaking();

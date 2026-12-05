@@ -10,7 +10,8 @@ Checks direct calls, casts, initialization, assignment, return and arguments.
 It does not instantiate templates or expand macros, or resolve declarations in
 headers outside the scanned sources and the four NG actor/reference headers.
 Use the NG accessors explicitly at those boundaries. It also rejects calls to
-the NG methods in REPLACED, whose result differs from the game's on 1.6.1170.
+the NG methods in REPLACED, whose result differs from the game's on 1.6.1170,
+and null VM arguments to relocated Papyrus natives identified by their signature.
 --self-test runs fixtures.
 """
 from __future__ import annotations
@@ -396,8 +397,60 @@ class Scanner:
             if destination == rule.base and source in rule.owners:
                 self.hits.add(Hit(self.t.offsets[start], rule.accessor, reason))
 
+    def null_vm_calls(self) -> None:
+        t, w = self.t, self.t.words
+        scopes = [(i, j) for i, j in t.pairs.items() if i < j and w[i] == "{"]
+        aliases = []
+        for i in range(len(w) - 3):
+            if w[i] != "using" or w[i + 2] != "=":
+                continue
+            end = i + 3
+            while end < len(w) and w[end] != ";":
+                end += 1
+            scope_end = min((b for a, b in scopes if a < i < b), default=len(w))
+            aliases.append((w[i + 1], i, scope_end, "".join(w[i + 3:end])))
+
+        def expand(typ: str, position: int) -> str:
+            visible = {name: value for name, start, end, value in aliases if start < position < end}
+            for _ in range(len(visible) + 1):
+                result = re.sub(r"\b[A-Za-z_]\w*\b", lambda m: visible.get(m[0], m[0]), typ)
+                if result == typ:
+                    break
+                typ = result
+            return typ
+
+        native_bindings = set()
+        for binding in self.bindings:
+            relocation = re.fullmatch(r"REL::Relocation<(.+)>", binding.type)
+            if not relocation:
+                continue
+            signature = expand(relocation[1], binding.position).replace("(*)", "")
+            parameters = re.search(r"\(([^,()]*)[,)]", signature)
+            if parameters and normalize(parameters[1]) in {
+                "BSScript::IVirtualMachine", "BSScript::Internal::VirtualMachine",
+            }:
+                native_bindings.add(binding.position)
+        for i in range(len(w) - 2):
+            if not w[i].isidentifier() or w[i + 1] != "(" or i + 1 not in t.pairs:
+                continue
+            binding = self.binding(w[i], i)
+            if not binding or binding.position not in native_bindings:
+                continue
+            args = t.parts(i + 2, t.pairs[i + 1])
+            if not args:
+                continue
+            argument = "".join(w[args[0][0]:args[0][1]])
+            argument = re.sub(r"(?:static_cast|reinterpret_cast|const_cast)<[^>]+>", "", argument)
+            argument = re.sub(r"\([^()]*\*[^()]*\)", "", argument).strip("()")
+            if argument in {"nullptr", "NULL", "0", "0L", "0U", "0UL", "0x0", "{}"}:
+                self.hits.add(Hit(
+                    t.offsets[args[0][0]], "RE::BSScript::Internal::VirtualMachine::GetSingleton",
+                    "null VM argument to relocated Papyrus native",
+                ))
+
     def scan(self) -> list[Hit]:
         w = self.t.words
+        self.null_vm_calls()
         for binding in self.bindings:
             if binding.initializer:
                 self.conversion(*binding.initializer, binding.type, f"initialization of {binding.type}")

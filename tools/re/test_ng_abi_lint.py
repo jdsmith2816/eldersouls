@@ -121,6 +121,55 @@ class NgAbiLintTests(unittest.TestCase):
             self.assertIn("main.cpp:3: TESQuest::IsRunning is NG's !IsStopping() && !promoteTask", result.stdout)
             self.assertIn("plugins/elder-souls-death/src/QuestRunning.h); use PapyrusQuestRunning()", result.stdout)
 
+    def test_relocated_papyrus_natives_reject_null_vm(self):
+        singleton = "RE::BSScript::Internal::VirtualMachine::GetSingleton"
+        for signature in (
+            "void(RE::BSScript::IVirtualMachine*, std::uint32_t, RE::Actor*)",
+            "void(VM*, std::uint32_t, RE::Actor*)",
+            "void(*)(VM*, std::uint32_t, RE::Actor*)",
+        ):
+            for null in ("nullptr", "0", "NULL", "(nullptr)", "static_cast<VM*>(nullptr)", "(VM*)0"):
+                source = f"""
+                    using VM = RE::BSScript::IVirtualMachine;
+                    void f() {{
+                        using Fn = {signature};
+                        static REL::Relocation<Fn> fn{{ RELOCATION_ID(55682, 56213) }};
+                        fn({null}, 0, actor);
+                    }}
+                """
+                self.assertEqual(self.accessors(source), [singleton], source)
+
+    def test_relocated_papyrus_native_scope_and_safe_arguments(self):
+        source = """
+            using VM = RE::BSScript::IVirtualMachine;
+            void push() {
+                using Fn = void(VM*, std::uint32_t, RE::Actor*);
+                REL::Relocation<Fn> fn{ RELOCATION_ID(55682, 56213) };
+                fn(RE::BSScript::Internal::VirtualMachine::GetSingleton(), 0, nullptr);
+            }
+            void other() {
+                using Fn = void(RE::Actor*, bool);
+                REL::Relocation<Fn> fn{ RELOCATION_ID(36287, 37276) };
+                fn(nullptr, false);
+            }
+            void ordinary(VM*, int);
+            void f() { ordinary(nullptr, 0); /* fn(nullptr, 0, actor); */ }
+        """
+        self.assertEqual(self.accessors(source), [])
+
+    def test_null_vm_command_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "native.cpp"
+            path.write_text(
+                "void f() { using Fn = void(RE::BSScript::IVirtualMachine*, int); "
+                "REL::Relocation<Fn> native{ REL::ID(56213) }; native(nullptr, 0); }",
+                encoding="utf-8",
+            )
+            result = subprocess.run([sys.executable, str(Path(lint.__file__)), str(path)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("null VM argument to relocated Papyrus native", result.stdout)
+            self.assertIn("use RE::BSScript::Internal::VirtualMachine::GetSingleton()", result.stdout)
+
     def test_cross_file_declaration_and_command_exit(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

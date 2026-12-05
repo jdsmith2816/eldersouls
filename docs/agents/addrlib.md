@@ -4,7 +4,7 @@ Read this guide before you build a plugin in `plugins\`, change an Address Libra
 
 ## Build
 
-- Check NG runtime-dependent base calls and upcasts before plugin builds: `python tools\re\ng_abi_lint.py [plugin-dir ...]` (exit 1 on a hit; use the suggested `As...()` accessor). Run the lint fixtures with `python tools\re\ng_abi_lint.py --self-test`; print the header-derived base/accessor list with `--list-bases`.
+- Check NG runtime-dependent base calls and upcasts before plugin builds: `python tools\re\ng_abi_lint.py [plugin-dir ...]` (exit 1 on a hit; use the suggested `As...()` accessor). The lint also rejects null VM arguments to relocated Papyrus natives; pass `RE::BSScript::Internal::VirtualMachine::GetSingleton()` and stack ID `0` when the caller has no Papyrus stack. Run the lint fixtures with `python tools\re\ng_abi_lint.py --self-test`; print the header-derived base/accessor list with `--list-bases`.
 - Build every SKSE plugin: `plugins\build.cmd [--target <name>]` (configures, builds, installs to `plugins\dist\<plugin>\SKSE\Plugins`). Concurrent builds serialize with `flock plugins\.build.lock`.
 
 ## Address Library
