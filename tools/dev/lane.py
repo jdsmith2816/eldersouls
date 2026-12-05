@@ -650,6 +650,7 @@ def launch(target: Path, profile: str | None, executable: str | None, close: boo
             raise ValueError("Profile and executable titles must be nonempty and cannot contain quotes or newlines.")
     if profile is not None and not (target / "profiles" / profile).is_dir():
         raise ValueError(f"Profile does not exist: {target / 'profiles' / profile}")
+    refuse_shared_logs(target, session_logs(target, profile))
     if fast_load and not (profile and f"+{WINDOW_MOD}" in
                           read_text(target / "profiles" / profile / "modlist.txt")[0].splitlines()):
         raise ValueError(f"--fast-load needs --profile naming a profile that enables {WINDOW_MOD} (a Dev - * profile).")
@@ -707,12 +708,7 @@ def launch_flat(target: Path, close: bool, enb: bool = True, fast_load: bool = F
         return
     if instance_processes(target):
         raise ValueError(f"This lane's game is already running: {target}")
-    for process in instance_processes():
-        path = process.get("ExecutablePath")
-        if process["Name"].casefold() == "skyrimse.exe" and not (
-                path and any((parent / "ModOrganizer.ini").is_file() for parent in Path(path).parents)):
-            raise ValueError(f"A SkyrimSE.exe outside MO2 uses Documents (PID {process['ProcessId']}): "
-                             f"{path or '<unreadable path>'}")
+    refuse_shared_logs(target, game_logs())
     flat.own_documents(target)
     flat.set_switches(target, enb, fast_load)
     game = target / flat.GAME
@@ -1289,6 +1285,26 @@ def process_logs(process: dict) -> Path | None:
     return game_logs() if instance is None else session_logs(instance)
 
 
+def log_sharers(target: Path, logs: Path) -> list[dict]:
+    """Running SkyrimSE.exe outside `target` whose logs also go to `logs`. A process with an unreadable path
+    counts as the target's own, as in instance_processes."""
+    return [process for process in instance_processes() if process["Name"].casefold() == "skyrimse.exe"
+            and process.get("ExecutablePath")
+            and not Path(process["ExecutablePath"]).resolve().is_relative_to(target.resolve())
+            and process_logs(process) == logs]
+
+
+def refuse_shared_logs(target: Path, logs: Path) -> None:
+    """Refuse a launch whose game would write its logs into the folder another running game writes: an SKSE plugin
+    log lets a second game truncate it and write into it, and the running game holds Papyrus.0.log against the
+    second game's rotation and writes."""
+    for process in log_sharers(target, logs):
+        raise ValueError(
+            f"SkyrimSE.exe (PID {process['ProcessId']}, {process['ExecutablePath']}) writes its logs to {logs}, "
+            "where this game would write too. A `Dev - *` profile of an MO2 instance with plugins\\es_profile_logs.py "
+            "writes them into the profile (tools\\dev\\dev_profiles.py installs the plugin); otherwise close that game.")
+
+
 def devbench_view(port: int) -> tuple[bool, set[str]] | None:
     """(player loaded, open menu names) from DevBench, or None on unknown state; each call has a one-second timeout."""
     def call(tool: str, args: dict) -> dict:
@@ -1331,9 +1347,7 @@ def wait(target: Path, goal: str, timeout: float, logs: Path) -> int:
             key=lambda log: log.stat().st_mtime)
         seen = seen or bool(processes)
         if not games and (game or crashes) or not processes and (seen or tick - started >= min(timeout, STARTUP)):
-            others = [process for process in instance_processes() if process["Name"].casefold() == "skyrimse.exe"
-                      and not Path(process.get("ExecutablePath") or target).resolve().is_relative_to(target.resolve())
-                      and process_logs(process) in (None, logs)]
+            others = log_sharers(target, logs)
             contention = (f" Log contention: {len(others)} other SkyrimSE.exe running with the same log folder, so "
                           "the crash log, skse64.log and Papyrus.0.log may belong to another game.") if others else ""
             if game:

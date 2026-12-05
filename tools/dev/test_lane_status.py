@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import lane
+import paths as lane_paths
 
 LINE = re.compile(r"[0-9]{2}:[0-9]{2} \[(?P<instance>[^\]]+)\] (?P<entry>.*)")
 
@@ -99,7 +100,8 @@ class StatusTests(unittest.TestCase):
 
 
 class LaunchGuardTests(unittest.TestCase):
-    """`lane.py launch` starts MO2 beside a flat-lane game, but never beside MO2 or an MO2-run Skyrim."""
+    """`lane.py launch` starts MO2 beside a flat-lane game, but never beside MO2 or an MO2-run Skyrim, and never
+    a game whose logs would go to the folder another running game writes."""
 
     def setUp(self):
         stack = ExitStack()
@@ -107,23 +109,59 @@ class LaunchGuardTests(unittest.TestCase):
         self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         self.main = self.root / "MO2"
         self.main.mkdir()
-        for name in ("ModOrganizer.ini", "ModOrganizer.exe"):
-            (self.main / name).write_text("[Settings]\n", encoding="utf-8")
+        (self.main / "ModOrganizer.exe").write_text("[Settings]\n", encoding="utf-8")
+        (self.main / "ModOrganizer.ini").write_text("[General]\nselected_profile=@ByteArray(Dev - Classic)\n[Settings]\n",
+                                                    encoding="utf-8")
+        self.log_plugin = self.main / lane_paths.PROFILE_LOGS_PLUGIN
+        self.log_plugin.parent.mkdir()
+        self.log_plugin.write_text("", encoding="utf-8")
         for name, kind in (("flat", "flat"), ("copy", "mo2")):
             (self.root / "lanes" / name / "Game").mkdir(parents=True)
             (self.root / "lanes" / name / "lane.toml").write_text(f'kind = "{kind}"\n', encoding="utf-8")
+        self.flat = self.root / "lanes" / "flat"
         self.processes = []
-        stack.enter_context(patch.object(lane, "instance_processes", lambda instance=None: self.processes))
+        stack.enter_context(patch.object(lane, "instance_processes", lambda instance=None: [
+            process for process in self.processes if instance is None or not process["ExecutablePath"]
+            or Path(process["ExecutablePath"]).is_relative_to(instance)]))
         self.started = stack.enter_context(patch.object(lane, "run_minimized"))
+        self.owned = stack.enter_context(patch.object(lane.flat, "own_documents"))
+        stack.enter_context(patch.object(lane.flat, "set_switches"))
 
     def process(self, name, path):
         self.processes.append({"Name": name, "ProcessId": len(self.processes) + 1,
                                "ExecutablePath": str(path) if path else None})
 
     def test_launches_beside_a_flat_lane_game(self):
-        self.process("SkyrimSE.exe", self.root / "lanes" / "flat" / "Game" / "SkyrimSE.exe")
+        self.process("SkyrimSE.exe", self.flat / "Game" / "SkyrimSE.exe")
         lane.launch(self.main, None, "SKSE", False)
         self.started.assert_called_once()
+
+    def test_refuses_a_profile_that_writes_documents_logs_beside_a_flat_lane_game(self):
+        self.process("SkyrimSE.exe", self.flat / "Game" / "SkyrimSE.exe")
+        for profile in ("1. Elder Souls", "Dev - Classic"):
+            with self.subTest(profile=profile):
+                (self.main / "profiles" / profile).mkdir(parents=True)
+                if profile.startswith("Dev - "):
+                    self.log_plugin.unlink()
+                with self.assertRaisesRegex(ValueError, "es_profile_logs"):
+                    lane.launch(self.main, profile, "SKSE", False)
+                self.started.assert_not_called()
+
+    def test_flat_lane_launches_beside_an_mo2_game_that_keeps_its_logs_in_the_profile(self):
+        self.process("SkyrimSE.exe", self.main / "Stock Game" / "SkyrimSE.exe")
+        lane.launch_flat(self.flat, False)
+        self.started.assert_called_once()
+
+    def test_flat_lane_refuses_beside_a_game_that_writes_documents_logs(self):
+        self.log_plugin.unlink()
+        for path in (self.main / "Stock Game" / "SkyrimSE.exe", self.root / "Steam" / "SkyrimSE.exe"):
+            with self.subTest(path=path):
+                self.processes[:] = []
+                self.process("SkyrimSE.exe", path)
+                with self.assertRaisesRegex(ValueError, f"PID 1, {re.escape(str(path))}"):
+                    lane.launch_flat(self.flat, False)
+                self.owned.assert_not_called()
+                self.started.assert_not_called()
 
     def test_refuses_beside_mo2_or_any_other_skyrim(self):
         for name, path in (("ModOrganizer.exe", self.main / "ModOrganizer.exe"),
@@ -132,7 +170,7 @@ class LaunchGuardTests(unittest.TestCase):
                            ("SkyrimSE.exe", None)):
             with self.subTest(name=name, path=path):
                 self.processes[:] = []
-                self.process("SkyrimSE.exe", self.root / "lanes" / "flat" / "Game" / "SkyrimSE.exe")
+                self.process("SkyrimSE.exe", self.flat / "Game" / "SkyrimSE.exe")
                 self.process(name, path)
                 with self.assertRaises(ValueError):
                     lane.launch(self.main, None, "SKSE", False)

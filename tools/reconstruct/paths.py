@@ -85,6 +85,32 @@ def game_logs(instance: Path | None = None, profile: str | None = None) -> Path:
     return documents() / "My Games" / "Skyrim Special Edition"
 
 
+SKSE_LOG_NAMES = ("skse64.log", *(f"skse64.log{n}" for n in range(5)))
+SKSE_HEADER = re.compile(r"SKSE64 runtime: initialize \(version = \S+ [0-9A-F]{8} ([0-9A-F]{16})")
+PLUGIN_DIRECTORY = re.compile(r"(?m)^plugin directory = (.+?)\r?$")
+
+
+def skse_log(game: Path, since: float) -> Path | None:
+    """The skse64.log of the newest SKSE session that `game` (the folder holding SkyrimSE.exe) started at or after
+    `since` (epoch seconds), or None. Every game, MO2's included, writes SKSE/skse64.log under game_logs() and holds
+    it against other writers, so a game that starts while another runs writes skse64.log0, up to skse64.log4.
+    The first line stamps the session's start and `plugin directory` names its game."""
+    plugins = (game / "Data" / "SKSE" / "Plugins").resolve()
+    found = []
+    for name in SKSE_LOG_NAMES:
+        path = game_logs() / "SKSE" / name
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except FileNotFoundError:
+            continue
+        header, directory = SKSE_HEADER.match(text), PLUGIN_DIRECTORY.search(text)
+        if header and directory and Path(directory.group(1)).resolve() == plugins:
+            started = int(header.group(1), 16) / 1e7 - 11644473600  # FILETIME: 100 ns ticks since 1601
+            if started >= since:
+                found.append((started, path))
+    return max(found)[1] if found else None
+
+
 MAIN = ROOT / "MO2"
 DEV_PROFILE_PREFIX = "Dev - "
 PROFILE_LOGS_PLUGIN = Path("plugins/es_profile_logs.py")  # relative to an MO2 instance

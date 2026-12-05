@@ -1,10 +1,12 @@
-"""The MO2 log mapper, loaded with a stub `mobase`. Run with python -m unittest discover -s tools/dev -p test_es_profile_logs.py."""
+"""The MO2 log mapper, loaded with a stub `mobase`, and how tools find a game's own logs.
+Run with python -m unittest discover -s tools/dev -p test_es_profile_logs.py."""
 import importlib.util
 from pathlib import Path
 import sys
 import tempfile
 import types
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
 import paths  # noqa: E402
@@ -99,6 +101,46 @@ class MapperTests(unittest.TestCase):
     def test_tools_follow_the_selected_profile(self):
         (self.instance / "ModOrganizer.ini").write_text("[General]\nselected_profile=@ByteArray(Dev - Classic)\n")
         self.assertEqual(paths.game_logs(self.instance), self.instance / "profiles/Dev - Classic/logs")
+
+
+def skse_header(started: float, game: Path) -> str:
+    """The first lines SKSE writes: its start as a FILETIME, then the game's plugin directory."""
+    ticks = int((started + 11644473600) * 1e7)
+    return (f"SKSE64 runtime: initialize (version = 2.2.6 01064920 {ticks:016X}, os = 6.2 (9200))\n"
+            "imagebase = 00007FF7C27D0000\nreloc mgr imagebase = 00007FF7C27D0000\n"
+            f"config path = {game}\\Data\\SKSE\\skse.ini\nplugin directory = {game}\\Data\\SKSE\\Plugins\\\n"
+            "scanning plugin directory\n")
+
+
+class SkseLogTests(unittest.TestCase):
+    """Two games run at once: the first holds skse64.log, the second writes skse64.log0."""
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(paths, "documents", lambda: root / "Documents"))
+        self.skse = root / "Documents/My Games/Skyrim Special Edition/SKSE"
+        self.skse.mkdir(parents=True)
+        self.mo2, self.flat = root / "MO2/Stock Game", root / "lanes/flat/Game"
+        self.write("skse64.log", 1000.0, self.mo2)
+        self.write("skse64.log0", 1100.0, self.flat)
+
+    def write(self, name: str, started: float, game: Path) -> None:
+        (self.skse / name).write_text(skse_header(started, game), newline="\r\n")
+
+    def test_each_game_gets_its_own_log_whichever_name_it_won(self):
+        self.assertEqual(paths.skse_log(self.mo2, 990.0), self.skse / "skse64.log")
+        self.assertEqual(paths.skse_log(self.flat, 1090.0), self.skse / "skse64.log0")
+
+    def test_a_session_from_before_the_launch_is_not_the_games_log(self):
+        self.assertIsNone(paths.skse_log(self.mo2, 1050.0))
+
+    def test_a_restarted_game_reads_its_newest_session(self):
+        self.write("skse64.log1", 1200.0, self.mo2)
+        self.assertEqual(paths.skse_log(self.mo2, 990.0), self.skse / "skse64.log1")
+
+    def test_a_log_without_its_start_stamp_names_no_session(self):
+        (self.skse / "skse64.log2").write_text(skse_header(1200.0, self.flat).split("\n", 1)[1])
+        self.assertIsNone(paths.skse_log(self.flat, 1150.0))
 
 
 if __name__ == "__main__":
