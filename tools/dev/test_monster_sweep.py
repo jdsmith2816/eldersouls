@@ -463,13 +463,17 @@ class ScenarioRow:
         if function == "IsEssential":
             return False
         if function == "IsInvulnerable":
-            return self.fault == "invulnerable"
+            return False
         if function == "Is3DLoaded":
             return self.fault != "drop3d"
         if function == "GetActorKnockState":
             return 7
         if function == "Kill":
-            self.dead = True
+            if self.fault == "invulnerable":
+                token = str(target["form"]).replace("0x", "").upper()
+                self.cursors[0].lines.append("(%s): is invulnerable and cannot be killed." % token)
+            else:
+                self.dead = True
         if function == "IsDead":
             return self.dead
         if function == "GetItemCount":

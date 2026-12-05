@@ -283,6 +283,11 @@ def readable_bones(names, read, *, limit=12, attempts=40):
             break
     return accepted
 
+def invulnerability_refusal(lines, form):
+    token = str(form).replace("0x", "").replace("0X", "").upper()
+    return any("is invulnerable and cannot be killed" in line.lower() and token in line.upper() for line in lines)
+
+
 
 class SweepRow(rows.Row):
     def __init__(self, output, target, port):
@@ -750,16 +755,17 @@ def check_monster(row, monster, ref, slot, args):
         row.stage_actor(ref)
         observed = list(bones)
         alive_pose = row.pose_or_loaded(ref, slot, observed, world=True)[1] if observed else None
-        if row.vm("Actor", "IsInvulnerable", ref) is True:
-            row.check("authored invulnerability", True, True)
-            terminal.update(authored_invulnerability=True, kill_refused=True, reference=row.ref(ref))
-            return dict(terminal)
         base = rows.reference(row.vm("Actor", "GetActorBase", ref))
         essential = row.vm("ActorBase", "IsEssential", base)
         try:
             if essential:
                 row.vm("ActorBase", "SetEssential", base, False)
             row.vm("Actor", "Kill", ref, PLAYER)
+            row.poll_logs()
+            if invulnerability_refusal(row.cursors[0].lines, ref["form"]) and row.vm("Actor", "IsDead", ref) is not True:
+                row.check("authored invulnerability", True, True)
+                terminal.update(authored_invulnerability=True, kill_refused=True, reference=row.ref(ref))
+                return dict(terminal)
             row.until("actor did not die", lambda: row.vm("Actor", "IsDead", ref) is True, timeout=15)
         finally:
             if essential:
