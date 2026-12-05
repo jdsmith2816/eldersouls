@@ -14,6 +14,7 @@ TAGS = {
     "SPEL": [b"SPIT", b"EFID", b"EFIT", b"CTDA"],
     "PERK": [b"CTDA", b"EPFD", b"EPFT", b"DATA", b"PRKE", b"PRKC", b"PRKF"],
     "ARMO": [b"EITM", b"ETYP", b"BOD2", b"BODT", b"DNAM", b"DATA"],
+    "ARMA": [b"MODL"],
     "WEAP": [b"EITM", b"EAMT", b"ETYP", b"DATA", b"DNAM", b"CRDT"],
     "NPC_": [b"ACBS", b"DNAM", b"AIDT", b"SNAM", b"SPLO"],
     "ALCH": [b"ENIT", b"EFID", b"EFIT"],

@@ -3991,6 +3991,22 @@ repo_paths = ["tools/fix/groupb.py", "tools/fix/rom/backport.py", "tools/fix/rom
 evidence = ["tools/fix/groupb.py", "tools/fix/rom/backport.py", "tools/fix/rom/RomBackport/Program.cs", "tools/fix/rom/script_edits.py", "tools/upgrade/triage_stale.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "rom-armor-addon-additional-races"
+mod = "Reliquary of Myth - Artifact Overhaul"
+nexus = { mod = 31612, file = 610458 }
+version = "4.8.3 source against effective 1.5.3 RoM 3.8.0"
+affected = ["Reliquary of Myth.esp / ARMA AdditionalRaces", "019947:Dawnguard.esm", "019949:Dawnguard.esm"]
+problem = "The backport classified MODL as a visual tag for every record type. On ARMA it contains AdditionalRaces, so the builder imported changed 4.8.3 race coverage instead of preserving the original mechanical field."
+symptom = "[INFERENCE] Actors using an omitted race can lack the addon mesh. Both vampire amulet addons lost DLC1NordRace, 00E88A:Dawnguard.esm. Serana uses 013746:Skyrim.esm, so this does not establish an appearance defect on Serana."
+fix = "Preserve each original ARMA additional-race list in its trailing MODL subrecords. Keep the selected models, model hashes, masters and unrelated fields. The same type error affects fourteen core ARMA lists; each original list matches its effective 1.5.3 winner."
+apply = "python tools/fix/groupb.py --apply during the next authorized closed-instance patch pass. The amulet followup stages field-only corrections and evidence without installing them."
+classification = "parity restoration"
+status = "applied"
+recheck = "Compare ARMA AdditionalRaces by normalized FormKeys against effective 1.5.3. Preserve original coverage unless the curator selects a mechanics exception. Keep MODL model-path updates on non-ARMA records and retain current ARMA model paths and hashes."
+repo_paths = ["tools/fix/rom/backport.py", "tools/fix/rom/mechanics_check.py", "tools/fix/rom/test_amulet_races.py"]
+evidence = ["tools/fix/rom/test_amulet_races.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "rom-removed-form-remaps"
 mod = "Reliquary of Myth - Artifact Overhaul"
 nexus = { mod = 31612, file = 610458 }

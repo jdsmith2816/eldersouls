@@ -77,6 +77,10 @@ def reconcile(original: Path, latest: Path, destination: Path):
         tags = VISUAL | {b"VMAD"}
         # Use the old mechanical fields and the author's current models and bounds.
         target.subs = [(t, d) for t, d in reference.subs if t not in tags] + [(t, d) for t, d in target.subs if t in tags]
+        if reference.type == "ARMA":
+            # ARMA MODL is AdditionalRaces, after the models, not a model path.
+            target.subs = [(t, d) for t, d in target.subs if t != b"MODL"]
+            target.subs.extend((t, d) for t, d in reference.subs if t == b"MODL")
         target.dirty = True
     # Restored records can change the record count in the TES4 header.
     hedr = bytearray(new.header.get(b"HEDR"))
