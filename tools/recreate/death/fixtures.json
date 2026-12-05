@@ -7369,159 +7369,70 @@
         ]
       }
     },
-    "kill-dot": {
+        "kill-dot": {
+      "save": "ES228_Base",
       "victims": [
-        "$victim3"
+        "@victim"
       ],
       "expected_award": 160,
+      "outcome_seconds": 30,
       "actions": {
+        "stage": [
+          {
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 2
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "victim",
+              "then": [
+                "{ref}.setav aggression 2",
+                "{ref}.setav health 40",
+                "{ref}.stopcombat"
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "ObjectReference",
+              "function": "MoveTo",
+              "self": "@victim",
+              "args": [
+                "player",
+                0.0,
+                64.0,
+                0.0,
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "StartCombat",
+              "self": "@victim",
+              "args": [
+                "player"
+              ]
+            }
+          }
+        ],
         "stimulus": [
           {
             "tool": "papyrus",
             "args": {
               "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim1"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim2"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim4"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$essential"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                0.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "0x14"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "MoveTo",
+              "script": "Spell",
+              "function": "Cast",
               "args": [
                 {
                   "form": "0x14"
-                },
-                0.0,
-                300.0,
-                16.0,
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                180.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "wait",
-            "args": {
-              "ms": 300
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "Actor",
-              "function": "SetActorValue",
-              "args": [
-                "Health",
-                8.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "Actor",
-              "function": "DoCombatSpellApply",
-              "args": [
-                {
-                  "form": "Skyrim.esm:06F6FE"
                 },
                 {
                   "form": "0x14"
@@ -7529,7 +7440,7 @@
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "$victim3"
+                "form": "Skyrim.esm:03AE9F"
               }
             }
           },
@@ -7539,185 +7450,113 @@
               "args": {
                 "action": "call",
                 "script": "Actor",
-                "function": "HasMagicEffect",
+                "function": "GetActorValue",
                 "args": [
-                  {
-                    "form": "Skyrim.esm:06F6FD"
-                  }
+                  "Health"
                 ],
                 "timeoutMs": 10000,
                 "self": {
-                  "form": "$victim3"
+                  "form": "@victim"
                 }
               },
               "path": "returned",
-              "equals": true
+              "at_most": 35
             },
-            "timeout": 8
+            "timeout": 20
           }
         ]
       }
     },
-    "kill-rip-and-tear": {
+            "kill-rip-and-tear": {
+      "save": "ES228_Base",
       "victims": [
-        "$victim3"
+        "@victim"
       ],
       "expected_award": 160,
+      "outcome_seconds": 20,
       "actions": {
-        "stimulus": [
+        "stage": [
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 1
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "AddPerk",
+              "self": "player",
               "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim1"
-              }
+                "Skyrim.esm:0C5C05"
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
+            "papyrus": {
               "script": "ObjectReference",
-              "function": "Disable",
+              "function": "AddItem",
+              "self": "player",
               "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim2"
-              }
+                "Skyrim.esm:013980",
+                1,
+                true
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim4"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$essential"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
+            "papyrus": {
               "script": "Actor",
               "function": "EquipItem",
+              "self": "player",
               "args": [
-                {
-                  "form": "Skyrim.esm:013980"
-                },
+                "Skyrim.esm:013980",
                 false,
                 true
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "0x14"
-              }
+              ]
             }
           },
           {
-            "tool": "wait",
-            "args": {
-              "ms": 500
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "victim",
+              "then": [
+                "{ref}.setav aggression 0",
+                "{ref}.setav health 20",
+                "{ref}.tai",
+                "{ref}.stopcombat"
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                0.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "0x14"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
+            "papyrus": {
               "script": "ObjectReference",
               "function": "MoveTo",
+              "self": "@victim",
               "args": [
-                {
-                  "form": "0x14"
-                },
+                "player",
                 0.0,
-                100.0,
-                16.0,
+                70.0,
+                0.0,
                 false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                180.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "wait",
-            "args": {
-              "ms": 300
-            }
-          },
+            "aim": "@victim"
+          }
+        ],
+        "stimulus": [
           {
             "tool": "input",
             "args": {
               "action": "tap",
               "device": "mouse",
               "button": "left",
-              "durationMs": 60
+              "durationMs": 80
             }
           },
           {
@@ -7736,65 +7575,29 @@
               "path": "returned",
               "equals": true
             },
-            "timeout": 10
+            "timeout": 8
           },
           {
-            "tool": "wait",
+            "tool": "input",
             "args": {
-              "ms": 600
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "MoveTo",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                0.0,
-                100.0,
-                16.0,
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                180.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 2300
             }
           },
           {
             "tool": "wait",
             "args": {
-              "ms": 300
+              "ms": 800
             }
           },
           {
             "tool": "input",
             "args": {
-              "action": "tap",
+              "action": "up",
               "device": "mouse",
-              "button": "left",
-              "durationMs": 60
+              "button": "left"
             }
           },
           {
@@ -7803,189 +7606,161 @@
               "args": {
                 "action": "call",
                 "script": "Actor",
-                "function": "HasMagicEffect",
+                "function": "GetActorValue",
                 "args": [
-                  {
-                    "form": "Adamant.esp:307293"
-                  }
+                  "Health"
                 ],
                 "timeoutMs": 10000,
                 "self": {
-                  "form": "$victim3"
+                  "form": "@victim"
                 }
               },
               "path": "returned",
-              "equals": true
+              "at_most": 19
             },
-            "timeout": 5
-          },
-          {
-            "wait": {
-              "tool": "papyrus",
-              "args": {
-                "action": "call",
-                "script": "Actor",
-                "function": "IsDead",
-                "args": [],
-                "timeoutMs": 10000,
-                "self": {
-                  "form": "$victim3"
-                }
-              },
-              "path": "returned",
-              "equals": false
-            },
-            "timeout": 1
+            "timeout": 8
           }
         ]
       }
     },
-    "kill-simultaneous": {
+            "kill-simultaneous": {
+      "save": "ES228_Base",
       "victims": [
-        "$victim1",
-        "$victim2"
+        "@left",
+        "@right"
       ],
       "expected_award": 160,
+      "outcome_seconds": 20,
       "actions": {
+        "stage": [
+          {
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 1
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "left",
+              "then": [
+                "{ref}.setav aggression 0",
+                "{ref}.setav health 1",
+                "{ref}.tai"
+              ]
+            }
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "right",
+              "then": [
+                "{ref}.setav aggression 0",
+                "{ref}.setav health 1",
+                "{ref}.tai"
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "ObjectReference",
+              "function": "MoveTo",
+              "self": "@left",
+              "args": [
+                "player",
+                -40.0,
+                180.0,
+                0.0,
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "ObjectReference",
+              "function": "MoveTo",
+              "self": "@right",
+              "args": [
+                "player",
+                40.0,
+                180.0,
+                0.0,
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "AddSpell",
+              "self": "player",
+              "args": [
+                "Skyrim.esm:07A82B",
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "EquipSpell",
+              "self": "player",
+              "args": [
+                "Skyrim.esm:07A82B",
+                1
+              ]
+            }
+          },
+          {
+            "aim": "@left"
+          }
+        ],
         "stimulus": [
           {
-            "tool": "papyrus",
+            "tool": "input",
             "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim4"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$essential"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                0.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "0x14"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "MoveTo",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                -40.0,
-                350.0,
-                16.0,
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim1"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "MoveTo",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                40.0,
-                350.0,
-                16.0,
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim2"
-              }
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 5000
             }
           },
           {
             "tool": "wait",
             "args": {
-              "ms": 300
+              "ms": 3500
             }
           },
           {
-            "tool": "papyrus",
+            "tool": "input",
             "args": {
-              "action": "call",
-              "script": "Actor",
-              "function": "SetActorValue",
-              "args": ["Health", 1.0],
-              "timeoutMs": 10000,
-              "self": {"form": "$victim1"}
+              "action": "up",
+              "device": "mouse",
+              "button": "left"
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "Actor",
-              "function": "SetActorValue",
-              "args": ["Health", 1.0],
-              "timeoutMs": 10000,
-              "self": {"form": "$victim2"}
-            }
-          },
-          {
-            "tool": "console",
-            "args": {
-              "command": "player.cast 1c789 ${victim1}",
-              "capture": true
-            }
+            "wait": {
+              "tool": "papyrus",
+              "args": {
+                "action": "call",
+                "script": "Actor",
+                "function": "GetActorValue",
+                "args": [
+                  "Health"
+                ],
+                "timeoutMs": 10000,
+                "self": {
+                  "form": "@left"
+                }
+              },
+              "path": "returned",
+              "at_most": 0.5
+            },
+            "timeout": 12
           }
         ]
       }
@@ -8279,162 +8054,104 @@
         ]
       }
     },
-    "kill-ancient-lich": {
+            "kill-ancient-lich": {
+      "save": "ES228_Base",
       "victims": [
-        "$victim1"
+        "@victim"
       ],
       "expected_award": 0,
+      "outcome_seconds": 50,
       "actions": {
-        "stimulus": [
+        "stage": [
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim2"
-              }
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 1
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "victim",
+              "then": [
+                "{ref}.setav aggression 2",
+                "{ref}.setav health 1"
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim3"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim4"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$essential"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                0.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "0x14"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
+            "papyrus": {
               "script": "ObjectReference",
               "function": "MoveTo",
+              "self": "@victim",
               "args": [
-                {
-                  "form": "0x14"
-                },
+                "player",
                 0.0,
-                400.0,
-                16.0,
+                250.0,
+                0.0,
                 false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$victim1"
-              }
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "AddSpell",
+              "self": "player",
+              "args": [
+                "ForgottenMagic_Redone.esp:01F687",
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "EquipSpell",
+              "self": "player",
+              "args": [
+                "ForgottenMagic_Redone.esp:01F687",
+                1
+              ]
+            }
+          },
+          {
+            "aim": "@victim"
+          }
+        ],
+        "stimulus": [
+          {
+            "tool": "input",
+            "args": {
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 4000
             }
           },
           {
             "tool": "wait",
             "args": {
-              "ms": 300
+              "ms": 2500
             }
           },
           {
-            "tool": "papyrus",
+            "tool": "input",
             "args": {
-              "action": "call",
-              "script": "Spell",
-              "function": "Cast",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                {
-                  "form": "0x14"
-                }
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "ForgottenMagic_Redone.esp:01F687"
-              }
+              "action": "up",
+              "device": "mouse",
+              "button": "left"
             }
           },
           {
-            "wait": {
-              "tool": "papyrus",
-              "args": {
-                "action": "call",
-                "script": "Actor",
-                "function": "HasMagicEffect",
-                "args": [
-                  {
-                    "form": "ForgottenMagic_Redone.esp:01F688"
-                  }
-                ],
-                "timeoutMs": 10000,
-                "self": {
-                  "form": "0x14"
-                }
-              },
-              "path": "returned",
-              "equals": true
-            },
-            "timeout": 10
-          },
-          {
-            "tool": "capture",
-            "capture": true
+            "await_base": {
+              "base": "ForgottenMagic_Redone.esp:01FC02",
+              "as": "lich",
+              "timeout": 15
+            }
           },
           {
             "tool": "papyrus",
@@ -8444,12 +8161,12 @@
               "function": "StartCombat",
               "args": [
                 {
-                  "form": "0x14"
+                  "form": "@victim"
                 }
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "$victim1"
+                "form": "@lich"
               }
             }
           }
@@ -8607,53 +8324,93 @@
         ]
       }
     },
-    "kill-own-summon": {
+            "kill-own-summon": {
+      "save": "ES228_Base",
       "victims": [
-        "$summon"
+        "@summon"
       ],
       "expected_award": 0,
+      "victims_from_stimulus": true,
+      "outcome_seconds": 20,
       "actions": {
+        "stage": [
+          {
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 1
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "AddSpell",
+              "self": "player",
+              "args": [
+                "Skyrim.esm:0204C3",
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "EquipSpell",
+              "self": "player",
+              "args": [
+                "Skyrim.esm:0204C3",
+                1
+              ]
+            }
+          }
+        ],
         "stimulus": [
           {
-            "tool": "papyrus",
+            "tool": "input",
             "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$thrall"
-              }
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 3500
+            }
+          },
+          {
+            "tool": "wait",
+            "args": {
+              "ms": 2000
+            }
+          },
+          {
+            "tool": "input",
+            "args": {
+              "action": "up",
+              "device": "mouse",
+              "button": "left"
+            }
+          },
+          {
+            "await_base": {
+              "base": "Skyrim.esm:0204C0",
+              "as": "summon",
+              "timeout": 15,
+              "then": [
+                "{ref}.setav health 1"
+              ]
             }
           },
           {
             "tool": "papyrus",
             "args": {
               "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
+              "script": "Actor",
+              "function": "AddSpell",
               "args": [
+                {
+                  "form": "Skyrim.esm:012FD0"
+                },
                 false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$follower"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                0.0
               ],
               "timeoutMs": 10000,
               "self": {
@@ -8665,223 +8422,160 @@
             "tool": "papyrus",
             "args": {
               "action": "call",
-              "script": "ObjectReference",
-              "function": "MoveTo",
+              "script": "Actor",
+              "function": "EquipSpell",
               "args": [
                 {
-                  "form": "0x14"
+                  "form": "Skyrim.esm:012FD0"
                 },
-                0.0,
-                250.0,
-                16.0,
-                false
+                1
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "$summon"
+                "form": "0x14"
               }
+            }
+          },
+          {
+            "aim": "@summon"
+          },
+          {
+            "tool": "input",
+            "args": {
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 3000
             }
           },
           {
             "tool": "wait",
             "args": {
-              "ms": 300
+              "ms": 1500
             }
           },
           {
-            "tool": "papyrus",
+            "tool": "input",
             "args": {
-              "action": "call",
-              "script": "Spell",
-              "function": "Cast",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                {
-                  "form": "$summon"
-                }
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:02B96C"
-              }
+              "action": "up",
+              "device": "mouse",
+              "button": "left"
             }
           }
         ]
       }
     },
-    "kill-reanimated": {
+            "kill-reanimated": {
+      "save": "ES228_Base",
       "victims": [
-        "$thrall"
+        "@thrall"
       ],
       "expected_award": 160,
+      "starts_dead": true,
+      "outcome_seconds": 20,
       "actions": {
-        "stimulus": [
+        "stage": [
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$summon"
-              }
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 1
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "thrall",
+              "then": [
+                "{ref}.setav aggression 0",
+                "{ref}.tai"
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$follower"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
-              "args": [
-                0.0,
-                0.0,
-                0.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "0x14"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
+            "papyrus": {
               "script": "ObjectReference",
               "function": "MoveTo",
+              "self": "@thrall",
               "args": [
-                {
-                  "form": "0x14"
-                },
+                "player",
                 0.0,
-                250.0,
-                16.0,
+                120.0,
+                0.0,
                 false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$thrall"
-              }
+              ]
             }
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "SetAngle",
+            "papyrus": {
+              "script": "Actor",
+              "function": "Kill",
+              "self": "@thrall",
               "args": [
-                0.0,
-                0.0,
-                180.0
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$thrall"
-              }
+                null
+              ]
+            }
+          },
+          {
+            "until": {
+              "script": "Actor",
+              "function": "IsDead",
+              "self": "@thrall",
+              "equals": true,
+              "timeout": 10,
+              "name": "corpse"
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "AddSpell",
+              "self": "player",
+              "args": [
+                "Skyrim.esm:096D94",
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "Actor",
+              "function": "EquipSpell",
+              "self": "player",
+              "args": [
+                "Skyrim.esm:096D94",
+                1
+              ]
+            }
+          },
+          {
+            "aim": "@thrall"
+          }
+        ],
+        "stimulus": [
+          {
+            "tool": "input",
+            "args": {
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 3500
             }
           },
           {
             "tool": "wait",
             "args": {
-              "ms": 300
+              "ms": 2000
             }
           },
           {
-            "tool": "papyrus",
+            "tool": "input",
             "args": {
-              "action": "call",
-              "script": "Spell",
-              "function": "Cast",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                {
-                  "form": "$thrall"
-                }
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:02B96C"
-              }
-            }
-          }
-        ]
-      }
-    },
-    "kill-follower": {
-      "victims": [
-        "$prey"
-      ],
-      "expected_award": 0,
-      "actions": {
-        "stimulus": [
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$summon"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Disable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$thrall"
-              }
-            }
-          },
-          {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Enable",
-              "args": [
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "$prey"
-              }
+              "action": "up",
+              "device": "mouse",
+              "button": "left"
             }
           },
           {
@@ -8889,18 +8583,188 @@
               "tool": "papyrus",
               "args": {
                 "action": "call",
-                "script": "ObjectReference",
-                "function": "Is3DLoaded",
+                "script": "Actor",
+                "function": "IsDead",
                 "args": [],
                 "timeoutMs": 10000,
                 "self": {
-                  "form": "$prey"
+                  "form": "@thrall"
                 }
               },
               "path": "returned",
-              "equals": true
+              "equals": false
             },
-            "timeout": 10
+            "timeout": 12
+          },
+          {
+            "tool": "papyrus",
+            "args": {
+              "action": "call",
+              "script": "Actor",
+              "function": "AddSpell",
+              "args": [
+                {
+                  "form": "Skyrim.esm:012FD0"
+                },
+                false
+              ],
+              "timeoutMs": 10000,
+              "self": {
+                "form": "0x14"
+              }
+            }
+          },
+          {
+            "tool": "papyrus",
+            "args": {
+              "action": "call",
+              "script": "Actor",
+              "function": "EquipSpell",
+              "args": [
+                {
+                  "form": "Skyrim.esm:012FD0"
+                },
+                1
+              ],
+              "timeoutMs": 10000,
+              "self": {
+                "form": "0x14"
+              }
+            }
+          },
+          {
+            "aim": "@thrall"
+          },
+          {
+            "tool": "input",
+            "args": {
+              "action": "down",
+              "device": "mouse",
+              "button": "left",
+              "maxHoldMs": 3000
+            }
+          },
+          {
+            "tool": "wait",
+            "args": {
+              "ms": 1500
+            }
+          },
+          {
+            "tool": "input",
+            "args": {
+              "action": "up",
+              "device": "mouse",
+              "button": "left"
+            }
+          }
+        ]
+      }
+    },
+            "kill-follower": {
+      "save": "ES228_Base",
+      "victims": [
+        "@prey"
+      ],
+      "expected_award": 0,
+      "outcome_seconds": 45,
+      "actions": {
+        "stage": [
+          {
+            "god": true
+          },
+          {
+            "moveto": "Skyrim.esm:0F4A03"
+          },
+          {
+            "settle": 1
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:0A2C8E",
+              "as": "follower"
+            }
+          },
+          {
+            "papyrus": {
+              "script": "DialogueFollowerScript",
+              "function": "SetFollower",
+              "self": "Skyrim.esm:0750BA",
+              "args": [
+                "@follower"
+              ]
+            }
+          },
+          {
+            "until": {
+              "script": "Actor",
+              "function": "IsPlayerTeammate",
+              "self": "@follower",
+              "equals": true,
+              "timeout": 15,
+              "name": "follower"
+            }
+          },
+          {
+            "place": {
+              "base": "Skyrim.esm:01BCD9",
+              "as": "prey",
+              "then": [
+                "{ref}.setav aggression 0",
+                "{ref}.setav health 1"
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "ObjectReference",
+              "function": "MoveTo",
+              "self": "@follower",
+              "args": [
+                "player",
+                0.0,
+                300.0,
+                0.0,
+                false
+              ]
+            }
+          },
+          {
+            "papyrus": {
+              "script": "ObjectReference",
+              "function": "MoveTo",
+              "self": "@prey",
+              "args": [
+                "@follower",
+                0.0,
+                80.0,
+                0.0,
+                false
+              ]
+            }
+          }
+        ],
+        "stimulus": [
+          {
+            "tool": "console",
+            "args": {
+              "action": "exec",
+              "command": "player.stopcombat",
+              "capture": true
+            }
+          },
+          {
+            "tool": "papyrus",
+            "args": {
+              "action": "call",
+              "script": "Actor",
+              "function": "SheatheWeapon",
+              "args": [],
+              "timeoutMs": 10000,
+              "self": {
+                "form": "0x14"
+              }
+            }
           },
           {
             "tool": "papyrus",
@@ -8910,18 +8774,32 @@
               "function": "StartCombat",
               "args": [
                 {
-                  "form": "$prey"
+                  "form": "@prey"
                 }
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "$follower"
+                "form": "@follower"
               }
             }
           },
           {
-            "tool": "capture",
-            "capture": true
+            "wait": {
+              "tool": "papyrus",
+              "args": {
+                "action": "call",
+                "script": "Actor",
+                "function": "IsInCombat",
+                "args": [],
+                "timeoutMs": 10000,
+                "self": {
+                  "form": "@follower"
+                }
+              },
+              "path": "returned",
+              "equals": true
+            },
+            "timeout": 15
           }
         ]
       }

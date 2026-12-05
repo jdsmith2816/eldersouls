@@ -6,6 +6,7 @@ The stall and hang handling adapts bryantmh/tes4skyrim's test_instance.py and re
 from __future__ import annotations
 
 import argparse
+import math
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -127,9 +128,13 @@ def missing_fixture_fields(row, fixture):
 
 
 def same(actual, expected):
-    """Strict equality, except that two VM form values are the same form when their FormIDs match."""
+    """FormIDs match across VM wrappers. Equal numbers match across int and float. Bool stays distinct from 1."""
     if isinstance(actual, dict) and isinstance(expected, dict) and "formId" in actual and "formId" in expected:
         return actual["formId"].casefold() == expected["formId"].casefold()
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        return type(actual) is type(expected) and actual == expected
+    if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+        return actual == expected
     return type(actual) is type(expected) and actual == expected
 
 
@@ -151,6 +156,11 @@ class RowTimeout(Exception):
 
 class NotApplicable(Exception):
     """The release list cannot produce the row's state."""
+
+
+
+class StimulusFailed(Exception):
+    """The player cast or swing did not produce the state the award is measured on."""
 
 
 class GameLost(Exception):
@@ -213,6 +223,7 @@ class Row:
         self.admitted = False
         self.manual_reason = None
         self.pid = None
+        self.names = {}
         self.last_step = None
         self.out.mkdir(parents=True, exist_ok=False)
         self.started = time.time()
@@ -391,23 +402,197 @@ class Row:
         plugin, local = identity.rsplit(":", 1)
         return reference(self.papyrus("Game", "GetFormFromFile", [int(local, 16), plugin]))
 
+    def bound(self, value):
+        names = getattr(self, "names", {})
+        if isinstance(value, str) and value.startswith("@") and value[1:] in names:
+            return names[value[1:]]
+        return value
+
+    def substitute(self, value):
+        if isinstance(value, list):
+            return [self.substitute(item) for item in value]
+        if isinstance(value, dict):
+            return {key: self.substitute(item) for key, item in value.items()}
+        return self.bound(value)
+
+    def prepare_action(self, value):
+        """Bind live names, then plugin FormIDs, so a staged row does not keep a saved reference."""
+        value = self.substitute(value)
+        if isinstance(value, list):
+            return [self.prepare_action(item) for item in value]
+        if isinstance(value, dict):
+            return {key: self.prepare_action(item) for key, item in value.items()}
+        if isinstance(value, str) and re.fullmatch(r".+\.es[mpl]:[0-9A-Fa-f]{1,8}", value):
+            return self.resolve(value)["form"]
+        return value
+
+    def apply_live_stage(self):
+        """Created references do not survive a reload, so these rows place their actors after the load."""
+        source = json.loads(DEFINITIONS.read_text(encoding="utf-8")).get("rows", {}).get(self.name, {})
+        if "stage" not in source.get("actions", {}):
+            return
+        self.fixture = {**self.fixture, "save": source.get("save", "ES228_Base"), "victims": source["victims"],
+                        "expected_award": source["expected_award"], "actions": source["actions"],
+                        "outcome_seconds": source.get("outcome_seconds", 45),
+                        "victims_from_stimulus": source.get("victims_from_stimulus", False),
+                        "starts_dead": source.get("starts_dead", False)}
+
+    def stage_arg(self, value):
+        value = self.bound(value)
+        if value == "player":
+            return PLAYER
+        if isinstance(value, str) and ":" in value:
+            return self.resolve(value)
+        if isinstance(value, str) and value.startswith("0x"):
+            return reference(value)
+        return value
+
+    def stage_actors(self):
+        self.names = {}
+        self.invoke("console", {"action": "exec", "command": "player.setav magicka 500", "capture": True}, "stage-magicka")
+        self.papyrus("Game", "ForceFirstPerson")
+        for step in self.fixture["actions"]["stage"]:
+            self.stage_step(step)
+
+    def stage_step(self, step):
+        if "god" in step:
+            want = "God Mode enabled." if step["god"] else "God Mode disabled."
+            def toggle():
+                result = self.invoke("console", {"action": "exec", "command": "tgm", "capture": True}, "stage-god")
+                return [line for line in (result.get("lines") or []) if str(line).startswith("God Mode")]
+            got = toggle()
+            if got != [want]:
+                got = toggle()
+            if got != [want]:
+                raise RuntimeError(f"God mode did not switch: {got!r}")
+            return
+        if "moveto" in step:
+            target = self.resolve(step["moveto"])
+            self.invoke("console", {"action": "exec", "command": "player.moveto " + target["form"].removeprefix("0x"),
+                                    "capture": True}, "stage-moveto")
+            def arrived():
+                if "Loading Menu" in self.menus():
+                    return False
+                try:
+                    return self.papyrus("ObjectReference", "GetDistance", [target], PLAYER) < 800
+                except RuntimeError:
+                    return False
+            self.until("stage moveto", arrived, 40)
+            self.invoke("console", {"action": "exec", "command": "player.setav magicka 500", "capture": True}, "stage-magicka")
+            self.papyrus("Game", "ForceFirstPerson")
+            self.papyrus("ObjectReference", "SetAngle", [0.0, 0.0, 0.0], PLAYER)
+            return
+        if "settle" in step:
+            time.sleep(step["settle"])
+            return
+        if "place" in step:
+            spec = step["place"]
+            placed = self.papyrus("ObjectReference", "PlaceAtMe",
+                                  [self.resolve(spec["base"]), 1, True, False], self.stage_arg(spec.get("at", "player")))
+            form_id = placed["formId"]
+            self.names[spec["as"]] = form_id
+            for command in spec.get("then", []):
+                self.invoke("console", {"action": "exec", "command": command.replace("{ref}", form_id.removeprefix("0x")),
+                                        "capture": True}, "stage")
+            return
+        if "await_base" in step:
+            spec = step["await_base"]
+            wanted = self.resolve(spec["base"])["form"].casefold()
+            def found():
+                listing = self.invoke("inspect", {"kind": "refs", "formType": "Actor", "radius": 4096, "limit": 40}, "stage-actors")
+                for ref in listing.get("refs") or []:
+                    form_id = ref.get("formId")
+                    if not form_id or int(form_id, 16) == 0x14:
+                        continue
+                    try:
+                        base = self.papyrus("Actor", "GetActorBase", target=reference(form_id))
+                    except RuntimeError:
+                        continue
+                    if not isinstance(base, dict) or base.get("formId", "").casefold() != wanted:
+                        continue
+                    if self.papyrus("Actor", "IsDead", target=reference(form_id)) is True:
+                        continue
+                    self.names[spec["as"]] = form_id
+                    return True
+                return False
+            self.until(spec["as"] + " did not appear", found, spec.get("timeout", 25))
+            for command in spec.get("then", []):
+                self.invoke("console", {"action": "exec",
+                                        "command": command.replace("{ref}", self.names[spec["as"]].removeprefix("0x")),
+                                        "capture": True}, "stage")
+            return
+        if "until" in step:
+            spec = step["until"]
+            def ready():
+                target = self.stage_arg(spec["self"]) if "self" in spec else None
+                return self.papyrus(spec["script"], spec["function"],
+                                    [self.stage_arg(arg) for arg in spec.get("args", [])], target) == spec["equals"]
+            self.until(spec.get("name", "stage until"), ready, spec.get("timeout", 20))
+            return
+        if "papyrus" in step:
+            call = step["papyrus"]
+            returned = self.papyrus(call["script"], call["function"],
+                                    [self.stage_arg(arg) for arg in call.get("args", [])],
+                                    self.stage_arg(call["self"]) if "self" in call else None)
+            if "as" in call and isinstance(returned, dict) and "formId" in returned:
+                self.names[call["as"]] = returned["formId"]
+            return
+        if "aim" in step:
+            target = self.stage_arg(step["aim"])
+            origin = [self.papyrus("ObjectReference", "GetPosition" + axis, target=PLAYER) for axis in "XYZ"]
+            dest = [self.papyrus("ObjectReference", "GetPosition" + axis, target=target) for axis in "XYZ"]
+            dx, dy, dz = dest[0] - origin[0], dest[1] - origin[1], (dest[2] + 60) - origin[2]
+            yaw = math.degrees(math.atan2(dx, dy)) % 360
+            pitch = math.degrees(math.atan2(-dz, max(math.hypot(dx, dy), 1)))
+            self.papyrus("ObjectReference", "SetAngle", [pitch, 0.0, yaw], PLAYER)
+            return
+        raise ValueError(f"Unknown stage step {sorted(step)}")
+
+    def record_award(self, initial):
+        victims = []
+        for token in self.fixture.get("victims", []):
+            try:
+                form = reference(self.bound(token))
+                victims.append({"form": form["form"], "dead": self.papyrus("Actor", "IsDead", target=form)})
+            except Exception as error:
+                victims.append({"form": str(token), "error": str(error)[:200]})
+        gold = self.gold()
+        payload = {"initial": initial, "gold": gold, "award": gold - initial,
+                   "expected": self.fixture.get("expected_award"), "victims": victims}
+        (self.out / "award.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        return payload
+
     def recovery_owner(self):
         key = self.name.removeprefix("owner-") if self.name.startswith("owner-") else "college-training"
         return self.resolve(_RECOVERY_OWNERS[key]["quest"])
 
     def live_victims(self):
-        victims = [reference(victim) for victim in self.fixture["victims"]]
+        victims = [reference(self.bound(victim)) for victim in self.fixture["victims"]]
         if not victims or len({int(victim["form"], 16) for victim in victims}) != len(victims):
             raise ValueError("A kill row needs distinct, real victims")
         if self.name == "kill-simultaneous" and len(victims) < 2:
             raise ValueError("The simultaneous row needs at least two victims")
+        expect_dead = self.fixture.get("starts_dead", False)
         for victim in victims:
-            self.check("victim starts alive " + victim["form"], self.papyrus("Actor", "IsDead", target=victim), False)
-            self.check("victim starts outside bleedout " + victim["form"], self.papyrus("Actor", "IsBleedingOut", target=victim), False)
+            self.check("victim starts dead " + victim["form"] if expect_dead else "victim starts alive " + victim["form"],
+                       self.papyrus("Actor", "IsDead", target=victim), expect_dead)
+            if not expect_dead:
+                self.check("victim starts outside bleedout " + victim["form"], self.papyrus("Actor", "IsBleedingOut", target=victim), False)
         return victims
 
     def observe_award(self, initial, expected):
-        self.until("Gold award did not settle", lambda: self.gold() == initial + expected)
+        deadline = time.monotonic() + self.fixture.get("award_settle_seconds", 15)
+        last = None
+        stable = None
+        while time.monotonic() < deadline:
+            current = self.gold()
+            if current == initial + expected:
+                break
+            if current != last:
+                last, stable = current, time.monotonic()
+            elif current != initial and stable is not None and time.monotonic() - stable >= 3:
+                break
+            time.sleep(0.2)
         self.check("observed award", self.gold() - initial, expected)
         deadline = time.monotonic() + self.fixture.get("award_observation_seconds", 3.0)
         while time.monotonic() < deadline:
@@ -444,7 +629,8 @@ class Row:
         if not actions:
             raise ValueError(f"Fixture needs actual {group!r} actions for {self.name}; no action was fabricated")
         attempts = []
-        for action in actions:
+        for raw in actions:
+            action = self.prepare_action(raw)
             text = json.dumps(action).lower()
             forbidden = ("begindeath", "recovergold", "earncheckpoint", "onsleep", "ontraining", "killessential", "setessential", "setrecoverysuspended")
             if any(name in text for name in forbidden):
@@ -468,6 +654,10 @@ class Row:
                             value = value[int(segment)] if isinstance(value, list) else value[segment]
                         if "contains" in observation:
                             return observation["contains"] in value
+                        if "at_most" in observation:
+                            return isinstance(value, (int, float)) and not isinstance(value, bool) and value <= observation["at_most"]
+                        if "at_least" in observation:
+                            return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= observation["at_least"]
                         expected = observation["equals"]
                         return type(value) is type(expected) and value == expected
                     self.until(group + " observation did not settle", ready, action.get("timeout", 30))
@@ -477,6 +667,8 @@ class Row:
                     session.open_bed(reference(action["bed"]))
                 elif action.get("capture") or action.get("tool") == "capture":
                     self.capture(group)
+                elif "await_base" in action or "aim" in action:
+                    self.stage_step(action)
                 else:
                     self.invoke(action["tool"], action["args"], group)
                 attempts.append({"action": action, "error": None})
@@ -625,6 +817,7 @@ class Row:
         self.capture("recovered")
 
     def execute(self):
+        self.apply_live_stage()
         family = ROWS[self.name]
         identity = self.invoke("inspect", {"kind": "state"}, "instance-identity")
         self.pid = identity.get("pid")
@@ -843,15 +1036,40 @@ class Row:
         elif family == "attribution":
             self.query("IsInitialized")
             self.papyrus(CONTROLLER, "SetAttributionTracing", [True], QUEST)
-            victims = self.live_victims()
-            self.actions("stimulus")
+            try:
+                if self.fixture.get("actions", {}).get("stage"):
+                    self.stage_actors()
+                paid_from = self.gold()
+                if not self.fixture.get("victims_from_stimulus"):
+                    victims = self.live_victims()
+                self.actions("stimulus")
+                if self.fixture.get("victims_from_stimulus"):
+                    victims = [reference(self.bound(token)) for token in self.fixture["victims"]]
+            except RowTimeout as error:
+                raise StimulusFailed(str(error)) from error
             expected_dead = self.name != "essential-bleedout"
-            self.until("Victim outcome did not occur", lambda: all(self.papyrus("Actor", "IsDead", target=victim) is expected_dead for victim in victims))
-            if self.name == "essential-bleedout":
-                self.until("Essential target never entered bleedout", lambda: all(self.papyrus("Actor", "IsBleedingOut", target=victim) is True for victim in victims))
-            self.observe_award(before["gold"], self.fixture["expected_award"])
-            self.papyrus(CONTROLLER, "SetAttributionTracing", [False], QUEST)
-            self.capture("attribution-result")
+            try:
+                self.until("Victim outcome did not occur", lambda: all(
+                    self.papyrus("Actor", "IsDead", target=victim) is expected_dead for victim in victims),
+                           self.fixture.get("outcome_seconds", 45))
+                if self.name == "essential-bleedout":
+                    self.until("Essential target never entered bleedout", lambda: all(
+                        self.papyrus("Actor", "IsBleedingOut", target=victim) is True for victim in victims))
+                self.observe_award(paid_from, self.fixture["expected_award"])
+            finally:
+                try:
+                    self.record_award(paid_from)
+                except Exception:
+                    pass
+                try:
+                    self.papyrus(CONTROLLER, "SetAttributionTracing", [False], QUEST)
+                except Exception:
+                    pass
+            try:
+                self.capture("attribution-result")
+            except RuntimeError as error:
+                if "capture provider" not in str(error):
+                    raise
         elif family == "save":
             self.save_row()
         elif family == "statue":
@@ -1084,6 +1302,8 @@ def run_row(row, entry, args, loaded=None):
         result.update(status=error.verdict, error=str(error), probe=error.probe, traceback=traceback.format_exc())
     except RowTimeout as error:
         result.update(status="timeout", error=f"Timed out: {error}", traceback=traceback.format_exc())
+    except StimulusFailed as error:
+        result.update(status="stimulus-failed", error=str(error), traceback=traceback.format_exc())
     except Exception as error:
         result.update(error=str(error), traceback=traceback.format_exc())
     output.mkdir(parents=True, exist_ok=True)

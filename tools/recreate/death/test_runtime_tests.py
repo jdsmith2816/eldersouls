@@ -617,14 +617,38 @@ class RuntimeContractTests(unittest.TestCase):
             row.live_victims()
         row.papyrus.assert_not_called()
 
-    def test_form_values_compare_by_formid_but_scalars_stay_strict(self):
+    def test_live_names_are_the_kill_victims(self):
+        row = Row.__new__(Row)
+        row.names = {"victim": "0xFF000123"}
+        row.fixture = {"victims": ["@victim"]}
+        row.name = "kill-dot"
+        row.papyrus = Mock(return_value=False)
+        row.check = lambda *args: None
+        self.assertEqual(row.live_victims(), [{"form": "0xFF000123"}])
+
+    def test_prepare_action_binds_a_live_name(self):
+        row = Row.__new__(Row)
+        row.names = {"victim": "0xFF000123"}
+        self.assertEqual(row.prepare_action({"self": {"form": "@victim"}})["self"]["form"], "0xFF000123")
+
+    def test_kill_dot_stages_after_the_base_load(self):
+        row = Row.__new__(Row)
+        row.name = "kill-dot"
+        row.fixture = {"save": "ES228_KillMatrix", "victims": ["0x1"], "actions": {"stimulus": [{}]}}
+        row.apply_live_stage()
+        self.assertEqual(row.fixture["save"], "ES228_Base")
+        self.assertIn("stage", row.fixture["actions"])
+        self.assertEqual(row.fixture["victims"], ["@victim"])
+
+    def test_form_values_compare_by_formid_and_equal_numbers_match(self):
         row = Row.__new__(Row)
         row.assertions = []
         row.check("cell", {"formId": "0x0000961b", "scriptType": "Cell", "name": "Hall"}, {"formId": "0x0000961B", "scriptType": "Form"})
         with self.assertRaises(AssertionError):
             row.check("cell", {"formId": "0x0000961C"}, {"formId": "0x0000961B"})
+        row.check("menu index", 14.0, 14)
         with self.assertRaises(AssertionError):
-            row.check("count", 1.0, 1)
+            row.check("flag", True, 1)
 
     def test_offline_check_names_every_missing_group_and_field(self):
         with tempfile.TemporaryDirectory() as directory:

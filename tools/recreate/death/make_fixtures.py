@@ -257,8 +257,10 @@ class Session:
     def open_bed(self, bed):
         """Aim at an unoccupied bed and use the player's activation input."""
         self.wait_loaded()
+        self.papyrus("Debug", "SendAnimationEvent", [PLAYER, "IdleForceDefaultState"])
+        self.papyrus("ObjectReference", "MoveTo", [bed, 0.0, -120.0, 0.0, False], PLAYER)
         self.until("Bed is occupied", lambda: self.papyrus(
-            "ObjectReference", "IsFurnitureInUse", [False], bed) is False, 30)
+            "ObjectReference", "IsFurnitureInUse", [True], bed) is False, 15)
         self.until("Load fade did not close", lambda: "Fader Menu" not in self.menus().get("openMenus", []), 30)
         position = [self.papyrus("ObjectReference", "GetPosition" + axis, target=bed) for axis in "XYZ"]
         self.papyrus("ObjectReference", "MoveTo", [bed, 0.0, -80.0, 0.0, False], PLAYER)
