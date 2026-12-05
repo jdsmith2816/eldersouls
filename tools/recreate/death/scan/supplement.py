@@ -31,7 +31,7 @@ def run():
    if r.get(b'VMAD') and identity not in d['records'] and identity not in d['attachments']:
     x={'id':identity,'type':r.type,'edid':r.text(b'EDID'),'winner':plugin['name'],'cell':resolve(cell)}
     x['record_sha256']=hashlib.sha256(raw).hexdigest()
-    try:x['scripts']=inventory.vmad(r.get(b'VMAD'),resolve,quest=False)
+    try:x['scripts']=inventory.attached_vmad(r.get(b'VMAD'),resolve,quest=False)
     except Exception as e:errors.append({'id':identity,'error':repr(e)})
     extra[identity]=x
  for n,obj in [('references.json',refs),('extra-attachments.json',extra),('quest-stages.json',quests),('supplement-errors.json',errors)]:

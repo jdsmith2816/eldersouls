@@ -14,6 +14,7 @@ import io
 import audit_mods
 from scan.player import player_reference
 from scan import report as realm_report
+from scan import inventory, supplement
 
 
 def fixture_pex(time, variables):
@@ -232,6 +233,59 @@ class AuditRulesFixture(unittest.TestCase):
         self.data['records'][key]['record_sha256'] = 'original'
         self.payloads['transitions.json'][0]['sha256'] = 'changed-pex'
         self.assertIn('teleports', self.result()['unclassified'])
+
+    def test_default_script_status_preserves_acceptance_but_real_status_changes_do_not(self):
+        key = 'Example.esp:000111'
+        script = {'name': 'Trigger', 'properties': [{'name': 'Target', 'status': 1, 'value': 7}]}
+        self.data['records'][key] = {'id': key, 'type': 'ACTI', 'record_sha256': 'unchanged', 'scripts': [script]}
+        self.payloads['transitions.json'] = [{'method': 'MoveTo', 'object': {'form': 'Skyrim.esm:000014'},
+            'args': ['RuntimeDestination'], 'record': key, 'script': 'Trigger', 'function': 'OnActivate', 'instruction': 3}]
+        finding = self.result()['unclassified']['teleports'][0]
+        self.payloads['audit_decisions.json'][finding['review_key']] = {
+            'classification': 'Reviewed', 'evidence': 'Fixture review', 'reason_code': 'fixture',
+            'reviewer': 'fixture', 'date': '2026-12-04', 'fingerprint': finding['fingerprint']}
+        script['status'] = 0
+        self.assertEqual(self.result()['unclassified_count'], 0)
+        script['status'] = 1
+        self.assertIn('teleports', self.result()['unclassified'])
+        script['status'] = 0
+        script['properties'][0]['status'] = 0
+        self.assertIn('teleports', self.result()['unclassified'])
+
+    def test_removed_scripts_are_not_attached_in_any_death_scan_cache(self):
+        def text(value):
+            raw = value.encode('cp1252')
+            return struct.pack('<H', len(raw)) + raw
+        def attachment(name, status):
+            return text(name) + struct.pack('<BH', status, 0)
+        def record(tag, fid, vmad):
+            body = b'VMAD' + struct.pack('<H', len(vmad)) + vmad
+            return tag + struct.pack('<IIIIHH', len(body), 0, fid, 0, 44, 0) + body
+        raw = struct.pack('<HHH', 5, 2, 3)
+        raw += attachment('Live', 0) + attachment('Inherited', 1) + attachment('Removed', 3)
+        quest = raw + struct.pack('<BH', 2, 0) + text('') + struct.pack('<H', 1)
+        quest += struct.pack('<HhIHHH', 0, 7, 0x14, 5, 2, 2)
+        quest += attachment('RemovedAlias', 3) + attachment('LiveAlias', 0)
+        parsed = inventory.vmad(quest, lambda fid: f'Fixture.esp:{fid:06X}', quest=True)
+        self.assertEqual([(script['name'], script['status']) for script in parsed],
+                         [('Live', 0), ('Inherited', 1), ('Removed', 3), ('RemovedAlias', 3), ('LiveAlias', 0)])
+        plugin = {'name': 'Fixture.esp', 'path': 'Fixture.esp', 'masters': [], 'localized': False}
+        (self.output / 'Fixture.esp').write_bytes(record(b'ACTI', 0x800, raw) + record(b'REFR', 0x801, raw)
+            + record(b'MGEF', 0x802, raw) + record(b'QUST', 0x803, quest))
+        with patch.object(inventory, 'ROOT', self.output), patch.object(inventory, 'OUT', self.output), \
+                patch.object(inventory, 'release', return_value=([plugin], [], {})), \
+                patch.object(supplement, 'ROOT', self.output), patch.object(supplement, 'OUT', self.output), \
+                patch('sys.stdout', io.StringIO()):
+            data = inventory.scan()
+            supplement.run()
+        extra = json.loads((self.output / 'extra-attachments.json').read_text())
+        for scripts in (data['records']['Fixture.esp:000800']['scripts'],
+                        data['attachments']['Fixture.esp:000801']['scripts'], extra['Fixture.esp:000802']['scripts']):
+            self.assertEqual([(script['name'], script['status']) for script in scripts], [('Live', 0), ('Inherited', 1)])
+        self.assertEqual([script['name'] for script in data['records']['Fixture.esp:000803']['scripts']],
+                         ['Live', 'Inherited', 'LiveAlias'])
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(json.loads((self.output / 'supplement-errors.json').read_text()), [])
 
     def test_metadata_is_required_for_acceptance(self):
         self.payloads['transitions.json'] = [{'method': 'MoveTo', 'object': {'form': 'Skyrim.esm:000014'},

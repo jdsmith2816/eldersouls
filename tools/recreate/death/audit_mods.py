@@ -47,9 +47,11 @@ def identities(value):
 
 
 def code_identity(value, identity):
-    """Replace each verified override's installed PEX hash with its code hash, so a rebuild of the same source keeps its fingerprint."""
+    """Canonicalize verified PEX code and the default VMAD script status for review fingerprints."""
     if isinstance(value, dict):
-        return {key: code_identity(item, identity) for key, item in value.items()}
+        script = 'name' in value and 'properties' in value
+        return {key: code_identity(item, identity) for key, item in value.items()
+                if not (script and key == 'status' and item == 0)}
     if isinstance(value, list):
         return [code_identity(item, identity) for item in value]
     return identity.get(value, value) if isinstance(value, str) else value

@@ -8079,22 +8079,6 @@
     "fingerprint": "ba41f52604e0b31bf1f053706b0a5620f6732fe1b95f4067196c0aa312e67ef9",
     "evidence": "RoHMoveOnActivate.OnActivate instruction 0: akActionRef.moveto(::DestinationMarker_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:21BA6C:e86892936221db2b5f48f51031ad39b0a6489e587a7162eb20caa13d06b656e5": {
-    "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-dynamic-teleport",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
-    "date": "2026-12-04",
-    "fingerprint": "e86892936221db2b5f48f51031ad39b0a6489e587a7162eb20caa13d06b656e5",
-    "evidence": "RoHMoveOnActivate.OnActivate instruction 0: akActionRef.moveto(::DestinationMarker_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
-  },
-  "teleports:RelicsofHyruleDragonborn.esp:21C843:7f7bbf0c1950c7818cd2e8eeb0be68b7b6ee17bb3229a4da287bbfaaa8022c97": {
-    "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-dynamic-teleport",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
-    "date": "2026-12-04",
-    "fingerprint": "7f7bbf0c1950c7818cd2e8eeb0be68b7b6ee17bb3229a4da287bbfaaa8022c97",
-    "evidence": "RoHMoveOnActivate.OnActivate instruction 0: akActionRef.moveto(::DestinationMarker_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
-  },
   "teleports:unbound:RPDefault_CarriageSystem:2dfc3e7aeb6cdaf7feda08295c03956cb7e264188cb1ffdd7bee4bd993f57389": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "baseline-1.5.3-reviewed-unbound-teleport",
@@ -8518,14 +8502,6 @@
     "date": "2026-12-04",
     "fingerprint": "d1cb8682e5dbbaabab151c689b59986b97e931513faa6463d263808f57bfa43d",
     "evidence": "WS_AetherialMoveScript.OnActivate instruction 21: Skyrim.esm:000014 .MoveTo(::WS_TeleportMarker_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
-  },
-  "teleports:WayshrinesIFT.esp:3BCE3D:d05f8d12b4b9c2b02378626d482fb9727437e180dfe5a625b358f9df7057ed8b": {
-    "classification": "Reviewed baseline static candidate",
-    "reason_code": "baseline-1.5.3-reviewed-dynamic-teleport",
-    "reviewer": "DeathAuditBaseline (static inventory review)",
-    "date": "2026-12-04",
-    "fingerprint": "d05f8d12b4b9c2b02378626d482fb9727437e180dfe5a625b358f9df7057ed8b",
-    "evidence": "WS_AetherialMoveScript.OnActivate instruction 21: ::PlayerRef_var.MoveTo(::WS_TeleportMarker_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
   "teleports:WayshrinesIFT.esp:020B12:8fd5a9510857be7576e6d283b219e8adae0b457f8c852326e23808e030eacd02": {
     "classification": "Reviewed baseline static candidate",

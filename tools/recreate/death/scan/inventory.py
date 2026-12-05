@@ -43,7 +43,7 @@ def vmad(b, resolve, quest=False):
             for _ in range(take('H')):
                 pn = text(); typ = take('B'); ps = take('B') if ver >= 4 else 0
                 props.append({'name': pn, 'type': typ, 'status': ps, 'value': value(typ)})
-            scripts.append({'name': name, 'properties': props})
+            scripts.append({'name': name, 'status': status, 'properties': props})
         return scripts
     scripts = read_scripts(n)
     if quest and pos < len(b):
@@ -66,6 +66,10 @@ def vmad(b, resolve, quest=False):
                 ver, fmt = outer_ver, outer_fmt
         assert pos == len(b), (pos,len(b))
     return scripts
+
+
+def attached_vmad(b, resolve, quest=False):
+    return [script for script in vmad(b, resolve, quest=quest) if script['status'] != 3]
 
 
 def walk(data, start=0, end=None, cell=None, world=None):
@@ -155,7 +159,7 @@ def scan():
             if tag == b'NPC_':
                 entry['factions'] = [{'faction':resolve(u32(d)),'rank':struct.unpack_from('<b',d,4)[0]} for t,d in r.subs if t==b'SNAM' and len(d)>=5]
             if r.get(b'VMAD'):
-                try: entry['scripts'] = vmad(r.get(b'VMAD'),resolve,quest=tag==b'QUST')
+                try: entry['scripts'] = attached_vmad(r.get(b'VMAD'),resolve,quest=tag==b'QUST')
                 except Exception as e: errors.append({'record':entry['id'],'error':repr(e)})
             if tag == b'QUST':
                 aliases = []; alias = None
@@ -182,7 +186,7 @@ def scan():
             refs.pop(identity, None)
             if r.get(b'VMAD'):
                 try:
-                    attachments[identity] = {'id':identity,'type':r.type,'edid':r.text(b'EDID'),'winner':plugin['name'],'scripts':vmad(r.get(b'VMAD'),resolve),'cell':resolve(cell),'base':base}
+                    attachments[identity] = {'id':identity,'type':r.type,'edid':r.text(b'EDID'),'winner':plugin['name'],'scripts':attached_vmad(r.get(b'VMAD'),resolve),'cell':resolve(cell),'base':base}
                     attachments[identity]['record_sha256'] = hashlib.sha256(raw).hexdigest()
                 except Exception as e: errors.append({'record':identity,'error':repr(e)})
             if r.get(b'XTEL'):
