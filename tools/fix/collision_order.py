@@ -31,7 +31,7 @@ from paths import MO2
 OUT = ROOT / ".scratch/collision-order"
 DOWNLOADS = MO2 / "downloads"
 
-# (mod folder under OUT, archive, archive SHA-256, member, member SHA-256)
+# (mod folder, archive, archive SHA-256, member, member SHA-256[, BSA inside the archive])
 SOURCES = [
     ("venom-sac", "Toxic-42416-1-0-1605477611.7z",
      "ed048d1c8a906dec5bcc7bcf34a1b197855f4d830c24bd82a6d4226e91456515",
@@ -42,10 +42,15 @@ SOURCES = [
     ("relics-of-hyrule", "Relics of Hyrule Special Edition 6.6.1 - March 2021-12244-6-6-1-1616551924.7z",
      "caa22eca36dd051e63c4ab62ba67d6377482d0f619accfec60dbb517fe91d218",
      "meshes/weapons/hylian/Gerudo/SerpentSword/Ophidian_SwordOStatue.nif", "23f77238859873593bf90a2bc91dd71b63f63098afab087fe606cedc8f6130b8"),
+    ("wintersun", "Wintersun 3.1.6-22506-3-1-6-1580062174.zip",
+     "c05196136527c0a25501dce60ef726dcc5bdabc8d4793550f456b63a3c6a2deb",
+     "meshes/wintersun/elkskeleton/skeleton3.nif", "942f34f6ef964cf48c76a8654bc465fc18aa3c9666c5023f542b8bccb182a0c2",
+     "Wintersun - Faiths of Skyrim.bsa"),
 ]
 
 COLLISION_OBJECTS = {"bhkCollisionObject", "bhkNPCollisionObject", "bhkSPCollisionObject", "bhkBlendCollisionObject"}
 SINGLE_CHILD = {"bhkRigidBody", "bhkRigidBodyT", "bhkConvexTransformShape", "bhkTransformShape", "bhkMoppBvTreeShape"}
+PHANTOMS = {"bhkSimpleShapePhantom"}
 LEAVES = {"bhkConvexVerticesShape", "bhkBoxShape", "bhkCapsuleShape", "bhkSphereShape"}
 COLLISION_BODY_AT = 6
 
@@ -58,7 +63,7 @@ def child_refs(kind: str, block: bytes) -> list[tuple[int, int]]:
     """(byte offset, block index) of each collision reference a collision block holds."""
     if kind in COLLISION_OBJECTS:
         return [(COLLISION_BODY_AT, struct.unpack_from("<i", block, COLLISION_BODY_AT)[0])]
-    if kind in SINGLE_CHILD:
+    if kind in SINGLE_CHILD or kind in PHANTOMS:
         return [(0, struct.unpack_from("<i", block, 0)[0])]
     if kind == "bhkListShape":
         count = struct.unpack_from("<I", block, 0)[0]
@@ -144,7 +149,7 @@ def later_refs(data: bytes) -> list[dict]:
     nif = parse(data)
     found = []
     for index, kind in enumerate(nif.types):
-        if kind in COLLISION_OBJECTS or kind in SINGLE_CHILD or kind == "bhkListShape":
+        if kind in COLLISION_OBJECTS or kind in SINGLE_CHILD or kind in PHANTOMS or kind == "bhkListShape":
             for _, child in child_refs(kind, nif.blocks[index]):
                 if child >= index:
                     child_kind = nif.types[child] if 0 <= child < len(nif.types) else None
@@ -159,14 +164,23 @@ def check(data: bytes) -> None:
         row = later[0]
         raise ValueError(f"{row['kind']} {row['block']} references later block {row['child']}")
 
-def source_member(archive: str, archive_sha256: str, member: str, member_sha256: str) -> bytes:
+def source_member(archive: str, archive_sha256: str, member: str, member_sha256: str, bsa: str | None = None) -> bytes:
     path = DOWNLOADS / archive
     digest = sha256(path.read_bytes())
     if digest != archive_sha256:
         raise ValueError(f"{archive} hash changed: {digest}")
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["7z", "e", "-y", f"-o{tmp}", str(path), member.replace("/", "\\")], check=True, capture_output=True)
-        data = (Path(tmp) / Path(member).name).read_bytes()
+        if bsa is None:
+            subprocess.run(["7z", "e", "-y", f"-o{tmp}", str(path), member.replace("/", "\\")], check=True, capture_output=True)
+            data = (Path(tmp) / Path(member).name).read_bytes()
+        else:
+            subprocess.run(["7z", "e", "-y", f"-o{tmp}", str(path), bsa], check=True, capture_output=True)
+            from wjlib import BsaReader
+            reader = BsaReader(Path(tmp) / bsa)
+            try:
+                data = reader.read(member.replace("/", "\\"))
+            finally:
+                reader.close()
     if sha256(data) != member_sha256:
         raise ValueError(f"{member} does not match the pinned member")
     return data
@@ -174,8 +188,9 @@ def source_member(archive: str, archive_sha256: str, member: str, member_sha256:
 
 def build() -> list[dict]:
     report = []
-    for folder, archive, archive_sha256, member, member_sha256 in SOURCES:
-        patched = child_first(source_member(archive, archive_sha256, member, member_sha256))
+    for row in SOURCES:
+        folder, member, member_sha256 = row[0], row[3], row[4]
+        patched = child_first(source_member(*row[1:]))
         output = OUT / folder / member
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(patched)

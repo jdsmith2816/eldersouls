@@ -739,6 +739,14 @@ hook = "tools/fix/collision_order.py"
 why = "Relics of Hyrule 6.6.1's Stone Mask ground model and Ophidian sword statue store a rigid body or list shape before a collision block it references. Every vanilla collision reference points to an earlier block. Put the collision blocks in child-first order. Build with python tools/fix/collision_order.py from the hash-pinned 6.6.1 archive. The two meshes are the only change."
 
 [[mod]]
+name = "Elder Souls - Wintersun Collision"
+source = ".scratch/collision-order/wintersun"
+above = "Wintersun - Faiths of Skyrim"
+hook = "tools/fix/collision_order.py"
+why = "Wintersun 3.1.6's Sacred Stag skeleton stores a rigid body before the capsule it uses. Every vanilla collision reference points to an earlier block. Killing the stag crashes the cell simulation at SkyrimSE.exe+0B4A908. Put that collision tree in child-first order. Build with python tools/fix/collision_order.py from the hash-pinned 3.1.6 archive. The mesh is the only change."
+
+
+[[mod]]
 name = "Elder Souls - Texture Path Fixes"
 source = ".scratch/asset-path-fixes/mod"
 above = "Complete Crafting Overhaul Remastered - Gem Textures & Meshes Only"

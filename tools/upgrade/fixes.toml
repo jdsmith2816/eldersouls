@@ -6833,3 +6833,20 @@ status = "applied"
 recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py."
 repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "wintersun-sacred-stag-shape-after-body"
+mod = "Wintersun - Faiths of Skyrim"
+nexus = { mod = 22506, file = 121301 }
+version = "3.1.6"
+affected = ["meshes/wintersun/elkskeleton/skeleton3.nif", "Wintersun - Faiths of Skyrim.esp:02DFF3 WSN_Misc_Phynaster_Boon2_Race", "Wintersun - Faiths of Skyrim.esp:02DFF4 WSN_Misc_Phynaster_Boon2_Actor"]
+problem = "skeleton3.nif stores bhkRigidBody block 280 before the bhkCapsuleShape it uses at block 281, and bhkBlendCollisionObject block 279 before that body. Every vanilla collision reference points to an earlier block. Archive Wintersun 3.1.6-22506-3-1-6-1580062174.zip SHA-256 c05196136527c0a25501dce60ef726dcc5bdabc8d4793550f456b63a3c6a2deb, BSA Wintersun - Faiths of Skyrim.bsa member meshes/wintersun/elkskeleton/skeleton3.nif SHA-256 942f34f6ef964cf48c76a8654bc465fc18aa3c9666c5023f542b8bccb182a0c2. The 1.5.3 loose file matches that member. Race WSN_Misc_Phynaster_Boon2_Race uses the mesh as its male skeleton. Sacred Stag WSN_Misc_Phynaster_Boon2_Actor is the actor."
+symptom = "Placing the Sacred Stag in qasmoke, killing it, and letting the ragdoll simulate crashes the cell physics job at SkyrimSE.exe+0B4A908. The faulting rigid body is named SaddleBone, and the constraint names Elk_COM and SaddleBone. That is the venom sac signature."
+fix = "Put the forward collision tree in child-first order inside the slots it already uses: the capsule, then the rigid body, then the blend collision object. Rewrite that tree's references and the owning node's collision reference. The body stays at block 280, so the ragdoll constraints that name it stay valid. No other block changes. No plugin change."
+apply = "python tools/fix/collision_order.py, then python tools/upgrade/apply.py --only \"Elder Souls - Wintersun Collision\" with MO2 and Skyrim closed. Sync the flat lane afterwards."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "If the member hash changes, re-read the block order. Retire the patch when the capsule already precedes its rigid body."
+repo_paths = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
