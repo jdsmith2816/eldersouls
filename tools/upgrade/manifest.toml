@@ -1105,3 +1105,19 @@ enabled = true
 after = "Elder Souls - Death.esp"
 profiles = ["1. Elder Souls", "Dev - Classic"]
 why = "The Statue of Mara warns that death stays final at starts whose first respawn point is deferred (#228). tools/recreate/death/install.py ships the light plugin in the Elder Souls - Death mod; it loads after Elder Souls - Death.esp, past LAL and New Beginnings, whose infos it overrides."
+
+[[mod]]
+name = "Elder Souls - Landscape Fixes"
+source = ".scratch/landscape-fix/mod"
+above = "Elder Souls - Patches"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+files = { "Elder Souls - Landscape Fixes.esp" = "" }
+why = "Match Dark Forests' stale east LAND edge near Bonemist Crypt to the current Dragonborn neighbor. Build with python tools/fix/landscape.py. Interior heights, texture layers, references and navmesh stay unchanged."
+
+[[plugin]]
+name = "Elder Souls - Landscape Fixes.esp"
+mod = "Elder Souls - Landscape Fixes"
+enabled = true
+after = "Synthesis.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The ESL-flagged terrain override must win after Dark_Forests_Solstheim.esp and the CELL and world metadata forwards in Occlusion.esp and Synthesis.esp."

@@ -75,21 +75,24 @@ static class LandscapePatch
                 changed[target] = authority.DeepCopy();
                 continue;
             }
-            if (operation.Mode != "edge") throw new InvalidDataException("Patch mode must be edge or vanilla.");
+            if (operation.Mode is not ("edge" or "corner")) throw new InvalidDataException("Patch mode must be edge, corner or vanilla.");
             if (cellWorlds.GetValueOrDefault(source) != world || !cells.TryGetValue(source, out var sourceCell) || sourceCell.Grid == null)
                 throw new InvalidDataException("Edge authority must be a CELL in the same world.");
             var targetPoints = Edge(operation.TargetEdge);
             var sourcePoints = Edge(operation.SourceEdge);
+            var expectedPoints = operation.Mode == "corner" ? 1 : 33;
+            if (targetPoints.Length != expectedPoints || sourcePoints.Length != expectedPoints)
+                throw new InvalidDataException("Edge operations need cardinal edges; corner operations need diagonal corner names.");
             var t = cell.Grid.Point;
             var s = sourceCell.Grid.Point;
-            for (var i = 0; i < 33; i++)
+            for (var i = 0; i < targetPoints.Length; i++)
                 if (t.X * 32 + targetPoints[i].X != s.X * 32 + sourcePoints[i].X ||
                     t.Y * 32 + targetPoints[i].Y != s.Y * 32 + sourcePoints[i].Y)
-                    throw new InvalidDataException("Source and target must describe the same shared edge.");
+                    throw new InvalidDataException("Source and target must describe the same shared edge or corner.");
             if (!changed.TryGetValue(target, out var terrain)) changed[target] = terrain = original.DeepCopy();
             var heights = Decode(terrain);
             var sourceHeights = Decode(authority);
-            for (var i = 0; i < 33; i++)
+            for (var i = 0; i < targetPoints.Length; i++)
             {
                 var (x, y) = targetPoints[i];
                 var (sx, sy) = sourcePoints[i];
@@ -106,6 +109,7 @@ static class LandscapePatch
             Encode(terrain, heights);
         }
         var patch = new SkyrimMod(ModKey.FromNameAndExtension(Path.GetFileName(outputPath)), SkyrimRelease.SkyrimSE);
+        patch.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
         foreach (var (key, terrain) in changed)
         {
             var worldKey = cellWorlds[key];
@@ -131,7 +135,7 @@ static class LandscapePatch
         patch.WriteToBinary(outputPath, new BinaryWriteParameters {
             MastersListOrdering = new MastersListOrderingByLoadOrder(plan.Paths.Select(p => ModKey.FromNameAndExtension(Path.GetFileName(p))).ToArray())
         });
-        Console.WriteLine($"Staged {changed.Count} LAND overrides at {outputPath}. Nothing installed. Texture repainting and normal regeneration require the Creation Kit before use.");
+        Console.WriteLine($"Staged {changed.Count} LAND overrides at {outputPath}. Nothing installed. Edge operations preserve interior terrain and texture layers and match the authority's boundary normals and colors where present.");
     }
 
     static (int X, int Y)[] Edge(string? name) => name switch {
@@ -139,7 +143,11 @@ static class LandscapePatch
         "E" => Enumerable.Range(0, 33).Select(i => (32, i)).ToArray(),
         "S" => Enumerable.Range(0, 33).Select(i => (i, 0)).ToArray(),
         "N" => Enumerable.Range(0, 33).Select(i => (i, 32)).ToArray(),
-        _ => throw new InvalidDataException("Edge must be W, E, S or N.")
+        "SW" => new[] { (0, 0) },
+        "SE" => new[] { (32, 0) },
+        "NW" => new[] { (0, 32) },
+        "NE" => new[] { (32, 32) },
+        _ => throw new InvalidDataException("Select a cardinal edge or a diagonal corner.")
     };
 
     static double[,] Decode(ILandscapeGetter terrain)

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "reason": "Keep Dark Forests interior terrain; match the stale east edge to the current Dragonborn west edge at Bonemist Crypt.",
+  "inputs": [
+    {
+      "path": "MO2/Stock Game/Data/Skyrim.esm",
+      "sha256": "2bbc77fdec35a70ef96b710f8c525e50a1db9e63e11a391a0eb9ee8f56d36107"
+    },
+    {
+      "path": "MO2/mods/Cleaned Vanilla ESMs/Update.esm",
+      "sha256": "5f2985b205ea57428164b47e1a5df57f9b5a1ac0399d4c8b5cf30fc0a60fb008"
+    },
+    {
+      "path": "MO2/mods/Cleaned Vanilla ESMs/Dawnguard.esm",
+      "sha256": "1208e5153e35366e0ada1a887720d6d636e2d8592d007fe142b37a57e46b476e"
+    },
+    {
+      "path": "MO2/mods/Cleaned Vanilla ESMs/HearthFires.esm",
+      "sha256": "70e0d5d6dc42224349d33e8c7bca73da447463f671cacc9c15fc0273c93e0008"
+    },
+    {
+      "path": "MO2/mods/Cleaned Vanilla ESMs/Dragonborn.esm",
+      "sha256": "3b8bf5ead27337f829fa4d474f0363324124a9696d33fe1aee7b01262eff5bd1"
+    },
+    {
+      "path": "MO2/mods/Forgotten Dungeons/Forgotten DungeonsSSE.esm",
+      "sha256": "36fd0232b273b7ac03d2b53d41882f950ee9f5c61f198398809d800ffed92a0b"
+    },
+    {
+      "path": "MO2/mods/Hammet's Dungeon Packs/HammetDungeons.esm",
+      "sha256": "3ec56473e98f703bdb50874493f1e3a53925125d2cf29025e01e22d807fe095f"
+    },
+    {
+      "path": "MO2/mods/Dark Forests of Skyrim - Solstheim Apocalypse/Dark_Forests_Solstheim.esp",
+      "sha256": "15222f209fc5f7082819173b92f41e4089a0e70956f8418b12dad0f6896b946d"
+    },
+    {
+      "path": "MO2/mods/Elder Souls - LOD Output/Occlusion.esp",
+      "sha256": "2a7e122db35e48e10e6e9d8ef1ca9c8fe795943e533f4fbb6747c32c05e72a4c"
+    },
+    {
+      "path": "MO2/mods/Elder Souls - Patches/Synthesis.esp",
+      "sha256": "a48ba04555e4af4ada524316bc4312d289bdd762cdc050b96e7a123db27264d1"
+    }
+  ],
+  "operations": [
+    {
+      "mode": "edge",
+      "world": "000800:Dragonborn.esm",
+      "sourceCell": "00EE93:Dragonborn.esm",
+      "targetCell": "00EE94:Dragonborn.esm",
+      "sourceEdge": "W",
+      "targetEdge": "E"
+    },
+    {
+      "mode": "corner",
+      "world": "000800:Dragonborn.esm",
+      "sourceCell": "00EE93:Dragonborn.esm",
+      "targetCell": "00EEB5:Dragonborn.esm",
+      "sourceEdge": "SW",
+      "targetEdge": "NE"
+    },
+    {
+      "mode": "corner",
+      "world": "000800:Dragonborn.esm",
+      "sourceCell": "00EE93:Dragonborn.esm",
+      "targetCell": "00EEB4:Dragonborn.esm",
+      "sourceEdge": "SW",
+      "targetEdge": "NW"
+    }
+  ]
+}

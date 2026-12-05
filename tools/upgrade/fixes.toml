@@ -6333,3 +6333,19 @@ status = "applied"
 recheck = "After changing the Death build or mod priorities, run audit_mods.py against the installed stage and script_conflicts.py. Every required override must win; leave Hyrule's compatibility patches above Death."
 repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "tools/recreate/death/audit_mods.py"]
 evidence = ["tools/recreate/death/audit_mods.py", "tools/upgrade/manifest.toml", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "landscape-dark-forests-solstheim-stale-bonemist-edge"
+mod = "Dark Forests of Skyrim - Solstheim Apocalypse"
+nexus = { mod = 84511, file = 1000299163 }
+version = "3.0.0.0D-1"
+affected = ["Dark_Forests_Solstheim.esp / Dragonborn.esm:011175 LAND / east edge of CELL 00EE94 at 7,10", "Dragonborn.esm:011154 and 011155 LAND / shared corner normals at Solstheim 8,10"]
+problem = "Dark Forests keeps the matching 1.5.3 heights next to Dragonborn's updated Classic LAND. The mixed edge differs by 24, 8, 16 and 96 units at samples 9 through 12 near Bonemist Crypt."
+symptom = "[INFERENCE] A player near Bonemist Crypt can see a terrain tear and a lighting discontinuity along the shared edge."
+fix = "Stage one ESL-flagged list-owned plugin with three LAND overrides. Match the current Dragonborn west edge, then close its southwest shared normal on the two adjoining LANDs. Preserve all interior heights, all heights on the corner-only LANDs, texture layers, CELL metadata, references and navmesh."
+apply = "python tools/fix/landscape.py stages .scratch/landscape-fix/mod/Elder Souls - Landscape Fixes.esp. The manifest installs it after Synthesis.esp. No instance files are changed by the builder."
+classification = "runtime-upgrade breakage"
+status = "applied"
+recheck = "Rebase the hash-pinned inputs after any terrain or generated metadata update. Rerun the overlay audit and the screenshot batch. Remove the edge operation if both winning LANDs already agree."
+repo_paths = ["tools/fix/landscape.py", "tools/fix/landscape/plan.json", "tools/audit/landscape_seams.py", "tools/audit/landscape_seams_patch.cs", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_seams.py"]

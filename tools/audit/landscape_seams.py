@@ -567,6 +567,8 @@ def main():
     parser.add_argument("--texture-threshold", type=float, default=0.15)
     parser.add_argument("--height-epsilon", type=float, default=0.001)
     parser.add_argument("--reuse-export", action="store_true", help="Reuse exports only when every input SHA-256 matches")
+    parser.add_argument("--overlay", type=Path, action="append", default=[],
+                        help="Append a staged plugin after the active load order; never install it")
     parser.add_argument("--patch-plan", type=Path, help="Explicit JSON operations; stage an edge-match or vanilla-forward plugin, never install it")
     parser.add_argument("--patch-name", default="Landscape Edge Proposals.esp")
     args = parser.parse_args()
@@ -578,6 +580,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     subprocess.run(["dotnet", "build", str(PROJECT), "--nologo", "-v", "quiet"], check=True)
     current_paths = release(args.instance.resolve(), args.profile)
+    current_paths.extend(path.resolve(strict=True) for path in args.overlay)
     if args.patch_plan:
         if Path(args.patch_name).name != args.patch_name or Path(args.patch_name).suffix.lower() != ".esp":
             parser.error("--patch-name must be an ESP basename")

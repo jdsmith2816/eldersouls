@@ -275,6 +275,10 @@ class PatchTests(unittest.TestCase):
                 "mode": "edge", "world": "000800:Fixture.esp", "targetCell": "000803:Fixture.esp",
                 "sourceCell": "000801:Fixture.esp", "targetEdge": "W", "sourceEdge": "E"}]}))
             subprocess.run(["dotnet", str(seams.DLL), "--build-patch", str(plan), str(patch)], check=True, capture_output=True)
+            first = patch.read_bytes()
+            subprocess.run(["dotnet", str(seams.DLL), "--build-patch", str(plan), str(patch)], check=True, capture_output=True)
+            self.assertEqual(patch.read_bytes(), first, "Rebuilding the same plan must reproduce the plugin bytes")
+            self.assertTrue(struct.unpack_from("<I", first, 8)[0] & 0x200, "The staged override must be ESL flagged")
             export_plan, output = folder / "export.json", folder / "out.jsonl.gz"
             export_plan.write_text(json.dumps([str(plugin), str(patch)]))
             subprocess.run(["dotnet", str(seams.DLL), str(export_plan), str(output)], check=True, capture_output=True)
@@ -284,6 +288,28 @@ class PatchTests(unittest.TestCase):
                 patch_rows = [r for line in stream if (r := json.loads(line)).get("plugin") == "Proposed.esp" and r["kind"] == "cell"]
             self.assertEqual(len(patch_rows), 1)
             self.assertEqual(patch_rows[0]["land"]["key"], "000804:Fixture.esp")
+
+    def test_corner_patch_changes_only_the_shared_vertex(self):
+        with tempfile.TemporaryDirectory(dir=seams.ROOT / ".scratch/landscape-audit") as temp:
+            folder = Path(temp)
+            plugin, patch = folder / "Fixture.esp", folder / "Corner.esp"
+            fixture_plugin(plugin, neighbour=True)
+            plan = folder / "corner.json"
+            plan.write_text(json.dumps({"paths": [str(plugin)], "operations": [{
+                "mode": "corner", "world": "000800:Fixture.esp", "targetCell": "000803:Fixture.esp",
+                "sourceCell": "000801:Fixture.esp", "targetEdge": "NW", "sourceEdge": "NE"}]}))
+            subprocess.run(["dotnet", str(seams.DLL), "--build-patch", str(plan), str(patch)], check=True, capture_output=True)
+            export_plan, output = folder / "export.json", folder / "out.jsonl.gz"
+            export_plan.write_text(json.dumps([str(plugin), str(patch)]))
+            subprocess.run(["dotnet", str(seams.DLL), str(export_plan), str(output)], check=True, capture_output=True)
+            with gzip.open(output, "rt") as stream:
+                rows = [r for line in stream if (r := json.loads(line))["kind"] == "cell" and r.get("land")]
+            decode = lambda r: seams.decode_vhgt(r["land"]["offset"], base64.b64decode(r["land"]["gradients"]))
+            previous = decode(next(r for r in rows if r["key"] == "000803:Fixture.esp" and r["plugin"] == "Fixture.esp"))
+            current = decode(next(r for r in rows if r["plugin"] == "Corner.esp"))
+            source = decode(next(r for r in rows if r["key"] == "000801:Fixture.esp"))
+            self.assertEqual([i for i, (a, b) in enumerate(zip(previous, current)) if a != b], [32 * 33])
+            self.assertEqual(current[32 * 33], source[-1])
 
     def test_nonadjacent_edge_plan_refuses_to_write_plugin(self):
         with tempfile.TemporaryDirectory(dir=seams.ROOT / ".scratch/landscape-audit") as temp:
