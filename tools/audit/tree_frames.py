@@ -1,6 +1,6 @@
 """Capture tree-audit camera rows in an already running flat lane.
 
-Console commands position the player. First person makes that pose the camera.
+The player attaches the tree's cell; an independent absolute free camera frames it.
 Synthetic input is not used. This runner does not launch a game, install a plugin, or edit a profile.
 Without --execute it prints the plan and does not contact DevBench.
 """
@@ -11,38 +11,71 @@ import json
 import math
 from pathlib import Path
 import sys
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/dev"))
-from devbench_rows import call, capture_args, require_slot, retain  # noqa: E402
-from lane import devbench_port  # noqa: E402
+from devbench_rows import UNSTARTED_RETRIES, call, capture_args, require_slot, retain  # noqa: E402
+from lane import devbench_port, require_claim  # noqa: E402
 
 FLAT_LANE = ROOT / "lanes/flat"
-EYE_HEIGHT = 128.0
+FRAME_VERSION = 9
+
+
+def review_camera_rows(report, limit=12, extra_angles=(), camera_overrides=None):
+    from tree_clipping import screenshots
+    from tree_review import page_model
+    selected = {row["id"] for section in page_model(report, [], limit)["sections"] for row in section["rows"]}
+    findings = {row["id"]: row for row in report["findings"] if row["id"] in selected}
+    rows = []
+    for case in sorted(selected):
+        finding = findings[case]
+        base = screenshots([finding])["rows"][0]
+        target = base["target"]
+        distance = max(420., min(abs(finding.get("delta_units", 0.)), 900.))
+        angles = [("Context", [distance, -distance, distance * .4]),
+                  ("Second angle", [-distance * .8, -distance * .8, distance * .25])]
+        if case in extra_angles:
+            angles.append(("Overview", [distance, distance, max(900., distance)]))
+        for angle, offset in angles:
+            suffix = {"Context": "a", "Second angle": "b", "Overview": "c"}[angle]
+            identity = f"review-{case}-{suffix}"
+            override = (camera_overrides or {}).get(identity, {})
+            frame_target = override.get("target", target)
+            position = override.get("position", [value + shift for value, shift in zip(frame_target, offset)])
+            if len(position) != 3 or len(frame_target) != 3 or not all(math.isfinite(value) for value in [*position, *frame_target]):
+                raise ValueError(f"Invalid camera override for {identity}")
+            delta = [value - origin for value, origin in zip(frame_target, position)]
+            rows.append({**base, "target": frame_target, "reference_position": finding["tree_position"], "id": identity,
+                         "angle": angle, "camera": {"position": position,
+                         "yaw_degrees": math.degrees(math.atan2(delta[0], delta[1])),
+                         "pitch_degrees": -math.degrees(math.atan2(delta[2], math.hypot(*delta[:2])))}})
+    return {"rows": rows}
+
+
+def completed_frames(previous, planned, folder):
+    current = {item["row"]["id"]: item["row"] for item in planned}
+    return {row["id"] for row in previous.get("rows", [])
+            if previous.get("version") == FRAME_VERSION and row["id"] in current
+            and row.get("camera") == current[row["id"]]["camera"]
+            and (folder / f"{row['id']}.png").is_file()}
 
 
 def camera_cell(position):
     return [math.floor(position[0] / 4096), math.floor(position[1] / 4096)]
 
 
-def commands(row, edid):
+def commands(row):
     position = row["camera"]["position"]
-    cell = camera_cell(position)
     yaw = row["camera"]["yaw_degrees"]
     pitch = row["camera"]["pitch_degrees"]
     return [
-        ("camera", {"action": "freecam", "on": False}),
-        ("camera", {"action": "setPov", "pov": "first"}),
-        ("console", {"command": f"cow {edid} {cell[0]} {cell[1]}", "capture": True}),
-        ("wait", {"until": "playerLoaded", "timeoutMs": 25000}),
         ("console", {"command": "fw 0000081A", "capture": True}),
+        ("console", {"command": "set gamehour to 12", "capture": True}),
         ("wait", {"ms": 2000}),
-        ("wait", {"until": "noBlockingMenu", "timeoutMs": 25000}),
-        ("console", {"command": f"player.setpos x {position[0]}", "capture": True}),
-        ("console", {"command": f"player.setpos y {position[1]}", "capture": True}),
-        ("console", {"command": f"player.setpos z {position[2] - EYE_HEIGHT}", "capture": True}),
-        ("console", {"command": f"player.setangle z {-yaw}", "capture": True}),
-        ("console", {"command": f"player.setangle x {-pitch}", "capture": True}),
+        ("camera", {"action": "freecam", "on": True}),
+        ("camera", {"action": "drive", "x": position[0], "y": position[1], "z": position[2],
+                    "yaw": math.radians(yaw), "pitch": math.radians(pitch)}),
         ("camera", {"action": "get"}),
     ]
 
@@ -55,17 +88,11 @@ def plan_rows(screenshots, findings):
         edid = finding.get("worldspace_name") if finding else None
         if not edid or any(char.isspace() for char in edid):
             raise ValueError(f"{row['id']} has no console world editor id")
-        planned.append({"row": row, "edid": edid, "calls": commands(row, edid)})
+        row = {**row, "worldspace_name": edid}
+        planned.append({"row": row, "edid": edid, "calls": commands(row)})
     return planned
 
 
-def position_correction(commanded_feet, actual_camera, planned_camera):
-    if any(value is None for value in actual_camera):
-        return None
-    delta = [planned - actual for planned, actual in zip(planned_camera, actual_camera)]
-    if all(abs(error) <= 8 for error in delta):
-        return None
-    return [feet + error for feet, error in zip(commanded_feet, delta)]
 
 
 def angle_error(actual_rad, planned_rad):
@@ -83,7 +110,9 @@ def pose_landed(row, actual):
         error = angle_error(actual.get(key), math.radians(degrees))
         if error is None or abs(error) > 0.3:
             return False
-    return actual.get("pov") == "first" and not actual.get("freeCam") and not actual.get("blockedBy")
+    if actual.get("camZ") is None or abs(actual["camZ"] - planned[2]) > 8:
+        return False
+    return actual.get("freeCam") and not actual.get("blockedBy")
 
 
 def world_edid(scene):
@@ -95,26 +124,6 @@ def world_edid(scene):
     return None
 
 
-def correct_pose(invoke, row, actual, label):
-    planned = row["camera"]["position"]
-    feet = [planned[0], planned[1], planned[2] - EYE_HEIGHT]
-    corrected = position_correction(feet, [actual.get(key) for key in ("camX", "camY", "camZ")], planned)
-    if corrected:
-        for axis, value in zip("xyz", corrected):
-            invoke("console", {"command": f"player.setpos {axis} {value}", "capture": True}, f"{label}-correct-{axis}")
-    for axis, commanded, key in (("z", row["camera"]["yaw_degrees"], "camYaw"), ("x", row["camera"]["pitch_degrees"], "camPitch")):
-        planned_rad = math.radians(commanded)
-        error = angle_error(actual.get(key), planned_rad)
-        if error is None or abs(error) <= 0.05:
-            continue
-        adjusted = commanded + math.degrees(error)
-        invoke("console", {"command": f"player.setangle {axis} {adjusted}", "capture": True}, f"{label}-angle-{axis}")
-        follow = invoke("camera", {"action": "get"}, f"{label}-angle-read-{axis}")
-        follow_error = angle_error(follow.get(key), planned_rad)
-        if follow_error is not None and abs(follow_error) > abs(error):
-            invoke("console", {"command": f"player.setangle {axis} {commanded - math.degrees(error)}", "capture": True}, f"{label}-angle-flip-{axis}")
-    invoke("camera", {"action": "setPov", "pov": "first"}, f"{label}-pov")
-    return invoke("camera", {"action": "get"}, f"{label}-pose")
 
 
 def enable_god_mode(invoke):
@@ -127,21 +136,55 @@ def enable_god_mode(invoke):
         if not re.search(r"god mode\W+(off|disabled)", text):
             return
     raise RuntimeError("God mode did not report enabled")
+def move_to_reference(invoke, row):
+    cell = row["cell"]
+    invoke("console", {"command": f"cow {row['worldspace_name']} {cell[0]} {cell[1]}", "capture": True}, row["id"] + "-load-tree-cell")
+    invoke("wait", {"until": "playerLoaded", "timeoutMs": 25000}, row["id"] + "-cell-loaded")
+    attached = invoke("inspect", {"kind": "scene"}, row["id"] + "-cell-position")
+    if (world_edid(attached) or "").casefold() != row["worldspace_name"].casefold():
+        raise RuntimeError(f"Cell move reached the wrong worldspace for {row['id']}: {attached}")
+    if camera_cell(attached["position"]) != cell:
+        raise RuntimeError(f"Cell move did not attach at {cell}: {attached}")
+    local, plugin = row["tree"].split(":", 1)
+    resolved = invoke("papyrus", {"action": "call", "script": "Game", "function": "GetModByName",
+                                 "args": [plugin]}, row["id"] + "-resolve-plugin")
+    index = resolved.get("returned")
+    if not isinstance(index, int) or not 0 <= index < 254:
+        raise RuntimeError(f"No full plugin index for {row['tree']}: {resolved}")
+    form = (index << 24) | int(local, 16)
+    invoke("console", {"command": f"player.moveto {form:08X}", "capture": True}, row["id"] + "-attach-reference-cell")
+    invoke("wait", {"until": "playerLoaded", "timeoutMs": 25000}, row["id"] + "-reference-loaded")
+    scene = invoke("inspect", {"kind": "scene"}, row["id"] + "-reference-position")
+    if (world_edid(scene) or "").casefold() != row["worldspace_name"].casefold():
+        raise RuntimeError(f"Reference move reached the wrong worldspace for {row['id']}: {scene}")
+    position = scene.get("position") or []
+    if len(position) != 3 or not all(math.isfinite(value) for value in position) or math.dist(position[:2], row["reference_position"][:2]) > 4096:
+        raise RuntimeError(f"Reference move did not attach near {row['tree']}: {scene}")
+
+
 
 
 def dismiss_boxes(invoke, label):
-    for index in range(4):
+    for index in range(16):
         menu = invoke("menu", {"action": "describe"}, f"{label}-menu-{index}")
         if not menu.get("messageBoxOpen"):
+            if any(block.get("name") == "CombatAlertOverlayMenu" for block in menu.get("blockedBy", [])):
+                invoke("menu", {"action": "close", "name": "CombatAlertOverlayMenu"}, f"{label}-close-combat-overlay")
+                invoke("wait", {"ms": 100}, f"{label}-overlay-dispatch")
             return
         choice = menu.get("cancelIndex")
         invoke("menu", {"action": "accept", "index": 0 if choice is None or choice < 0 else choice}, f"{label}-accept-{index}")
+        invoke("wait", {"ms": 100}, f"{label}-menu-dispatch")
+    raise RuntimeError(f"Message boxes did not clear for {label}")
 
 
 def capture_batch(invoke, planned, folder, completed):
     enable_god_mode(invoke)
     invoke("game", {"action": "setTimeScale", "scale": 1, "holdMs": 3600000}, "timescale")
     dismiss_boxes(invoke, "start")
+    invoke("console", {"command": "set gamehour to 12", "capture": True}, "noon")
+    invoke("console", {"command": "tdetect", "capture": True}, "detection")
+    invoke("console", {"command": "tcai", "capture": True}, "combat-ai")
     done = list(completed)
     for item in planned:
         row = item["row"]
@@ -149,14 +192,19 @@ def capture_batch(invoke, planned, folder, completed):
             continue
         dismiss_boxes(invoke, row["id"])
         result = None
+        invoke("camera", {"action": "freecam", "on": False}, row["id"] + "-release-camera")
+        invoke("camera", {"action": "setPov", "pov": "first"}, row["id"] + "-first-person")
+        move_to_reference(invoke, row)
         for index, (tool, params) in enumerate(item["calls"]):
             result = invoke(tool, params, f"{row['id']}-{index}")
         dismiss_boxes(invoke, row["id"] + "-after")
+        scene = invoke("inspect", {"kind": "scene"}, row["id"] + "-worldspace")
+        if (world_edid(scene) or "").casefold() != item["edid"].casefold():
+            raise RuntimeError(f"Wrong worldspace for {row['id']}: wanted {item['edid']}, got {scene}")
         if not pose_landed(row, result):
             for tool, params in item["calls"]:
-                if tool == "console" and params["command"].startswith(("player.setpos", "player.setangle")):
+                if tool == "camera":
                     invoke(tool, params, f"{row['id']}-retry")
-            invoke("camera", {"action": "setPov", "pov": "first"}, f"{row['id']}-pov")
             result = invoke("camera", {"action": "get"}, f"{row['id']}-pose")
         if not pose_landed(row, result):
             raise RuntimeError(f"Console pose did not reach the planned camera for {row['id']}: {result}")
@@ -165,22 +213,31 @@ def capture_batch(invoke, planned, folder, completed):
         args = capture_args(row["id"], folder, False)
         args["allowNative"] = True
         args["allowTimeScale"] = True
-        args["excludeUi"] = True
-        try:
-            image = invoke("capture", args, row["id"])
-        except RuntimeError:
-            native = capture_args(row["id"], folder, True)
-            native["allowTimeScale"] = True
-            image = invoke("capture", native, row["id"] + "-native")
+        args["excludeUi"] = False
+        image = invoke("capture", args, row["id"])
         saved = retain(image, folder)
         target = folder / f"{row['id']}.png"
         if saved.resolve() != target.resolve():
             saved.replace(target)
+        with Image.open(target) as source:
+            marked = source.convert("RGB")
+            if marked.width < 1600:
+                raise RuntimeError(f"Capture must be at least 1600 pixels wide, got {marked.size}")
+            draw = ImageDraw.Draw(marked)
+            x, y = marked.width // 2, marked.height // 2
+            color = (190, 255, 135)
+            draw.ellipse((x-12, y-12, x+12, y+12), outline=(10, 20, 10), width=5)
+            draw.ellipse((x-12, y-12, x+12, y+12), outline=color, width=2)
+            for dx, dy in ((-24, 0), (24, 0), (0, -24), (0, 24)):
+                draw.line((x+dx, y+dy, x+dx*.65, y+dy*.65), fill=color, width=3)
+        marked.save(target)
         done.append(row["id"])
-        manifest = {"complete": False, "rows": [{"id": item["row"]["id"], "case": item["row"]["case"],
-                    "caption": f"{item['row']['id']} {item['row'].get('judge', '')} {item['edid']} {item['row']['cell']}".strip(),
-                    "method": "console"} for item in planned if item["row"]["id"] in done]}
+        manifest = {"version": FRAME_VERSION, "complete": False, "rows": [{"id": entry["row"]["id"], "case": entry["row"]["case"],
+                    "caption": f"{entry['row']['angle']}. Green cross marks the target near the reviewed object. {entry['edid']} cell {entry['row']['cell']}.",
+                    "angle": entry["row"]["angle"], "target": entry["row"]["target"], "camera": entry["row"]["camera"],
+                    "method": "without ENB; grass and HUD hidden; reference cell attached; player position and worldspace checked; absolute free camera"} for entry in planned if entry["row"]["id"] in done]}
         (folder / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        print(f"Captured {len(done)}/{len(planned)}: {row['id']}", flush=True)
     planned_ids = [item["row"]["id"] for item in planned]
     return [row_id for row_id in planned_ids if row_id in set(done)]
 
@@ -204,38 +261,61 @@ def main():
     parser.add_argument("--who", default="TreeAudit")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--limit", type=int, help="capture only the first N planned rows")
+    parser.add_argument("--review-limit", type=int, default=12, help="unique trees per review category")
+    parser.add_argument("--extra-angle", action="append", default=[], metavar="CASE", help="add a high opposite-side view of a case whose paired views are obscured")
+    parser.add_argument("--retake-case", action="append", default=[], metavar="CASE", help="recapture an already completed case")
+    parser.add_argument("--exclude-case", action="append", default=[], metavar="CASE", help="leave a case available in 3D without claiming a completed game frame")
     args = parser.parse_args()
     out = args.out.resolve()
     if not out.is_relative_to((ROOT / ".scratch").resolve()):
         parser.error("Frames must remain under .scratch")
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
-    screenshots = json.loads((out / "screenshot-rows.json").read_text(encoding="utf-8"))
+    if args.review_limit < 1:
+        parser.error("--review-limit must be at least 1")
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
-    planned = plan_rows(screenshots, report["findings"])
+    override_path = out / "frame-overrides.json"
+    overrides = json.loads(override_path.read_text(encoding="utf-8")) if override_path.is_file() else {}
+    planned = plan_rows(review_camera_rows(report, args.review_limit, args.extra_angle, overrides), report["findings"])
+    planned = [item for item in planned if item["row"]["case"] not in args.exclude_case]
     batch = planned[:args.limit] if args.limit else planned
     if not args.execute:
         print(json.dumps({"execute": False, "rows": [{"id": item["row"]["id"], "calls": item["calls"]} for item in planned]}, indent=2))
         return
-    folder = out / "frames"
+    folder = out / "frames-review"
     folder.mkdir(parents=True, exist_ok=True)
     require_slot(args.who, FLAT_LANE)
+    if (FLAT_LANE / "Game/d3d11.dll").is_file():
+        raise RuntimeError("Launch the flat lane with --no-enb before capturing review frames")
     port = devbench_port(FLAT_LANE)
 
     def invoke(tool, params, label):
-        result = call(tool, params, folder, label, port=port, timeout=120)
+        require_claim(FLAT_LANE, args.who)
+        for attempt in range(UNSTARTED_RETRIES + 1):
+            try:
+                result = call(tool, params, folder, label, port=port, timeout=120)
+                break
+            except RuntimeError as error:
+                if "abandoned before entry" not in str(error) or attempt == UNSTARTED_RETRIES:
+                    raise
         if result.get("ok") is False or result.get("error") or result.get("completed") is False:
             raise RuntimeError(f"{label}: {result}")
+        if tool == "console" and any(word in line.casefold() for line in result.get("lines", [])
+                                     for word in ("not found", "error", "invalid")):
+            raise RuntimeError(f"{label}: console rejected {params['command']}: {result['lines']}")
         return result
 
     previous = json.loads((folder / "manifest.json").read_text(encoding="utf-8")) if (folder / "manifest.json").is_file() else {"rows": []}
-    completed = {row["id"] for row in previous.get("rows", []) if (folder / f"{row['id']}.png").is_file()}
+    completed = completed_frames(previous, planned, folder) - {item["row"]["id"] for item in planned if item["row"]["case"] in args.retake_case}
     start = invoke("inspect", {"kind": "scene"}, "start-scene")
     start_camera = invoke("camera", {"action": "get"}, "start-camera")
+    invoke("console", {"command": "tg", "capture": True}, "hide-grass")
+    invoke("console", {"command": "tm", "capture": True}, "hide-hud")
     try:
         done = capture_batch(invoke, batch, folder, completed)
     finally:
         try:
+            invoke("console", {"command": "tm", "capture": True}, "restore-hud")
             invoke("camera", {"action": "freecam", "on": False}, "restore-freecam")
             pov = start_camera.get("pov")
             if pov in ("first", "third", "vanity"):
@@ -245,8 +325,9 @@ def main():
             print(f"restore failed: {error}", file=sys.stderr)
     manifest_path = folder / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {"rows": []}
-    saved = [item["row"]["id"] for item in planned if (folder / f"{item['row']['id']}.png").is_file()]
-    manifest["complete"] = len(saved) == len(planned)
+    saved = done
+    manifest["complete"] = set(saved) == {item["row"]["id"] for item in planned}
+    manifest["unavailable_cases"] = args.exclude_case
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     if args.limit is None and not manifest["complete"]:
         raise RuntimeError(f"Captured {len(saved)} of {len(planned)} rows")

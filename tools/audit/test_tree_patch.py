@@ -61,3 +61,39 @@ def test_reviewed_disable_and_navcut_preserve_winning_records(tmp_path):
     assert cutter.get(b"DATA") == data
     assert not list(tmp_path.glob("*.bsa"))
     assert source.read_bytes().startswith(header)
+
+
+def test_disable_safety_reads_winning_dependencies_and_scripts(tmp_path):
+    source = tmp_path / "Safety.esm"
+    header = rec("TES4", 0, sub("HEDR", struct.pack("<fII", 1.7, 12, 0x900)), 1)
+    tree = rec("TREE", 0x803, sub("EDID", b"SafetyTree\0"))
+    world = rec("WRLD", 0x800, sub("EDID", b"SafetyWorld\0")+sub("DATA", b"\0"))
+    cell = rec("CELL", 0x801, sub("DATA", b"\0\0")+sub("XCLC", struct.pack("<iiI", 0, 0, 0)))
+    body = sub("NAME", struct.pack("<I", 0x803))+sub("DATA", struct.pack("<6f", 128, 128, 200, 0, 0, 0))
+    script = b"SafetyScript"
+    vmad = struct.pack("<HHHH", 5, 2, 1, len(script))+script+struct.pack("<BH", 0, 0)
+    refs = [rec("REFR", 0x802, body), rec("REFR", 0x804, body, 0x400),
+            rec("REFR", 0x805, body+sub("XESP", struct.pack("<II", 0x806, 0))),
+            rec("REFR", 0x806, body), rec("REFR", 0x807, body+sub("VMAD", vmad))]
+    cell_children = group(struct.pack("<I", 0x801), 6, [group(struct.pack("<I", 0x801), 9, refs)])
+    children = group(struct.pack("<I", 0x800), 1, [group(struct.pack("<hh", 0, 0), 4, [
+        group(struct.pack("<hh", 0, 0), 5, [cell, cell_children])])])
+    unused_list = rec("FLST", 0x809, sub("EDID", b"UnusedTreeList\0")+sub("LNAM", struct.pack("<I", 0x802)))
+    source.write_bytes(header+group(b"TREE", 0, [tree])+group(b"FLST", 0, [unused_list])+group(b"WRLD", 0, [world, children]))
+    targets = [f"{identity:06X}:Safety.esm" for identity in (0x802, 0x804, 0x805, 0x806, 0x807)]
+    request, response = tmp_path / "safety-request.json", tmp_path / "safety-response.json"
+    request.write_text(json.dumps({"paths": [str(source)], "references": targets}), encoding="utf-8")
+    subprocess.run(["dotnet", "run", "--project", str(ROOT / "tools/audit/TreePlacementPatch/TreePlacementPatch.csproj"),
+                    "--", "disable-safety", str(request), str(response)], check=True, capture_output=True)
+    reasons = json.loads(response.read_text(encoding="utf-8"))
+    assert reasons[targets[0]] == []
+    assert "persistent reference" in reasons[targets[1]]
+    assert "has an enable parent" in reasons[targets[2]]
+    assert "other objects depend on it" in reasons[targets[3]]
+    assert "has scripts" in reasons[targets[4]]
+    request.write_text(json.dumps({"paths": [str(source)], "references": targets,
+        "externalReaders": {"000809:Safety.esm": ["scripts/runtime-reader.pex"]}}), encoding="utf-8")
+    subprocess.run(["dotnet", "run", "--project", str(ROOT / "tools/audit/TreePlacementPatch/TreePlacementPatch.csproj"),
+                    "--", "disable-safety", str(request), str(response)], check=True, capture_output=True)
+    reasons = json.loads(response.read_text(encoding="utf-8"))
+    assert "other objects depend on it" in reasons[targets[0]]

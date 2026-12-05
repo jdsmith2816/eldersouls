@@ -5,6 +5,12 @@ using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Skyrim;
 using Noggog;
 
+if (args[0] == "disable-safety")
+{
+    DisableSafety.Run(args[1], args[2]);
+    return;
+}
+
 var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, WriteIndented = true };
 var plan = JsonSerializer.Deserialize<Plan>(File.ReadAllText(args[0]), json)!;
 var selected = plan.Disables.Concat(plan.Navcuts).Select(r => FormKey.Factory(r.Tree)).ToHashSet();

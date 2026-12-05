@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import argparse
 import base64
-import html
 import json
+import re
 from pathlib import Path
 
 from landscape_seams import ROOT
-from tree_clipping import review_cases
+from tree_clipping import door_triangle, review_cases
 
 LIMIT = 12
 GROUPS = (
@@ -25,6 +25,18 @@ GROUPS = (
     ("floating", "Floating trees", "disable"),
     ("buried", "Buried trees", "disable"),
 )
+EXPLANATIONS = {
+    "roads": ("Roads and bridges", "The object intersects a road or bridge."),
+    "wayshrines": ("Wayshrines", "The object intersects a wayshrine."),
+    "buildings": ("Buildings", "The object intersects a building."),
+    "preferred": ("Walking routes", "The object overlaps a route that characters prefer to walk."),
+    "doors": ("Doors", "The object overlaps a door approach or a passage between areas."),
+    "floating": ("Floating objects", "The object's estimated base is above the ground."),
+    "buried": ("Buried objects", "The object's estimated base is below the ground."),
+}
+REGIONS = {"Tamriel": "Skyrim", "arnimaDUPLICATE003": "Beyond Reach",
+           "DLC2SolstheimWorld": "Solstheim", "DLC01FalmerValley": "Forgotten Vale",
+           "WyrmstoothWorld": "Wyrmstooth"}
 
 
 def clip_group(row):
@@ -91,22 +103,61 @@ def location_text(row):
     return " ".join(part for part in (row.get("worldspace_name") or row.get("worldspace") or "", cell_text, row.get("location") or "") if part)
 
 
+def subject_label(subject):
+    if subject.get("name") and subject["name"] != subject.get("edid"):
+        return subject["name"]
+    stem = subject.get("edid") or Path((subject.get("model") or "").replace("\\", "/")).stem or "Unnamed object"
+    stem = re.sub(r"^(?:\d+[A-Z]{2,}_|DLC\d*|DF)[_ -]*", "", stem, flags=re.IGNORECASE)
+    stem = re.sub(r"([a-z])([A-Z])", r"\1 \2", stem)
+    stem = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", stem)
+    return re.sub(r"[_\d]+", " ", stem).strip().capitalize() or "Unnamed object"
+
+
 def display_row(row, approval_list):
+    world = row.get("worldspace_name") or row.get("worldspace") or "Unknown region"
+    nearest = row.get("nearest_marker") or {}
     return {"id": row.get("id"), "tree": row["tree"], "list": approval_list, "location": location_text(row),
-            "tree_provider": row.get("tree_provider") or "", "other": other_text(row), "measure": measure(row),
-            "confidence": row.get("confidence") or "", "kind": row.get("kind") or ""}
+            "region": row.get("hold") or row.get("region") or REGIONS.get(world, world),
+            "cell": row.get("cell"), "place": row.get("location") or "Unnamed exterior",
+            "nearest": nearest.get("name"), "distance": nearest.get("distance_units"),
+            "tree_provider": row.get("tree_provider") or "Not recorded", "other": other_text(row),
+            "object_kind": row.get("object_kind") or "Unknown",
+            "object_label": subject_label({"name": row.get("object_name"), "edid": row.get("object_edid_name"), "model": row.get("model")}),
+            "placement_source": row.get("placement_source") or row.get("tree_provider") or "Not recorded",
+            "placement_winner": row.get("placement_winner") or row.get("tree_provider") or "Not recorded",
+            "stale_dyndolod": row.get("stale_dyndolod", False),
+            "measure": measure(row), "confidence": row.get("confidence") or "unknown",
+            "kind": row.get("kind") or ""}
 
 
 def page_model(report, frames, limit=LIMIT):
     findings = report["findings"]
+    by_tree = {}
+    for finding in findings:
+        by_tree.setdefault(finding["tree"], []).append(finding)
     grouped = group_rows(findings)
     sections = []
     for name, title, approval_list in GROUPS:
         selected = review_cases(grouped[name], limit)
-        sections.append({"id": name, "title": title, "total": len(grouped[name]), "list": approval_list,
-                         "rows": [display_row(row, approval_list) for row in selected]})
+        label, explanation = EXPLANATIONS[name]
+        sections.append({"id": name, "title": title, "label": label, "explanation": explanation,
+                         "total": len(grouped[name]), "list": approval_list,
+                         "rows": [{**display_row(row, approval_list),
+                                   "findings": [display_row(finding, approval_list) for finding in by_tree[row["tree"]]]}
+                                  for row in selected]})
+    blocked = {row["tree"] for row in findings if door_triangle(row)}
+    allowed = {
+        "disable": sorted({row["tree"] for row in findings if not row.get("disable_blocked_reason")}),
+        "navcut": sorted({row["tree"] for row in findings if row.get("dark_forests") and row["tree"] not in blocked}),
+    }
+    for section in sections:
+        for row in section["rows"]:
+            row["door_triangle"] = row["tree"] in blocked
+            row["disable_blocked_reason"] = next((finding.get("disable_blocked_reason") for finding in by_tree[row["tree"]]
+                                                  if finding.get("disable_blocked_reason")), "")
     return {"schema": report.get("schema"), "counts": report.get("counts", {}), "inputs": report["inputs"],
-            "sections": sections, "frames": frames, "limit": limit}
+            "sections": sections, "frames": frames, "limit": limit, "allowed": allowed,
+            "known": sorted(by_tree)}
 
 
 def load_frames(folder):
@@ -114,110 +165,34 @@ def load_frames(folder):
     if not folder.is_dir():
         return frames
     manifest_path = folder / "manifest.json"
-    rows = []
+    rows, unavailable = [], []
     if manifest_path.is_file():
-        rows = json.loads(manifest_path.read_text(encoding="utf-8")).get("rows", [])
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        rows = manifest.get("rows", [])
+        unavailable = manifest.get("unavailable_cases", [])
     by_id = {row.get("id"): row for row in rows}
     for path in sorted(folder.glob("*.png")):
         row = by_id.get(path.stem, {})
-        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-        frames.append({"id": path.stem, "caption": row.get("caption") or path.stem,
-                       "src": f"data:image/png;base64,{encoded}"})
+        if row.get("case") in unavailable or any(path.stem.startswith(f"review-{case}-") for case in unavailable):
+            continue
+        frames.append({"id": path.stem, "case": row.get("case"),
+                       "caption": row.get("caption") or path.stem,
+                       "src": f"{folder.name}/{path.name}", "target": row.get("target"),
+                       "angle": row.get("angle") or "Context"})
     return frames
 
 
 def render_page(model):
-    counts = html.escape(json.dumps(model["counts"], indent=2))
-    frame_by_case = {frame.get("case"): frame for frame in model["frames"] if frame.get("case")}
-    parts = ["""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Dark Forests placement review</title>
-<style>
-body { margin: 24px; font: 16px/1.4 Georgia, serif; color: #1c1915; background: #f6f3ee; }
-h1, h2 { font-weight: normal; }
-table { width: 100%; border-collapse: collapse; background: white; margin: 0 0 28px; }
-th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #ddd; }
-th { font: 13px sans-serif; letter-spacing: 0; }
-img { max-width: 420px; height: auto; display: block; }
-button { font: 16px sans-serif; padding: 8px 14px; }
-.note { max-width: 70em; }
-code { font-family: Consolas, monospace; }
-</style>
-</head>
-<body>
-<h1>Dark Forests placement review</h1>
-<p class="note">Every checkbox starts unchecked. This page does not approve a reference and does not write a plugin. Save the export as <code>approvals.json</code> in the audit folder. <code>build</code> applies that file when it is present. Otherwise <code>build</code> reads the approved flags in the two list files. Rock, cliff, and fence clips stay in <code>report.md</code> and are not listed here.</p>
-<p><button type="button" id="export">Export approvals.json</button> <span id="status">No approvals selected.</span></p>
-<h2>Counts</h2>
-<pre>""" + counts + "</pre>"]
-    for section in model["sections"]:
-        shown = len(section["rows"])
-        parts.append(f"<h2>{html.escape(section['title'])}</h2>")
-        parts.append(f"<p>{shown} of {section['total']} shown. These are the highest ranked unique trees. The checkbox selects a {html.escape(section['list'])} reference.</p>")
-        if not section["rows"]:
-            parts.append("<p>None in this group.</p>")
-            continue
-        parts.append("<table><thead><tr><th>Approve</th><th>Location</th><th>Tree</th><th>Other object</th><th>Measure</th><th>Confidence</th><th>Frame</th></tr></thead><tbody>")
-        for row in section["rows"]:
-            frame = frame_by_case.get(row["id"])
-            image = f'<img src="{frame["src"]}" alt="{html.escape(frame["caption"])}">' if frame else ""
-            parts.append("<tr>"
-                         f'<td><input type="checkbox" data-list="{html.escape(section["list"])}" data-tree="{html.escape(row["tree"])}"></td>'
-                         f"<td>{html.escape(row['location'])}</td>"
-                         f"<td><code>{html.escape(row['tree'])}</code><br>{html.escape(row['tree_provider'])}</td>"
-                         f"<td>{html.escape(row['other'])}</td>"
-                         f"<td>{html.escape(row['measure'])}</td>"
-                         f"<td>{html.escape(row['confidence'])}</td>"
-                         f"<td>{image}</td></tr>")
-        parts.append("</tbody></table>")
-    parts.append("<h2>Captured frames</h2>")
-    if not model["frames"]:
-        parts.append("<p>No frames captured yet.</p>")
-    for frame in model["frames"]:
-        parts.append(f"<figure><img src=\"{frame['src']}\" alt=\"{html.escape(frame['caption'])}\"><figcaption>{html.escape(frame['caption'])}</figcaption></figure>")
-    payload = json.dumps({"schema": model["schema"], "inputs": model["inputs"]}, ensure_ascii=False).replace("<", "\\u003c")
-    parts.append("""<script>
-const audit = """ + payload + """;
-function selected(list) {
-  return [...new Set([...document.querySelectorAll('input[data-list="' + list + '"]:checked')].map((box) => box.dataset.tree))];
-}
-function refresh() {
-  const disable = selected("disable").length;
-  const navcut = selected("navcut").length;
-  document.getElementById("status").textContent = disable + " disable, " + navcut + " navcut selected. Nothing is written until export.";
-}
-document.addEventListener("change", (event) => {
-  const box = event.target;
-  if (!box.dataset || !box.dataset.tree) return;
-  const other = box.dataset.list === "disable" ? "navcut" : "disable";
-  for (const el of document.querySelectorAll("input[data-tree]")) {
-    if (el.dataset.tree !== box.dataset.tree) continue;
-    if (el.dataset.list === box.dataset.list) el.checked = box.checked;
-    if (box.checked && el.dataset.list === other) el.checked = false;
-  }
-  refresh();
-});
-document.getElementById("export").addEventListener("click", () => {
-  const payload = {schema: audit.schema, inputs: audit.inputs, disable: selected("disable"), navcut: selected("navcut")};
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"}));
-  link.download = "approvals.json";
-  link.click();
-});
-refresh();
-</script>
-</body>
-</html>
-""")
-    return "\n".join(parts)
+    payload = json.dumps(model, ensure_ascii=False).replace("<", "\\u003c")
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
+    viewer = Path(__file__).with_name("tree_review_scene.js").read_text(encoding="utf-8")
+    return template.replace("/* REVIEW_DATA */", payload).replace("/* SCENE_VIEWER */", viewer)
 
 
 def attach_cases(frames, screenshots):
     by_id = {row["id"]: row.get("case") for row in screenshots.get("rows", [])}
     for frame in frames:
-        frame["case"] = by_id.get(frame["id"])
+        frame["case"] = frame.get("case") or by_id.get(frame["id"])
         if not frame.get("caption") or frame["caption"] == frame["id"]:
             frame["caption"] = frame["id"]
     return frames
@@ -227,8 +202,38 @@ def write_review_page(out, limit=LIMIT):
     out = Path(out)
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
     screenshots = json.loads((out / "screenshot-rows.json").read_text(encoding="utf-8")) if (out / "screenshot-rows.json").is_file() else {"rows": []}
-    frames = attach_cases(load_frames(out / "frames"), screenshots)
-    page = render_page(page_model(report, frames, limit))
+    frame_folder = out / "frames-review" if (out / "frames-review" / "manifest.json").is_file() else out / "frames"
+    frames = attach_cases(load_frames(frame_folder), screenshots)
+    model = page_model(report, frames, limit)
+    for name in ("disable", "navcut"):
+        source = out / f"{name}-list.json"
+        if source.is_file():
+            listed = {row["tree"] for row in json.loads(source.read_text(encoding="utf-8"))["references"]}
+            model["allowed"][name] = sorted(listed & set(model["allowed"][name]))
+    from tree_scene import build_scenes, three_module, orbit_module
+    selected = {row["id"]: row for section in model["sections"] for row in section["rows"]}
+    by_tree = {}
+    for finding in report["findings"]:
+        by_tree.setdefault(finding["tree"], []).append(finding)
+    cases = [{**row, "list": selected[row["id"]]["list"],
+              "contact_points": [finding["contact_point"] for finding in by_tree[row["tree"]]
+                                 if finding.get("contact_point") and finding["id"] != row["id"]]}
+             for row in report["findings"] if row["id"] in selected]
+    scenes = build_scenes(out, cases)
+    model["scenes"] = {}
+    for case, path in scenes.items():
+        target = path.with_suffix(".js")
+        data = path.read_text(encoding="utf-8").replace("<", "\\u003c")
+        subject = json.loads(data).get("subject", {})
+        selected[case].update(object_kind=subject.get("type") or selected[case]["object_kind"],
+                              object_label=selected[case]["object_label"],
+                              placement_source=subject.get("placement_source") or selected[case]["placement_source"],
+                              placement_winner=subject.get("placement_winner") or selected[case]["placement_winner"])
+        target.write_text(f"window.treeSceneLoaded({json.dumps(case)}, {data});", encoding="utf-8")
+        model["scenes"][case] = target.relative_to(out).as_posix()
+    model["orbit"] = base64.b64encode(orbit_module().read_bytes()).decode("ascii")
+    model["three"] = base64.b64encode(three_module().read_bytes()).decode("ascii")
+    page = render_page(model)
     target = out / "review.html"
     target.write_text(page, encoding="utf-8")
     return target

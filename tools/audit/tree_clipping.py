@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -33,6 +34,68 @@ DF = {"dark_forests_full.esp", "dark_forests_arnima.esp", "dark_forests_solsthei
 BASE_TYPES = {"TREE", "STAT", "MSTT", "FLOR", "FURN", "DOOR", "ACTI", "CONT"}
 OBJECT_TYPES = {"STAT", "MSTT", "FURN", "DOOR", "ACTI", "CONT"}
 SCHEMA = 3
+PARKED_Z = -30000
+
+
+def excluded_reference(ref):
+    return bool(ref["flags"] & 0x800) or ref["position"][2] <= PARKED_Z or ref["key"].rsplit(":", 1)[-1].casefold() == "dyndolod.esp"
+
+
+def exclusion_counts(refs):
+    return {"excluded-disabled": sum(bool(ref["flags"] & 0x800) for ref in refs),
+            "excluded-parked": sum(ref["position"][2] <= PARKED_Z for ref in refs),
+            "excluded-generated": sum(ref["key"].rsplit(":", 1)[-1].casefold() == "dyndolod.esp" for ref in refs)}
+
+
+def source_placements(state, paths):
+    targets = {identity.casefold(): identity for identity, ref in state["refs"].items()
+               if ref["plugin"].casefold() == "dyndolod.esp" and identity.rsplit(":", 1)[-1].casefold() != "dyndolod.esp"}
+    normalized = {name: {identity.casefold(): identity for identity in state[name]}
+                  for name in ("bases", "worlds", "cells")}
+    sources = {}
+    for path in paths:
+        if path.name.casefold() == "dyndolod.esp":
+            continue
+        masters = []
+        for record, world, cell in records(path, {b"TES4", b"REFR"}):
+            if record.type == "TES4":
+                masters = [data.rstrip(b"\0").decode("cp1252") for tag, data in record.subs if tag == b"MAST"] + [path.name]
+                continue
+            identity = targets.get(key(record.fid, masters).casefold())
+            if identity is None:
+                continue
+            ref = refrow(record, masters, path.name, world, cell)
+            if ref is None:
+                sources.pop(identity, None)
+                continue
+            ref["key"] = identity
+            for field, collection in (("base", "bases"), ("world", "worlds"), ("cell", "cells")):
+                value = ref[field]
+                if value:
+                    ref[field] = normalized[collection].get(value.casefold(), value)
+            sources[identity] = ref
+    comparisons = {}
+    for identity in targets.values():
+        winner = state["refs"][identity]
+        source = sources.get(identity)
+        if source is None:
+            raise ValueError(f"No non-DynDOLOD source placement for {identity}")
+        changed = any(winner[field] != source[field] for field in ("position", "rotation", "scale", "base"))
+        comparisons[identity] = {"placement_source": source["plugin"], "placement_winner": winner["plugin"],
+                                 "source_position": source["position"], "generated_position": winner["position"],
+                                 "stale_dyndolod": changed}
+        state["refs"][identity] = source
+    state["source_placements"] = comparisons
+    return comparisons
+
+
+def validate_source_targets(state, approvals):
+    for row in approvals:
+        identity = row["tree"]
+        if identity.rsplit(":", 1)[-1].casefold() == "dyndolod.esp":
+            raise ValueError("DynDOLOD output is generated and cannot be an override target")
+        if state["refs"][identity]["plugin"].casefold() == "dyndolod.esp":
+            raise ValueError("This approval needs a source-safe patch build before DynDOLOD regeneration; overriding the generated winner is forbidden")
 
 
 def dump(path, value):
@@ -160,7 +223,6 @@ def resolve_names(state, assets, paths, language="english"):
             if record.type in BASE_TYPES:
                 if identity in state["bases"]:
                     state["bases"][identity]["flags"] = record.flags
-                continue
             full, label = record.get(b"FULL"), record.text(b"EDID")
             if full and localized:
                 if len(full) != 4:
@@ -168,6 +230,10 @@ def resolve_names(state, assets, paths, language="english"):
                 label = names(path).get(struct.unpack("<I", full)[0]) or label
             elif full:
                 label = record.text(b"FULL")
+            if record.type in BASE_TYPES:
+                if identity in state["bases"]:
+                    state["bases"][identity]["name"] = label
+                continue
             if record.type == "LCTN":
                 state["locations"][identity] = label or identity
             elif record.type == "CELL" and identity in state["cells"]:
@@ -371,7 +437,7 @@ def terrain_at(state, coords, world, position, initial=False):
 def root_profiles(state, coords):
     samples = defaultdict(list)
     for ref in state["refs"].values():
-        if ref["flags"] & (0x20 | 0x800) or ref["scale"] <= 0:
+        if ref["flags"] & 0x20 or excluded_reference(ref) or ref["scale"] <= 0:
             continue
         original = state["df_original"].get(ref["key"], ref)
         terrain = terrain_at(state, coords, original["world"], original["position"], True)
@@ -404,7 +470,13 @@ def context(state, coords, ref):
             "location": location or "Unnamed exterior", "nearest_marker": nearest,
             "tree": ref["key"], "tree_provider": ref["plugin"], "tree_position": ref["position"],
             "base": ref["base"], "model": state["bases"].get(ref["base"], {}).get("model"),
-            "dark_forests": ref["key"] in state.get("df_ref_set", state["df_refs"])}
+            "object_kind": state["bases"].get(ref["base"], {}).get("kind"),
+            "object_edid_name": state["bases"].get(ref["base"], {}).get("edid"),
+            "object_name": state["bases"].get(ref["base"], {}).get("name"),
+            "placement_source": state.get("df_original", {}).get(ref["key"], ref)["plugin"],
+            "placement_winner": ref["plugin"],
+            "dark_forests": ref["key"] in state.get("df_ref_set", state["df_refs"]),
+            **state.get("source_placements", {}).get(ref["key"], {})}
 
 
 def terrain_findings(state, coords, profiles, tolerance):
@@ -413,7 +485,10 @@ def terrain_findings(state, coords, profiles, tolerance):
         base = state["bases"].get(ref["base"], {})
         if base.get("kind") != "TREE" and not (ref["key"] in state.get("df_ref_set", state["df_refs"]) and base.get("kind") in {"STAT", "FLOR"}):
             continue
-        if ref["flags"] & (0x20 | 0x800) or not ref["world"]:
+        if excluded_reference(ref):
+            coverage.update(exclusion_counts([ref]))
+            continue
+        if ref["flags"] & 0x20 or not ref["world"]:
             coverage["disabled_deleted_or_interior"] += 1
             continue
         coverage["eligible"] += 1
@@ -451,7 +526,7 @@ def clipping_findings(state, coords, geometry, references=None):
     owned = set(state["df_refs"])
     for ref in state["refs"].values():
         base = state["bases"].get(ref["base"], {})
-        if base.get("kind") not in OBJECT_TYPES or ref["key"] in owned or ref["flags"] & (0x20 | 0x800) or not ref["world"]:
+        if base.get("kind") not in OBJECT_TYPES or ref["key"] in owned or ref["flags"] & 0x20 or excluded_reference(ref) or not ref["world"]:
             continue
         if base["kind"] == "STAT" and base.get("flags", 0) & 0x800000:
             coverage["editor_marker_references"] += 1
@@ -472,7 +547,7 @@ def clipping_findings(state, coords, geometry, references=None):
             print(f"Clipping {ordinal}/{len(selected_refs)}, {len(rows)} geometry findings", flush=True)
         ref = state["refs"].get(identity)
         base = state["bases"].get(ref["base"], {}) if ref else {}
-        if not ref or ref["flags"] & (0x20 | 0x800) or not ref["world"] or base.get("kind") not in {"TREE", "STAT", "FLOR"} or not base.get("model"):
+        if not ref or ref["flags"] & 0x20 or excluded_reference(ref) or not ref["world"] or base.get("kind") not in {"TREE", "STAT", "FLOR"} or not base.get("model"):
             continue
         model_path = base["model"].replace("\\", "/").casefold()
         if base["kind"] != "TREE" and (model_path.startswith("effects/") or "/effects/" in model_path):
@@ -532,6 +607,147 @@ def clipping_findings(state, coords, geometry, references=None):
     return rows, trunk_profiles, dict(coverage)
 
 
+def external_formlist_readers(paths, references, instance, profile):
+    from script_conflicts import papyrus, release as asset_release
+    lists = {}
+    for path in paths:
+        masters = []
+        for record, _, _ in records(path, {b"TES4", b"FLST"}):
+            if record.type == "TES4":
+                masters = [data.rstrip(b"\0").decode("cp1252") for tag, data in record.subs if tag == b"MAST"]+[path.name]
+                continue
+            identity = key(record.fid, masters)
+            lists[identity] = {"edid": record.text(b"EDID"), "members": [] if record.flags & 0x20 else
+                               [key(struct.unpack("<I", data)[0], masters) for tag, data in record.subs if tag == b"LNAM"]}
+    relevant = {identity.casefold() for identity in references}
+    while True:
+        found = {identity.casefold() for identity, row in lists.items()
+                 if any(member.casefold() in relevant for member in row["members"] if member)}
+        if found <= relevant:
+            break
+        relevant |= found
+    candidates = {identity: row for identity, row in lists.items() if identity.casefold() in relevant}
+    needles = {}
+    for identity, row in candidates.items():
+        local_id = int(identity.split(":")[0], 16)
+        tokens = [re.escape(value.encode()) for value in ((row["edid"] or "").casefold(), str(local_id)) if value]
+        tokens.append(f"(?:0x)?0*{local_id:x}".encode())
+        needles[identity] = (re.compile(rb"(?<![a-z0-9_])(?:" + b"|".join(tokens) + rb")(?![a-z0-9_])"),
+                             struct.pack(">I", local_id))
+    layout = asset_release(instance, profile)
+    files = {}
+
+    def selected(name):
+        return name.casefold().endswith((".pex", "_distr.ini", "_swap.ini", "_kid.ini", ".json", ".toml"))
+
+    for archive in layout["archives"]:
+        if not archive["vfs_visible"]:
+            continue
+        reader = BsaReader(ROOT / archive["path"])
+        try:
+            for name in reader.files:
+                if selected(name):
+                    files[name.casefold()] = (ROOT / archive["path"], name)
+        finally:
+            reader.close()
+    for _, root in layout["roots"]:
+        if root.is_dir():
+            for path in root.rglob("*"):
+                if path.is_file() and selected(path.name):
+                    files[path.relative_to(root).as_posix().replace("/", "\\").casefold()] = (path, None)
+    readers, uses, inputs = {}, {}, []
+    try:
+        for name, (path, member) in files.items():
+            if member and path not in readers:
+                readers[path] = BsaReader(path)
+            data = readers[path].read(member) if member else path.read_bytes()
+            inputs.append([name, relative(path), member, hashlib.sha256(data).hexdigest()])
+            text = data.lower()
+            if name.endswith(".pex"):
+                script = papyrus.Reader(data)
+                if script.take("I") != 0xFA57C0DE:
+                    raise ValueError(f"Not a Skyrim PEX: {name}")
+                script.take("BBHQ")
+                for _ in range(3):
+                    script.wstring()
+                text = "\n".join(script.wstring() for _ in range(script.take("H"))).casefold().encode()
+            for identity, (pattern, binary) in needles.items():
+                if pattern.search(text) or (name.endswith(".pex") and binary in data):
+                    uses.setdefault(identity, []).append(name)
+    finally:
+        for reader in readers.values():
+            reader.close()
+    return {"readers": uses, "lists": candidates, "inputs": sorted(inputs)}
+
+
+def disable_safety(state, paths, findings, stamp, out, instance=MO2, profile="1. Elder Souls"):
+    references = sorted({row["tree"] for row in findings})
+    scanner = ROOT / "tools/audit/TreePlacementPatch/DisableSafety.cs"
+    external = external_formlist_readers(paths, references, instance, profile)
+    dump(out / "disable-external-readers.json", external)
+    signature = {"inputs": stamp, "references": references, "scanner": digest(scanner),
+                 "reader": digest(Path(__file__)), "external_inputs": external["inputs"]}
+    cache_path = out / "disable-safety.json"
+    cached = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.is_file() else {}
+    if cached.get("signature") == signature:
+        return cached["reasons"]
+    request = out / "disable-safety-request.json"
+    response = out / "disable-safety-response.json"
+    dump(request, {"paths": [str(path.resolve()) for path in paths], "references": references,
+                   "externalReaders": external["readers"]})
+    subprocess.run(["dotnet", "run", "--project", str(scanner.with_name("TreePlacementPatch.csproj")),
+                    "--", "disable-safety", str(request), str(response)], check=True)
+    typed = {key.casefold(): value for key, value in json.loads(response.read_text(encoding="utf-8")).items()}
+    reasons = {}
+    for identity in references:
+        blocked = typed.get(identity.casefold(), ["safety scan did not resolve this reference"])
+        ref = state["refs"].get(identity)
+        if identity not in state["df_refs"]:
+            blocked = [*blocked, "not an audited Dark Forests reference"]
+        if ref and ref["position"][2] <= PARKED_Z:
+            blocked = [*blocked, "reference is parked below the world"]
+        reasons[identity] = "; ".join(blocked)
+    dump(cache_path, {"signature": signature, "reasons": reasons})
+    return reasons
+
+
+def disable_candidates(rows, safety):
+    candidates = {}
+    for row in rows:
+        row["disable_blocked_reason"] = safety[row["tree"]]
+        if not row["disable_blocked_reason"]:
+            candidates.setdefault(row["tree"], {"tree": row["tree"], "approved": False, "reasons": []})["reasons"].append(row["id"])
+    return list(candidates.values())
+
+
+def validate_disables(disables, safety):
+    for row in disables:
+        reason = safety.get(row["tree"], "not an audited reference")
+        if reason:
+            raise ValueError(f"Cannot disable {row['tree']}: {reason}")
+
+
+def door_triangle(row):
+    return any(int(hit.get("flags", "0"), 0) & 0x0400 or "door or portal" in hit.get("classes", [])
+               for hit in row.get("navmesh_hits", []))
+
+
+def navcut_candidates(rows):
+    blocked = {row["tree"] for row in rows if door_triangle(row)}
+    candidates = {}
+    for row in rows:
+        if row.get("dark_forests") and row["tree"] not in blocked:
+            candidates.setdefault(row["tree"], {"tree": row["tree"], "approved": False,
+                "reason": row["id"], "margin_units": 16, "trunk": row.get("trunk", {})})
+    return list(candidates.values())
+
+
+def validate_navcuts(navcuts, findings):
+    blocked = {row["tree"] for row in findings if door_triangle(row)}
+    if any(row["tree"] in blocked for row in navcuts):
+        raise ValueError("A navcut on a door triangle could stop NPCs from using the door")
+
+
 def nav_findings(state, coords, trunks, geometry):
     bins = defaultdict(list)
     sector = 256
@@ -564,6 +780,9 @@ def nav_findings(state, coords, trunks, geometry):
     rows = []
     for identity, profile in trunks.items():
         ref = state["refs"][identity]
+        if ref["flags"] & 0x20 or excluded_reference(ref):
+            coverage.update(exclusion_counts([ref]))
+            continue
         if state["bases"].get(ref["base"], {}).get("kind") not in {"TREE", "STAT"}:
             continue
         center = transform([*profile["center"], 0], ref)
@@ -670,7 +889,7 @@ def write_report(out, result):
                   "", "`existing-cleanup.json` resolves each plugin's master table independently, including vanilla-origin references touched by Dark Forests.", ""]
     lines += ["", "## Artifacts", "", "- `report.json` contains every ranked finding, record/asset hashes, root profiles and coverage gaps.",
               "- `disable-list.json` has `approved: false` on every unique candidate. A curator must approve each reference before `build` writes an override.",
-              "- `navcut-list.json` is independent. Approve only kept trees. Navmesh-only findings never enter the disable list.",
+              "- `navcut-list.json` contains kept-object options except references on door triangles. `disable-list.json` contains every audited reference that passes the shared source-safety check, independently of the suggested fix.",
               "- `screenshot-rows.json` contains the top 30 camera rows. `navcut-performance-rows.json` specifies the later N=0/50/200 test.",
               "- `review.html` is the offline curator page. Its export is `approvals.json`, which `build` applies when that file is present.",
               "- `staged/` holds uninstalled patch output. Empty approvals produce empty patches, not automatic cleanup.", "", "## Coverage gaps", "", "```json", json.dumps(result["coverage"], indent=2), "```", ""]
@@ -701,7 +920,9 @@ def audit(args):
         with gzip.open(cache, "wt", encoding="utf-8", compresslevel=1) as stream:
             json.dump(state, stream, separators=(",", ":"))
         dump(stamp_path, stamp)
+    exclusions = exclusion_counts(list(state["refs"].values()))
     cleanup = winning_df_status(paths, state)
+    source_comparisons = source_placements(state, paths)
     dump(out / "existing-cleanup.json", cleanup)
     assets = Assets(args.instance, args.profile, paths)
     name_coverage = resolve_names(state, assets, paths)
@@ -714,14 +935,14 @@ def audit(args):
     rows = sorted(terrain+clips+nav, key=finding_rank)
     for row in rows:
         row["id"] = hashlib.sha256((row["tree"]+"|"+row["kind"]+"|"+row.get("object", "")).encode()).hexdigest()[:16]
-    candidates = {}
-    for row in rows:
-        if row["disable_candidate"]:
-            candidates.setdefault(row["tree"], {"tree": row["tree"], "approved": False, "reasons": []})["reasons"].append(row["id"])
-    nav_candidates = [{"tree": row["tree"], "approved": False, "reason": row["id"], "margin_units": 16, "trunk": row["trunk"]} for row in nav]
+    safety = disable_safety(state, paths, rows, stamp, out, args.instance, args.profile)
+    candidates = disable_candidates(rows, safety)
+    nav_candidates = navcut_candidates(rows)
     counts = {"winning_selected_references": len(state["refs"]), "dark_forests_references": len(state["df_refs"]),
               "findings": len(rows), "by_kind": dict(Counter(r["kind"] for r in rows)), "disable_candidates": len(candidates),
               "navmesh_classes": dict(Counter(c for r in nav for c in r["navmesh_classes"])), "navmesh_unique_trees": len(nav),
+              "navcut_candidates": len(nav_candidates),
+              "navcut_excluded_door_triangles": len({row["tree"] for row in nav if door_triangle(row)}),
               "by_confidence": dict(Counter(r["confidence"] for r in rows))}
     methods = ["LAND uses the validated signed VHGT decoder and bilinear interpolation within each 33 by 33 cell grid. Parent-world UseLandData is resolved before sampling.",
         f"Root offsets are per-base medians against first LAND, divided by reference scale. The minimum tolerance is {args.tolerance:g} game units, greater than the eight-unit LAND quantization; noisy bases use three robust standard deviations. Sparse profiles lower confidence.",
@@ -750,12 +971,14 @@ def audit(args):
             "changed_flags": sum(originals[k]["flags"] != current[k]["flags"] for k in common)}
     result = {"schema": SCHEMA, "inputs": stamp, "counts": counts, "method": methods, "geometry_reader": geometry.reader_info,
         "original_dark_forests_comparison": original_comparison,
-        "coverage": {"terrain": terrain_coverage, "clipping": clip_coverage, "navmesh": nav_coverage, "geometry_errors": geometry.errors},
+        "coverage": {**exclusions, "terrain": terrain_coverage, "clipping": clip_coverage, "navmesh": nav_coverage, "geometry_errors": geometry.errors},
         "root_profiles": profiles, "asset_inputs": geometry.sources, "primitive_examples": state["primitive_examples"], "findings": rows}
     result["coverage"]["names"] = name_coverage
+    result["coverage"]["source_placements"] = {"compared": len(source_comparisons),
+        "stale_dyndolod": sum(row["stale_dyndolod"] for row in source_comparisons.values())}
     result["existing_cleanup"] = cleanup
     write_report(out, result)
-    for name, references in (("disable-list.json", list(candidates.values())), ("navcut-list.json", nav_candidates)):
+    for name, references in (("disable-list.json", candidates), ("navcut-list.json", nav_candidates)):
         path = out / name
         if path.exists():
             previous = json.loads(path.read_text(encoding="utf-8"))
@@ -832,7 +1055,7 @@ def prototype_models(args):
 
 def build_plan(args, state, stamp, paths, disables, navcuts, out):
     examples = [r for r in state["primitive_examples"] if r.get("layer") == 49 and r.get("world")]
-    plan = {"paths": [str(p.resolve()) for p in paths], "output": str((out / "staged").resolve()), "disables": disables, "navcuts": navcuts,
+    plan = {"paths": [str(p.resolve()) for p in paths if p.name.casefold() != "dyndolod.esp"], "output": str((out / "staged").resolve()), "disables": disables, "navcuts": navcuts,
             "navcutTemplate": examples[0]["key"] if examples else None, "references": {r["tree"]: state["refs"][r["tree"]] for r in disables+navcuts}}
     for row in navcuts:
         ref = state["refs"][row["tree"]]
@@ -846,6 +1069,9 @@ def build_plan(args, state, stamp, paths, disables, navcuts, out):
 def apply_approvals(lists, overlay):
     if overlay is None:
         return
+    for case, decision in overlay.get("actions", {}).items():
+        if decision.get("action") == "move":
+            raise ValueError(f"Case {case} records a move intent; the builder cannot apply position fixes yet")
     if overlay.get("schema") != SCHEMA:
         raise ValueError("approvals.json schema does not match the audit")
     for selected, name in zip(lists, ("disable", "navcut")):
@@ -875,15 +1101,23 @@ def build(args):
             raise ValueError("Duplicate approved reference")
         if any(r["tree"] not in state["df_refs"] for r in selected["references"]):
             raise ValueError("Only audited Dark Forests references can be approved")
-    overlay_path = out / "approvals.json"
-    apply_approvals(lists, json.loads(overlay_path.read_text(encoding="utf-8")) if overlay_path.is_file() else None)
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    safety = disable_safety(state, paths, report["findings"], stamp, out, args.instance, args.profile)
+    overlay_path = out / "approvals.json"
+    overlay = json.loads(overlay_path.read_text(encoding="utf-8")) if overlay_path.is_file() else None
+    selected_disables = [{"tree": tree} for tree in overlay.get("disable", [])] if overlay else [row for row in lists[0]["references"] if row.get("approved")]
+    selected_navcuts = [{"tree": tree} for tree in overlay.get("navcut", [])] if overlay else [row for row in lists[1]["references"] if row.get("approved")]
+    validate_disables(selected_disables, safety)
+    validate_navcuts(selected_navcuts, report["findings"])
+    apply_approvals(lists, overlay)
+    source_placements(state, paths)
     assets = Assets(args.instance, args.profile, paths)
     for model, expected in report["asset_inputs"].items():
         provider, data = assets.asset(model)
         if data is None or hashlib.sha256(data).hexdigest() != expected["sha256"] or provider != expected["provider"]:
             raise ValueError(f"Asset changed since review: {model}")
     disables, navcuts = [[r for r in selected["references"] if r.get("approved") is True] for selected in lists]
+    validate_source_targets(state, disables + navcuts)
     if {r["tree"] for r in disables} & {r["tree"] for r in navcuts}:
         raise ValueError("A disabled tree cannot also receive a kept-tree navcut")
     geometry = Geometry(assets, out, args.reader_dir) if navcuts else None

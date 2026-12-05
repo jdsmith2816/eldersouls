@@ -4,8 +4,10 @@ from __future__ import annotations
 from collections import OrderedDict
 import hashlib
 import io
+import json
 from pathlib import Path
 import math
+import re
 from itertools import chain
 import sys
 import urllib.request
@@ -204,16 +206,25 @@ class Geometry:
             try:
                 with self.reader(str(path)) as nif:
                     opaque, canopy, wood, wood_alpha = [], [], [], False
+                    scene_tree, scene_canopy, scene_shapes = [], [], []
                     for shape in nif.shapes:
                         vertices = np.asarray(shape.verts, dtype=float)
                         indices = np.asarray(shape.tris, dtype=int)
                         if not len(vertices) or not len(indices):
                             continue
                         node, seen = shape, set()
+                        excluded = None
                         while node is not None:
                             if node.id in seen:
                                 raise ValueError("Cyclic NIF node parent")
                             seen.add(node.id)
+                            name = node.name.casefold()
+                            if node.flags & 1:
+                                excluded = excluded or "hidden"
+                            elif re.search(r"(^|[^a-z])lod(?:\d|[^a-z]|$)", name):
+                                excluded = excluded or "LOD"
+                            elif node.blockname.startswith("bhk") or "collision" in name:
+                                excluded = excluded or "collision"
                             x = node.transform
                             vertices = vertices @ np.asarray(x.rotation).T * x.scale + np.asarray(x.translation)
                             node = node.parent
@@ -223,6 +234,11 @@ class Geometry:
                         if "trunk" in material or "bark" in material:
                             wood.append(triangles)
                             wood_alpha |= bool(shape.has_alpha_property)
+                        part = "canopy" if shape.has_alpha_property and not ("trunk" in material or "bark" in material) else "tree"
+                        scene_shapes.append({"name": shape.name, "block": shape.blockname, "part": part,
+                                             "triangles": len(triangles), "excluded": excluded})
+                        if excluded is None:
+                            (scene_canopy if part == "canopy" else scene_tree).append(triangles)
                     empty = np.empty((0, 3, 3))
                     solid = np.concatenate(opaque) if opaque else empty
                     leaves = np.concatenate(canopy) if canopy else empty
@@ -259,6 +275,9 @@ class Geometry:
                               "wood_alpha": np.array(wood_alpha),
                               "bounds": np.array([all_triangles.min(axis=(0, 1)), all_triangles.max(axis=(0, 1))]),
                               "collision_points": np.concatenate(collision_points) if collision_points else np.empty((0, 3))}
+                    result.update(scene_tree=np.concatenate(scene_tree) if scene_tree else empty,
+                                  scene_canopy=np.concatenate(scene_canopy) if scene_canopy else empty,
+                                  scene_shapes=np.asarray(json.dumps(scene_shapes)))
                     np.savez_compressed(cached, **result)
             except Exception as error:
                 self.errors[model] = f"{type(error).__name__}: {error}"
