@@ -72,7 +72,7 @@ why = "The 1.6 first-run Creations/Download prompt has been seen; do not ask to 
 nexus = { mod = 30379, file = 462377 }    # SKSE64 2.2.6 (Steam 1.6.1170)
 files = { "skse64_2_02_06/skse64_1_6_1170.dll" = "", "skse64_2_02_06/skse64_loader.exe" = "" }
 remove = ["skse64_1_5_97.dll", "skse64_steam_loader.dll"]
-why = "SKSE for 1.6.1170. Not 2.2.8, which rejects Address Library plugins built before 2025-05-26 without the format-5 flag."
+why = "SKSE for 1.6.1170. Pinned at 2.2.6 for the 1.5.3-to-Classic choice. 2.2.8 is a candidate pending the curator."
 
 [[mod]]
 name = "SKSE Scripts (1.6.1170)"
