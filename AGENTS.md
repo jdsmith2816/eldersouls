@@ -24,7 +24,7 @@ The repo root holds the gitignored instance, so every path derives from one root
 | In-game test profiles | `tools\dev` | yes |
 | Native plugin recreations (CommonLibSSE-NG superbuild) | `plugins\<name>` | yes |
 | Markdown link check (CI) | `.github\workflows\links.yml` | yes |
-| Work tracking | GitHub issues on `jdsmith2816/eldersouls` | n/a |
+| Work tracking | GitHub issues on `jdsmith2816/eldersouls`; never Linear, for anything about this repo or its work | n/a |
 | Machine-specific tool locations (Wabbajack 4 install) and the local wording list | `tools\local.toml` | no |
 
 ## Branch guides
