@@ -22,6 +22,8 @@ The build reads the pinned Dear Diary 3.0 Extended UI menu from the selected ins
 
 Build CFTO's missing Windhelm fragment before applying the manifest: `python tools/fix/cfto_fragment.py`. The builder reads the hash-pinned CFTO 2.0 download and writes `.scratch/cfto-fragment/mod/Scripts/TIF__051F5F71.pex`. The manifest installs this PEX-only addition as `Elder Souls - CFTO Missing Fragment`, above CFTO's Fixes and Winterhold mod. It preserves the shipped sibling's opcodes, properties, and fragment names without replacing the plugin.
 
+Build the list-owned OAR settings before applying the manifest: `python tools/upgrade/oar_config.py`. The manifest enables `Open Animation Replacer - ES Config` above OAR in `1. Elder Souls` and `Dev - *` profiles. It hides the welcome banner and animation-loading progress box while keeping Shift+O available. Move any generated `overwrite/SKSE/Plugins/OpenAnimationReplacer.ini` outside MO2 so overwrite cannot replace the shipped settings.
+
 Apply Classic's mod list changes (installs, mod and profile INI pins, overlays, Stock Game root files, enables and disables in every profile): `python tools\upgrade\apply.py` (MO2 closed; reads `tools\upgrade\manifest.toml`).
 
 - Preview without touching MO2: `--dry-run`.

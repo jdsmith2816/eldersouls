@@ -38,6 +38,22 @@
 schema_version = 1
 
 [[fix]]
+id = "oar-startup-overlay-presentation"
+mod = "Open Animation Replacer"
+nexus = { mod = 92109, file = 798222 }
+version = "3.2.1"
+affected = ["SKSE/Plugins/OpenAnimationReplacer.ini"]
+problem = "OAR enables a welcome banner and an animation-loading progress box by default. The 1.5.3 DAR implementation showed neither."
+symptom = "Startup and loading show a Shift+O welcome banner and a Loading animations progress box."
+fix = "Ship Open Animation Replacer - ES Config with bShowWelcomeBanner and bEnableAnimationQueueProgressBar false. Preserve every other OAR 3.2.1 default, including bEnableUI and Shift+O."
+apply = "python tools/upgrade/oar_config.py, then python tools/upgrade/apply.py --only \"Open Animation Replacer - ES Config\" with MO2 closed. Enable above OAR in 1. Elder Souls and Dev - * profiles. Move any generated overwrite copy to a backup outside MO2 before launching."
+classification = "parity restoration"
+status = "applied"
+recheck = "After updating OAR, compare its generated defaults with the builder. Preserve the two disabled overlays and the enabled Shift+O UI. Verify overwrite does not supply a competing INI."
+repo_paths = ["tools/upgrade/oar_config.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/upgrade/oar_config.py", "https://www.nexusmods.com/skyrimspecialedition/mods/92109", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "rdo-inherited-mcm-script-packaging-gap"
 mod = "Relationship Dialogue Overhaul - MCM"
 nexus = { mod = 9951, file = 117437 }

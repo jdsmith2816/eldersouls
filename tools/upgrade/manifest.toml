@@ -45,6 +45,13 @@ replaces = ["Dynamic Animation Replacer"]
 why = "Reads DAR folders; Pandora emits FNIS alternate animations (XPMSE weapon styles, NAR) as OAR configs."
 
 [[mod]]
+name = "Open Animation Replacer - ES Config"
+source = ".scratch/oar-config/mod"
+above = "Open Animation Replacer"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Hide OAR's welcome banner and animation-loading progress box, which DAR did not show in 1.5.3. Build with python tools/upgrade/oar_config.py. Keep OAR 3.2.1's other defaults, including its enabled Shift+O UI."
+
+[[mod]]
 name = "Dyn FNIS AA functions"
 nexus = { mod = 175362, file = 811875 }   # 3.1.1
 above = "Pandora Behaviour Engine+"
