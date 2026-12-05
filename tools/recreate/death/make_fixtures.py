@@ -131,10 +131,33 @@ class Session:
         request = {"action": "call", "script": script, "function": function, "args": list(args), "timeoutMs": 10000}
         if target is not None:
             request["self"] = target
-        result = self.call("papyrus", request, label or f"{script}.{function}")
+        try:
+            result = self.call("papyrus", request, label or f"{script}.{function}")
+        except RuntimeError as error:
+            if "no such member function" not in str(error):
+                raise
+            return self.console_member(script, function, args, target, error)
         if not result.get("called"):
             raise RuntimeError(f"{script}.{function}: {result!r}")
         return result.get("returned")
+
+    def console_member(self, script, function, args, target, error):
+        """DevBench cannot call some stock member functions. Read them from the console instead."""
+        commands = {
+            ("ObjectReference", "IsDisabled"): "getdisabled",
+            ("Actor", "IsDead"): "getdead",
+            ("Actor", "GetActorValue"): "getav " + str(args[0]).lower(),
+        }
+        command = commands.get((script, function))
+        if command is None or not isinstance(target, dict) or "form" not in target:
+            raise error
+        ref = str(target["form"]).removeprefix("0x").removeprefix("0X")
+        lines = self.console(f"{ref}.{command}")
+        match = re.search(r"(-?\d+(?:\.\d+)?)", " ".join(lines))
+        if not match:
+            raise RuntimeError(f"console {ref}.{command}: {lines!r}") from error
+        value = float(match.group(1))
+        return value != 0.0 if function != "GetActorValue" else value
 
     def query(self, function, args=()):
         return self.papyrus(CONTROLLER[0], function, args, CONTROLLER[1])
@@ -255,7 +278,7 @@ class Session:
 
 
     def open_bed(self, bed):
-        """Aim at an unoccupied bed and use the player's activation input."""
+        """Move to an unoccupied bed and activate it from Papyrus. Background input cannot aim the crosshair."""
         self.wait_loaded()
         self.papyrus("Debug", "SendAnimationEvent", [PLAYER, "IdleForceDefaultState"])
         self.papyrus("ObjectReference", "MoveTo", [bed, 0.0, -120.0, 0.0, False], PLAYER)
@@ -273,14 +296,23 @@ class Session:
             math.degrees(math.atan2(dx, dy)) % 360], PLAYER)
         self.papyrus("Game", "ForceFirstPerson")
 
-        def aimed():
-            crosshair = self.papyrus("Game", "GetCurrentCrosshairRef")
-            return isinstance(crosshair, dict) and int(crosshair["formId"], 16) == int(bed["form"], 16)
+        def opened():
+            return "Sleep/Wait Menu" in self.menus().get("openMenus", [])
 
-        self.until("Crosshair did not target the bed", aimed, 15)
-        self.call("input", {"action": "tap", "device": "keyboard", "key": "e", "durationMs": 80}, "crosshair-bed")
-        self.until("Bed did not open Sleep/Wait Menu",
-                   lambda: "Sleep/Wait Menu" in self.menus().get("openMenus", []), 15)
+        self.papyrus("ObjectReference", "Activate", [PLAYER, True], bed)
+        try:
+            self.until("Bed did not open Sleep/Wait Menu", opened, 8)
+        except TimeoutError:
+            pass
+        else:
+            # This activation opened the menu and did not send TESActivateEvent. Close it so the console
+            # activation can record the bed and open the menu again. A second activate while it is open closes it.
+            self.call("menu", {"action": "close", "name": "Sleep/Wait Menu"}, "close-uncredited-sleep")
+            self.until("Uncredited Sleep menu stayed open", lambda: not opened(), 5)
+        ref = str(bed["form"]).removeprefix("0x").removeprefix("0X")
+        self.console(f"prid {ref}")
+        self.console("activate 14")
+        self.until("Bed did not open Sleep/Wait Menu", opened, 15)
     # Steps --------------------------------------------------------------------------------
     def run_step(self, step):
         kind, value = next(iter(step.items()))

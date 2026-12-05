@@ -5408,7 +5408,7 @@
           "script": "Actor",
           "function": "IsEssential",
           "self": "player",
-          "equals": true
+          "equals": false
         },
         {
           "kind": "papyrus",
