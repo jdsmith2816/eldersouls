@@ -21,6 +21,15 @@ foreach (var path in plan.Paths)
     {
         if (targets != null && !targets.Contains(record.FormKey.ToString())
             && (record.EditorID == null || !edids.Contains(record.EditorID))) continue;
+        if (plan.IndexOnly)
+        {
+            output.WriteLine(JsonSerializer.Serialize(new {
+                path, plugin = mod.ModKey.ToString(), key = record.FormKey.ToString(),
+                type = record.Registration.Name, edid = record.EditorID
+            }, json));
+            count++;
+            continue;
+        }
         var fields = (SortedDictionary<string, object?>)Fields.Read(record, true, excluded: excluded)!;
         fields["RecordFlags"] = (uint)record.MajorRecordFlagsRaw & ~0x00040000u;
         fields["IsDeleted"] = record.IsDeleted;
@@ -42,7 +51,7 @@ foreach (var path in plan.Paths)
     Console.WriteLine($"{path}: {count} records");
 }
 
-record Plan(string[] Paths, string[]? Targets, string[]? Edids);
+record Plan(string[] Paths, string[]? Targets, string[]? Edids, bool IndexOnly = false);
 
 static class Fields
 {
