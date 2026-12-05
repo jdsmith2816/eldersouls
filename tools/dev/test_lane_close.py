@@ -29,7 +29,7 @@ class CloseTests(unittest.TestCase):
                     or Path(p["ExecutablePath"]).is_relative_to(instance)]
 
         def action(instance, name, kind):
-            pids = [p["ProcessId"] for p in snapshot(instance) if p["Name"] == name]
+            pids = [p["ProcessId"] for p in snapshot(instance) if p["Name"] == name and p["ExecutablePath"]]
             events.append((kind, pids))
             self.assertNotIn(3, pids)
             if name == "ModOrganizer.exe":
@@ -53,7 +53,7 @@ class CloseTests(unittest.TestCase):
         def recheck(*args, **kwargs):
             if vanished:
                 processes[:] = [p for p in processes if p["ProcessId"] != 4]
-            return unittest.mock.Mock(stdout="[4]" if unknown else "[]")
+            return unittest.mock.Mock(stdout="[]")
 
         with ExitStack() as stack:
             stack.enter_context(patch.object(lane, "require_instance"))
@@ -66,7 +66,7 @@ class CloseTests(unittest.TestCase):
             stack.enter_context(patch.object(lane.time, "monotonic", side_effect=lambda: next(ticks)))
             stack.enter_context(patch.object(lane.time, "sleep"))
             stack.enter_context(redirect_stdout(io.StringIO()))
-            if unknown or restart or exit_at == "never":
+            if restart or exit_at == "never":
                 with self.assertRaises(ValueError):
                     lane.launch(target, None, None, True)
             else:
@@ -87,8 +87,8 @@ class CloseTests(unittest.TestCase):
     def test_failed_game_exit_leaves_mo2(self):
         self.assertEqual(self.run_close("never"), [("devbench", [1]), ("window", [1]), ("terminate", [1])])
 
-    def test_unreadable_paths_refuse_all_actions(self):
-        self.assertEqual(self.run_close("devbench", unknown=True), [])
+    def test_unrelated_unreadable_paths_are_ignored(self):
+        self.assertEqual(self.run_close("devbench", unknown=True), [("devbench", [1]), ("close", [2])])
 
     def test_vanished_pathless_process_does_not_block_close(self):
         self.assertEqual(self.run_close("devbench", vanished=True), [("devbench", [1]), ("close", [2])])
@@ -128,7 +128,7 @@ class CloseTests(unittest.TestCase):
             config = target / lane.CONFIG
             config.parent.mkdir(parents=True)
             config.write_text('{"port": 8999}')
-            with patch.object(lane, "close_processes", return_value=[{"ProcessId": 1}]), \
+            with patch.object(lane, "close_processes", return_value=[{"ProcessId": 1, "ExecutablePath": "SkyrimSE.exe"}]), \
                     patch.object(lane.subprocess, "run", return_value=unittest.mock.Mock(stdout="[1]")), \
                     patch.object(lane.urllib.request, "urlopen", side_effect=urlopen), redirect_stdout(io.StringIO()):
                 lane.devbench_quit(target)
@@ -146,11 +146,127 @@ class CloseTests(unittest.TestCase):
             config = target / lane.CONFIG
             config.parent.mkdir(parents=True)
             config.write_text('{"port": 8999}')
-            with patch.object(lane, "close_processes", return_value=[{"ProcessId": 1}]), \
+            with patch.object(lane, "close_processes", return_value=[{"ProcessId": 1, "ExecutablePath": "SkyrimSE.exe"}]), \
                     patch.object(lane.subprocess, "run", return_value=unittest.mock.Mock(stdout="[3]")), \
                     patch.object(lane.urllib.request, "urlopen") as request, redirect_stdout(io.StringIO()):
                 lane.devbench_quit(target)
                 request.assert_not_called()
+
+    def test_pathless_listener_receives_no_devbench_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            config = target / lane.CONFIG
+            config.parent.mkdir(parents=True)
+            config.write_text('{"port": 8999}')
+            with patch.object(lane, "close_processes", return_value=[
+                    {"ProcessId": 1, "ExecutablePath": None}]), \
+                    patch.object(lane.subprocess, "run", return_value=unittest.mock.Mock(stdout="[1]")), \
+                    patch.object(lane.urllib.request, "urlopen") as request, redirect_stdout(io.StringIO()):
+                lane.devbench_quit(target)
+            request.assert_not_called()
+
+
+class PathlessCloseTests(unittest.TestCase):
+    def run_close(self, *, pathless=False, exiting=False, game_exit=True, mo2_exit=True):
+        target = Path("main").resolve()
+        other = target.with_name("other")
+        game = {"Name": "SkyrimSE.exe", "ProcessId": 1,
+                "ExecutablePath": None if pathless else str(target / "Stock Game/SkyrimSE.exe")}
+        mo2 = {"Name": "ModOrganizer.exe", "ProcessId": 2,
+               "ExecutablePath": str(target / "ModOrganizer.exe")}
+        foreign = {"Name": "SkyrimSE.exe", "ProcessId": 3,
+                   "ExecutablePath": str(other / "Stock Game/SkyrimSE.exe")}
+        rows = [game, mo2, foreign]
+        now = 0
+        effects = []
+        polls = []
+        closing_mo2 = False
+
+        def snapshot(instance=None):
+            return [dict(row) for row in rows if instance is None or not row["ExecutablePath"]
+                    or Path(row["ExecutablePath"]).is_relative_to(instance)]
+
+        def quit_game(instance):
+            if game in rows and (not pathless or exiting):
+                effects.append("quit")
+                game["ExecutablePath"] = None
+
+        def command(args, **kwargs):
+            nonlocal closing_mo2
+            script = args[-1]
+            if "ForEach-Object" in script:
+                return unittest.mock.Mock(stdout="1" if exiting and game in rows else "[]")
+            self.assertIn("Get-Process -Id 2 ", script)
+            self.assertNotIn(".Kill()", script)
+            self.assertIsNotNone(mo2["ExecutablePath"])
+            self.assertTrue(game not in rows or pathless and not exiting)
+            effects.append("close MO2")
+            mo2["ExecutablePath"] = None
+            closing_mo2 = True
+            return unittest.mock.Mock(stdout="")
+
+        def sleep(seconds):
+            nonlocal now
+            now += seconds
+            polls.append(tuple(row["ProcessId"] for row in rows))
+            if game_exit and game in rows and game["ExecutablePath"] is None and (not pathless or exiting):
+                rows.remove(game)
+            if mo2_exit and closing_mo2 and mo2 in rows:
+                rows.remove(mo2)
+
+        with patch.object(lane, "instance_processes", side_effect=snapshot), \
+                patch.object(lane, "close_tools"), \
+                patch.object(lane, "devbench_quit", side_effect=quit_game), \
+                patch.object(lane.subprocess, "run", side_effect=command), \
+                patch.object(lane, "post_close") as window, \
+                patch.object(lane, "answer_exit_dialog") as dialog, \
+                patch.object(lane.time, "sleep", side_effect=sleep), \
+                patch.object(lane.time, "monotonic", side_effect=lambda: now), \
+                redirect_stdout(io.StringIO()):
+            if not game_exit or not mo2_exit:
+                with self.assertRaises(ValueError):
+                    lane.close_instance(target)
+            else:
+                lane.close_instance(target)
+        window.assert_not_called()
+        dialog.assert_not_called()
+        self.assertIn(foreign, rows)
+        return effects, rows, polls, now
+
+    def test_recorded_game_and_mo2_path_loss_waits_for_exit(self):
+        effects, rows, polls, _ = self.run_close()
+        self.assertEqual(effects, ["quit", "close MO2"])
+        self.assertEqual([row["ProcessId"] for row in rows], [3])
+        self.assertEqual(polls, [(1, 2, 3), (2, 3)])
+
+    def test_unopenable_pathless_game_waits_without_termination(self):
+        effects, rows, polls, _ = self.run_close(pathless=True, exiting=True)
+        self.assertEqual(effects, ["quit", "close MO2"])
+        self.assertEqual([row["ProcessId"] for row in rows], [3])
+        self.assertIn((1, 2, 3), polls)
+
+    def test_unrelated_pathless_game_does_not_block_mo2(self):
+        effects, rows, _, _ = self.run_close(pathless=True)
+        self.assertEqual(effects, ["close MO2"])
+        self.assertEqual([row["ProcessId"] for row in rows], [1, 3])
+
+    def test_recorded_pathless_game_timeout_leaves_mo2_running(self):
+        effects, rows, _, elapsed = self.run_close(game_exit=False)
+        self.assertEqual(effects, ["quit"])
+        self.assertEqual([row["ProcessId"] for row in rows], [1, 2, 3])
+        self.assertEqual(elapsed, 15)
+
+    def test_unopenable_pathless_game_timeout_leaves_mo2_running(self):
+        effects, rows, _, elapsed = self.run_close(pathless=True, exiting=True, game_exit=False)
+        self.assertEqual(effects, ["quit"])
+        self.assertEqual([row["ProcessId"] for row in rows], [1, 2, 3])
+        self.assertEqual(elapsed, 15)
+
+    def test_recorded_pathless_mo2_timeout_does_not_answer_dialog(self):
+        effects, rows, _, elapsed = self.run_close(mo2_exit=False)
+        self.assertEqual(effects, ["quit", "close MO2"])
+        self.assertEqual([row["ProcessId"] for row in rows], [2, 3])
+        self.assertEqual(elapsed, 15.25)
 
 
 class LaunchTests(unittest.TestCase):

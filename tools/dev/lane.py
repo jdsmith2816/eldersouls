@@ -353,31 +353,45 @@ def rename(old: Path, new: Path) -> None:
     print(f"Renamed {old} to {new}.")
 
 
-def close_processes(target: Path, name: str) -> list[dict]:
+def close_processes(target: Path, name: str, known: dict[int, str] | None = None) -> list[dict]:
+    """Return owned processes and pathless exit candidates. Pathless rows are wait-only."""
     processes = instance_processes(target)
-    unknown = [process["ProcessId"] for process in processes if not process.get("ExecutablePath")]
+    if known is None:
+        known = {}
+    for process in processes:
+        if process.get("ExecutablePath"):
+            known[process["ProcessId"]] = process["Name"].casefold()
+    unknown = [process["ProcessId"] for process in processes
+               if not process.get("ExecutablePath")
+               and known.get(process["ProcessId"]) != process["Name"].casefold()]
+    exiting = set()
     if unknown:
-        # CIM can return a pathless row for a process that exited during enumeration.
-        # Recheck existence without reading its path before treating it as an unknown instance.
-        query = " OR ".join(f"ProcessId={int(pid)}" for pid in unknown)
+        pids = ",".join(str(int(pid)) for pid in unknown)
         command = (
             "$ErrorActionPreference='Stop'; @("
-            f"Get-CimInstance Win32_Process -Filter \"{query}\" | "
-            "Select-Object -ExpandProperty ProcessId) | ConvertTo-Json -Compress"
+            f"Get-Process -Id {pids} -ErrorAction SilentlyContinue | ForEach-Object {{ "
+            "$p=$_; try { if ($p.Handle -eq [IntPtr]::Zero -or $p.HasExited) { $p.Id } } "
+            "catch { $p.Id } finally { $p.Dispose() } "
+            "}) | ConvertTo-Json -Compress"
         )
         result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                                 capture_output=True, text=True, check=True,
                                 creationflags=subprocess.CREATE_NO_WINDOW)
-        live = json.loads(result.stdout.strip() or "[]")
-        if live:
-            raise ValueError("Cannot read an MO2 or Skyrim process path; refusing to affect an unknown instance.")
-        processes = [process for process in processes if process.get("ExecutablePath")]
-    return [process for process in processes if process["Name"].casefold() == name.casefold()]
+        exiting = json.loads(result.stdout.strip() or "[]")
+        exiting = {exiting} if isinstance(exiting, int) else set(exiting)
+        for process in processes:
+            if process["ProcessId"] in exiting:
+                known[process["ProcessId"]] = process["Name"].casefold()
+    return [process for process in processes if process["Name"].casefold() == name.casefold()
+            and (process.get("ExecutablePath") or process["ProcessId"] in exiting
+                 or known.get(process["ProcessId"]) == process["Name"].casefold())]
 
 
-def wait_closed(target: Path, name: str, timeout: float) -> bool:
+def wait_closed(target: Path, name: str, timeout: float, known: dict[int, str] | None = None) -> bool:
+    if known is None:
+        known = {}
     deadline = time.monotonic() + timeout
-    while close_processes(target, name):
+    while close_processes(target, name, known):
         if time.monotonic() >= deadline:
             return False
         time.sleep(0.25)
@@ -386,6 +400,8 @@ def wait_closed(target: Path, name: str, timeout: float) -> bool:
 
 def process_action(target: Path, name: str, action: str) -> None:
     for process in close_processes(target, name):
+        if not process.get("ExecutablePath"):
+            continue
         pid = process["ProcessId"]
         if action == "window":
             post_close(pid)
@@ -494,7 +510,8 @@ def devbench_quit(target: Path) -> None:
     if not devbench_config(target).is_file():
         return
     port = devbench_port(target)
-    games = {process["ProcessId"] for process in close_processes(target, "SkyrimSE.exe")}
+    games = {process["ProcessId"] for process in close_processes(target, "SkyrimSE.exe")
+             if process.get("ExecutablePath")}
     command = (
         f"@(Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | "
         "Select-Object -ExpandProperty OwningProcess -Unique) | ConvertTo-Json -Compress"
@@ -572,25 +589,27 @@ def close_tools(target: Path, timeout: float = 60) -> None:
 
 
 def close_instance(target: Path) -> None:
-    close_processes(target, "SkyrimSE.exe")
+    known: dict[int, str] = {}
+    close_processes(target, "SkyrimSE.exe", known)
     close_tools(target)
-    if close_processes(target, "SkyrimSE.exe"):
+    if close_processes(target, "SkyrimSE.exe", known):
         devbench_quit(target)
-        if not wait_closed(target, "SkyrimSE.exe", 5):
+        if not wait_closed(target, "SkyrimSE.exe", 5, known):
             process_action(target, "SkyrimSE.exe", "window")
-            if not wait_closed(target, "SkyrimSE.exe", 5):
+            if not wait_closed(target, "SkyrimSE.exe", 5, known):
                 process_action(target, "SkyrimSE.exe", "terminate")
-                if not wait_closed(target, "SkyrimSE.exe", 5):
+                if not wait_closed(target, "SkyrimSE.exe", 5, known):
                     raise ValueError("Skyrim did not exit; leaving MO2 running.")
-    if close_processes(target, "SkyrimSE.exe"):
+    if close_processes(target, "SkyrimSE.exe", known):
         raise ValueError("Skyrim is still running; leaving MO2 running.")
     process_action(target, "ModOrganizer.exe", "close")
     deadline = time.monotonic() + 15
-    while organizers := close_processes(target, "ModOrganizer.exe"):
-        if close_processes(target, "SkyrimSE.exe"):
+    while organizers := close_processes(target, "ModOrganizer.exe", known):
+        if close_processes(target, "SkyrimSE.exe", known):
             raise ValueError("Skyrim is still running; refusing to answer MO2's exit dialog.")
         for process in organizers:
-            answer_exit_dialog(process["ProcessId"])
+            if process.get("ExecutablePath"):
+                answer_exit_dialog(process["ProcessId"])
         if time.monotonic() >= deadline:
             raise ValueError("MO2 did not exit within 15 seconds; leaving it running.")
         time.sleep(0.25)
