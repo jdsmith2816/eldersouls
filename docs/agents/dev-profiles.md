@@ -8,6 +8,54 @@ Rebuild the in-game test profile `Dev - Classic` after a plugin build: `python t
 
 The 1.5.3 profiles `Dev - Original` and `Dev - Recreation` come from `ES_MO2=lanes/original python tools\dev\dev_profiles.py`.
 
+## Debug Menu
+
+`Debug Menu (dev only)` installs Sp0derm0n's [Debug Menu 4.0.2](https://www.nexusmods.com/skyrimspecialedition/mods/136456).
+The manifest pins its archive and MCM Helper 1.5.0 for 1.6.1170.
+Only `Dev - Debug Menu` enables them. `Dev - Classic`, other dev profiles, and the release profile do not.
+`Debug Menu Harness (dev only)` overrides its DLL with the private [DebugMod fork](https://github.com/jdsmith2816/DebugMod).
+The compiler excludes all three mods and rejects a release profile that enables them.
+
+Build the private fork with CommonLibSSE-NG, then stage its DLL and compile its Papyrus declarations:
+
+```text
+python tools/dev/debug_menu.py stage --fork "<private checkout>"
+python tools/upgrade/apply.py --only "MCM Helper (dev only)" --only "Debug Menu (dev only)" --only "Debug Menu Harness (dev only)"
+python tools/dev/dev_profiles.py --debug-menu
+```
+
+The dedicated-profile command clones `Dev - Classic`'s files and enables the viewer's complete mod set and two ESL-flagged plugins.
+It does not copy saves or logs and never writes the baseline profile.
+The base viewer must remain enabled with the harness; it supplies the loose `Interface/DebugMenu.swf` and `Interface/DrawMenu.swf` files.
+Finish installation and profile creation while MO2 is closed.
+For a viewer run, deploy flat with `lane.py deploy flat --profile "Dev - Debug Menu"`.
+After that run, restore its baseline with `lane.py deploy flat --profile "Dev - Classic"`.
+The ordinary Classic rebuild never adds the viewer.
+
+Use the claimed dev lane's DevBench port for background controls. No hotkey or open Debug Menu UI is needed:
+
+```text
+python tools/dev/debug_menu.py navmesh on --port <port>
+python tools/dev/debug_menu.py navmesh on --ck --port <port>
+python tools/dev/debug_menu.py boxes on --port <port>
+python tools/dev/debug_menu.py collision on --ref 0x12345678 --port <port>
+python tools/dev/debug_menu.py collision on --in-range --radius 1000 --port <port>
+python tools/dev/debug_menu.py cell-borders on --quads --port <port>
+python tools/dev/debug_menu.py off --port <port>
+```
+
+Navmesh defaults to runtime geometry, including navcut cuts. `--ck` shows the cached CK geometry instead.
+Boxes show collision markers; add `--occlusion` for occlusion planes too.
+Repeat `--ref` to draw collision geometry for several loaded references. Without either collision selector, the console-selected reference is used.
+Each drawing command also accepts `off`. The final `off` command clears every drawing mode.
+
+Python callers can import `navmesh`, `boxes`, `collision`, `cell_borders`, and `off` from `tools/dev/debug_menu.py`.
+They invoke the fork's `DebugMenuHarness` Papyrus globals through DevBench.
+The fork exposes the same commands through `RequestPluginAPI` version 2 and preserves version 1's UI methods.
+Commands enqueue main-thread work; wait for subsequent game frames before capturing.
+The `settings --data <dev Data folder>` command writes first-open MCM defaults only, not live draw state.
+Hide HUDMenu through DevBench for review frames; hiding all menus with `tm` can also hide the viewer's Scaleform drawings.
+
 ## VM watch
 
 `Dev - Classic` runs `plugins\vm-watch` from the mod `Elder Souls VM Watch (dev)`, which the rebuild copies from `plugins\dist\ElderSoulsVMWatch`; without that build the rebuild removes the mod. It looks for the writer behind the save crash in which an attached script's variable held two floats where its type belongs. The plugin never ships: the compile ignores the mod and refuses a release profile that enables it.

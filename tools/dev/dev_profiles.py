@@ -39,6 +39,7 @@ DEV_MOD = "Elder Souls Recreations (dev)"
 WINDOW_MOD = "Elder Souls Dev Window (dev)"
 WATCH_MOD = "Elder Souls VM Watch (dev)"
 WATCH_DIST = "ElderSoulsVMWatch"
+DEBUG_MODS = ("Debug Menu Harness (dev only)", "Debug Menu (dev only)", "MCM Helper (dev only)")
 DISPLAY_TWEAKS = "Display Tweaks - ES Config/SKSE/Plugins/SSEDisplayTweaks.ini"
 WINDOW_SETTINGS = {"BorderlessUpscale": "false", "Resolution": "1280x720", "LockCursor": "false"}
 NSF_ORIGINALS = ("MiscFix", "Better Stealing", "Gameplay Tweaks")
@@ -111,7 +112,7 @@ def make_profile(name: str, recreation: bool, classic: bool = False, watch: bool
     out = []
     for line in (RELEASE / "modlist.txt").read_text(encoding="utf-8-sig").splitlines():
         mod = line[1:]
-        if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD, WATCH_MOD):
+        if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD, WATCH_MOD, *DEBUG_MODS):
             continue
         if recreation and mod in NSF_ORIGINALS:
             line = "-" + mod
@@ -136,12 +137,50 @@ def make_profile(name: str, recreation: bool, classic: bool = False, watch: bool
     ini.write_text(text, encoding="utf-8")
 
 
+def make_debug_profile() -> None:
+    """Clone Classic's profile files without changing its mods, plugins, logs, or saves."""
+    source = MO2 / "profiles/Dev - Classic"
+    target = MO2 / "profiles/Dev - Debug Menu"
+    required = {
+        "Debug Menu (dev only)": ("Interface/DebugMenu.swf", "Interface/DrawMenu.swf", "DebugMenu.esp"),
+        "Debug Menu Harness (dev only)": ("SKSE/Plugins/DebugMenu.dll", "Scripts/DebugMenuHarness.pex"),
+        "MCM Helper (dev only)": ("SKSE/Plugins/MCMHelper.dll", "MCMHelper.esp"),
+    }
+    missing = [f"{mod}/{rel}" for mod, files in required.items() for rel in files
+               if not (MO2 / "mods" / mod / rel).is_file()]
+    if missing:
+        raise ValueError("Install the complete Debug Menu mod set first: " + ", ".join(missing))
+    target.mkdir(parents=True, exist_ok=True)
+    for item in source.iterdir():
+        if item.is_file() and ".20" not in item.name:
+            shutil.copy2(item, target / item.name)
+    path = target / "modlist.txt"
+    lines = [line for line in path.read_text(encoding="utf-8-sig").splitlines() if line[1:] not in DEBUG_MODS]
+    first = next(i for i, line in enumerate(lines) if not line.startswith("#"))
+    lines[first:first] = ["+" + mod for mod in DEBUG_MODS]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for filename in ("plugins.txt", "loadorder.txt"):
+        path = target / filename
+        lines = [line for line in path.read_text(encoding="utf-8-sig").splitlines()
+                 if line.lstrip("*").casefold() not in {"mcmhelper.esp", "debugmenu.esp"}]
+        prefix = "*" if filename == "plugins.txt" else ""
+        lines += [prefix + plugin for plugin in ("MCMHelper.esp", "DebugMenu.esp")]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--classic", action="store_true", help="build only Dev - Classic for the selected Classic instance")
-    classic = parser.parse_args().classic
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--classic", action="store_true", help="build only Dev - Classic for the selected Classic instance")
+    mode.add_argument("--debug-menu", action="store_true", help="clone Dev - Classic into the isolated Dev - Debug Menu profile")
+    args = parser.parse_args()
+    classic = args.classic
     if instance_processes(MO2):
         sys.exit(f"Close MO2 and Skyrim in {MO2} first.")
+    if args.debug_menu:
+        make_debug_profile()
+        print(f"built isolated Dev - Debug Menu profile in {MO2}")
+        return
     if not classic:
         build_dev_mod()
     build_window_mod()

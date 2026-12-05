@@ -83,6 +83,35 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual((self.instance / "plugins/es_profile_logs.py").read_bytes(),
                          (Path(dev_profiles.__file__).parent / "mo2/es_profile_logs.py").read_bytes())
 
+    def test_debug_viewer_is_confined_to_dedicated_profile(self):
+        for mod, files in {
+            "Debug Menu (dev only)": ("Interface/DebugMenu.swf", "Interface/DrawMenu.swf", "DebugMenu.esp"),
+            "Debug Menu Harness (dev only)": ("SKSE/Plugins/DebugMenu.dll", "Scripts/DebugMenuHarness.pex"),
+            "MCM Helper (dev only)": ("SKSE/Plugins/MCMHelper.dll", "MCMHelper.esp"),
+        }.items():
+            for file in files:
+                self.put(self.instance / "mods" / mod / file, "fixture")
+        dev_profiles.make_profile("Dev - Classic", recreation=False, classic=True)
+        baseline = {p: p.read_bytes() for p in self.profile.rglob("*") if p.is_file()}
+        release = {p: p.read_bytes() for p in self.release.rglob("*") if p.is_file()}
+        dev_profiles.make_debug_profile()
+        dedicated = self.instance / "profiles/Dev - Debug Menu"
+        for mod in dev_profiles.DEBUG_MODS:
+            self.assertNotIn(mod, (self.profile / "modlist.txt").read_text())
+            self.assertIn("+" + mod + "\n", (dedicated / "modlist.txt").read_text())
+        self.assertEqual((dedicated / "plugins.txt").read_text(),
+                         "*SamePlugins.esp\n*MCMHelper.esp\n*DebugMenu.esp\n")
+        self.assertEqual(baseline, {p: p.read_bytes() for p in self.profile.rglob("*") if p.is_file()})
+        self.assertEqual(release, {p: p.read_bytes() for p in self.release.rglob("*") if p.is_file()})
+        self.assertFalse((dedicated / "saves").exists())
+
+    def test_dedicated_profile_requires_the_complete_viewer_mod_set(self):
+        for mod in dev_profiles.DEBUG_MODS:
+            (self.instance / "mods" / mod).mkdir(parents=True)
+        with self.assertRaises(ValueError):
+            dev_profiles.make_debug_profile()
+        self.assertFalse((self.instance / "profiles/Dev - Debug Menu").exists())
+
     def test_classic_gets_the_built_watch_and_the_legacy_profiles_never_do(self):
         dist = self.root / "plugins/dist"
         self.put(dist / "ElderSoulsVMWatch/SKSE/Plugins/ElderSoulsVMWatch.dll", "watch build 1")

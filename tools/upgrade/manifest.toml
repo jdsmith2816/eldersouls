@@ -117,6 +117,44 @@ files = { "ae/SKSE/Plugins" = "SKSE/Plugins" }
 above = "Crash Logger SSE AE VR"
 why = "Diagnostic only: Crash Logger reads SkyrimSE.pdb from Data/SKSE/Plugins, so crash logs name engine functions. No mechanics change."
 
+[[mod]]
+name = "MCM Helper (dev only)"
+nexus = { mod = 53000, file = 452755, sha256 = "59204cb7b74422fdfdfee47d3bfa6bda2c70c35cc665656010fb9e1c2c4c01e3" } # 1.5.0, Steam 1.6.1130+
+files = { "SkyrimSE" = "", "ESL/MCMHelper.esp" = "", "Loose" = "", "Data" = "" }
+above = "SkyUI"
+profiles = ["Dev - Debug Menu"]
+why = "MCM Helper for Debug Menu's configuration on 1.6.1170. Its scripts override SkyUI only in dev profiles. Never enabled or packaged for release."
+
+[[mod]]
+name = "Debug Menu (dev only)"
+nexus = { mod = 136456, file = 790855, sha256 = "caaa10e43068ffe42438f2f72fc8ffdc272dad89b9d334598c12f517b94d916a" } # 4.0.2, CommonLibSSE-NG
+above = "MCM Helper (dev only)"
+profiles = ["Dev - Debug Menu"]
+why = "Sp0derm0n's navmesh, runtime navcut and collision viewer. Dev profiles only; never enabled or packaged for release."
+
+[[mod]]
+name = "Debug Menu Harness (dev only)"
+source = ".scratch/debug-menu/harness"
+above = "Debug Menu (dev only)"
+profiles = ["Dev - Debug Menu"]
+why = "Private DebugMod fork's background draw controls and Papyrus declarations, built with tools/dev/debug_menu.py stage. Overrides only the dev viewer's DLL and adds DebugMenuHarness.pex; never ships."
+
+[[plugin]]
+name = "MCMHelper.esp"
+mod = "MCM Helper (dev only)"
+enabled = true
+after = "SkyUI_SE.esp"
+profiles = ["Dev - Debug Menu"]
+why = "The ESL-flagged MCM Helper plugin is required only by the dev viewer."
+
+[[plugin]]
+name = "DebugMenu.esp"
+mod = "Debug Menu (dev only)"
+enabled = true
+after = "MCMHelper.esp"
+profiles = ["Dev - Debug Menu"]
+why = "The ESL-flagged Debug Menu plugin supplies the dev viewer's MCM."
+
 # Native plugins: same mod, 1.6.1170 build ---------------------------------------------------------------
 
 [[mod]]

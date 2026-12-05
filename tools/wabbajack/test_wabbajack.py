@@ -40,6 +40,8 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(settings["Game"], "SkyrimSpecialEdition")
             self.assertEqual(settings["NoMatchInclude"], [])
             self.assertIn("mods\\DevBench (dev only)", settings["Ignore"])
+            for name in ("Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)"):
+                self.assertIn("mods\\" + name, settings["Ignore"])
             self.assertIn("mods\\Runtime\\symbols.pdb", settings["Ignore"])
             self.assertNotIn("mods\\Archived\\archived.pdb", settings["Ignore"])
             self.assertEqual(compiler.shipped_pdbs(settings), {"mods\\Archived\\archived.pdb": "Archived.7z"})
@@ -49,9 +51,10 @@ class PreparationTests(unittest.TestCase):
             self.assertIn("profiles\\FaceGen - Classic", settings["Ignore"])
             self.assertIn("Game Folder Files", settings["Ignore"])
             self.assertIn("plugins\\es_profile_logs.py", settings["Ignore"])
-            (root / "profiles" / compiler.PROFILE / "modlist.txt").write_text("+DevBench (dev only)\n")
-            with self.assertRaisesRegex(ValueError, "authoring mods"):
-                compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0")
+            for name in compiler.DEV_MODS:
+                (root / "profiles" / compiler.PROFILE / "modlist.txt").write_text("+" + name + "\n")
+                with self.assertRaisesRegex(ValueError, "authoring mods"):
+                    compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0")
 
     def test_editor_files_require_the_instances_own_deployment_record(self):
         with tempfile.TemporaryDirectory() as temporary:
