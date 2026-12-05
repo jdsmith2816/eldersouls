@@ -115,6 +115,58 @@ class QueueTests(unittest.TestCase):
         self.run_lane("claim", "flat", "--who", "C")
         self.assertEqual(self.run_lane("launch", "flat", "--flat", "--who", "C")[0], 0)
 
+    def test_keep_claim_close_blocks_the_next_owner_until_release(self):
+        for target, flags in (("main", ()), ("flat", ("--flat",))):
+            with self.subTest(target=target):
+                self.assertEqual(self.run_lane("claim", target, "--who", "A")[0], 0)
+                self.assertEqual(self.run_lane("claim", target, "--who", "B")[0], 3)
+                self.game((self.main if target == "main" else self.root / "lanes" / target) /
+                          ("Stock Game" if target == "main" else "Game") / "SkyrimSE.exe")
+                closing = self.launch if target == "main" else self.launch_flat
+                closing.side_effect = lambda *args: self.processes.clear()
+                self.now += lane.STALE + 1
+                self.assertEqual(self.run_lane("launch", target, *flags, "--close", "--who", "A",
+                                               "--keep-claim")[0], 0)
+                self.assertEqual(self.processes, [])
+                self.assertIn("holder: A", self.queue())
+                self.assertEqual(self.run_lane("claim", target, "--who", "B")[0], 3)
+                self.assertEqual(self.run_lane("launch", target, *flags, "--who", "B")[0], 1)
+                self.assertEqual(self.run_lane("release", target, "--who", "A")[0], 0)
+                self.assertEqual(self.run_lane("claim", target, "--who", "B")[0], 0)
+                self.assertEqual(self.run_lane("launch", target, *flags, "--who", "B")[0], 0)
+                self.run_lane("release", target, "--who", "B")
+
+    def test_keep_claim_refreshes_after_close_and_retains_stale_force_rules(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.run_lane("claim", "main", "--who", "B")
+
+        def close(*args):
+            self.now += lane.STALE + 1
+
+        self.launch.side_effect = close
+        self.assertEqual(self.run_lane("launch", "main", "--close", "--who", "A", "--keep-claim")[0], 0)
+        self.assertEqual(self.run_lane("claim", "main", "--who", "B", "--force", "restore stalled")[0], 1)
+        self.now += lane.STALE + 1
+        self.assertEqual(self.run_lane("claim", "main", "--who", "B")[0], 3)
+        self.assertEqual(self.run_lane("claim", "main", "--who", "B", "--force", "restore stalled")[0], 0)
+
+    def test_keep_claim_requires_close_and_the_held_claim(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.run_lane("claim", "main", "--who", "B")
+        for args in (("--who", "A"), ("--close",), ("--close", "--who", "B"),
+                     ("--close", "--who", "Missing")):
+            with self.subTest(args=args):
+                self.assertEqual(self.run_lane("launch", "main", *args, "--keep-claim")[0], 1)
+        self.launch.assert_not_called()
+        self.assertIn("holder: A", self.queue())
+
+    def test_failed_keep_claim_close_retains_the_claim(self):
+        self.run_lane("claim", "main", "--who", "A")
+        self.launch.side_effect = ValueError("game did not close")
+        self.assertEqual(self.run_lane("launch", "main", "--close", "--who", "A", "--keep-claim")[0], 1)
+        self.assertEqual(self.run_lane("claim", "main", "--who", "B")[0], 3)
+        self.assertIn("holder: A", self.queue())
+
     def test_wait_blocks_until_first_in_line_and_the_game_is_gone(self):
         self.run_lane("claim", "main", "--who", "A")
         self.game(self.main / "Stock Game" / "SkyrimSE.exe")

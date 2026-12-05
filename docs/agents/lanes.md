@@ -21,6 +21,8 @@ Exchange two closed instances by renaming their folders: `python tools\dev\lane.
 
 Before launching, run `python tools\dev\lane.py claim <lane> --who <agent> --wait`. Launch with the same `--who`. A launch without your held claim fails, even when the queue is empty. `main`, `gt`, `original`, and every other MO2 instance share the MO2 slot. Each flat lane has its own slot.
 
+If you swapped instance files, close with `python tools\dev\lane.py launch <lane> --close --who <agent> --keep-claim`, restore the files, then run `python tools\dev\lane.py release <lane> --who <agent>`. The close refreshes your heartbeat and keeps your claim; the existing stale-claim rules still apply.
+
 `python tools\dev\lane.py queue` lists every running `SkyrimSE.exe` and `ModOrganizer.exe` from the process list. Each process has its lane, slot holder or `UNCLAIMED`, age, and observed menu state. Unreadable paths, process ages, and DevBench states remain unknown. Main-menu idle time requires more than five minutes of consecutive observations of the same PID and creation time. A loaded save, loading screen, unknown state, or restarted process resets that interval. The warning never revokes a claim.
 
 A finite `claim` command normally exits before a later launch. Its exit does not abandon the claim. Without a proven driver identity, existing heartbeat rules apply. Refresh with `claim`; after 15 minutes without a heartbeat and with the holder's game and MO2 gone, a successor can use `claim ... --force "<reason>"`.

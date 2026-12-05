@@ -1411,6 +1411,8 @@ def main() -> None:
     start.add_argument("--profile", help="MO2 profile (default: the instance's selected profile)")
     start.add_argument("--exe", help="MO2 executable title (default: open MO2 only)")
     start.add_argument("--close", action="store_true", help="close this instance's Skyrim first, then MO2, and wait for exit")
+    start.add_argument("--keep-claim", action="store_true",
+                       help="with --close --who: keep the held claim and refresh its heartbeat for file restoration")
     start.add_argument("--flat", action="store_true",
                        help="run a flat lane's skse64_loader.exe without MO2; with --close, also restore Documents")
     start.add_argument("--wait", nargs="?", const="menu", choices=GOALS, metavar="STATE",
@@ -1418,7 +1420,7 @@ def main() -> None:
     start.add_argument("--timeout", type=float, default=300, help="seconds for --wait (default: 300)")
     start.add_argument("--who",
                        help=r"agent name for .scratch\ingame-status.txt and the game queue; launch refuses unless WHO "
-                            "holds the slot's claim, and --close by the holder releases it")
+                            "holds the slot's claim, and --close by the holder releases it unless --keep-claim")
     start.add_argument("--doing", help="what the session tests, for the status file (default: profile and executable)")
     start.add_argument("--no-enb", action="store_true",
                        help="with --flat: park ENB's d3d11.dll for this launch; Display Tweaks keeps ENB's frame limit")
@@ -1501,6 +1503,8 @@ def main() -> None:
             show_queue(args.front)
             return
         if args.command == "launch":
+            if args.keep_claim and (not args.close or not args.who):
+                raise ValueError("--keep-claim requires --close and --who naming the slot holder.")
             if args.close and (args.profile is not None or args.exe is not None or args.wait is not None
                                or args.doing is not None or args.no_enb or args.fast_load):
                 raise ValueError("--close cannot be combined with --profile, --exe, --wait, --doing, "
@@ -1513,7 +1517,7 @@ def main() -> None:
                 raise ValueError("--no-enb needs a flat lane: MO2 runs Stock Game's ENB, and release files stay as shipped.")
             if not args.close and not args.who:
                 raise ValueError("A launch requires --who naming the slot holder.")
-            if not args.close:
+            if not args.close or args.keep_claim:
                 require_claim(target, args.who)
             requested = time.time()
             if args.flat:
@@ -1526,9 +1530,12 @@ def main() -> None:
                 doing = f"{profile}, {args.exe or 'MO2 only'}"
             if args.close:
                 record(target, "close", requested, seconds=round(time.time() - requested, 1))
-                released = release(target, args.who, only_held=True)
-                if released:
-                    print(released)
+                if args.keep_claim:
+                    require_claim(target, args.who)
+                else:
+                    released = release(target, args.who, only_held=True)
+                    if released:
+                        print(released)
             else:
                 record(target, "launch", requested, mode="flat" if args.flat else "mo2", profile=profile,
                        exe=args.exe, enb=enb_on(target), fast_load=args.fast_load, who=args.who)
