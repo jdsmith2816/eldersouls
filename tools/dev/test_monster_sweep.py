@@ -5,6 +5,7 @@ from argparse import Namespace
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ import monster_sweep as sweep
 import monster_sweep_build as build
 import monster_judge
 import monster_stage
+import monster_cases as cases
 from tools.recreate.death.scan.inventory import vmad, walk
 from tools.reconstruct.esp_edit import Record
 from tools.fix.monsters import runtime_rows
@@ -210,6 +212,124 @@ class ProgressTests(unittest.TestCase):
 
 
 
+class CaseSelectionTests(unittest.TestCase):
+    def fixture(self, definitions):
+        table, monsters = {}, []
+        for key, race, skeleton in definitions:
+            table[key] = base(key, race=race, WNAM=["mod.esp:00a000"], attack_data=[], ATKR=[])
+            table[race] = base(race, "RACE", WNAM=[], attack_data=[])
+            monsters.append(dict(id=key, name=key, edid=key, provider_plugin="WinningPatch.esp",
+                unique=False, aggression=0, races=[race], skeletons=[skeleton], animation_projects=["vanilla.hkx"],
+                behavior_graphs=["vanilla-behavior.hkx"], spells=[], static_failures=[]))
+        table["mod.esp:00a000"] = base("mod.esp:00a000", "ARMO", armature=["mod.esp:00a001"])
+        table["mod.esp:00a001"] = dict(base("mod.esp:00a001", "ARMA"),
+            assets=[dict(field="MOD2", path="male.nif"), dict(field="MOD3", path="female.nif")])
+        return dict(fingerprint="pinned", monsters=monsters), table
+
+    def plan(self, data, table):
+        return cases.build(data, table, {"vanilla.nif"}, {"vanilla.hkx"}, {"vanilla-behavior.hkx"})
+
+    def test_added_owner_custom_race_and_risk_order_define_scope(self):
+        data, table = self.fixture([
+            ("skyrim.esm:000801", "mod.esp:000100", "custom.nif"),
+            ("mod.esp:000802", "skyrim.esm:000137", "meshes/actors/character/character assets/skeleton.nif"),
+            ("mod.esp:000803", "mod.esp:000101", "meshes/actors/character/character assets/skeleton.nif"),
+            ("mod.esp:000804", "mod.esp:000102", "vanilla.nif"),
+            ("mod.esp:000805", "mod.esp:000103", "custom.nif")])
+        plan = self.plan(data, table)
+        self.assertEqual([case["representative"] for case in plan["cases"]],
+                         ["mod.esp:000805", "mod.esp:000804", "mod.esp:000803"])
+        self.assertEqual(plan["eligible_bases"], 3)
+        self.assertEqual(len(plan["excluded"]), 2)
+        self.assertTrue(plan["cases"][-1]["custom_race_humanoid"])
+
+    def test_equivalent_added_bases_share_one_mapped_representative(self):
+        data, table = self.fixture([("mod.esp:000801", "mod.esp:000100", "custom.nif"),
+                                    ("other.esp:000802", "mod.esp:000100", "custom.nif")])
+        plan = self.plan(data, table)
+        self.assertEqual(plan["case_count"], 1)
+        self.assertEqual(plan["cases"][0]["members"], ["mod.esp:000801", "other.esp:000802"])
+        plan["spell_coverage"] = dict(tier1_targets={})
+        plan["spell_metadata"] = {}
+        selected = cases.select(data, plan)
+        self.assertEqual(len(selected["monsters"]), 1)
+        self.assertEqual(selected["monsters"][0]["represented_bases"], plan["cases"][0]["members"])
+        self.assertEqual(len(data["monsters"]), 2)
+
+    def test_distinct_spells_attack_data_body_models_and_sex_do_not_collapse(self):
+        for variation in ("spells", "attack", "body", "sex"):
+            with self.subTest(variation=variation):
+                data, table = self.fixture([("mod.esp:000801", "mod.esp:000100", "custom.nif"),
+                                            ("mod.esp:000802", "mod.esp:000100", "custom.nif")])
+                if variation == "spells":
+                    data["monsters"][1]["spells"] = [dict(id="mod.esp:009000", kind="SPEL", type=4)]
+                elif variation == "attack":
+                    table["mod.esp:000802"]["attack_data"] = [dict(event="attackStart", data=["different"])]
+                elif variation == "sex":
+                    table["mod.esp:000802"]["actor_flags"] |= 1
+                else:
+                    table["mod.esp:000802"]["assets"] = [dict(field="MODL", path="different-body.nif")]
+                self.assertEqual(self.plan(data, table)["case_count"], 2)
+
+    def test_live_tier_collapses_races_and_bodies_but_prefers_custom_spell_coverage(self):
+        data, table = self.fixture([("mod.esp:000801", "mod.esp:000100", "custom.nif"),
+                                    ("mod.esp:000802", "mod.esp:000101", "custom.nif")])
+        data["monsters"][1]["spells"] = [dict(id="mod.esp:009000", kind="SPEL", type=0)]
+        metadata = {"mod.esp:009000": dict(custom=True, castable=True, cast_time_seconds=0.5, wait_seconds=5.5)}
+        def assign(_data, _metadata, selected):
+            return dict(tier1_targets={selected[0]["representative"]: ["mod.esp:009000"]}, tier2_targets=[])
+        with patch.dict(sys.modules, {"monster_spell_coverage": Namespace(assign_coverage=assign)}):
+            plan = cases.tiers(data, self.plan(data, table), metadata)
+        self.assertEqual(plan["case_count"], 1)
+        self.assertEqual(plan["cases"][0]["representative"], "mod.esp:000802")
+        self.assertEqual(plan["cases"][0]["members"], ["mod.esp:000801", "mod.esp:000802"])
+        selected = cases.select(data, plan)
+        self.assertTrue(selected["monsters"][0]["spells"][0]["cast_target"])
+        self.assertEqual(selected["monsters"][0]["spells"][0]["cast_wait_seconds"], 5.5)
+
+    def test_case_reader_accepts_only_hash_matched_snapshots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            flat = root / "lanes/flat/Game/Data"
+            flat.mkdir(parents=True)
+            header = build.record("TES4", 0, build.sub("HEDR", struct.pack("<fII", 1.7, 1, 0x801)) +
+                                  build.sub("MAST", b"Skyrim.esm\0") + build.sub("DATA", bytes(8)))
+            actor = build.record("NPC_", 0x01000800, build.sub("EDID", b"AddedMonster\0"))
+            raw = header + actor
+            (flat / "Added.esp").write_bytes(raw)
+            data = dict(plugins=[dict(path="nonexistent-mutable-source/Added.esp", mod="Added",
+                                     sha256=inv.hashlib.sha256(raw).hexdigest())])
+            with patch.object(cases, "ROOT", root):
+                table, _, _, _, approvals, snapshots = cases.read_records(data, {})
+            self.assertIn("added.esp:000800", table)
+            self.assertEqual(approvals, [])
+            self.assertEqual(snapshots[0]["path"], "lanes/flat/Game/Data/Added.esp")
+            source = root / data["plugins"][0]["path"]
+            source.parent.mkdir(parents=True)
+            source.write_bytes(raw)
+            (flat / "Added.esp").write_bytes(b"unapproved flat overlay")
+            with patch.object(cases, "ROOT", root):
+                table, _, _, _, _, snapshots = cases.read_records(data, {})
+            self.assertIn("added.esp:000800", table)
+            self.assertEqual(snapshots[0]["path"], data["plugins"][0]["path"])
+            data["plugins"][0]["sha256"] = "0" * 64
+            with patch.object(cases, "ROOT", root):
+                table, _, _, _, approvals, _ = cases.read_records(data, {"added.esp": inv.hashlib.sha256(raw).hexdigest()})
+            self.assertIn("added.esp:000800", table)
+            self.assertEqual(approvals[0]["release_sha256"], inv.hashlib.sha256(raw).hexdigest())
+
+    def test_attack_links_are_canonical_across_master_slot_changes(self):
+        def raw(slot):
+            payload = struct.pack("<ffIIfffIfff", 1.0, 0.5, slot << 24 | 0x12345, 0, 0.0, 0.0, 0.0,
+                                  slot << 24 | 0x23456, 0.0, 1.0, 1.0)
+            return build.record("RACE", (slot + 1) << 24 | 0x800,
+                                build.sub("ATKD", payload) + build.sub("ATKE", b"attackStart\0"))
+        plugin = dict(path="Boss.esp", mod="Boss")
+        before = cases.decode(raw(0), plugin, ["Skyrim.esm", "Boss.esp"])
+        after = cases.decode(raw(1), plugin, ["Other.esm", "Skyrim.esm", "Boss.esp"])
+        self.assertEqual(before["attack_data"], after["attack_data"])
+
+
 class ErrorTests(unittest.TestCase):
     def test_error_header_count_uses_reference_in_complete_stack(self):
         monster = dict(id="creatures.esp:000801", scripts=[dict(script=dict(name="WolfScript"))])
@@ -233,8 +353,36 @@ class ErrorTests(unittest.TestCase):
         self.assertEqual(result["count"], 1)
         self.assertEqual(len(result["external_actor_errors"]), 1)
         self.assertEqual(len(result["unattributed"]), 1)
+    def test_dodge_id_fetch_is_expected_even_when_the_actor_script_is_on_the_stack(self):
+        monster = dict(id="creatures.esp:000801", scripts=[dict(script=dict(name="defaultGhostScript"))])
+        lines = ["[12/4] error: cannot fetch variable named DodgeID of type int, returning 0.",
+                 "stack:", "  [(FF001234)].defaultGhostScript.GetAnimationVariableInt() - \"<native>\" Line ?",
+                 "  [Active effect 1 on (FF001234)].UDBattleReady.DodgeStyleCheck() - \"UDBattleReady.psc\" Line 355",
+                 "[12/4] Error: own script", "  [defaultGhostScript (FF001234)].Go()"]
+        result = sweep.papyrus_errors(lines, monster, "0xFF001234")
+        self.assertEqual(result["count"], 1)
+        self.assertEqual(len(result["expected"]), 1)
+        self.assertNotIn("DodgeID", result["attributed"][0])
 
-    def test_control_gate_rejects_failed_missing_and_uncalibrated_evidence(self):
+    def test_report_keeps_uncertain_visuals_separate_from_mechanical_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            results = {key: dict(status="pass", evidence=str(out), failures=[]) for key in ("clear", "uncertain", "broken")}
+            inv.save(out / "judge.json", dict(visual_verdicts=dict(clear="pass", uncertain="review", broken="fail"),
+                frames=[dict(creature="uncertain", frame="uncertain.png")],
+                review=[dict(frame="uncertain.png", question="missing_parts", probability=0.5)]))
+            def render(data, folder, state):
+                (folder / "report.md").write_text("# Monster sweep\n", encoding="utf-8")
+            with patch.object(sweep.inventory, "render", side_effect=render) as renderer:
+                sweep.render_report(dict(monsters=[{}, {}, {}]), out, dict(results=results))
+            rendered = renderer.call_args.args[2]["results"]
+            self.assertEqual({key: value["status"] for key, value in rendered.items()},
+                             dict(clear="pass", uncertain="review", broken="fail"))
+            self.assertTrue(all(value["status"] == "pass" for value in results.values()))
+            self.assertEqual(sweep.load(out / "visual-review.json"),
+                             [dict(creature="uncertain", frame="uncertain.png", question="missing_parts", probability=0.5)])
+
+    def test_control_gate_requires_mechanics_but_not_image_certainty(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             with patch.object(sweep, "control_signature", return_value={"driver": "current"}):
@@ -243,9 +391,8 @@ class ErrorTests(unittest.TestCase):
                 state = dict(signature={"driver": "current"}, pending=[], inflight=None,
                     results={key: dict(status="pass", evidence=str(out)) for key in sweep.CONTROLS})
                 inv.save(out / "control-progress.json", state)
-                with self.assertRaisesRegex(RuntimeError, "calibrated"):
-                    sweep.require_controls(out)
-                inv.save(out / "judge.json", dict(status="pass", calibrated=True))
+                sweep.require_controls(out)
+                inv.save(out / "judge.json", dict(status="review", calibrated=False))
                 sweep.require_controls(out)
                 state["results"][sweep.CONTROLS[0]]["status"] = "fail"
                 inv.save(out / "control-progress.json", state)
@@ -347,11 +494,47 @@ class ScenarioRow:
         return "frame.png"
 
 
+class TierRuntimeTests(unittest.TestCase):
+    def test_cast_wait_uses_real_metadata_budget(self):
+        row = ScenarioRow()
+        original = row.until
+        observed = []
+        def until(name, predicate, **kwargs):
+            observed.append(kwargs["timeout"])
+            return original(name, predicate, **kwargs)
+        row.until = until
+        checks, failures = {}, []
+        monster = dict(spells=[dict(id="custom.esp:000800", type=0, kind="SPEL", cast_target=True, cast_wait_seconds=2.5)])
+        sweep.check_spells(row, monster, {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
+        self.assertEqual(observed, [2.5])
+        self.assertEqual(failures, [])
+
+    def test_vanilla_only_spells_do_not_resolve_or_cast(self):
+        row = ScenarioRow()
+        row.resolve = Mock(side_effect=AssertionError("a skipped spell must not reach the game"))
+        checks, failures = {}, []
+        sweep.check_spells(row, dict(spells=[dict(id="skyrim.esm:000800", type=0, cast_target=False)]),
+                           {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
+        row.resolve.assert_not_called()
+        self.assertEqual(checks["spells"][0]["status"], "not-applicable")
+
+    def test_tier_two_records_only_cast_coverage(self):
+        row = ScenarioRow()
+        monster = dict(id="custom.esp:000800", static_failures=[], scripts=[],
+                       spells=[dict(id="custom.esp:000801", type=0, cast_target=True, cast_wait_seconds=2.5)])
+        result = sweep.check_cast_coverage(row, monster, {"form": "0xFF001234"}, 0,
+                                          Namespace(load_timeout=1, combat_timeout=45))
+        self.assertEqual(result["status"], "pass")
+        self.assertIn("creature mechanics were not repeated", result["scope"])
+        self.assertNotIn("corpse and settled ragdoll", result["checks"])
+        self.assertNotIn("attack hit events", result["checks"])
+
+
 class RuntimeDecisionTests(unittest.TestCase):
-    def exercise(self, fault=None):
+    def exercise(self, fault=None, static_failures=(), lifecycle=None):
         row = ScenarioRow(fault)
-        monster = dict(id="creatures.esp:000801", static_failures=[], spells=[dict(id="creatures.esp:000802", type=0)],
-                       inventory=[dict(item="skyrim.esm:00000f", count=1)], death_items=[], scripts=[])
+        monster = dict(id="creatures.esp:000801", static_failures=list(static_failures), spells=[dict(id="creatures.esp:000802", type=0)],
+                       inventory=[dict(item="skyrim.esm:00000f", count=1)], death_items=[], scripts=[], lifecycle=lifecycle or {})
         # Drive the bounded settling predicate twice with a monotonic clock. No wall-clock waiting.
         original_until = row.until
         def until(name, predicate, **kwargs):
@@ -367,6 +550,25 @@ class RuntimeDecisionTests(unittest.TestCase):
 
     def test_complete_observations_pass(self):
         self.assertEqual(self.exercise()["status"], "pass")
+        self.assertEqual(self.exercise()["mechanical_status"], "pass")
+
+    def test_authored_dissolution_asserts_death_without_inventing_corpse_or_loot(self):
+        result = self.exercise("corpse", lifecycle=dict(may_dissolve=True, reasons=["NPC ACBS Summonable flag"]))
+        self.assertEqual(result["status"], "pass")
+        self.assertTrue(result["checks"]["corpse and settled ragdoll"]["evidence"]["authored_dissolution"])
+        self.assertEqual(result["checks"]["corpse frame"]["status"], "not-applicable")
+        self.assertEqual(result["checks"]["loot resolution and pickup"]["status"], "not-applicable")
+
+    def test_creature_findings_do_not_become_harness_faults(self):
+        result = self.exercise("hit")
+        self.assertEqual(result["harness_status"], "pass")
+        self.assertTrue(result["creature_findings"])
+        self.assertEqual(result["harness_faults"], [])
+
+    def test_static_failure_does_not_stop_a_mechanically_passing_batch(self):
+        result = self.exercise(static_failures=["Missing static asset"])
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual(result["mechanical_status"], "pass")
 
     def test_failed_hit_cast_animation_corpse_or_pickup_never_pass(self):
         for fault in ("hit", "cast", "animation", "corpse", "pickup", "drop3d"):
@@ -473,7 +675,7 @@ class DeploymentTests(unittest.TestCase):
             self.assertEqual(changed.read_text(), "external edit")
 
 class InputValidationTests(unittest.TestCase):
-    def test_smoke_uses_pinned_release_hashes_not_live_mo2_winners(self):
+    def test_release_pins_require_explicit_acceptance_for_changed_plugins(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             target = out / "flat"
@@ -491,19 +693,18 @@ class InputValidationTests(unittest.TestCase):
                 dict(path="Creatures.esp", sha256=baseline),
                 dict(path="Terrain.esp", sha256="old terrain"),
             ], monsters=[dict(id="creatures.esp:000801", provider_plugin="Creatures.esp")])
-            plan = dict(members=["creatures.esp:000801"], release_hashes={"terrain.esp": sweep.sha(terrain)})
-            plan_path = out / "smoke.json"
-            inv.save(plan_path, plan)
-            args = Namespace(out=out, smoke_plan=plan_path)
+            pins = dict(plugins={"terrain.esp": dict(sha256=sweep.sha(terrain))}, additional_sources=[])
+            pins_path = out / "release-pins.json"
+            inv.save(pins_path, pins)
+            args = Namespace(out=out)
             with patch.object(sweep.inventory.scripts, "release", side_effect=AssertionError("Live MO2 must not be read")):
                 sweep.validate_inputs(data, args, target)
                 creature.write_bytes(b"unaccepted candidate")
                 with self.assertRaisesRegex(RuntimeError, "Flat plugin differs"):
                     sweep.validate_inputs(data, args, target)
-                plan["release_hashes"]["creatures.esp"] = sweep.sha(creature)
-                inv.save(plan_path, plan)
-                with self.assertRaisesRegex(RuntimeError, "selected creature's record provider changed"):
-                    sweep.validate_inputs(data, args, target)
+                pins["plugins"]["creatures.esp"] = dict(sha256=sweep.sha(creature))
+                inv.save(pins_path, pins)
+                sweep.validate_inputs(data, args, target)
 
 
 class SchedulingTests(unittest.TestCase):
@@ -661,9 +862,60 @@ class FrameBrightnessTests(unittest.TestCase):
 
 
 class StageTests(unittest.TestCase):
+    def test_dropped_model_reader_imports_from_direct_script_paths(self):
+        source = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as cwd:
+            result = subprocess.run([sys.executable, "-I", "-c",
+                f"import sys; sys.path.insert(0, {str(source)!r}); import monster_model_bounds"],
+                cwd=cwd, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_zero_bound_armor_uses_its_gendered_ground_model(self):
+        import monster_model_bounds
+        import numpy as np
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            model = root / "Game/Data/meshes/shield.nif"
+            model.parent.mkdir(parents=True)
+            model.write_bytes(b"unit-test geometry reader input")
+            row = Mock(target=root)
+            def papyrus(script, function, args, target):
+                return {"GetBaseObject": {"formId": "0xBC0021B5"}, "GetType": 26,
+                        "GetModelPath": "shield.nif", "GetScale": 1.0}[function]
+            row.papyrus.side_effect = papyrus
+            with patch.object(monster_model_bounds, "Geometry") as geometry:
+                geometry.return_value.load.return_value = {"bounds": np.array([[-30, -5, -40], [30, 5, 40]])}
+                dimensions, info = monster_model_bounds.model_bounds(row, {"form": "0xFF001234"})
+            row.papyrus.assert_any_call("Armor", "GetModelPath", (False,), {"form": "0xBC0021B5"})
+            self.assertEqual(dimensions, dict(Width=60, Length=10, Height=80))
+            self.assertEqual(info["source"], "base-nif")
+
+    def test_corpse_visual_preserves_the_settled_reference(self):
+        target = {"form": "0xFF001234"}
+        row = Mock(spawned=[])
+        next_light = iter(("0xFF001235", "0xFF001236"))
+        def papyrus(script, function, args, reference):
+            if function == "IsDead":
+                return True
+            if function == "PlaceAtMe":
+                return {"formId": next(next_light)}
+            if function in ("GetHeight", "GetWidth", "GetLength"):
+                return {"GetHeight": 80, "GetWidth": 100, "GetLength": 50}[function]
+            if function.startswith("GetPosition"):
+                return [0, 350, 0]["XYZ".index(function[-1])]
+        row.papyrus.side_effect = papyrus
+        stage = monster_stage.Stage(row, [0, 0, 0])
+        stage.view = Mock(return_value={"camZ": 120})
+        with patch.object(monster_stage.time, "sleep"):
+            with stage.visual(target, actor=True) as placement:
+                self.assertTrue(placement["preserved"])
+                self.assertEqual(placement["actual"], [0, 350, 0])
+        mutations = {"MoveTo", "SetPosition", "SetAngle", "SetDontMove", "EnableAI"}
+        self.assertFalse(any(args[1] in mutations and args[3] == target for args, _ in row.papyrus.call_args_list))
+
+
     def test_subject_distance_uses_bounds_and_actual_placement(self):
         row = Mock()
-        positions = {}
+        positions = {"0x14": [0, 0, 0]}
         target = {"form": "0xFF000123"}
         def papyrus(script, function, args, reference):
             if function == "SetPosition":
@@ -680,8 +932,8 @@ class StageTests(unittest.TestCase):
         self.assertEqual(placement["expected"], placement["actual"])
         self.assertEqual(positions["0x14"], [0, 0, 0])
 
-    def test_zero_record_bounds_use_only_an_explicit_ground_pose(self):
-        row, positions = Mock(), {}
+    def test_zero_record_bounds_use_base_nif_dimensions(self):
+        row, positions = Mock(), {"0x14": [0, 0, 0]}
         target = {"form": "0xFF000123"}
         def papyrus(script, function, args, reference):
             if function == "SetPosition":
@@ -693,13 +945,29 @@ class StageTests(unittest.TestCase):
         row.papyrus.side_effect = papyrus
         stage = monster_stage.Stage(row, [0, 0, 0])
         stage.view = Mock(return_value={"camZ": 64})
-        with patch.object(monster_stage.time, "sleep"):
-            with self.assertRaisesRegex(RuntimeError, "no usable model bounds"):
-                stage.place(target, visual=True)
+        bounds = dict(Height=80, Width=60, Length=10)
+        info = dict(source="base-nif", min=[-30, -5, -40], max=[30, 5, 40], scale=1)
+        with patch.object(monster_stage.time, "sleep"), patch("monster_model_bounds.model_bounds", return_value=(bounds, info)):
             placement = stage.place(target, visual=True, pose={"distance": 250, "pitchDeg": 30})
-        self.assertEqual(placement["actual"], [0, 250, 0])
-        self.assertEqual(placement["bounds_source"], "explicit-ground-pose")
-        self.assertEqual(placement["pitch"], 30)
+        self.assertEqual(placement["actual"], [0, 250, 40])
+        self.assertEqual(placement["bounds_source"], "base-nif")
+        self.assertEqual(placement["bounds"], bounds)
+
+    def test_dropped_motion_type_is_restored_when_placement_fails(self):
+        row = Mock()
+        row.papyrus.return_value = 1
+        stage = monster_stage.Stage(row, [0, 0, 0])
+        stage.place = Mock(side_effect=RuntimeError("placement failed"))
+        stage.view = Mock()
+        target = {"form": "0xFF000123"}
+        with self.assertRaisesRegex(RuntimeError, "placement failed"):
+            with stage.visual(target):
+                self.fail("a failed placement cannot yield a frame")
+        row.papyrus.assert_has_calls([
+            unittest.mock.call("PO3_SKSEFunctions", "GetMotionType", (target,), None),
+            unittest.mock.call("ObjectReference", "SetMotionType", (4, True), target),
+            unittest.mock.call("ObjectReference", "SetMotionType", (1, True), target),
+        ])
 
     def test_hud_visibility_is_restored_after_capture_failure(self):
         row = Mock()
@@ -740,6 +1008,34 @@ class AssetRowTests(unittest.TestCase):
 
 
 class VisualJudgeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_calibration_requires_inspected_positive_and_negative_frames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "control-example"
+            out.mkdir()
+            frames = [dict(creature="wolf", name="wolf", check=check, frame=check + ".png")
+                      for check in ("alive", "negative-hidden", "negative-empty")]
+            inv.save(out / "frames.json", frames)
+            class Batch:
+                async def drain_iter(self):
+                    yield "0", None
+                def results(self):
+                    return {"0": dict(creature_visible={"bool": 0.99}, textured={"bool": 0.99},
+                        bind_pose={"bool": 0.01}, missing_parts={"bool": 0.01}, whole_body={"bool": 0.99}),
+                        "1": dict(creature_visible={"bool": 0.01}), "2": dict(creature_visible={"bool": 0.01})}
+                def failed(self):
+                    return {}
+                def status(self):
+                    return dict(model="test-only")
+            hands = {frame["frame"]: {"creature_visible": frame["check"] == "alive"} for frame in frames}
+            with patch.object(monster_judge, "judge_batch", return_value=Batch(), create=True):
+                missing = await monster_judge.judge_frames(out, hand_checks={"alive.png": {"creature_visible": True}})
+                complete = await monster_judge.judge_frames(out, hand_checks=hands)
+                hands["negative-hidden.png"]["creature_visible"] = True
+                disagrees = await monster_judge.judge_frames(out, hand_checks=hands)
+            self.assertFalse(missing["calibrated"])
+            self.assertTrue(complete["calibrated"])
+            self.assertFalse(disagrees["calibrated"])
+
     async def test_one_image_batch_records_uncertain_answers_for_review(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "control-example"
@@ -767,6 +1063,87 @@ class VisualJudgeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result["visual_verdicts"], {"wolf": "pass", "skeever": "review"})
             self.assertEqual(result["model"], "test-only")
             self.assertTrue(result["hand_check_agreement"][0]["agrees"])
+
+
+class RuntimeRepairTests(unittest.TestCase):
+    def test_relocating_before_player_reset_avoids_contact_and_preserves_actor_foot_height(self):
+        for nif_fallback in (False, True):
+            with self.subTest(nif_fallback=nif_fallback):
+                target = {"form": "0xFF001234"}
+                positions = {"0x14": [0, 0, 0], target["form"]: [0, 0, 0]}
+                relocated = False
+                row = Mock()
+                def papyrus(script, function, args, ref):
+                    nonlocal relocated
+                    if function == "SetPosition":
+                        positions[ref["form"]] = list(args)
+                        relocated = relocated or ref == target
+                    if function in ("GetHeight", "GetWidth", "GetLength"):
+                        return 0 if nif_fallback else 80
+                    if function.startswith("GetPosition"):
+                        axis = "XYZ".index(function[-1])
+                        return 90 if ref == monster_stage.PLAYER and not relocated and axis == 0 else positions[ref["form"]][axis]
+                row.papyrus.side_effect = papyrus
+                row.invoke.return_value = dict(pov="first", freeCam=False, camZ=64)
+                geometry = (dict(Height=80, Width=80, Length=80),
+                            dict(source="base-nif", min=[-40, -40, -40], max=[40, 40, 40], scale=1))
+                with patch.object(monster_stage.time, "sleep"), patch("monster_model_bounds.model_bounds", return_value=geometry):
+                    placed = monster_stage.Stage(row, [0, 0, 0]).place(target, actor=True)
+                self.assertEqual(placed["actual"][2], 0)
+                self.assertEqual(positions["0x14"], [0, 0, 0])
+
+    def test_native_wrapped_pitch_preserves_the_fixed_player_and_moves_only_the_camera(self):
+        import math
+        row = Mock()
+        reads = iter((dict(pov="first", freeCam=False, camX=0, camY=0, camZ=64),
+                      dict(pov="first", freeCam=True, camPitch=math.tau - 0.033991383842951924)))
+        row.invoke.side_effect = lambda tool, args, label: next(reads) if args["action"] == "get" else {}
+        row.papyrus.side_effect = lambda script, function, args, ref: 0 if function.startswith("GetPosition") else None
+        stage = monster_stage.Stage(row, [0, 0, 0])
+        stage.pitch = math.degrees(-0.033991383842951924)
+        stage.view_position = [0, -1000, 0]
+        with patch.object(monster_stage.time, "sleep"):
+            stage.view(free=True)
+        row.papyrus.assert_any_call("ObjectReference", "SetPosition", (0.0, 0.0, 0.0), monster_stage.PLAYER)
+        drive = next(args[1] for args, _ in row.invoke.call_args_list if args[1]["action"] == "drive")
+        self.assertEqual(drive["y"], -1000)
+
+    def test_actor_fallback_unions_its_base_body_nifs(self):
+        import monster_model_bounds
+        target = {"form": "0xFF001234"}
+        row = Mock(subject_models={target["form"]: ["a.nif", "b.nif"]})
+        row.papyrus.side_effect = lambda script, function, args, ref: {
+            "GetBaseObject": {"formId": "0x01000801"}, "GetType": 43, "GetScale": 2.0}[function]
+        boxes = [dict(source="base-nif", min=[-1, -2, 0], max=[2, 3, 10]),
+                 dict(source="base-nif", min=[-3, -1, -1], max=[4, 5, 20])]
+        with patch.object(monster_model_bounds, "model_geometry", side_effect=boxes):
+            bounds, evidence = monster_model_bounds.model_bounds(row, target)
+        self.assertEqual(bounds, dict(Width=14, Length=14, Height=42))
+        self.assertEqual(evidence["min"], [-3, -2, -1])
+
+    def test_failure_partition_keeps_every_script_and_creature_finding(self):
+        result = dict(failures=["camera: camera mismatch", "attack: no hit", "115 Papyrus errors attributed to this actor"],
+            checks={"camera": dict(status="fail", reason="camera mismatch", fault_kind="harness"),
+                    "attack": dict(status="fail", reason="no hit", fault_kind="creature")})
+        sweep.classify_result(result, dict(static_failures=[]))
+        self.assertEqual(result["harness_faults"], ["camera: camera mismatch"])
+        self.assertEqual(result["creature_findings"], ["attack: no hit", "115 Papyrus errors attributed to this actor"])
+        self.assertEqual(len(result["failures"]), len(result["harness_faults"]) + len(result["creature_findings"]))
+
+    def test_offline_review_profiles_have_a_separate_live_queue_and_do_not_recast_spells(self):
+        import monster_cases
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            (out / "body-audit").mkdir()
+            report = dict(cases=[dict(profile_id="body-profile", representative="creatures.esp:000801", members=["creatures.esp:000801"])])
+            inv.save(out / "body-audit/live-cases.json", report)
+            data = dict(fingerprint="inventory", monsters=[dict(id="creatures.esp:000801", spells=[dict(id="spell.esp:000801")])])
+            plan = dict(source_fingerprint="inventory", fingerprint="primary")
+            selected = monster_cases.select(data, plan, 3, out=out)
+            self.assertTrue(selected["monsters"][0]["body_review_only"])
+            self.assertFalse(selected["monsters"][0]["coverage_only"])
+            self.assertFalse(selected["monsters"][0]["spells"][0]["cast_target"])
+            self.assertNotEqual(selected["phase_input_fingerprint"], plan["fingerprint"])
 
 
 if __name__ == "__main__":

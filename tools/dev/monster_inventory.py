@@ -477,8 +477,8 @@ def render(data, out, progress=None):
     reference = json.loads(reference_path.read_text(encoding="utf-8")) if reference_path.is_file() else None
     lines = ["# Monster sweep", "", "Goal: inventory every added or changed creature and hostile NPC, then exercise small batches in qasmoke during downtime.", "",
              "## Summary", "", "No live sweep has run." if not (progress or {}).get("attempts") else "Runtime results come from the recorded DevBench rows.", "",
-             "Selection includes all added or changed NPC bases, including friendly humanoid candidates. This avoids excluding scripted bosses.", "",
-             f"Inventoried bases: {len(data['monsters'])}. Unique bases: {sum(row['unique'] for row in data['monsters'])}.",
+             data.get("selection", "Selection includes all added or changed NPC bases, including friendly humanoid candidates."), "",
+             f"{'Live representative cases' if data.get('case_plan') else 'Inventoried bases'}: {len(data['monsters'])}. Unique representatives: {sum(row['unique'] for row in data['monsters'])}.",
              f"Verdicts: `{json.dumps(dict(statuses), sort_keys=True)}`.",
              f"Distinct static findings: {len(findings)}. Affected-monster counts are not distinct bug counts.",
              f"Inventory errors: {len(data['errors'])}. Missing plugins: {len(data['missing_plugins'])}.", "",

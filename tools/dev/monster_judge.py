@@ -27,6 +27,8 @@ async def judge_frames(folder, *, hand_checks=None):
         "combat": {"creature_visible": True, "textured": True, "bind_pose": False, "missing_parts": False, "whole_body": True},
         "corpse": {"creature_visible": True, "textured": True, "bind_pose": False, "missing_parts": False, "corpse_grounded": True, "whole_body": True},
         "dropped-item": {"item_visible": True},
+        "negative-hidden": {"creature_visible": False},
+        "negative-empty": {"creature_visible": False},
     }
     review, failures, rows = [], [], []
     for index, frame in enumerate(frames):
@@ -52,7 +54,12 @@ async def judge_frames(folder, *, hand_checks=None):
         paths = {frame["frame"] for frame in frames if frame["creature"] == creature}
         visual_verdicts[creature] = "fail" if any(item["frame"] in paths for item in failures) else "review" if any(item["frame"] in paths for item in review) else "pass"
     control = folder.name.startswith("control-")
-    calibrated = control and bool(agreement) and all(item["agrees"] for item in agreement) and not failures and not review
+    checked_paths = set(hand_checks or {})
+    required_paths = {frame["frame"] for frame in frames}
+    negative_checks = {frame["check"] for frame in frames if frame["frame"] in checked_paths}
+    calibrated = (control and bool(frames) and checked_paths == required_paths
+                  and {"negative-hidden", "negative-empty"} <= negative_checks
+                  and all(item["agrees"] for item in agreement) and not failures and not review)
     result = dict(status="review" if review or control and not calibrated else "fail" if failures else "pass",
                   calibrated=calibrated, model=metadata.get("model"), thresholds=dict(yes=0.9, no=0.1),
                   failures=failures, review=review, hand_check_agreement=agreement, visual_verdicts=visual_verdicts,

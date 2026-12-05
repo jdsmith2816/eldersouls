@@ -1,6 +1,6 @@
 # Monster sweep
 
-The sweep inventories added and changed NPC bases offline. The live command tests four monsters per batch in qasmoke. It reloads a clean save after the loot checks and yields the game slot when normal work queues.
+The offline inventory retains added and changed NPC bases. Live tier 1 tests one representative per distinct skeleton set and behavior-graph set. Representatives maximize race, body-model and custom-spell coverage. Body models, textures and skin bones are audited offline. Only offline cases that cannot be decided from their assets need additional live checks. Tier 2 cast-tests custom-effect spells not assigned to tier 1. Non-humanoid creatures run before custom-race humanoids, with custom skeletons or behavior first. Each batch has at most four cases and yields to normal claims after its clean-save reload.
 
 ## Prepare and test offline
 
@@ -42,7 +42,7 @@ python tools/dev/monster_sweep.py run --lane flat --control --wait-idle --combat
 
 Run the vanilla wolf, skeever, frost-casting draugr and mudcrab controls first. The control run stops after one batch. Every mechanical check must pass before the runner admits added creatures.
 
-The runner writes `frames.json` beside the row result. Inspect a sample of its living and corpse frames. Then use eval's image judge in one batch:
+The runner writes `frames.json` beside the row result. Open the control frames, including its empty-cage and hidden-creature negatives. Then use eval's image judge in one batch:
 
 ```python
 %load tools/dev/monster_judge.py
@@ -54,17 +54,27 @@ result = await judge_frames(
 )
 ```
 
-Use the actual paths and observations from your inspection. The function writes `judge.json`. It accepts a yes probability of at least 0.9 and a no probability of at most 0.1. Other answers enter its review list with their frame paths. Calibration requires every control frame to pass and the inspected sample to agree. The file records the judge model and thresholds.
+Use the actual paths and observations from your inspection. The function writes `judge.json`. It accepts a yes probability of at least 0.9 and a no probability of at most 0.1. Other answers enter its review list with their frame paths. The file records hand-check agreement, the judge model and thresholds. Uncertain answers do not block mechanically certified batches and never become a visual pass or failure.
 
-After calibration, run the added-creature batches:
+After the mechanical controls pass, build the representative plan:
+
+```powershell
+python tools/dev/monster_cases.py
+```
+
+This reads the pinned flat-lane plugin snapshots, not changing MO2 source files. It writes `cases.json` with every representative, represented base and exclusion. It prints the case count and a flat-time planning estimate from the passing control batch. The estimate is not a measured added-creature runtime.
+
+Run the added-creature cases:
 
 ```powershell
 python tools/dev/monster_sweep.py run --lane flat --wait-idle --max-batches 1 --combat-timeout 45
 ```
 
-Call `await judge_frames("ROW_FOLDER")` for each added batch. The judge checks visible bodies, textures, bind poses, missing parts, corpse placement and dropped items. It does not judge hit events, transforms, spells, inventory transfers or script ownership.
+Run the remaining custom spell witnesses with `--tier 2`. Run `python tools/dev/monster_body_audit.py` for the complete offline body audit, then render its undecidable profiles with `--tier 3`. Clear offline failures do not enter tier 3. Each phase has separate progress. Each cast's wait comes from its real cast-time metadata plus the margin recorded in `cases.json`; it is not a fixed 45 seconds.
 
-Controls are tied to the driver, stage helper, observer and judge-step hashes. Changing one requires another control run and calibration. A whole failed batch stops the session without an automatic retry.
+Call `await judge_frames("ROW_FOLDER")` for each added batch, then regenerate the report. `visual-review.json` and the report identify each uncertain creature, frame path and question for the curator. Confident visual failures remain failures. The judge checks visible bodies, textures, bind poses, missing parts, corpse placement and dropped items. It does not judge hit events, transforms, spells, inventory transfers or script ownership.
+
+Controls are tied to the driver, stage helper, model-bound reader, runtime authoring reader, observer and judge-step hashes. Mechanical changes require another control run. An explicitly accepted visual-only change retains the original control signature and evidence with the acceptance record. Every failure is classified as a harness fault or a creature finding. Only a whole batch with harness faults stops automatically. Creature findings, including script errors, remain failures but do not stop later cases.
 
 Omit `--wait-idle` to exit when no idle slot is available. `--max-batches 1` limits a run to one batch. Use the same command to resume. `--batch-size` accepts one through four and is fixed for a progress file.
 
@@ -74,24 +84,26 @@ The first live run loads `ES228_Base` by default, enters qasmoke and creates an 
 
 Creating the clean fixture temporarily opens the death mod's engine save restriction and restores its previous value after the save attempt. It does not change the death quest's saving rules.
 
-Before each batch, the runner reloads the clean cage fixture. `monster_stage.py` owns the curator's fixed player spot and heading, Dragonborn's `02A1B9` spawn marker, and the cage limits. The runner opens gate `02A1C2` for combat and spawns one subject at a time through the marker. Bounds and field of view determine placement. Large subjects stay within the cage depth while the camera moves back along the same line. Visual subjects can stand just outside the open gate for a close view.
+Before each batch, the runner reloads the clean cage fixture. `monster_stage.py` owns the curator's fixed player spot and heading, Dragonborn's `02A1B9` spawn marker, and the cage limits. The runner opens gate `02A1C2` for combat and spawns one subject at a time through the marker. Actor placement and visual framing are separate. The actor is relocated before the player returns to the fixed spot, so a melee attacker cannot occupy that reset point. Only the camera retreats for a large body. Oversized subjects use the cage's centre line rather than failing its depth guard. Movement remains frozen during the transition from photography to combat staging.
 
-Visual captures use a deterministic free-camera pose at the unchanged player's eye position. Pitch is computed from the eye-to-body-centre height difference and distance. The projected bounds determine the field of view. Each frame records its pose, pitch, distance, bounds and actual subject position. Two temporary white lights illuminate the subject. Captures hide the HUD and restore its visibility. The player remains in god mode at its original scale.
+Pitch and camera distance come from the eye-to-body-centre difference and measured bounds. Native angles wrap at two pi; the pitch check compares their normalized difference. Huge subjects retain their actual camera readback without a pitch-tolerance failure. Projected bounds determine the field of view. Each frame records its pose, pitch, distance, bounds and actual subject position. One warm candle light illuminates the subject. Captures hide the HUD and restore its visibility. The player remains in god mode at its original scale.
 
 ### Keep actor 3D synchronized
 
 `EnableAI(False)` is not a valid visual freeze before relocation. In the live wolf test, `MoveTo` and `GetPosition` reported the new location while the rendered body stayed at its old location. `EnableAI(True)` with `SetDontMove(True)` updated the rendered body and stopped movement. Visual captures use that combination, then release `SetDontMove`. Disabling the subject itself remains valid for the paired hidden-model image.
 
-Some dropped armor has loaded geometry but zero record bounds. Those rows use their explicit ground pose and record `bounds_source=explicit-ground-pose`. Zero record bounds alone do not prove that a model is missing. The geometry and image checks still apply.
+Loaded dropped armor and actors can report unusable record bounds. Those rows read their base model or body-ARMA NIF bounds from the flat lane and record the models, providers and hashes. Actor body bounds combine all assigned base models. Conflicting archived copies stop the row rather than guessing a winner. Dropped items are temporarily keyframed for placement and restored to their original motion type. Zero record bounds alone do not prove a missing model.
+
+Corpse captures preserve the reference's settled position, orientation and AI state. Only the camera and temporary lights change after the ragdoll settles. Living actors use enabled AI with movement frozen during spell relocation, then resume movement before the cast observation.
 
 Each actor receives these checks:
 
 - Its reference has loaded 3D and named skeleton bones.
 - Multiple articulated local bone transforms change across at least three timed observations during combat. Root movement cannot satisfy this check. The actor stays in the camera view so animation culling does not freeze off-screen bones.
 - The player alias records a hit whose aggressor is this actor.
-- Each castable spell or shout produces a matching `OnSpellCast` event. The runner equips each spell or shout and restores magicka, but does not call `Spell.Cast` to manufacture an event. Passive abilities and other non-cast spell types are recorded separately.
-- New Papyrus error headers are counted once with their complete stacks, after the save-load baseline. A reference match and an attached or actor-spell script match attribute an error. External scripts acting on that reference and unrelated errors remain separate diagnostics.
-- Killing the actor produces a dead reference whose 3D remains loaded. Its bones must move out of the alive pose and then settle. Knock-state observations are recorded. An essential base flag is restored immediately after the kill attempt.
+- Assigned custom-effect spell or shout targets produce matching `OnSpellCast` events. Vanilla-only spells and targets assigned to another case are not cast-tested again. The runner equips the target, restores magicka and dispels an already-active instance of that target spell on the caster before requesting a fresh cast. It does not call `Spell.Cast` to manufacture an event. Passive abilities and other non-cast spell types are recorded separately.
+- New Papyrus error headers are counted once with their complete stacks, after the save-load baseline. A reference match and an attached or actor-spell script match attribute an error. External scripts acting on that reference and unrelated errors remain separate diagnostics. A missing DodgeID animation variable is expected list-wide and is not a finding.
+- Killing an ordinary actor produces a dead reference whose 3D remains loaded, moves out of the alive pose and then settles. Base-authored ghost or summon flags, ghost keywords and explicit no-corpse script properties can instead permit dissolution. That check still requires an observed dead reference and absent 3D. Its death evidence names the authoring rule. No corpse frame or loot pass is invented for a dissolved body; those checks are not applicable. An essential flag is restored immediately after the kill attempt.
 - The engine opens the corpse's loot menu before inventory enumeration. Each playable runtime loot item can be dropped from the corpse, load its 3D, activate with engine default processing for the player and appear in the player's inventory. The corpse count must decrease. NonPlayable equipment and internal leveled-list entries are recorded separately, not treated as transferable loot. Living, combat, corpse and dropped-item frames identify their subject in `frames.json`.
 
 The runner then reloads the clean save. It checks that batch-created references and picked-up inventory do not survive. This removes corpses, summons, dropped items and save-owned effects together. `Delete()` is only a fallback after a failed reload. A failed reload stops the session rather than admitting another batch with partial cleanup.
@@ -110,6 +122,14 @@ The runner writes these files under `.scratch/monster-sweep`:
 | `crash-logger-session.json` | Crash Logger's successful load line from the fresh SKSE session whose header identifies this flat game |
 | `summary.json` | Verdict counts and inventory errors |
 | `progress.json` | Remaining work, the in-flight batch, results and bisection tree |
+| `cases.json` | Risk-ordered representatives, signature tuples, all represented bases, exclusions and planning estimate |
+| `case-progress.json` | Separate live progress and bisection state for the scoped representative cases |
+| `spell-progress.json` | Separate progress for uncovered custom-effect spell witnesses |
+| `body-review-progress.json` | Separate live progress for the offline body profiles that need engine inspection |
+| `body-audit/results.json` | Every offline body profile, asset provider, NIF parse, texture and skin-bone finding |
+| `body-audit/live-cases.json` | Only undecidable body profiles, with every represented base and reason |
+| `runtime-authoring.json` | Pinned base flags, lifecycle permissions, body models and body-audit load status |
+| `visual-review.json` | Creature, frame path, question and probability for each uncertain image judgment |
 | `fixture.json` | Clean-save identity and baseline |
 | `observer/build.json` | Compiled observer hashes and parsed alias bindings |
 | `rows/<attempt>/runtime.jsonl` | Every DevBench request and response |

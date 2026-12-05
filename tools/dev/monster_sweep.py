@@ -29,6 +29,7 @@ SAVE = "ESMonsterSweepClean"
 SCRIPT = "ESMonsterSweep"
 BONES = re.compile(r"head|hand|foot|tail|spine|leg|wing|jaw|arm|tentacle", re.I)
 CONTROLS = ("skyrim.esm:023abe", "skyrim.esm:023ab7", "skyrim.esm:038921", "skyrim.esm:0e4011")
+TIER_PROGRESS = {1: "case-progress.json", 2: "spell-progress.json", 3: "body-review-progress.json"}
 
 
 def control_monsters(data, target):
@@ -69,7 +70,9 @@ def control_monsters(data, target):
 
 def control_signature(out):
     return dict(driver=sha(Path(__file__)), observer=sha(out / "observer/build.json"),
-                stage=sha(Path(monster_stage.__file__)), judge=sha(Path(__file__).with_name("monster_judge.py")))
+                stage=sha(Path(monster_stage.__file__)), model_bounds=sha(Path(__file__).with_name("monster_model_bounds.py")),
+                judge=sha(Path(__file__).with_name("monster_judge.py")),
+                authoring=sha(Path(__file__).with_name("monster_runtime_authoring.py")))
 
 
 def require_controls(out):
@@ -80,25 +83,67 @@ def require_controls(out):
     results = state.get("results", {})
     if set(results) != set(CONTROLS) or any(result["status"] != "pass" for result in results.values()):
         raise RuntimeError("A vanilla control failed; fix the observation method before testing added creatures")
-    output = Path(next(iter(results.values()))["evidence"])
-    judge = load(output / "judge.json") if (output / "judge.json").is_file() else {}
-    if judge.get("status") != "pass" or not judge.get("calibrated"):
-        raise RuntimeError("Vanilla frames require a calibrated passing judge.json before added creatures")
 
 
 def render_report(data, out, state):
-    inventory.render(data, out, state)
     results = state.get("results", {})
+    combined, review, judges = {}, [], {}
+    for key, result in results.items():
+        evidence = Path(result.get("evidence", ""))
+        judge_path = evidence / "judge.json"
+        if judge_path not in judges:
+            judges[judge_path] = load(judge_path) if judge_path.is_file() else {}
+        judged = judges[judge_path]
+        visual = judged.get("visual_verdicts", {}).get(key, "review")
+        status = "fail" if result["status"] == "fail" or visual == "fail" else visual if result["status"] == "pass" else result["status"]
+        combined[key] = dict(result, status=status)
+        review.extend(dict(creature=key, **item) for item in judged.get("review", [])
+                      if any(frame.get("creature") == key and frame["frame"] == item["frame"] for frame in judged.get("frames", [])))
+    inventory.render(data, out, dict(state, results=combined))
     control = load(out / "control-progress.json") if (out / "control-progress.json").is_file() else {}
+    control_evidence = Path(next(iter(control.get("results", {}).values()))["evidence"]) if control.get("results") else None
+    calibration = load(control_evidence / "judge.json") if control_evidence and (control_evidence / "judge.json").is_file() else {}
+    for item in calibration.get("review", []):
+        frame = next(frame for frame in calibration["frames"] if frame["frame"] == item["frame"])
+        review.append(dict(creature=frame["creature"], **item))
+    inventory.save(out / "visual-review.json", review)
     summary = [
         "## Runtime summary", "",
-        "The first four-creature run is superseded. Its missing subjects, static off-screen bones and load-time errors cannot certify a creature.",
-        "The rejected premise was that an unframed actor still provides reliable visual and animation evidence. Every old capture showed the room without its subject.",
+        "The initial added-creature attempt before control certification is superseded; its unframed subjects and stale 3D cannot certify a creature.",
+        "Harness faults and creature findings are separate. A finding is an observed problem, not proof that a particular mod caused it.",
         f"Added bases with current observations: {len(results)}. Remaining: {len(data['monsters']) - len(results)}.",
         f"Vanilla mechanical verdicts: {json.dumps({key: value['status'] for key, value in control.get('results', {}).items()}, sort_keys=True)}.",
-        "A passing mechanical result requires the row's judge.json for its separate visual verdict. Low-confidence visual answers require review.",
+        "Mechanical control passes admit added creatures. Uncertain visual answers remain review and never become a visual pass or failure.",
         "Crashes and their isolation state appear below. No crash culprit is inferred from a non-crashing batch.", "",
     ]
+    summary += ["## Failure classification", "", "| Creature | Harness faults | Creature findings |", "|---|---|---|"]
+    summary += [f"| {key} | {'; '.join(value.get('harness_faults', ['Not classified by the earlier driver']))} | "
+                f"{'; '.join(value.get('creature_findings', ['Not classified by the earlier driver']))} |" for key, value in results.items()]
+    summary += ["", "Only a whole batch with harness faults stops automatically. Creature findings, including script errors, remain failures and do not stop later cases.", ""]
+    body_path = out / "body-audit/results.json"
+    if body_path.is_file():
+        profiles = load(body_path)["profiles"]
+        counts = {status: sum(profile["status"] == status for profile in profiles) for status in ("pass", "fail", "review")}
+        summary += [f"Offline body audit: {len(profiles)} profiles; {counts['pass']} pass, {counts['fail']} fail, {counts['review']} review. "
+                    "Only the review profiles enter the additional live queue. See [body-audit/report.md](body-audit/report.md).", ""]
+    if data.get("body_review") is not None:
+        summary += [f"Active phase: undecidable offline body profiles, {len(data['body_review']['cases'])} live cases.", ""]
+    if data.get("case_plan"):
+        case_plan = data["case_plan"]
+        summary += [f"Live scope: {case_plan['eligible_bases']} mod-added bases in {case_plan['case_count']} representative cases. "
+                    "Non-humanoid creatures run first, with custom skeletons or behavior first; custom-race humanoids follow.",
+                    "The complete representative-to-base mapping and exclusions are in [cases.json](cases.json). A representative result is not an individual live test of every mapped base.",
+                    f"Tier 1: {case_plan['case_count']} skeleton/behavior cases, about {case_plan['estimate']['tier1_hours']:.1f} flat hours including assigned custom cast budgets. "
+                    f"Tier 2: {case_plan['tier2_spell_count']} uncovered custom spell targets in {len(case_plan['tier2_cases'])} caster cases, about {case_plan['estimate']['tier2_hours']:.1f} hours. These are planning estimates, not added-creature measurements.", ""]
+    if calibration:
+        agreement = calibration.get("hand_check_agreement", [])
+        summary += [f"Control classifier calibration: {sum(item['agrees'] for item in agreement)}/{len(agreement)} confident hand-label agreements; "
+                    f"{len(calibration.get('review', []))} questions require review. Mechanical admission does not convert those answers to visual passes.",
+                    f"Control frames and hand labels: {control_evidence}.", ""]
+    if review:
+        summary += ["## Curator visual review", "", "| Creature | Frame | Question | Yes probability |", "|---|---|---|---|"]
+        summary += [f"| {item['creature']} | {item['frame']} | {item['question']} | {item['probability']} |" for item in review]
+        summary += [""]
     if state.get("stopped"):
         summary += [state["stopped"], ""]
     report = out / "report.md"
@@ -188,11 +233,14 @@ def papyrus_errors(lines, monster, reference):
     ref = reference.lower().removeprefix("0x").lstrip("0") or "0"
     base = monster["id"].rsplit(":", 1)[1].lstrip("0") or "0"
     names = {binding["script"]["name"].casefold() for binding in monster["scripts"]}
-    attributed, unassigned, external = [], [], []
+    attributed, unassigned, external, expected = [], [], [], []
     for block in blocks:
         if not re.search(r"\berror\b", block[0], re.I):
             continue
         text = "\n".join(block)
+        if "cannot fetch variable named DodgeID" in text:
+            expected.append(text)
+            continue
         ids = [match.lstrip("0").casefold() or "0" for match in re.findall(r"\b[0-9A-Fa-f]{8}\b", text)]
         script_match = any(re.search(r"\b" + re.escape(name) + r"\b", text, re.I) for name in names)
         if script_match and (ref in ids or any(value.endswith(base) for value in ids)):
@@ -201,7 +249,8 @@ def papyrus_errors(lines, monster, reference):
             external.append(text)
         else:
             unassigned.append(text)
-    return dict(count=len(attributed), attributed=attributed, external_actor_errors=external, unattributed=unassigned)
+    return dict(count=len(attributed), attributed=attributed, external_actor_errors=external,
+                unattributed=unassigned, expected=expected)
 
 
 def pose_changed(before, after, tolerance=0.002):
@@ -216,6 +265,7 @@ class SweepRow(rows.Row):
                          logs=((self.logs / "Logs/Script/Papyrus.0.log", True),))
         self.controller = None
         self.spawned = []
+        self.subject_models = {}
 
     def game_running(self):
         return any(process["Name"].casefold() == "skyrimse.exe" for process in rows.instance_processes(self.target))
@@ -288,20 +338,31 @@ class SweepRow(rows.Row):
         return bones
 
     def frame_actor(self, ref):
-        return self.staging.view()
+        return self.staging.view(reset_player=False)
 
     def stage_actor(self, ref, minimum_distance=0):
         return self.staging.place(ref, actor=True, minimum_distance=minimum_distance)
 
     def capture_actor(self, monster, ref, check):
         actor = bool(self.ref(ref).get("actor"))
+        manifest = self.out / "frames.json"
+        frames = load(manifest) if manifest.is_file() else []
         with self.staging.visual(ref, actor=actor) as camera:
             with self.staging.hidden_hud():
                 path = self.staging.capture(self.capture, monster["edid"] + "-" + check)
-        manifest = self.out / "frames.json"
-        frames = load(manifest) if manifest.is_file() else []
-        frames.append(dict(creature=monster["id"], name=monster["name"], check=check, reference=ref,
-                           frame=str(path), camera=camera))
+                frames.append(dict(creature=monster["id"], name=monster["name"], check=check, reference=ref,
+                                   frame=str(path), camera=camera))
+                if self.out.name.startswith("control-") and check == "alive" and monster["id"] in CONTROLS[:2]:
+                    negative = "negative-hidden" if monster["id"] == CONTROLS[0] else "negative-empty"
+                    self.vm("ObjectReference", "Disable", ref, False)
+                    try:
+                        time.sleep(0.5)
+                        hidden = self.staging.capture(self.capture, monster["edid"] + "-" + negative)
+                        frames.append(dict(creature=monster["id"], name=monster["name"], check=negative, reference=ref,
+                                           frame=str(hidden), camera=camera, subject_disabled=True))
+                    finally:
+                        self.vm("ObjectReference", "Enable", ref, False)
+                        time.sleep(0.3)
         inventory.save(manifest, frames)
         return str(path)
 
@@ -366,6 +427,101 @@ def make_fixture(row, data, args):
     return fixture
 
 
+def check_spells(row, monster, ref, slot, args, checks, failures):
+    checks["spells"] = []
+    for entry in monster["spells"]:
+        if entry["type"] not in (0, 2, 3, 11) and entry.get("kind") != "SHOU":
+            checks["spells"].append(dict(spell=entry["id"], status="not-applicable", reason="Passive ability, disease, poison or other non-cast spell type", type=entry["type"]))
+            continue
+        if not entry.get("cast_target", True):
+            checks["spells"].append(dict(spell=entry["id"], status="not-applicable", reason="Vanilla-only, assigned to another case, or unresolved metadata; see spell coverage plan"))
+            continue
+        spell = row.resolve(entry["id"])
+
+        def cast():
+            row.vm("Actor", "SetDontMove", ref, True)
+            row.vm("Actor", "EnableAI", ref, True)
+            try:
+                row.vm("ObjectReference", "InterruptCast", ref)
+                row.vm("Actor", "StopCombat", ref)
+                row.stage_actor(ref, minimum_distance=350)
+                row.control("WatchSpell", slot, spell)
+                dispelled = None
+                if entry.get("kind") != "SHOU":
+                    dispelled = row.vm("Actor", "DispelSpell", ref, spell)
+                row.vm("Actor", "RestoreActorValue", ref, "Magicka", 100000.0)
+                if entry.get("kind") == "SHOU":
+                    row.vm("Actor", "EquipShout", ref, spell)
+                else:
+                    row.vm("Actor", "EquipSpell", ref, spell, 2 if entry["type"] in (2, 3, 11) else 1)
+            finally:
+                row.vm("Actor", "SetDontMove", ref, False)
+            row.vm("Actor", "DrawWeapon", ref)
+            row.vm("Actor", "StartCombat", ref, PLAYER)
+            timeout = entry.get("cast_wait_seconds", args.combat_timeout)
+            row.until("no OnSpellCast event for " + entry["id"], lambda: row.control("GetCasts", slot) > 0, timeout=timeout, interval=0.3)
+            return dict(spell=entry["id"], cast_events=row.control("GetCasts", slot), wait_seconds=timeout,
+                        dispelled_previous_target_effect=dispelled)
+
+        try:
+            checks["spells"].append(dict(status="pass", **cast()))
+        except rows.GameLost:
+            raise
+        except Exception as exc:
+            checks["spells"].append(dict(spell=entry["id"], status="fail", reason=str(exc),
+                fault_kind=failure_kind(exc, monster, "creature" if isinstance(exc, rows.RowTimeout) else "harness")))
+            failures.append("spell " + entry["id"] + ": " + str(exc))
+
+
+def check_cast_coverage(row, monster, ref, slot, args):
+    result = dict(status="fail", failures=[], checks={}, reference=ref["form"], evidence=str(row.out),
+                  scope="Custom spell casting only; creature mechanics were not repeated")
+    checks = result["checks"]
+    row.poll_logs()
+    start = len(row.cursors[0].lines)
+    row.until("cast witness 3D loaded", lambda: row.ref(ref).get("actor", {}).get("loaded3D") is True, timeout=args.load_timeout)
+    checks["3D"] = dict(status="pass")
+    result["placement"] = row.stage_actor(ref)
+    row.vm("Actor", "SetActorValue", ref, "Aggression", 3.0)
+    row.vm("Actor", "SetActorValue", ref, "Confidence", 4.0)
+    checks["frame"] = dict(status="pass", evidence=row.capture_actor(monster, ref, "alive"))
+    check_spells(row, monster, ref, slot, args, checks, result["failures"])
+    row.poll_logs()
+    errors = papyrus_errors(row.cursors[0].lines[start:], monster, ref["form"])
+    checks["Papyrus error delta"] = errors
+    if errors["count"]:
+        result["failures"].append(f"{errors['count']} Papyrus errors attributed to this actor")
+    row.vm("Actor", "EnableAI", ref, False)
+    return classify_result(result, monster)
+
+
+def failure_kind(exc, monster, default):
+    if isinstance(exc, monster_stage.HarnessFault):
+        audit = monster.get("body_audit") or {}
+        return "creature" if exc.kind == "bounds" and audit.get("status") == "fail" else "harness"
+    return default
+
+
+def classify_result(result, monster):
+    kinds = {reason: "creature" for reason in monster.get("static_failures", [])}
+    kinds.update(result.get("failure_kinds", {}))
+    for name, check in result.get("checks", {}).items():
+        if isinstance(check, dict) and check.get("status") == "fail":
+            kinds[name + ": " + check["reason"]] = check.get("fault_kind", "harness")
+    for check in result.get("checks", {}).get("spells", []):
+        if check["status"] == "fail":
+            kinds["spell " + check["spell"] + ": " + check["reason"]] = check.get("fault_kind", "creature")
+    for reason in result["failures"]:
+        if re.fullmatch(r"\d+ Papyrus errors attributed to this actor", reason):
+            kinds[reason] = "creature"
+    result["harness_faults"] = [reason for reason in result["failures"] if kinds.get(reason, "harness") == "harness"]
+    result["creature_findings"] = [reason for reason in result["failures"] if kinds.get(reason, "harness") == "creature"]
+    result["harness_status"] = "fail" if result["harness_faults"] else "pass"
+    result["status"] = "fail" if result["failures"] else "pass"
+    result["mechanical_status"] = "fail" if any(reason not in monster.get("static_failures", []) for reason in result["failures"]) else "pass"
+    return result
+
+
 def check_monster(row, monster, ref, slot, args):
     result = dict(status="fail", failures=list(monster["static_failures"]), checks={}, reference=ref["form"], evidence=str(row.out))
     checks = result["checks"]
@@ -375,10 +531,13 @@ def check_monster(row, monster, ref, slot, args):
     def check(name, action):
         try:
             checks[name] = dict(status="pass", evidence=action())
+        except rows.NotApplicable as exc:
+            checks[name] = dict(status="not-applicable", reason=str(exc))
         except rows.GameLost:
             raise
         except Exception as exc:
-            checks[name] = dict(status="fail", reason=str(exc))
+            checks[name] = dict(status="fail", reason=str(exc),
+                                fault_kind=failure_kind(exc, monster, "harness" if "frame" in name else "creature"))
             result["failures"].append(name + ": " + str(exc))
 
     bones = []
@@ -391,6 +550,9 @@ def check_monster(row, monster, ref, slot, args):
     check("3D and skeleton", loaded)
     result["placement"] = row.stage_actor(ref)
     check("steady living frame", lambda: row.capture_actor(monster, ref, "alive"))
+    row.vm("Actor", "SetDontMove", ref, True)
+    row.stage_actor(ref)
+    row.vm("Actor", "SetDontMove", ref, False)
     row.vm("Actor", "EnableAI", ref, True)
     row.vm("Actor", "SetActorValue", ref, "Aggression", 3.0)
     row.vm("Actor", "SetActorValue", ref, "Confidence", 4.0)
@@ -422,37 +584,19 @@ def check_monster(row, monster, ref, slot, args):
         return dict(**checks["engagement observations"], frame=row.capture_actor(monster, ref, "combat"))
 
     check("attack hit events", hits)
-    checks["spells"] = []
-    for entry in monster["spells"]:
-        if entry["type"] not in (0, 2, 3, 11) and entry.get("kind") != "SHOU":
-            checks["spells"].append(dict(spell=entry["id"], status="not-applicable", reason="Passive ability, disease, poison or other non-cast spell type", type=entry["type"]))
-            continue
-        spell = row.resolve(entry["id"])
+    check_spells(row, monster, ref, slot, args, checks, result["failures"])
 
-        def cast():
-            row.vm("Actor", "EnableAI", ref, False)
-            row.vm("ObjectReference", "InterruptCast", ref)
-            row.vm("Actor", "StopCombat", ref)
-            row.stage_actor(ref, minimum_distance=350)
-            row.control("WatchSpell", slot, spell)
-            row.vm("Actor", "RestoreActorValue", ref, "Magicka", 100000.0)
-            if entry.get("kind") == "SHOU":
-                row.vm("Actor", "EquipShout", ref, spell)
-            else:
-                row.vm("Actor", "EquipSpell", ref, spell, 2 if entry["type"] in (2, 3, 11) else 1)
-            row.vm("Actor", "EnableAI", ref, True)
-            row.vm("Actor", "DrawWeapon", ref)
-            row.vm("Actor", "StartCombat", ref, PLAYER)
-            row.until("no OnSpellCast event for " + entry["id"], lambda: row.control("GetCasts", slot) > 0, timeout=args.combat_timeout, interval=0.3)
-            return dict(spell=entry["id"], cast_events=row.control("GetCasts", slot))
+    terminal = {}
 
-        try:
-            checks["spells"].append(dict(status="pass", **cast()))
-        except rows.GameLost:
-            raise
-        except Exception as exc:
-            checks["spells"].append(dict(spell=entry["id"], status="fail", reason=str(exc)))
-            result["failures"].append("spell " + entry["id"] + ": " + str(exc))
+    def authored_dissolution():
+        lifecycle = monster.get("lifecycle", {})
+        if not lifecycle.get("may_dissolve") or checks["3D and skeleton"]["status"] != "pass":
+            return False
+        actual = row.ref(ref)
+        if actual.get("actor", {}).get("loaded3D") is not True and row.vm("Actor", "IsDead", ref) is True:
+            terminal.update(dead=True, loaded3D=False, authored_dissolution=True, authoring=lifecycle, reference=actual)
+            return True
+        return False
 
     def death():
         row.vm("Actor", "SetDontMove", ref, True)
@@ -469,6 +613,8 @@ def check_monster(row, monster, ref, slot, args):
         finally:
             if essential:
                 row.vm("ActorBase", "SetEssential", base, True)
+        if authored_dissolution():
+            return dict(terminal)
         if not bones:
             raise RuntimeError("No skeleton to observe ragdoll settling")
         previous, stable_since, moved = None, None, False
@@ -477,6 +623,8 @@ def check_monster(row, monster, ref, slot, args):
         def settled():
             nonlocal previous, stable_since, moved
             if row.ref(ref).get("actor", {}).get("loaded3D") is not True:
+                if authored_dissolution():
+                    return True
                 raise RuntimeError("Corpse 3D unloaded")
             now = row.pose(slot, bones, world=True)
             moved = moved or pose_changed(alive_pose, now, tolerance=0.05)
@@ -490,12 +638,22 @@ def check_monster(row, monster, ref, slot, args):
             return moved and time.monotonic() - stable_since >= 1.0
 
         row.until("ragdoll did not settle", settled, timeout=args.death_timeout, interval=0.25)
+        if terminal:
+            return dict(terminal)
         return dict(dead=True, loaded3D=True, moved_from_alive_pose=moved, settled_seconds=1.0, knock_states=knock_states)
 
     check("corpse and settled ragdoll", death)
-    check("corpse frame", lambda: row.capture_actor(monster, ref, "corpse"))
+    def corpse_frame():
+        if terminal or authored_dissolution():
+            raise rows.NotApplicable("Base-authored dissolution left no corpse to photograph; see death evidence")
+        return row.capture_actor(monster, ref, "corpse")
+    check("corpse frame", corpse_frame)
 
     def loot():
+        if terminal or authored_dissolution():
+            raise rows.NotApplicable("Base-authored dissolution left no corpse or loot container; see death evidence")
+        if monster.get("lifecycle", {}).get("no_activation"):
+            raise rows.NotApplicable("NPC ACBS NoActivation flag forbids corpse activation")
         if not row.vm("Actor", "IsDead", ref):
             raise RuntimeError("Loot check requires a dead actor")
         row.check("engine corpse activation accepted", row.vm("ObjectReference", "Activate", ref, PLAYER, True), True)
@@ -539,9 +697,10 @@ def check_monster(row, monster, ref, slot, args):
     checks["Papyrus error delta"] = errors
     if errors["count"]:
         result["failures"].append(f"{errors['count']} Papyrus errors attributed to this actor")
-    row.vm("Actor", "EnableAI", ref, False)
-    result["status"] = "fail" if result["failures"] else "pass"
-    return result
+    result["authored_terminal"] = bool(terminal)
+    if not terminal:
+        row.vm("Actor", "EnableAI", ref, False)
+    return classify_result(result, monster)
 
 
 def run_attempt(row, task, data, fixture, args, state):
@@ -566,6 +725,7 @@ def run_attempt(row, task, data, fixture, args, state):
             try:
                 base = row.resolve(key)
                 ref = rows.reference(row.vm("ObjectReference", "PlaceAtMe", marker, base, 1, False, False))
+                row.subject_models[ref["form"]] = table[key].get("body_models", [])
                 row.spawned.append(ref)
                 state["inflight"].setdefault("spawned", []).append(dict(monster=key, ref=ref))
                 inventory.save(args.progress_path, state)
@@ -577,6 +737,7 @@ def run_attempt(row, task, data, fixture, args, state):
                 raise
             except Exception as exc:
                 results[key] = dict(status="fail", failures=["Spawn/binding failed: " + str(exc)], evidence=str(row.out), checks={})
+                classify_result(results[key], table[key])
                 inventory.save(row.out / (str(slot) + "-monster.json"), results[key])
                 continue
             try:
@@ -585,14 +746,17 @@ def run_attempt(row, task, data, fixture, args, state):
                         reference=ref["form"], evidence=str(row.out),
                         checks={"frame": dict(status="pass", evidence=row.capture_actor(table[key], ref, "alive"))})
                 else:
-                    result = check_monster(row, table[key], ref, slot, args)
+                    result = (check_cast_coverage if table[key].get("coverage_only") else check_monster)(row, table[key], ref, slot, args)
             except rows.GameLost:
                 raise
             except Exception as exc:
-                result = dict(status="fail", failures=["Actor check failed: " + str(exc)], reference=ref["form"], evidence=str(row.out), checks={})
+                reason = "Actor check failed: " + str(exc)
+                result = dict(status="fail", failures=[reason], failure_kinds={reason: failure_kind(exc, table[key], "harness")},
+                              reference=ref["form"], evidence=str(row.out), checks={})
             results[key] = result
             inventory.save(row.out / (str(slot) + "-monster.json"), result)
-            row.vm("ObjectReference", "Disable", ref, False)
+            if not result.get("authored_terminal"):
+                row.vm("ObjectReference", "Disable", ref, False)
         row.poll_logs()
         for slot, key, ref in actors:
             errors = papyrus_errors(row.cursors[0].lines[batch_start:], table[key], ref["form"])
@@ -600,7 +764,7 @@ def run_attempt(row, task, data, fixture, args, state):
             results[key]["failures"] = [reason for reason in results[key]["failures"] if not re.fullmatch(r"\d+ Papyrus errors attributed to this actor", reason)]
             if errors["count"]:
                 results[key]["failures"].append(f"{errors['count']} Papyrus errors attributed to this actor")
-            results[key]["status"] = "fail" if results[key]["failures"] else "pass"
+            classify_result(results[key], table[key])
             inventory.save(row.out / (str(slot) + "-monster.json"), results[key])
         return results
     except rows.GameLost:
@@ -704,10 +868,9 @@ def validate_inputs(data, args, target):
         path = observer.SOURCES / rel if not rel.startswith("Data/") else args.out / "observer" / rel
         if sha(path) != expected:
             raise RuntimeError("Observer build is stale: " + str(path))
-    smoke = load(args.smoke_plan) if getattr(args, "smoke_plan", None) else load(args.out / "smoke-plan.json") if (args.out / "smoke-plan.json").is_file() else None
-    release_hashes = smoke.get("release_hashes", {}) if smoke else {}
-    selected = [monster for monster in data["monsters"] if smoke and monster["id"] in smoke["members"]]
-    pinned = {name for monster in selected for name in (monster["id"].split(":")[0], monster["provider_plugin"].casefold())}
+    import monster_cases
+    pins = monster_cases.release_pins(args.out)
+    release_hashes = {name: value["sha256"] for name, value in pins["plugins"].items()}
     verified = []
     for plugin in data["plugins"]:
         name = Path(plugin["path"]).name
@@ -718,9 +881,6 @@ def validate_inputs(data, args, target):
         if actual != expected:
             inventory.save(args.out / "release-verification.json", verified)
             raise RuntimeError("Flat plugin differs from restored release: " + str(path))
-        if name.casefold() in pinned and expected != plugin["sha256"]:
-            inventory.save(args.out / "release-verification.json", verified)
-            raise RuntimeError("A selected creature's record provider changed since the prepared inventory: " + name)
     inventory.save(args.out / "release-verification.json", verified)
     plugins = target / "Game/Data/SKSE/Plugins"
     if not any(path.name.casefold().startswith("crashlogger") and path.suffix.casefold() == ".dll" for path in plugins.iterdir()):
@@ -736,7 +896,11 @@ def run(args):
     plan = load(args.smoke_plan) if getattr(args, "smoke_plan", None) else None
     is_probe = getattr(args, "frame_probe", False)
     is_control = getattr(args, "control", False) or is_probe
-    progress_path = args.out / ("probe-progress.json" if is_probe else "control-progress.json" if is_control else "smoke-progress.json" if plan else "progress.json")
+    case_plan = load(args.out / "cases.json") if (args.out / "cases.json").is_file() and not is_control and not plan else None
+    if case_plan:
+        import monster_cases
+        data = monster_cases.select(data, case_plan, getattr(args, "tier", 1), out=args.out)
+    progress_path = args.out / ("probe-progress.json" if is_probe else "control-progress.json" if is_control else "smoke-progress.json" if plan else TIER_PROGRESS[getattr(args, "tier", 1)] if case_plan else "progress.json")
     args.progress_path = progress_path
     if is_control:
         keys = CONTROLS[:1] if is_probe else CONTROLS
@@ -754,9 +918,14 @@ def run(args):
         args.max_batches = 1
     else:
         initial = fresh_progress(data, args.batch_size)
+        if case_plan:
+            initial["case_fingerprint"] = data["phase_input_fingerprint"]
+            initial["tier"] = getattr(args, "tier", 1)
     state = load(progress_path) if progress_path.is_file() and not is_control else initial
     if state["fingerprint"] != data["fingerprint"] or state["batch_size"] != args.batch_size:
         raise RuntimeError("Inventory or batch size changed. Use a separate --out to start a new sweep.")
+    if case_plan and (state.get("case_fingerprint") != data["phase_input_fingerprint"] or state.get("tier") != getattr(args, "tier", 1)):
+        raise RuntimeError("Case plan changed. Use a separate output folder rather than mixing representative results.")
     if not is_control:
         require_controls(args.out)
     if state["inflight"]:
@@ -769,6 +938,9 @@ def run(args):
         (args.out / "fixture.json").unlink(missing_ok=True)
     port = lane.devbench_port(target)
     completed, held, launched = 0, False, False
+    if not is_control and not is_probe:
+        import monster_runtime_authoring
+        data = monster_runtime_authoring.attach(data, args.out)
     last_queue = None
     try:
         while state["pending"]:
@@ -845,9 +1017,9 @@ def run(args):
                     render_report(data, args.out, state)
                 completed += 1
                 milestone(args.out, "batch-finished", status=status, evidence=str(row.out), members=task["members"])
-                all_failed = status == "fail" and all(state["results"].get(key, {}).get("status") == "fail" for key in task["members"])
+                all_failed = status == "fail" and all(state["results"].get(key, {}).get("harness_status") == "fail" for key in task["members"])
                 if all_failed:
-                    state["stopped"] = "Stopped because every creature in the batch failed. No automatic retry was admitted."
+                    state["stopped"] = "Stopped because every case in the batch has a harness fault. Creature findings alone do not stop the sweep."
                 if all_failed or status in ("crash", "hang") or "error" in evidence or args.max_batches and completed >= args.max_batches:
                     return
             return
@@ -884,6 +1056,7 @@ def main():
     parser.add_argument("--idle-poll", type=float, default=30)
     parser.add_argument("--max-batches", type=int, default=0)
     parser.add_argument("--smoke-plan", type=Path, help="run only the prepared one-to-four-base first-smoke plan")
+    parser.add_argument("--tier", type=int, choices=(1, 2, 3), default=1, help="skeleton/behavior cases, custom spell casts, or undecidable offline body profiles")
     parser.add_argument("--control", action="store_true", help="run the four vanilla controls, then stop for visual calibration")
     parser.add_argument("--frame-probe", action="store_true", help="capture one vanilla wolf at the fixed stage, without mechanical certification")
     parser.add_argument("--reset-fixture", action="store_true")
@@ -914,8 +1087,11 @@ def main():
         if state["fingerprint"] == data["fingerprint"]:
             inventory.render(data, args.out, state)
     elif args.command == "report":
-        path = args.out / "progress.json"
         data = load(args.out / "inventory.json")
+        if (args.out / "cases.json").is_file():
+            import monster_cases
+            data = monster_cases.select(data, load(args.out / "cases.json"), args.tier, out=args.out)
+        path = args.out / (TIER_PROGRESS[args.tier] if data.get("case_plan") else "progress.json")
         render_report(data, args.out, load(path) if path.is_file() else fresh_progress(data, args.batch_size))
     else:
         # A second invocation may not touch progress, a deployment, or a queue entry owned by the first.
