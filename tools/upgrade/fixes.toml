@@ -6192,7 +6192,7 @@ mod = "Monsters Merged"
 nexus = { mod = 0, file = 0 }
 nexus_reason = "List-owned merge of the pinned original sources."
 version = "Classic Monsters merge with preserved cached identities"
-affected = ["MO2/mods/Monsters Merged/Monsters Merged.esp", "46 repaired merged records", "47 source-to-merged field matches, including the later Balance shield copy"]
+affected = ["MO2/mods/Monsters Merged/Monsters Merged.esp", "51 repaired merged records", "52 source-to-merged field matches, including the later Balance shield copy"]
 problem = "Merged-only overrides depend on zMerge numbering and do not repair the source inputs used by the next rebuild."
 symptom = "[INFERENCE] A future remerge can lose a merged-only fix or change the identity an external override targets."
 fix = "Thread the 21 direct MM source repairs and the Bogmort-only inactive fixes input into the shipped merge through its pinned map and cache. Preserve every merged FormID, record identity and unowned field. Source entries: monsters-source-mm-corprus-victims, monsters-source-mm-lords-of-necromancy, monsters-source-mm-czarts, monsters-source-mm-necrophages, monsters-source-mm-covetous-demon, monsters-source-mm-guardian-spectres, monsters-source-mm-arachnomorphs, monsters-source-mm-skaafins, monsters-source-mm-mimics, monsters-source-mm-draugr-patrols, monsters-source-mm-dwarven-driller, monsters-source-mm-dwarven-magetta, monsters-source-mm-falmer-abyssraiders, monsters-source-mm-giantesses, monsters-source-mm-zombie-dogs, monsters-source-mm-ancient-nordic-sentinel, monsters-source-mm-cyclopes, monsters-source-mm-werebats, monsters-source-mm-rock-atronachs, monsters-source-mm-ice-golem, monsters-source-mm-balance-and-tweaks-patch."
