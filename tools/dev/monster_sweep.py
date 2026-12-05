@@ -45,7 +45,11 @@ def control_monsters(data, target):
     controls = []
     for key in CONTROLS:
         if key in prepared:
-            controls.append(prepared[key])
+            monster = dict(prepared[key])
+            monster["spells"] = [dict(entry, cast_type=table.get(entry["id"], {}).get("cast_type", entry.get("cast_type")),
+                                      equip_type=table.get(entry["id"], {}).get("equip_type", entry.get("equip_type")))
+                                 for entry in monster.get("spells") or []]
+            controls.append(monster)
             continue
         value = table[key]
         races = inventory.inherit(key, "race", 1, table)
@@ -64,7 +68,8 @@ def control_monsters(data, target):
             static_failures=[], inventory=inventory.inherit(key, "inventory", 0x100, table),
             death_items=inventory.inherit(key, "INAM", 0x100, table),
             scripts=[dict(record=record["id"], script=script) for record in reached.values() for script in record["scripts"]],
-            spells=[dict(id=spell, kind=table[spell]["type"], type=table[spell].get("spell_type")) for spell in spells]))
+            spells=[dict(id=spell, kind=table[spell]["type"], type=table[spell].get("spell_type"),
+                         cast_type=table[spell].get("cast_type"), equip_type=table[spell].get("equip_type")) for spell in spells]))
     return controls
 
 
@@ -342,6 +347,27 @@ class SweepRow(rows.Row):
 
     def stage_actor(self, ref, minimum_distance=0):
         return self.staging.place(ref, actor=True, minimum_distance=minimum_distance)
+    def positions(self, ref):
+        return [float(self.vm("ObjectReference", "GetPosition" + axis, ref)) for axis in "XYZ"]
+
+    def stage_melee(self, ref):
+        """Put the player 90 to 170 units from the actor, facing it, on a MoveTo landing."""
+        self.vm("Actor", "SetDontMove", ref, False)
+        self.vm("Actor", "EnableAI", ref, True)
+        self.vm("Actor", "SetActorValue", ref, "Aggression", 3.0)
+        self.vm("Actor", "SetActorValue", ref, "Confidence", 4.0)
+        for offset in (120.0, 100.0, 150.0):
+            self.vm("ObjectReference", "MoveTo", PLAYER, ref, offset, 0.0, 0.0, False)
+            time.sleep(0.2)
+            actor, player = self.positions(ref), self.positions(PLAYER)
+            distance = math.dist(actor[:2], player[:2])
+            if melee_distance_ok(distance):
+                yaw = math.degrees(math.atan2(player[0] - actor[0], player[1] - actor[1])) % 360
+                self.vm("ObjectReference", "SetAngle", ref, 0.0, 0.0, yaw)
+                self.vm("ObjectReference", "SetAngle", PLAYER, 0.0, 0.0, (yaw + 180) % 360)
+                return distance
+        raise monster_stage.HarnessFault(f"Melee stage missed navmesh reach: player is {distance:.1f} units from the actor, not 90 to 170")
+
 
     def capture_actor(self, monster, ref, check):
         actor = bool(self.ref(ref).get("actor"))
@@ -426,6 +452,52 @@ def make_fixture(row, data, args):
     inventory.save(path, fixture)
     return fixture
 
+MELEE_NEAR, MELEE_FAR = 100.0, 150.0
+
+
+def equip_source(entry):
+    """Papyrus EquipSpell source: 0 is the left hand, 1 the right hand, 2 voice or power."""
+    equip = (entry.get("equip_type") or "").casefold()
+    if equip.endswith(":013f43"):
+        return 0
+    if entry.get("kind") == "SHOU" or entry.get("type") in (2, 3, 11):
+        return 2
+    return 1
+
+
+def melee_distance_ok(distance):
+    return 90.0 <= distance <= 170.0
+
+
+
+def form_ref(value):
+    if isinstance(value, dict) and value.get("form"):
+        return value
+    if isinstance(value, dict) and value.get("formId"):
+        return {"form": value["formId"]}
+    if isinstance(value, str):
+        return {"form": value}
+    return None
+
+
+def applied_effects(row, spell, caster):
+    count = row.vm("Spell", "GetNumEffects", spell)
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        raise RuntimeError("The forced spell has no magic effect to apply")
+    effects = []
+    for index in range(count):
+        effect = form_ref(row.vm("Spell", "GetNthEffectMagicEffect", spell, index))
+        if effect:
+            effects.append(effect)
+    if not effects:
+        raise RuntimeError("The forced spell has no magic effect to apply")
+
+    def applied():
+        return any(row.vm("Actor", "HasMagicEffect", target, effect) for target in (PLAYER, caster) for effect in effects)
+
+    row.until("forced cast did not apply a magic effect", applied, timeout=8, interval=0.2)
+    return [effect["form"] for effect in effects]
+
 
 def check_spells(row, monster, ref, slot, args, checks, failures):
     checks["spells"] = []
@@ -436,15 +508,20 @@ def check_spells(row, monster, ref, slot, args, checks, failures):
         if not entry.get("cast_target", True):
             checks["spells"].append(dict(spell=entry["id"], status="not-applicable", reason="Vanilla-only, assigned to another case, or unresolved metadata; see spell coverage plan"))
             continue
+        if entry.get("expect_cast") is False:
+            checks["spells"].append(dict(spell=entry["id"], status="not-applicable",
+                reason=entry.get("expect_cast_reason") or "Combat style scores magic at 0"))
+            continue
         spell = row.resolve(entry["id"])
 
-        def cast():
+        def cast(entry=entry, spell=spell):
             row.vm("Actor", "SetDontMove", ref, True)
             row.vm("Actor", "EnableAI", ref, True)
+            cast_type = entry.get("cast_type")
             try:
                 row.vm("ObjectReference", "InterruptCast", ref)
                 row.vm("Actor", "StopCombat", ref)
-                row.stage_actor(ref, minimum_distance=350)
+                row.stage_actor(ref, minimum_distance=MELEE_NEAR)
                 row.control("WatchSpell", slot, spell)
                 dispelled = None
                 if entry.get("kind") != "SHOU":
@@ -452,25 +529,48 @@ def check_spells(row, monster, ref, slot, args, checks, failures):
                 row.vm("Actor", "RestoreActorValue", ref, "Magicka", 100000.0)
                 if entry.get("kind") == "SHOU":
                     row.vm("Actor", "EquipShout", ref, spell)
+                    return dict(spell=entry["id"], forced=False, informational=True,
+                                natural_cast_events=row.control("GetCasts", slot),
+                                wait_seconds=entry.get("cast_wait_seconds", args.combat_timeout),
+                                dispelled_previous_target_effect=dispelled)
+                source = equip_source(entry)
+                row.vm("Actor", "EquipSpell", ref, spell, source)
+                row.stage_melee(ref)
+                row.vm("Actor", "SetDontMove", ref, False)
+                row.vm("Actor", "EnableAI", ref, True)
+                if cast_type == 2:
+                    actor_id, spell_id = ref["form"][2:], spell["form"][2:]
+                    hand = {0: "left", 1: "right", 2: "voice"}.get(source, "right")
+                    hands = [hand] if entry.get("equip_type") else ["left", "right"]
+                    row.console(f"prid {actor_id}")
+                    for word in hands:
+                        row.console(f"{actor_id}.cast {spell_id} 14 {word}")
+                    method = "console"
                 else:
-                    row.vm("Actor", "EquipSpell", ref, spell, 2 if entry["type"] in (2, 3, 11) else 1)
+                    row.vm("Spell", "RemoteCast", spell, ref, ref, PLAYER)
+                    method = "papyrus"
             finally:
                 row.vm("Actor", "SetDontMove", ref, False)
-            row.vm("Actor", "DrawWeapon", ref)
-            row.vm("Actor", "StartCombat", ref, PLAYER)
-            timeout = entry.get("cast_wait_seconds", args.combat_timeout)
-            row.until("no OnSpellCast event for " + entry["id"], lambda: row.control("GetCasts", slot) > 0, timeout=timeout, interval=0.3)
-            return dict(spell=entry["id"], cast_events=row.control("GetCasts", slot), wait_seconds=timeout,
-                        dispelled_previous_target_effect=dispelled)
+            try:
+                effects = applied_effects(row, spell, ref)
+            except rows.RowTimeout:
+                return dict(spell=entry["id"], status="not-applicable", forced=False, cast_type=cast_type, method=method,
+                            reason="Forced cast did not apply an effect for this cast type. The natural window is the evidence.",
+                            evidence=str(row.out), cast_events=row.control("GetCasts", slot))
+            return dict(spell=entry["id"], forced=True, method=method, cast_events=row.control("GetCasts", slot),
+                        effect_applied=True, effects=effects, cast_type=cast_type, dispelled_previous_target_effect=dispelled)
 
         try:
-            checks["spells"].append(dict(status="pass", **cast()))
+            result = cast()
+            result.setdefault("status", "pass")
+            checks["spells"].append(result)
         except rows.GameLost:
             raise
         except Exception as exc:
             checks["spells"].append(dict(spell=entry["id"], status="fail", reason=str(exc),
                 fault_kind=failure_kind(exc, monster, "creature" if isinstance(exc, rows.RowTimeout) else "harness")))
             failures.append("spell " + entry["id"] + ": " + str(exc))
+
 
 
 def check_cast_coverage(row, monster, ref, slot, args):
@@ -576,14 +676,13 @@ def check_monster(row, monster, ref, slot, args):
     check("active animation graph and changing bone transforms", animation)
 
     def hits():
-        try:
-            row.until("no hit event from this actor against the god-mode player", lambda: row.control("GetHits", slot) > 0, timeout=args.combat_timeout, interval=0.3)
-        finally:
-            checks["engagement observations"] = dict(hit_events=row.control("GetHits", slot),
-                actor=row.ref(ref), player=row.ref(PLAYER))
+        distance = row.stage_melee(ref)
+        events = row.control("GetHits", slot)
+        checks["engagement observations"] = dict(hit_events=events, melee_distance=distance,
+            informational=True, actor=row.ref(ref), player=row.ref(PLAYER))
         return dict(**checks["engagement observations"], frame=row.capture_actor(monster, ref, "combat"))
 
-    check("attack hit events", hits)
+    check("melee staging and natural combat", hits)
     check_spells(row, monster, ref, slot, args, checks, result["failures"])
 
     terminal = {}

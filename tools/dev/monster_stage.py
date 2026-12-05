@@ -146,6 +146,7 @@ class Stage:
                 self.call("ObjectReference", "SetPosition", target, *expected)
             if actor:
                 self.call("ObjectReference", "SetAngle", target, 0.0, 0.0, (math.degrees(self.yaw) + (90 if visual else 180)) % 360)
+                self.call("Actor", "SetDontMove", target, True)
             elif visual:
                 self.call("ObjectReference", "SetAngle", target, 0.0, 0.0, math.degrees(self.yaw) % 360)
         time.sleep(0.25)

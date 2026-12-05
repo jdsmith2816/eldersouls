@@ -275,7 +275,7 @@ class CaseSelectionTests(unittest.TestCase):
         data, table = self.fixture([("mod.esp:000801", "mod.esp:000100", "custom.nif"),
                                     ("mod.esp:000802", "mod.esp:000101", "custom.nif")])
         data["monsters"][1]["spells"] = [dict(id="mod.esp:009000", kind="SPEL", type=0)]
-        metadata = {"mod.esp:009000": dict(custom=True, castable=True, cast_time_seconds=0.5, wait_seconds=5.5)}
+        metadata = {"mod.esp:009000": dict(custom=True, castable=True, cast_time_seconds=0.5, wait_seconds=5.5, spit=dict(cast_type=2))}
         def assign(_data, _metadata, selected):
             return dict(tier1_targets={selected[0]["representative"]: ["mod.esp:009000"]}, tier2_targets=[])
         with patch.dict(sys.modules, {"monster_spell_coverage": Namespace(assign_coverage=assign)}):
@@ -286,6 +286,7 @@ class CaseSelectionTests(unittest.TestCase):
         selected = cases.select(data, plan)
         self.assertTrue(selected["monsters"][0]["spells"][0]["cast_target"])
         self.assertEqual(selected["monsters"][0]["spells"][0]["cast_wait_seconds"], 5.5)
+        self.assertEqual(selected["monsters"][0]["spells"][0]["cast_type"], 2)
 
     def test_case_reader_accepts_only_hash_matched_snapshots(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -466,6 +467,14 @@ class ScenarioRow:
             return True
         if function.startswith("GetAnimationVariable"):
             return 1
+        if function == "GetNumEffects":
+            return 1
+        if function == "GetNthEffectMagicEffect":
+            return {"formId": "0x01000811"}
+        if function == "HasMagicEffect":
+            return True
+        if function.startswith("GetPosition"):
+            return 120.0 if "X" in function else 0.0
 
     def items(self, ref):
         return [dict(formId="0x0000000F", count=self.corpse_gold)]
@@ -482,6 +491,12 @@ class ScenarioRow:
 
     def stage_actor(self, ref, **kwargs):
         return {}
+    def stage_melee(self, ref):
+        return 120.0
+    def console(self, command):
+        return []
+
+
 
     def menus(self):
         return ["ContainerMenu"] if self.menu_open else []
@@ -495,19 +510,28 @@ class ScenarioRow:
 
 
 class TierRuntimeTests(unittest.TestCase):
-    def test_cast_wait_uses_real_metadata_budget(self):
+    def test_forced_cast_asserts_the_event_and_the_effect(self):
         row = ScenarioRow()
-        original = row.until
-        observed = []
-        def until(name, predicate, **kwargs):
-            observed.append(kwargs["timeout"])
-            return original(name, predicate, **kwargs)
-        row.until = until
+        calls, consoles = [], []
+        original = row.vm
+        def vm(*args):
+            calls.append(args)
+            return original(*args)
+        row.vm = vm
+        row.console = lambda command: consoles.append(command) or []
         checks, failures = {}, []
-        monster = dict(spells=[dict(id="custom.esp:000800", type=0, kind="SPEL", cast_target=True, cast_wait_seconds=2.5)])
+        monster = dict(spells=[dict(id="custom.esp:000800", type=0, kind="SPEL", cast_type=1, cast_target=True, cast_wait_seconds=2.5)])
         sweep.check_spells(row, monster, {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
-        self.assertEqual(observed, [2.5])
         self.assertEqual(failures, [])
+        self.assertTrue(checks["spells"][0]["effect_applied"])
+        self.assertEqual(checks["spells"][0]["cast_events"], 1)
+        self.assertIn(("Spell", "RemoteCast"), [(call[0], call[1]) for call in calls])
+        self.assertFalse(any(".cast " in command for command in consoles))
+        self.assertFalse(sweep.melee_distance_ok(334))
+        self.assertTrue(sweep.melee_distance_ok(90))
+        self.assertTrue(sweep.melee_distance_ok(170))
+        self.assertFalse(sweep.melee_distance_ok(89.9))
+        self.assertFalse(sweep.melee_distance_ok(170.1))
 
     def test_vanilla_only_spells_do_not_resolve_or_cast(self):
         row = ScenarioRow()
@@ -517,6 +541,64 @@ class TierRuntimeTests(unittest.TestCase):
                            {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
         row.resolve.assert_not_called()
         self.assertEqual(checks["spells"][0]["status"], "not-applicable")
+    def test_concentration_uses_console_and_a_miss_is_the_natural_window(self):
+        row = ScenarioRow()
+        calls, consoles = [], []
+        original = row.vm
+        def vm(*args):
+            calls.append(args)
+            return original(*args)
+        row.vm = vm
+        row.console = lambda command: consoles.append(command) or []
+        checks, failures = {}, []
+        spell = dict(id="mod.esp:00112b", type=0, kind="SPEL", cast_target=True, cast_type=2, equip_type="Skyrim.esm:013F43")
+        sweep.check_spells(row, dict(spells=[spell]), {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
+        self.assertEqual(failures, [])
+        self.assertTrue(checks["spells"][0]["effect_applied"])
+        self.assertIn("FF001234.cast 01000802 14 left", consoles)
+        self.assertNotIn(("Spell", "RemoteCast"), [(call[0], call[1]) for call in calls])
+        missed = ScenarioRow()
+        def miss_vm(script, function, target=None, *args):
+            if function == "HasMagicEffect":
+                return False
+            return ScenarioRow.vm(missed, script, function, target, *args)
+        missed.vm = miss_vm
+        checks, failures = {}, []
+        sweep.check_spells(missed, dict(spells=[spell]), {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
+        self.assertEqual(failures, [])
+        self.assertEqual(checks["spells"][0]["status"], "not-applicable")
+        self.assertIn("natural window", checks["spells"][0]["reason"])
+        self.assertEqual(checks["spells"][0]["evidence"], str(missed.out))
+    def test_left_hand_spell_equips_to_the_left_hand_and_zero_magic_is_not_a_cast(self):
+        self.assertEqual(sweep.equip_source(dict(type=0, kind="SPEL", equip_type="Skyrim.esm:013F43")), 0)
+        self.assertEqual(sweep.equip_source(dict(type=0, kind="SPEL", equip_type="Skyrim.esm:013F44")), 1)
+        row = ScenarioRow()
+        checks, failures = {}, []
+        sweep.check_spells(row, dict(spells=[dict(id="mod.esp:00112b", type=0, kind="SPEL", expect_cast=False)]),
+                           {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), checks, failures)
+        self.assertEqual(checks["spells"][0]["status"], "not-applicable")
+        self.assertIn("magic at 0", checks["spells"][0]["reason"])
+        self.assertEqual(failures, [])
+        armed = ScenarioRow()
+        calls = []
+        original = armed.vm
+        def vm(*args):
+            calls.append(args)
+            return original(*args)
+        armed.vm = vm
+        sweep.check_spells(armed, dict(spells=[dict(id="mod.esp:00112b", type=0, kind="SPEL", cast_target=True, cast_type=1, equip_type="Skyrim.esm:013F43")]),
+                           {"form": "0xFF001234"}, 0, Namespace(combat_timeout=45), {}, [])
+        equipped = [call for call in calls if call[1] == "EquipSpell"]
+        self.assertEqual(equipped[0][4], 0)
+
+    def test_conjure_cleanup_script_is_authored_dissolution(self):
+        import monster_runtime_authoring as authoring
+        table = {"mod.esp:000001": {"EFID": ["mod.esp:000002"]},
+                 "mod.esp:000002": {"scripts": [{"name": "ROM_DA15_RandomEffect_Script", "properties": [
+                     {"name": "ROM_SpellType", "value": "ConjureAb"}]}]}}
+        self.assertEqual(authoring.conjure_reasons(["mod.esp:000001"], table), [
+            "Effect script ROM_DA15_RandomEffect_Script deletes the conjure",
+            "Effect property ROM_SpellType is ConjureAb"])
 
     def test_tier_two_records_only_cast_coverage(self):
         row = ScenarioRow()
@@ -560,22 +642,29 @@ class RuntimeDecisionTests(unittest.TestCase):
         self.assertEqual(result["checks"]["loot resolution and pickup"]["status"], "not-applicable")
 
     def test_creature_findings_do_not_become_harness_faults(self):
-        result = self.exercise("hit")
+        result = self.exercise("animation")
         self.assertEqual(result["harness_status"], "pass")
         self.assertTrue(result["creature_findings"])
         self.assertEqual(result["harness_faults"], [])
+        missed_hit = self.exercise("hit")
+        self.assertEqual(missed_hit["status"], "pass")
+        self.assertEqual(missed_hit["creature_findings"], [])
+        self.assertEqual(missed_hit["checks"]["engagement observations"]["hit_events"], 0)
 
     def test_static_failure_does_not_stop_a_mechanically_passing_batch(self):
         result = self.exercise(static_failures=["Missing static asset"])
         self.assertEqual(result["status"], "fail")
         self.assertEqual(result["mechanical_status"], "pass")
 
-    def test_failed_hit_cast_animation_corpse_or_pickup_never_pass(self):
-        for fault in ("hit", "cast", "animation", "corpse", "pickup", "drop3d"):
+    def test_failed_animation_corpse_or_pickup_never_pass(self):
+        for fault in ("animation", "corpse", "pickup", "drop3d"):
             with self.subTest(fault=fault):
                 result = self.exercise(fault)
                 self.assertEqual(result["status"], "fail")
                 self.assertTrue(result["failures"])
+        for fault in ("hit", "cast"):
+            with self.subTest(fault=fault):
+                self.assertEqual(self.exercise(fault)["status"], "pass")
 
 
 class FixtureTests(unittest.TestCase):

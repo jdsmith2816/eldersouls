@@ -13,7 +13,7 @@ from tools.reconstruct.esp_edit import Record
 ROOT = inventory.ROOT
 BASE_MASTERS = {name.casefold() for name in inventory.BASE_MASTERS}
 HUMANOID_PREFIX = "meshes/actors/character/"
-TYPES = {b"NPC_", b"RACE", b"ARMO", b"ARMA", b"LVLN", b"KYWD"}
+TYPES = {b"NPC_", b"RACE", b"ARMO", b"ARMA", b"LVLN", b"KYWD", b"SPEL", b"MGEF", b"CSTY"}
 
 
 def digest(value):
@@ -235,9 +235,16 @@ def select(data, plan, tier=1, *, out=None):
         base = lookup[case["representative"]]
         target_ids = (set(plan["spell_coverage"]["tier1_targets"].get(base["id"], [])) if tier == 1
                       else set(case["cast_targets"]) if tier == 2 else set())
-        spells = [dict(entry, cast_target=entry["id"] in target_ids,
-                       **({"cast_wait_seconds": plan["spell_metadata"][entry["id"]]["wait_seconds"]} if entry["id"] in target_ids else {}))
-                  for entry in base["spells"]]
+        spells = []
+        for entry in base["spells"]:
+            meta = plan.get("spell_metadata", {}).get(entry["id"], {})
+            overlay = {}
+            if entry["id"] in target_ids:
+                overlay["cast_wait_seconds"] = meta["wait_seconds"]
+            cast_type = (meta.get("spit") or {}).get("cast_type")
+            if cast_type is not None:
+                overlay["cast_type"] = cast_type
+            spells.append(dict(entry, cast_target=entry["id"] in target_ids, **overlay))
         monsters.append(dict(base, spells=spells, case_id=case["id"], represented_bases=case["members"],
                              coverage_only=tier == 2, body_review_only=tier == 3))
     return dict(data, monsters=monsters, case_plan=plan, active_tier=tier, body_review=body_review,

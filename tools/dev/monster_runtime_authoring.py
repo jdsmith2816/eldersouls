@@ -6,6 +6,31 @@ from pathlib import Path
 import monster_cases as cases
 import monster_inventory as inventory
 
+def conjure_reasons(spell_ids, table):
+    reasons = []
+    for spell_id in spell_ids:
+        for effect in (table.get(spell_id) or {}).get("EFID") or []:
+            for script in (table.get(effect) or {}).get("scripts") or []:
+                if script["name"].casefold() == "rom_da15_randomeffect_script":
+                    reasons.append("Effect script ROM_DA15_RandomEffect_Script deletes the conjure")
+                for prop in script.get("properties") or []:
+                    if prop.get("name", "").casefold() == "rom_spelltype" and str(prop.get("value", "")).casefold() == "conjureab":
+                        reasons.append("Effect property ROM_SpellType is ConjureAb")
+    return list(dict.fromkeys(reasons))
+
+
+def annotate_spells(monster, table):
+    style = (table.get(monster["id"]) or {}).get("combat_style")
+    magic = (table.get(style) or {}).get("magic_score") if style else None
+    spells = []
+    for entry in monster.get("spells") or []:
+        record = table.get(entry["id"]) or {}
+        expect, reason = True, None
+        if entry.get("kind") != "SHOU" and entry.get("type") == 0 and magic == 0:
+            expect, reason = False, "Combat style scores magic at 0"
+        spells.append(dict(entry, equip_type=record.get("equip_type"), expect_cast=expect, expect_cast_reason=reason))
+    return spells
+
 
 def attach(data, out):
     coverage_path = out / "coverage-variants.json"
@@ -55,7 +80,13 @@ def attach(data, out):
                     if prop.get("value") is True and prop["name"].casefold() in {
                             "bnocorpse", "nocorpse", "bremovecorpse", "removecorpse", "dissolveondeath", "disintegrateondeath"}:
                         reasons.append("NPC script boolean " + script["name"] + "." + prop["name"])
+            spell_ids = [spell["id"] for spell in next((monster.get("spells") or [] for monster in data["monsters"] if monster["id"] == base), [])]
+            spell_ids = spell_ids or record.get("SPLO") or []
+            reasons.extend(conjure_reasons(spell_ids, table))
+            style = record.get("combat_style")
             metadata[base] = dict(body_models=models.get(base, []), body_audit=loads.get(base),
+                                  magic_score=(table.get(style) or {}).get("magic_score") if style else None,
+                                  spell_equip={spell_id: (table.get(spell_id) or {}).get("equip_type") for spell_id in spell_ids},
                                   lifecycle=dict(may_dissolve=bool(reasons), reasons=reasons, actor_flags=flags,
                                                  no_activation=all(value & (1 << 23) for value in flags)))
         cache = dict(fingerprint=key, source=dict(coverage=coverage["fingerprint"], pins=pins), bases=metadata)
@@ -63,6 +94,16 @@ def attach(data, out):
     monsters = []
     for monster in data["monsters"]:
         enriched = dict(monster, **cache["bases"].get(monster["id"], {}))
+        magic = enriched.get("magic_score")
+        equip = enriched.get("spell_equip") or {}
+        spells = []
+        for entry in enriched.get("spells") or []:
+            expect, reason = True, None
+            if entry.get("kind") != "SHOU" and entry.get("type") == 0 and magic == 0:
+                expect, reason = False, "Combat style scores magic at 0"
+            spells.append(dict(entry, equip_type=equip.get(entry["id"], entry.get("equip_type")),
+                               expect_cast=expect, expect_cast_reason=reason))
+        enriched["spells"] = spells
         body = enriched.get("body_audit") or {}
         if body.get("status") == "fail":
             enriched["static_failures"] = [*monster["static_failures"],

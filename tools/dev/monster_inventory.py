@@ -123,17 +123,22 @@ def decode_record(raw, plugin, masters):
                     row["links"].append(resolve(u32(data[pos:]))); pos += 8
     if record.type == "NPC_":
         acbs = record.get(b"ACBS") or b""
-        row.update(race=link(b"RNAM"), template=link(b"TPLT"),
+        row.update(race=link(b"RNAM"), template=link(b"TPLT"), combat_style=link(b"ZNAM"),
                    template_flags=struct.unpack_from("<H", acbs, 18)[0] if len(acbs) >= 20 else 0,
                    actor_flags=u32(acbs), aggression=(record.get(b"AIDT") or b"\0")[0],
                    factions=[resolve(u32(value)) for tag, value in record.subs if tag == b"SNAM"],
                    headparts=[resolve(u32(value)) for tag, value in record.subs if tag == b"PNAM"])
-    if record.type == "RACE":
-        row["skeletons"] = [a["path"] for a in row["assets"] if a["field"] == "ANAM"]
-        row["projects"] = [a["path"] for a in row["assets"] if a["path"].endswith(".hkx")]
     if record.type == "SPEL":
         data = record.get(b"SPIT") or b""
         row["spell_type"] = struct.unpack_from("<I", data, 8)[0] if len(data) >= 12 else None
+        row["cast_type"] = struct.unpack_from("<I", data, 16)[0] if len(data) >= 20 else None
+        row["equip_type"] = link(b"ETYP")
+    if record.type == "CSTY":
+        data = record.get(b"CSGD") or b""
+        row["magic_score"] = struct.unpack_from("<f", data, 20)[0] if len(data) >= 24 else None
+    if record.type == "RACE":
+        row["skeletons"] = [a["path"] for a in row["assets"] if a["field"] == "ANAM"]
+        row["projects"] = [a["path"] for a in row["assets"] if a["path"].endswith(".hkx")]
     form_tags = {b"RNAM", b"WNAM", b"TPLT", b"INAM", b"DOFT", b"SOFT", b"SPLO", b"PNAM", b"PKID",
                  b"VTCK", b"DPLT", b"CNAM", b"HCLF", b"ZNAM", b"GNAM", b"CRIF", b"FTST", b"ATKR"}
     canonical = []
