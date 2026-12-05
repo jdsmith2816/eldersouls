@@ -1,0 +1,812 @@
+{
+  "schema_version": 1,
+  "conflicts": [
+    {
+      "script": "scripts/_lull_tramscript.pex",
+      "winner_sha256": "d7edefa21de3981cd22b2326bd1b65d29a343c360eb2142dace79230efef1c3f",
+      "classification": "intentional",
+      "evidence": "The source diff changes IsCompleted to the reviewed GetStage >= 20 condition and adds the two ESDeathEntry guards. The only untouched OnLoad difference is a folded 1300-to-float cast, reviewed by export_integrity.py.",
+      "consequence": "The original tram movement remains. The list-owned confirmations precede its guarded transitions.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc1rnpcaliasscript.pex",
+      "winner_sha256": "8e391346012802c01c72c91bda4183561e0297050dcf5e2ef04acceeace7a79f",
+      "classification": "intentional",
+      "evidence": "Accepted SDA 4.4.1 replaces the old CheckingOutfit state with its location-aware CheckOutfit call. The winning alias supplies both arguments. No winning typed caller targets the removed state.",
+      "consequence": "The alias's outfit work moves into the accepted SDA implementation. The separate stock-fragment arity defect remains reported against its unchanged caller.",
+      "fix": "No alias-script repair proposed."
+    },
+    {
+      "script": "scripts/dlc1_qf_vq04hunter_0100284f.pex",
+      "winner_sha256": "1c60fa2d5eba79ca44c7a349988677233524397bc1466f6745ac86417f8745d0",
+      "classification": "intentional",
+      "evidence": "Accepted SDA 4.4.1 empties the old stage Fragment_17 SeranaBite call. The winning dlc1_tif__0100d3e0 still calls SeranaBite and is attached by SeranaDialogAddon.esp to effective INFO Dawnguard.esm:00D3E0.",
+      "consequence": "The bite action remains on the current dialogue fragment rather than the old quest-stage fragment.",
+      "fix": "Do not restore the stage call without reviewing the new dialogue path for duplicate bite execution."
+    },
+    {
+      "script": "scripts/traptriggerbase.pex",
+      "winner_sha256": "358d3a67d437da2f9e269c44d20e22effadf898330b26fd56a186efd73cc24bf",
+      "classification": "intentional",
+      "evidence": "The winning Follower Trap Safety code matches 1.5.3. The new SDA loser contributes OnCellDetach cleanup already present in the overridden baseline USSEP copy. Its omission is baseline parity, not a new lost event.",
+      "consequence": "Follower trap behavior remains the selected 1.5.3 implementation. The old missing cleanup is retained as a per-copy difference in the JSON.",
+      "fix": "No Classic regression repair proposed."
+    },
+    {
+      "script": "scripts/activemagiceffect.pex",
+      "winner_sha256": "938dff2cf5cb7224f0d373f37edae98cff439ffef4ba613e0de5559e0321344d",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/actor.pex",
+      "winner_sha256": "926e23a8823ac07ec127ce4ea7ca71e91c8a5720c0e14f1235dd77940418651d",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/actorbase.pex",
+      "winner_sha256": "326c2e2328c2e837e6a39436e2ab6c550ef1117848b2989054e74030485b9d4a",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/alias.pex",
+      "winner_sha256": "3fc7ee38d57d2e0fcb511b143960077ed1340a0347a3f3a6e282010c90f4ece1",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/ammo.pex",
+      "winner_sha256": "8178abd7eecec23072d836a43968fe489cddb90f4f5a5a10a7c738e548440666",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/apparatus.pex",
+      "winner_sha256": "e1095039b552d2a62187ba71eb70bda224eb76f0f3ac472d40cb978e04590c6b",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/armor.pex",
+      "winner_sha256": "47c7b251416ce49728648d8909ab2acf99bc830e8b55660f2138ebb0b3acf098",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/book.pex",
+      "winner_sha256": "99b6b73ff36f4e8f75bbca4f70c4912c5f00f349506132151e81e7dc0ab414d9",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/cell.pex",
+      "winner_sha256": "92dd9e6b6acf79086a349e7a1b3e4b1cbee2c0f67e21d3c951d71d2661ee2040",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/constructibleobject.pex",
+      "winner_sha256": "1790203374ac3e5a22f69c058709b214a956de94f20ec35393ccf485303f0ace",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc1seranalevelingscript.pex",
+      "winner_sha256": "731ffd5bc2f243eefc7e88ebbd3f5e55ba321dbb39b87d71d531f848e787a740",
+      "classification": "likely_defect",
+      "evidence": "The drain05 rebuild changes only the reviewed SDA drain spell removal. Its input SDA PEX lacks the USSEP OnDeath(Actor) event, which calls UnregisterForUpdateGameTime; the winning rebuild therefore drops that event too.",
+      "consequence": "[INFERENCE] If Serana can die, the daily update registration is not explicitly cleared. This is a missing USSEP cleanup, not exporter code loss.",
+      "fix": "Review carrying USSEP OnDeath cleanup into the existing pinned SDA patch without changing SDA thresholds or the drain05 repair."
+    },
+    {
+      "script": "scripts/dlc2_tif__0202455f.pex",
+      "winner_sha256": "f4ac6b366853147866347d9b005dba7ab1e269d3871404d81e1e3b074a58bcd3",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc2_tif__02024560.pex",
+      "winner_sha256": "defecc33fc0d1061241609c6a40a1791e20b15a4f1ecc1452a9d29c1199fce5a",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc2_tif__02024566.pex",
+      "winner_sha256": "cd03acd991bf0b573628bfec137d0ccec40a6c50fde4e30da72214f39d68aa19",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc2_tif__02024567.pex",
+      "winner_sha256": "a7032d2ec153ab973dd1969e0015a02ca8f3f9b1cef1c7a060498e669bbeaecf",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc2_tif__02024568.pex",
+      "winner_sha256": "306b66be9dde96791e697688ca6d1721ee29fa9a04cb09510caea12d5b271f70",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc2_tif__02024569.pex",
+      "winner_sha256": "453c81d7f7f7f0d3c7b1b09950ec1985372d064ff09dfda55785079bd228672c",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dlc2dunseekerinvisscript.pex",
+      "winner_sha256": "561978bdf3da8284f8abb3301885c85fb9dee0844d5e06a6b9dd7f12cb8bde89",
+      "classification": "intentional",
+      "evidence": "The pinned monster patch changes the intended function. The export-integrity audit preserves every untouched gameplay operation; only folded literal casts differ. See tools/fix/monsters/patches/DLC2dunSeekerInvisScript.patch",
+      "consequence": "The reviewed monster fix is retained without an unrelated function loss.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/dunsaarthalmasterscript.pex",
+      "winner_sha256": "602565917f4d16251de652fccf792cfc56c7e051cb6a2d43d5eaeff06c1f16e4",
+      "classification": "intentional",
+      "evidence": "The pinned monster patch changes the intended function. The export-integrity audit preserves every untouched gameplay operation; only folded literal casts differ. See tools/fix/monsters/patches/dunsaarthalmasterscript.patch",
+      "consequence": "The reviewed monster fix is retained without an unrelated function loss.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/enchantment.pex",
+      "winner_sha256": "5134b4109ffca43104288ff7d4cdb9df0816ac8df25f0e4b5d74c7528a2d79b7",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/faction.pex",
+      "winner_sha256": "c2800b0f8afe34d990096977a7f940c1d28c9842b4de4581656f312765cfc485",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/flora.pex",
+      "winner_sha256": "b245bce2a4c001b929f69ab6ad4aadc54811077ffe3ee144078cfd78e118d3c4",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/form.pex",
+      "winner_sha256": "ee3561c064c10437e66af0b5e5b60c6051a2351118f2c7333c46e45cd3621761",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/formlist.pex",
+      "winner_sha256": "77ac110d174a51f0eecac367aeba782ea3ce9bd8d95eedb4e39ed5013aacf847",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/game.pex",
+      "winner_sha256": "c75b4805424ee6815fe42aded8fa8f3304fbdc5e92b7bc8243eb71908e6a0ad3",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/ghmq02_tif__0484a21e.pex",
+      "winner_sha256": "444794e76ba46b1b3bc3b77b578f63a06462e5f3c02cac98dca15e5e0147f47e",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/ghmq03_tif__0494d5b5.pex",
+      "winner_sha256": "29a6a755ecbe0485a91de33bfef5c49316485ce96bb1d194721c81e5bb3255ce",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/ghmq04_tif__04b0d831.pex",
+      "winner_sha256": "2c7ed1b793bd1be1aaa081c4292f7aee8d20f1f5bffeeb0801a910bc44160bf3",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/ghreplaychalicescript.pex",
+      "winner_sha256": "e9d51400e53ef669bc2dd773419d550e2e8e809530b5a3b13d4f5b8b17956773",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/hyliasdenialspell.pex",
+      "winner_sha256": "0c45e74226dd5df5f2f3165253f2bbd9757535fe88efde17858728bb9f458bfe",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/ingredient.pex",
+      "winner_sha256": "6a31a9e372e7ce40c5a821071ec16983ead36ea684c9791d983b43e39d9dcced",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/keyword.pex",
+      "winner_sha256": "1c013220708d0bf86755a613ddbb067cbc6303c011202ca90101cf075771686c",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/leveledactor.pex",
+      "winner_sha256": "9837866b2d145326bd1b12a447d7d6537ab0839d0fae840d2117adb9b0e679af",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/leveleditem.pex",
+      "winner_sha256": "552d77bf5b3ef109988ce7f73ef619f126dd718d56eccea745bf1254cb6a3d7d",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/leveledspell.pex",
+      "winner_sha256": "2f667dfc7ea17de27a3312d84b54d2d503a6163eda0ae4749acce156d220909d",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/location.pex",
+      "winner_sha256": "e9bf1ed030c002f76307f4944d52b22f2ed660998b4cc95fbf1fe3b19cacc132",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/magiceffect.pex",
+      "winner_sha256": "bc957dd638235b1d25faf11b15c325f4feb1e1e9a2afd9132392174e1a676404",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/math.pex",
+      "winner_sha256": "e717892afd17176042804379d92cd9aea47e2a5c73dd925414aeaff965f6031e",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/ms12postquestscript.pex",
+      "winner_sha256": "f87ddb6c81ea5b0d1d96262e77f0cefebb98391746f6b46e9e6c28e4b803a64e",
+      "classification": "intentional",
+      "evidence": "tools/fix/rom/script_edits.py preserves the baseline White Phial realignment behavior and removes the new repair gate. The source diff retains the 3.8.0 Realign path and the USSEP container fixes.",
+      "consequence": "The intended 1.5.3 White Phial behavior remains; the new soul-gem repair requirement is not introduced.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/ms12whitephialeffectscript.pex",
+      "winner_sha256": "c4bb4ba1ff59f861fb935e0da090db901650bba74471351351d011d99d487430",
+      "classification": "intentional",
+      "evidence": "tools/fix/rom/script_edits.py preserves the baseline White Phial realignment behavior and removes the new repair gate. The source diff retains the 3.8.0 Realign path and the USSEP container fixes.",
+      "consequence": "The intended 1.5.3 White Phial behavior remains; the new soul-gem repair requirement is not introduced.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/ms12whitephialscript.pex",
+      "winner_sha256": "bbf98eeecba0c194c8959b72e2f17987c58d151d5c59fa573fb065441bfb5aa0",
+      "classification": "intentional",
+      "evidence": "tools/fix/rom/script_edits.py preserves the baseline White Phial realignment behavior and removes the new repair gate. The source diff retains the 3.8.0 Realign path and the USSEP container fixes.",
+      "consequence": "The intended 1.5.3 White Phial behavior remains; the new soul-gem repair requirement is not introduced.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/objectreference.pex",
+      "winner_sha256": "222a15013127bda3b73bd806544014bfd0739934c552e1d0f21b83568366e889",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/ogbm_sacrificealiasscript.pex",
+      "winner_sha256": "197d3c4a12a7844d169cd31f80c271397aea2b09fbbbb47ed1cf5850630bcf18",
+      "classification": "intentional",
+      "evidence": "The pinned monster patch changes the intended function. The export-integrity audit preserves every untouched gameplay operation; only folded literal casts differ. See tools/fix/monsters/patches/ogbm_SacrificeAliasScript.patch",
+      "consequence": "The reviewed monster fix is retained without an unrelated function loss.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/outfit.pex",
+      "winner_sha256": "a140388f3ad4194757495152668bfe734a4de85e37af1dc008467b45e143359f",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/perk.pex",
+      "winner_sha256": "b5c550dfbcd2b699532aea7bfbd45479f5454ec69ce006518c0c01dfb68981dc",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/potion.pex",
+      "winner_sha256": "47c991e9ab588e7f1b909e2c56e83c116c7b8e86c9a0b8ad03d1d8a63fe3c7e0",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/quest.pex",
+      "winner_sha256": "9464ea5f1e9d631b3fb2f624514244fc7171e61439feac7cafc7aaea5c586767",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/race.pex",
+      "winner_sha256": "ecdf2b18608782e1a35c7fcac105e4e3f1d2f67a0a5ac239b39dd0c2b9988c0c",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/scroll.pex",
+      "winner_sha256": "036c1848f51e33ded3f579f7ceda9a8f72d7b5a38c0dfa5f32a62e7f53f81dab",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/sheson_dyndolod_master.pex",
+      "winner_sha256": "de166d70145657359b8411ef2a471dea7e096cb974ff8da2422cb310de7643c7",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the NG DLL/script set. Exported source comparisons show the old Papyrus LOD loops replaced by sheson_dyndolod_plugin native calls. The release uses regenerated NG LOD output.",
+      "consequence": "Native DynDOLOD code replaces the old script-side work; copying the old functions back would mix incompatible generations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/sheson_dyndolod_mcm.pex",
+      "winner_sha256": "c99f09aae82bc31f0bbef97776e4e5c11172d1f015cb52b48c4b2daf88e09023",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the NG DLL/script set. Exported source comparisons show the old Papyrus LOD loops replaced by sheson_dyndolod_plugin native calls. The release uses regenerated NG LOD output.",
+      "consequence": "Native DynDOLOD code replaces the old script-side work; copying the old functions back would mix incompatible generations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/sheson_dyndolod_objectactivator.pex",
+      "winner_sha256": "0116a0d8f2e5af2363be373017df7ef0da4957bc9551e69e0a91383bee0ffd9c",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the NG DLL/script set. Exported source comparisons show the old Papyrus LOD loops replaced by sheson_dyndolod_plugin native calls. The release uses regenerated NG LOD output.",
+      "consequence": "Native DynDOLOD code replaces the old script-side work; copying the old functions back would mix incompatible generations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/sheson_dyndolod_objectenabler.pex",
+      "winner_sha256": "534310aff4a0e1349a476507251419d33266965aa1cf34e250384736c9daf7a8",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the NG DLL/script set. Exported source comparisons show the old Papyrus LOD loops replaced by sheson_dyndolod_plugin native calls. The release uses regenerated NG LOD output.",
+      "consequence": "Native DynDOLOD code replaces the old script-side work; copying the old functions back would mix incompatible generations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/sheson_dyndolod_quest.pex",
+      "winner_sha256": "23361982e4b4ef1d887a077d28189d11db756cb0911d38da3479cbbbe41597c4",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the NG DLL/script set. Exported source comparisons show the old Papyrus LOD loops replaced by sheson_dyndolod_plugin native calls. The release uses regenerated NG LOD output.",
+      "consequence": "Native DynDOLOD code replaces the old script-side work; copying the old functions back would mix incompatible generations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/shout.pex",
+      "winner_sha256": "f9d68861b316066c2e0825a39854d33952e23ff19defd5f2b978026c631c1c6f",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/soulgem.pex",
+      "winner_sha256": "d32d6ff5160253031e2df7fbb285b107a7befa8d413018d00860a283f49ebb6a",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/sound.pex",
+      "winner_sha256": "593fd38d73d1896a8108e7520b6868035665c45f2b4841fca81c67f113aa023d",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/spell.pex",
+      "winner_sha256": "7440cd82863aab56c872db9bfdaf6613d41229c2887ab092d50456337386b72b",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/storml_mcm.pex",
+      "winner_sha256": "7a6cc8d11eaedbc365aae1769ea8b48ef82ec9d75e242932655baf6d688dfc51",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the runtime-compatible Storm Lightning build. The conflict retains the old functions, signatures, properties and call targets.",
+      "consequence": "The updated runtime implementation replaces the old one without a contract loss.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/stormlightningpluginscript.pex",
+      "winner_sha256": "242862d3592c90fc97de248a7bafde8bcad65e12031fc8b0d2d089e5d59bbe18",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml selects the runtime-compatible Storm Lightning build. The conflict retains the old functions, signatures, properties and call targets.",
+      "consequence": "The updated runtime implementation replaces the old one without a contract loss.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/textureset.pex",
+      "winner_sha256": "3a1f29286e38128ce1406cb4eec687024356de831d09cb7a917dcab9c49537d9",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/tif__00083447.pex",
+      "winner_sha256": "22791ce04d88d9d422524efa4ae81c21446959f6bde02b5a0d424f91e8a9cf8c",
+      "classification": "benign",
+      "evidence": "The exported original fragment never reads the removed property declarations. Its gameplay calls remain; SDA adds its negotiation-global writes where applicable.",
+      "consequence": "Unused fragment properties are removed. This is not loss of the fragment behavior.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/tif__02009a03.pex",
+      "winner_sha256": "6e0a284063e1c19f9638a50b2ec1e3d770efa8137381e274149b4fa30c420593",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__02009a05.pex",
+      "winner_sha256": "eb3d24e7aa6b6f3dad1012641c71e0518f52a0715ec277cda20bffedcf7e69cd",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__02009a07.pex",
+      "winner_sha256": "041cf1e70f3f8efbd95b2fa46f4c67c423bbd96c5b68def52dbaf89ee3b7ae3f",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__02009a09.pex",
+      "winner_sha256": "db4d5cd98477f18563c94b15782cd0499512dfc360c430a3dac55a49bd4a983f",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__02010418.pex",
+      "winner_sha256": "9afe4254402aa07f5b7d377af251465a5587181398416bc8f71c2d56a0e320cf",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__020114db.pex",
+      "winner_sha256": "048a2eb6777fbb96ce40323d0feffda8c3f3062db8dbccf77406fe80480db7d4",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__02019229.pex",
+      "winner_sha256": "f512006f236337bfcffa9ad4556b7ca9cfbf39767880ddb75809bbadfc74f518",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__0201922b.pex",
+      "winner_sha256": "10fe1c99a18a2074cb480029b113984139a0611239c6c87e4d7bc94c7235fadd",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__0201922d.pex",
+      "winner_sha256": "22c7763d1d0172b8bd48fa1091b19e3c8b77da6eac33dbef443545d77c964747",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__04012409.pex",
+      "winner_sha256": "40d52f4b84a111691c0316989441215eca555f073d6f73c60f12a2652614936b",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__0401240b.pex",
+      "winner_sha256": "33a4ba118a4d3fcae65eababf0ad93066b74051825c044ab58b140581980b1bb",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__0401240d.pex",
+      "winner_sha256": "b3b4b7b6c536be712f8c9039d3e896732b3dde3da83045c18f4a9f7fef9e41f6",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__0403cdb5.pex",
+      "winner_sha256": "63ca146ef1807e8a9b44e97fa00f378951115c4a7d7420cc1a9678932a9b0495",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/tif__0403cdb7.pex",
+      "winner_sha256": "efb898b3f00aaae731c95493924dbdc9e8ae98cd152590251e0771ebf937ab44",
+      "classification": "likely_defect",
+      "evidence": "A higher-priority original loose PEX overrides the rebuilt Death copy. The source and PEX call comparisons remove ESDeathEntry.Confirm. In 1.5.3 the original wins the same order, but no Death replacement existed.",
+      "consequence": "The guarded-domain warning and cancellation are skipped before the original quest transition or teleport.",
+      "fix": "Move Elder Souls - Death immediately above Relics of Hyrule in the left-pane order, below the Hyrule compatibility patches. The pre-fix simulation changes 19 PEX and four corresponding GLENMORIL PSC winners only. Repair audit_mods.py to require the installed compiled overrides. The coordinator owns these fixes."
+    },
+    {
+      "script": "scripts/utility.pex",
+      "winner_sha256": "26f9b0486f15603667536e0df44d80adc677f4c6e5683530ca74a0c03c51bda0",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/weapon.pex",
+      "winner_sha256": "1e67c84d7404601635afbbeebef3b49d69c4a37ef9d4705bf63441566b61ff66",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    },
+    {
+      "script": "scripts/weather.pex",
+      "winner_sha256": "076407b83e244b1c09c9d0e46ab3708896968ee8070bac190c4acd6992ae2585",
+      "classification": "intentional",
+      "evidence": "tools/upgrade/manifest.toml replaces SKSE Scripts for runtime 1.6.1170. No overridden function, signature, property or call is missing in this conflict.",
+      "consequence": "The newer native API declarations replace the stock runtime declarations.",
+      "fix": "No repair proposed."
+    }
+  ],
+  "top_findings": [
+    {
+      "title": "Faction - Pit Fighter overrides the Death entry guards",
+      "kind": "script_conflict",
+      "consequence": "The original loose scripts run without ESDeathEntry.Confirm. The player enters a guarded quest area or teleports without the warning or cancellation. This is new in Classic.",
+      "fix": "Raise the Death mod above Relics of Hyrule. The coordinator owns the priority and gate repair.",
+      "scripts": [
+        "scripts/tif__02009a03.pex",
+        "scripts/tif__02009a05.pex",
+        "scripts/tif__02009a07.pex",
+        "scripts/tif__02009a09.pex",
+        "scripts/tif__02010418.pex",
+        "scripts/tif__020114db.pex",
+        "scripts/tif__02019229.pex",
+        "scripts/tif__0201922b.pex",
+        "scripts/tif__0201922d.pex",
+        "scripts/tif__04012409.pex",
+        "scripts/tif__0401240b.pex",
+        "scripts/tif__0401240d.pex",
+        "scripts/tif__0403cdb5.pex",
+        "scripts/tif__0403cdb7.pex"
+      ],
+      "winner_mod": "Faction - Pit Fighter"
+    },
+    {
+      "title": "GLENMORIL overrides the Death entry guards",
+      "kind": "script_conflict",
+      "consequence": "The original loose scripts run without ESDeathEntry.Confirm. The player enters a guarded quest area or teleports without the warning or cancellation. This is new in Classic.",
+      "fix": "Raise the Death mod above Relics of Hyrule. The coordinator owns the priority and gate repair.",
+      "scripts": [
+        "scripts/ghmq02_tif__0484a21e.pex",
+        "scripts/ghmq03_tif__0494d5b5.pex",
+        "scripts/ghmq04_tif__04b0d831.pex",
+        "scripts/ghreplaychalicescript.pex"
+      ],
+      "winner_mod": "GLENMORIL"
+    },
+    {
+      "title": "Relics of Hyrule overrides the Death entry guards",
+      "kind": "script_conflict",
+      "consequence": "The original loose scripts run without ESDeathEntry.Confirm. The player enters a guarded quest area or teleports without the warning or cancellation. This is new in Classic.",
+      "fix": "Raise the Death mod above Relics of Hyrule. The coordinator owns the priority and gate repair.",
+      "scripts": [
+        "scripts/hyliasdenialspell.pex"
+      ],
+      "winner_mod": "Relics of Hyrule"
+    },
+    {
+      "title": "An old dialogue fragment calls the new outfit API with no arguments",
+      "kind": "call_signature",
+      "consequence": "The attached caller invokes CheckOutfit with a parameter count different from the winning SDA function. The call cannot dispatch correctly.",
+      "fix": "Rebuild the caller against the accepted SDA API, preserving its original dialogue work.",
+      "method": "checkoutfit"
+    },
+    {
+      "title": "A new SDA dialogue result calls an absent fragment",
+      "kind": "missing_scripts",
+      "consequence": "Effective INFO SeranaDialogAddon.esp:8A46D1 calls Fragment_0 on missing SDA__TIF__058A46D1. Its sole INFO-local condition is SDA_PlayerNameInt == 2, for the Alex response. The fragment cannot bind if that branch is reached. Parent dialogue or scene gating remains unverified.",
+      "fix": "Recover the exact-version result script or correct the erroneous VMAD fragment link after reviewing SDA's Flower Girls maintenance integration. Preserve the accepted dialogue behavior.",
+      "scripts": [
+        "sda__tif__058a46d1"
+      ]
+    },
+    {
+      "title": "RDO attaches scripts that the release does not provide",
+      "kind": "missing_scripts",
+      "consequence": "These INFO, quest-alias and effect attachments cannot bind. This is also present in 1.5.3. [INFERENCE] A reached fragment or event cannot perform its attached dialogue work; record reachability needs a targeted game check.",
+      "fix": "Restore the same-version missing PEX files if the records are used, or remove only attachments proven obsolete after review.",
+      "script_regex": "^rdo_|^inviseyesfix$"
+    },
+    {
+      "title": "Relics of Hyrule has missing attached scripts",
+      "kind": "missing_scripts",
+      "consequence": "The release lacks these actor, effect and reference scripts in both lanes. [INFERENCE] Reached resurrection, death-counter and item-switch events cannot run.",
+      "fix": "Recover the exact-version script inputs and review their VMAD bindings.",
+      "plugin": "RelicsofHyruleDragonborn.esp"
+    },
+    {
+      "title": "The Leviathan death attachment has no PEX",
+      "kind": "missing_scripts",
+      "consequence": "htbmleviathandeathscript cannot bind to the Leviathan reference in either lane. [INFERENCE] Its authored death response cannot execute.",
+      "fix": "Recover the version-matched script and inspect the reference before adding a fix-ledger entry.",
+      "scripts": [
+        "htbmleviathandeathscript"
+      ]
+    },
+    {
+      "title": "The Serana drain repair does not merge USSEP death cleanup",
+      "kind": "script_conflict",
+      "consequence": "The winning leveling script lacks USSEP OnDeath unregister logic. [INFERENCE] A dead Serana can retain the daily update registration. The drain05 patch itself preserves its SDA input.",
+      "fix": "Review adding only the missing OnDeath cleanup to the pinned patch.",
+      "scripts": [
+        "scripts/dlc1seranalevelingscript.pex"
+      ]
+    },
+    {
+      "title": "The General Patch retains a missing eye-fix attachment",
+      "kind": "missing_scripts",
+      "consequence": "The eyesfix attachment on Skyrim.esm:01EA6B has no script in either lane. [INFERENCE] That effect cannot apply its scripted eye correction.",
+      "fix": "Inspect the intended effect and recover the exact source, or remove a proven-obsolete attachment.",
+      "scripts": [
+        "eyesfix"
+      ]
+    },
+    {
+      "title": "Carriage-related records retain unavailable scripts",
+      "kind": "missing_scripts",
+      "consequence": "TourCartDriverScript and the listed CFTO fragment are missing in both lanes. [INFERENCE] Their attached carriage behavior cannot run when those records are reached.",
+      "fix": "Check the pinned Beyond Reach and CFTO inputs and restore only the required scripts.",
+      "scripts": [
+        "tourcartdriverscript",
+        "tif__051f5f71"
+      ]
+    },
+    {
+      "title": "Heavy Armory learning-token records have no script",
+      "kind": "missing_scripts",
+      "consequence": "Six MISC records attach CCO_LearningTokenScript without a PEX in either lane. The binding fails; whether these compatibility records are obtainable is not established.",
+      "fix": "Prove record reachability before restoring the dependency or retiring the unused attachments.",
+      "scripts": [
+        "cco_learningtokenscript"
+      ]
+    },
+    {
+      "title": "The winning Molag Bal quest script no longer has old SDA commentary calls",
+      "kind": "script_conflict",
+      "consequence": "The 1.5.3 winner was SDA; the Classic winner is Wintersun. The old SDA_DA10Commentary property and scene calls disappear from this script. [INFERENCE] Commentary is lost unless current SDA moved it elsewhere.",
+      "fix": "Trace current SDA commentary triggers before proposing a merged script.",
+      "scripts": [
+        "scripts/qf_da10_00022f08.pex"
+      ]
+    },
+    {
+      "title": "Dovah Vault display attachments have no scripts",
+      "kind": "missing_scripts",
+      "consequence": "The dragon-claw and armor display attachments lack their PEX files in both lanes. [INFERENCE] Those placed display objects cannot run their authored script behavior.",
+      "fix": "Recover the version-matched display scripts and check the placed references before proposing a patch.",
+      "scripts": [
+        "display_dragonclawholderscript",
+        "display_armorholderscript"
+      ]
+    }
+  ]
+}
