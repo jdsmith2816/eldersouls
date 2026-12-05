@@ -455,6 +455,10 @@ Elder Souls - UI adapts other authors' work:
 - Horse Stamina HUD by Parapets ([source](https://github.com/Exit-9B/Horse-Stamina-HUD), MIT license) - the mount stamina meter hook in `ElderSoulsUI.dll`
 - Breath Meter by Ckw25 - the idea of a breath bar; no code or art is used
 
+Elder Souls - Death adapts other authors' work:
+
+- [You Died SE](https://www.nexusmods.com/skyrimspecialedition/mods/22463) by PhysicsFish - the Soulsborne Replacer, optional file 77757, with lettering by butidigress
+
 # Contact
 
 While I'm always available on the [Wabbajack Discord](https://discord.gg/wabbajack), I would advise checking the [Issues](https://github.com/jdsmith2816/eldersouls/issues) (open **and** closed ones) on GitHub first if you have any problems. The same goes for _Enhancements_ or _Feature/Mod Requests_. **DO NOT DM ME ON DISCORD. I WILL NOT PROVIDE SUPPORT FOR YOU IN DMS AND I WILL BLOCK YOU**.

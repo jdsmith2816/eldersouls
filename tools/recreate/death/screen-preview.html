@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Death screen offline preview</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#345678}ruffle-player{display:block;width:100%;height:100%}</style>
+<script>
+window.RufflePlayer = {config: {
+  autoplay: 'on', unmuteOverlay: 'hidden', contextMenu: 'off', logLevel: 'warn',
+  wmode: 'transparent', backgroundColor: '#345678'
+}};
+window.events = [];
+window.deathEvent = (name, args) => { window.events.push({name, args}); };
+window.DeathScreenReady = responseId => { if (responseId !== 0) throw new Error('Bad response ID'); deathEvent('DeathScreenReady', []); };
+window.DeathScreenLayerDone = (responseId, name, alpha, requestId) => { if (responseId !== 0) throw new Error('Bad response ID'); deathEvent('DeathScreenLayerDone', [name, alpha, requestId]); };
+window.DeathScreenError = (responseId, message) => { if (responseId !== 0) throw new Error('Bad response ID'); deathEvent('DeathScreenError', [message]); };
+window.addEventListener('DOMContentLoaded', async () => {
+  window.player = window.RufflePlayer.newest().createPlayer();
+  document.body.appendChild(player);
+  await player.ruffle().load({url:'preview.swf', allowScriptAccess:true});
+});
+</script>
+<script src="renderer/node_modules/@ruffle-rs/ruffle/ruffle.js"></script>
