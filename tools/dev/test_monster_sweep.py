@@ -391,13 +391,32 @@ class ErrorTests(unittest.TestCase):
             def render(data, folder, state):
                 (folder / "report.md").write_text("# Monster sweep\n", encoding="utf-8")
             with patch.object(sweep.inventory, "render", side_effect=render) as renderer:
-                sweep.render_report(dict(monsters=[{}, {}, {}, {}]), out, dict(results=results))
+                sweep.render_report(dict(monsters=[{}, {}, {}, {}]), out, dict(results=results, gate="full"))
             rendered = renderer.call_args.args[2]["results"]
             self.assertEqual({key: value["status"] for key, value in rendered.items()},
                              dict(clear="pass", uncertain="review", broken="fail", crashed="fail"))
             self.assertTrue(all(results[key]["status"] == "pass" for key in ("clear", "uncertain", "broken")))
             self.assertEqual(sweep.load(out / "visual-review.json"),
                              [dict(creature="uncertain", frame="uncertain.png", question="missing_parts", probability=0.5)])
+    def test_core_report_fails_only_a_missing_body_or_purple_texture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            results = {key: dict(status="pass", evidence=str(out), failures=[]) for key in ("posed", "purple", "clear")}
+            frame = str(out / "alive.png")
+            inv.save(out / "judge.json", dict(
+                visual_verdicts=dict(posed="fail", purple="fail", clear="pass"),
+                frames=[dict(creature="posed", frame=frame), dict(creature="purple", frame=frame + ".2"),
+                        dict(creature="clear", frame=frame + ".3")],
+                failures=[dict(frame=frame, question="bind_pose", expected=False),
+                          dict(frame=frame + ".2", question="textured", expected=True)],
+                review=[]))
+            def render(data, folder, state):
+                (folder / "report.md").write_text("# Monster sweep\n", encoding="utf-8")
+            with patch.object(sweep.inventory, "render", side_effect=render) as renderer:
+                sweep.render_report(dict(monsters=[{}, {}, {}]), out, dict(results=results, gate="core"))
+            rendered = renderer.call_args.args[2]["results"]
+            self.assertEqual({key: value["status"] for key, value in rendered.items()},
+                             dict(posed="pass", purple="fail", clear="pass"))
 
     def test_control_gate_requires_mechanics_but_not_image_certainty(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -430,7 +449,10 @@ class ScenarioRow:
         self.menu_open = False
 
     def poll_logs(self):
-        pass
+        if self.fault == "papyrus":
+            self.cursors[0].lines.append(
+                "[12/05/2026 - 09:00:00AM] error: (FF001234): Cannot call EnableNoWait() on a None object\n"
+                "stack:\n\t[ (FF001234)]._Lull_MajerDeathScript_1.OnDeath() - \"_Lull_MajerDeathScript_1.psc\" Line 1")
 
     def until(self, name, predicate, **kwargs):
         for _ in range(3):
@@ -439,7 +461,8 @@ class ScenarioRow:
         raise sweep.rows.RowTimeout(name)
 
     def ref(self, ref):
-        return dict(position=[0, 0, 0], actor=dict(loaded3D=not (self.dead and self.fault == "corpse")))
+        loaded = self.fault != "no3d" and not (self.dead and self.fault == "corpse")
+        return dict(position=[0, 0, 0], actor=dict(loaded3D=loaded))
 
     def skeleton(self, ref, slot):
         return ["Head", "Spine"]
@@ -638,10 +661,11 @@ class TierRuntimeTests(unittest.TestCase):
 
 
 class RuntimeDecisionTests(unittest.TestCase):
-    def exercise(self, fault=None, static_failures=(), lifecycle=None):
+    def exercise(self, fault=None, static_failures=(), lifecycle=None, gate="full"):
         row = ScenarioRow(fault)
+        scripts = [dict(script=dict(name="_Lull_MajerDeathScript_1"))] if fault == "papyrus" else []
         monster = dict(id="creatures.esp:000801", static_failures=list(static_failures), spells=[dict(id="creatures.esp:000802", type=0)],
-                       inventory=[dict(item="skyrim.esm:00000f", count=1)], death_items=[], scripts=[], lifecycle=lifecycle or {})
+                       inventory=[dict(item="skyrim.esm:00000f", count=1)], death_items=[], scripts=scripts, lifecycle=lifecycle or {})
         # Drive the bounded settling predicate twice with a monotonic clock. No wall-clock waiting.
         original_until = row.until
         def until(name, predicate, **kwargs):
@@ -653,7 +677,8 @@ class RuntimeDecisionTests(unittest.TestCase):
             else:
                 original_until(name, predicate, **kwargs)
         row.until = until
-        return sweep.check_monster(row, monster, {"form": "0xFF001234"}, 0, Namespace(load_timeout=1, combat_timeout=1, death_timeout=1))
+        return sweep.check_monster(row, monster, {"form": "0xFF001234"}, 0,
+                                   Namespace(load_timeout=1, combat_timeout=1, death_timeout=1, gate=gate))
 
     def test_complete_observations_pass(self):
         self.assertEqual(self.exercise()["status"], "pass")
@@ -697,6 +722,48 @@ class RuntimeDecisionTests(unittest.TestCase):
         for fault in ("hit", "cast"):
             with self.subTest(fault=fault):
                 self.assertEqual(self.exercise(fault)["status"], "pass")
+    def test_core_gate_keeps_detailed_checks_but_does_not_fail_on_them(self):
+        for fault in ("animation", "corpse", "pickup", "drop3d"):
+            with self.subTest(fault=fault):
+                result = self.exercise(fault, gate="core")
+                self.assertEqual(result["status"], "pass", result["failures"])
+                self.assertEqual(result["harness_status"], "pass")
+                self.assertTrue(result["informational"])
+        for fault in ("hit", "cast"):
+            with self.subTest(fault=fault):
+                self.assertEqual(self.exercise(fault, gate="core")["status"], "pass")
+        animation = self.exercise("animation", gate="core")
+        self.assertEqual(animation["checks"]["active animation graph and changing bone transforms"]["status"], "fail")
+        self.assertTrue(animation["informational"])
+        corpse = self.exercise("corpse", gate="core")
+        self.assertEqual(corpse["checks"]["corpse and settled ragdoll"]["status"], "fail")
+        dissolved = self.exercise("corpse", lifecycle=dict(may_dissolve=True, reasons=["NPC ACBS Summonable flag"]), gate="core")
+        self.assertEqual(dissolved["status"], "pass")
+        self.assertEqual(dissolved["checks"]["corpse frame"]["status"], "not-applicable")
+
+    def test_core_gate_fails_missing_3d_script_errors_and_not_static_assets(self):
+        missing = self.exercise("no3d", gate="core")
+        self.assertEqual(missing["status"], "fail")
+        self.assertTrue(any("actor 3D loaded" in reason for reason in missing["failures"]))
+        scripted = self.exercise("papyrus", gate="core")
+        self.assertEqual(scripted["status"], "fail")
+        self.assertTrue(any(reason.endswith("Papyrus errors attributed to this actor") for reason in scripted["creature_findings"]))
+        static = self.exercise(static_failures=["Missing static asset"], gate="core")
+        self.assertEqual(static["status"], "pass")
+        self.assertIn("Missing static asset", static["informational"])
+        self.assertEqual(self.exercise("no3d", gate="full")["status"], "fail")
+
+    def test_visual_gate_fails_only_missing_body_or_purple_in_core(self):
+        frame = "alive.png"
+        judged = dict(frames=[dict(creature="wolf", frame=frame)],
+                      failures=[dict(frame=frame, question="bind_pose", expected=False, probability=0.99)],
+                      review=[], visual_verdicts={"wolf": "fail"})
+        self.assertEqual(sweep.visual_status(judged, "wolf", "full"), "fail")
+        self.assertEqual(sweep.visual_status(judged, "wolf", "core"), "pass")
+        judged["failures"].append(dict(frame=frame, question="textured", expected=True, probability=0.0))
+        self.assertEqual(sweep.visual_status(judged, "wolf", "core"), "fail")
+        judged["failures"] = [dict(frame=frame, question="creature_visible", expected=True, probability=0.0)]
+        self.assertEqual(sweep.visual_status(judged, "wolf", "core"), "fail")
 
 
 class FixtureTests(unittest.TestCase):

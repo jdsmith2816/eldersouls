@@ -105,7 +105,7 @@ def render_report(data, out, state):
         if judge_path not in judges:
             judges[judge_path] = load(judge_path) if judge_path.is_file() else {}
         judged = judges[judge_path]
-        visual = judged.get("visual_verdicts", {}).get(key, "review")
+        visual = visual_status(judged, key, state.get("gate", "core"))
         status = "fail" if result["status"] == "fail" or visual == "fail" else visual if result["status"] == "pass" else result["status"]
         combined[key] = dict(result, status=status)
         review.extend(dict(creature=key, **item) for item in judged.get("review", [])
@@ -130,7 +130,8 @@ def render_report(data, out, state):
     summary += ["## Failure classification", "", "| Creature | Harness faults | Creature findings |", "|---|---|---|"]
     summary += [f"| {key} | {'; '.join(value.get('harness_faults', ['Not classified by the earlier driver']))} | "
                 f"{'; '.join(value.get('creature_findings', ['Not classified by the earlier driver']))} |" for key, value in results.items()]
-    summary += ["", "Only a whole batch with harness faults stops automatically. Creature findings, including script errors, remain failures and do not stop later cases.", ""]
+    summary += ["", f"Gate: {state.get('gate', 'core')}. Core fails a case for a crash or hang, Papyrus errors attributed to the creature, no loaded 3D, or a confident missing-body or purple-texture judgment. Other check results stay on the row and do not fail the case or stop the batch. Full keeps corpse, loot, cast, hit, ragdoll and placement assertions, including authored-lifecycle exemptions.",
+                "Only a whole batch with harness faults stops automatically. Creature findings, including script errors, remain failures and do not stop later cases.", ""]
     body_path = out / "body-audit/results.json"
     if body_path.is_file():
         profiles = load(body_path)["profiles"]
@@ -643,7 +644,54 @@ def check_cast_coverage(row, monster, ref, slot, args):
     if errors["count"]:
         result["failures"].append(f"{errors['count']} Papyrus errors attributed to this actor")
     row.vm("Actor", "EnableAI", ref, False)
-    return classify_result(result, monster)
+    return apply_gate(result, monster, getattr(args, "gate", "core"))
+
+
+def core_failure(reason):
+    """Core Classic gate: attributed script errors, or the actor never loaded 3D."""
+    if re.fullmatch(r"\d+ Papyrus errors attributed to this actor", reason):
+        return True
+    return reason.startswith("3D and skeleton:") and "actor 3D loaded" in reason
+
+
+def apply_gate(result, monster, gate):
+    """Full keeps every recorded assertion. Core records the others and does not fail on them."""
+    classified = classify_result(result, monster)
+    classified["gate"] = gate
+    if gate == "full":
+        classified.setdefault("informational", [])
+        return classified
+    kind = {reason: "harness" for reason in classified["harness_faults"]}
+    kind.update({reason: "creature" for reason in classified["creature_findings"]})
+    kept, informational = [], list(classified.get("informational", []))
+    for reason in classified["failures"]:
+        (kept if core_failure(reason) else informational).append(reason)
+    classified["failures"] = kept
+    classified["informational"] = informational
+    classified["harness_faults"] = [reason for reason in kept if kind.get(reason) == "harness"]
+    classified["creature_findings"] = [reason for reason in kept if kind.get(reason) != "harness"]
+    classified["harness_status"] = "fail" if classified["harness_faults"] else "pass"
+    classified["status"] = "fail" if kept else "pass"
+    classified["mechanical_status"] = "fail" if any(reason not in monster.get("static_failures", []) for reason in kept) else "pass"
+    return classified
+
+
+def visual_status(judged, creature, gate):
+    """Full fails any confident visual mismatch. Core fails only a missing body or a purple texture."""
+    if not judged:
+        return "review"
+    frames = [frame for frame in judged.get("frames", []) if frame.get("creature") == creature]
+    if not frames and creature not in judged.get("visual_verdicts", {}):
+        return "review"
+    paths = {frame["frame"] for frame in frames}
+    failures = [item for item in judged.get("failures", []) if item.get("frame") in paths]
+    review = [item for item in judged.get("review", []) if item.get("frame") in paths]
+    if gate != "core":
+        return judged.get("visual_verdicts", {}).get(creature, "fail" if failures else "review" if review else "pass")
+    core = {("creature_visible", True), ("missing_parts", False), ("textured", True)}
+    if any((item.get("question"), item.get("expected")) in core for item in failures):
+        return "fail"
+    return "review" if review else "pass"
 
 
 def failure_kind(exc, monster, default):
@@ -700,7 +748,15 @@ def check_monster(row, monster, ref, slot, args):
         return dict(bones=list(bones), ref=row.ref(ref))
 
     check("3D and skeleton", loaded)
-    result["placement"] = row.stage_actor(ref)
+    try:
+        result["placement"] = row.stage_actor(ref)
+    except rows.GameLost:
+        raise
+    except Exception as exc:
+        if getattr(args, "gate", "core") == "full":
+            raise
+        result["placement"] = dict(status="informational", reason=str(exc))
+        result.setdefault("informational", []).append("placement: " + str(exc))
     check("steady living frame", lambda: row.capture_actor(monster, ref, "alive"))
     row.vm("Actor", "SetDontMove", ref, True)
     row.stage_actor(ref)
@@ -862,7 +918,7 @@ def check_monster(row, monster, ref, slot, args):
     result["authored_terminal"] = bool(terminal)
     if not terminal:
         row.vm("Actor", "EnableAI", ref, False)
-    return classify_result(result, monster)
+    return apply_gate(result, monster, getattr(args, "gate", "core"))
 
 
 def run_attempt(row, task, data, fixture, args, state):
@@ -1094,6 +1150,7 @@ def run(args):
         raise RuntimeError("Inventory or batch size changed. Use a separate --out to start a new sweep.")
     if case_plan and (state.get("case_fingerprint") != data["phase_input_fingerprint"] or state.get("tier") != getattr(args, "tier", 1)):
         raise RuntimeError("Case plan changed. Use a separate output folder rather than mixing representative results.")
+    state["gate"] = getattr(args, "gate", "core")
     if not is_control:
         require_controls(args.out)
     if state["inflight"]:
@@ -1225,6 +1282,8 @@ def main():
     parser.add_argument("--max-batches", type=int, default=0)
     parser.add_argument("--smoke-plan", type=Path, help="run only the prepared one-to-four-base first-smoke plan")
     parser.add_argument("--tier", type=int, choices=(1, 2, 3), default=1, help="skeleton/behavior cases, custom spell casts, or undecidable offline body profiles")
+    parser.add_argument("--gate", choices=("core", "full"), default="core",
+                        help="core fails only crashes, creature script errors, and failure to render; full keeps corpse, loot, cast, hit, ragdoll and placement assertions")
     parser.add_argument("--control", action="store_true", help="run the four vanilla controls, then stop for visual calibration")
     parser.add_argument("--frame-probe", action="store_true", help="capture one vanilla wolf at the fixed stage, without mechanical certification")
     parser.add_argument("--reset-fixture", action="store_true")

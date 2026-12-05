@@ -40,7 +40,7 @@ Open its accepted wolf image before running the control batch. Captures with mea
 python tools/dev/monster_sweep.py run --lane flat --control --wait-idle --combat-timeout 45
 ```
 
-Run the vanilla wolf, skeever, frost-casting draugr and mudcrab controls first. The control run stops after one batch. Every mechanical check must pass before the runner admits added creatures.
+Run the vanilla wolf, skeever, frost-casting draugr and mudcrab controls first. The control run stops after one batch. Every gate check must pass before the runner admits added creatures.
 
 The runner writes `frames.json` beside the row result. Open the control frames, including its empty-cage and hidden-creature negatives. Then use eval's image judge in one batch:
 
@@ -64,17 +64,20 @@ python tools/dev/monster_cases.py
 
 This reads the pinned flat-lane plugin snapshots, not changing MO2 source files. It writes `cases.json` with every representative, represented base and exclusion. It prints the case count and a flat-time planning estimate from the passing control batch. The estimate is not a measured added-creature runtime.
 
-Run the added-creature cases:
+Run the added-creature cases. The default gate is `core`, which is the Classic sweep. Pass `--gate full` for post-Classic work that still needs the detailed assertions.
 
 ```powershell
-python tools/dev/monster_sweep.py run --lane flat --wait-idle --max-batches 1 --combat-timeout 45
+python tools/dev/monster_sweep.py run --lane flat --wait-idle --gate core --combat-timeout 45
+python tools/dev/monster_sweep.py run --lane flat --wait-idle --gate full --combat-timeout 45
 ```
+
+Both modes run the same checks, including authored dissolution, conjure deletion, invulnerability and NoActivation exemptions. Do not delete those checks. `core` fails a case only for a crash or hang, Papyrus errors attributed to the creature's own scripts and effects, no loaded 3D, or a confident missing-body or purple-texture judgment. Forced casts, natural hits, ragdoll settle, corpse bone reads, corpse activation, loot pickup and placement precision are recorded on the row and do not fail the case or stop the batch. Asset paths and collision stay in the offline audits. `full` keeps today's corpse, loot, cast, hit, ragdoll and placement assertions as failures. Only a whole batch with harness faults stops automatically. Creature findings, including script errors, remain failures and do not stop later cases.
 
 Run the remaining custom spell witnesses with `--tier 2`. Run `python tools/dev/monster_body_audit.py` for the complete offline body audit, then render its undecidable profiles with `--tier 3`. Clear offline failures do not enter tier 3. Each phase has separate progress. Each cast's wait comes from its real cast-time metadata plus the margin recorded in `cases.json`; it is not a fixed 45 seconds.
 
-Call `await judge_frames("ROW_FOLDER")` for each added batch, then regenerate the report. `visual-review.json` and the report identify each uncertain creature, frame path and question for the curator. Confident visual failures remain failures. The judge checks visible bodies, textures, bind poses, missing parts, corpse placement and dropped items. It does not judge hit events, transforms, spells, inventory transfers or script ownership.
+Call `await judge_frames("ROW_FOLDER")` for each added batch, then regenerate the report. `visual-review.json` and the report identify each uncertain creature, frame path and question for the curator. Uncertain answers do not fail a case. In `core`, a confident visual failure counts only for a missing body or a purple texture. In `full`, any confident visual mismatch remains a failure. The judge checks visible bodies, textures, bind poses, missing parts, corpse placement and dropped items. It does not judge hit events, transforms, spells, inventory transfers or script ownership.
 
-Controls are tied to the driver, stage helper, model-bound reader, runtime authoring reader, observer and judge-step hashes. Mechanical changes require another control run. An explicitly accepted visual-only change retains the original control signature and evidence with the acceptance record. Every failure is classified as a harness fault or a creature finding. Only a whole batch with harness faults stops automatically. Creature findings, including script errors, remain failures but do not stop later cases.
+Controls are tied to the driver, stage helper, model-bound reader, runtime authoring reader, observer and judge-step hashes. Mechanical changes require another control run. An explicitly accepted visual-only change retains the original control signature and evidence with the acceptance record. Every gate failure is classified as a harness fault or a creature finding.
 
 Omit `--wait-idle` to exit when no idle slot is available. `--max-batches 1` limits a run to one batch. Use the same command to resume. `--batch-size` accepts one through four and is fixed for a progress file.
 
