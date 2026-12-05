@@ -725,6 +725,14 @@ files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScrip
 why = "Skip empty SprigganFXSCRIPT and defaultGhostScript properties. Mihail effects fill only the property they use, and the Sparkling Spectre's ghost script is missing pGhostAbilityNew, so the unguarded calls abort. Filled calls, the combat wait and KillFX stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
 
 [[mod]]
+name = "Elder Souls - Venom Sac Collision"
+source = ".scratch/venom-sac/mod"
+above = "Toxic - A Venom Mod"
+hook = "tools/fix/venom_sac.py"
+files = { "meshes/MLQ/venomsac.nif" = "meshes/MLQ/venomsac.nif" }
+why = "Toxic 1.0's venomsac.nif stores its rigid body before the capsule shape it uses. Every vanilla rigid body follows its shape. A dropped sac crashes the cell simulation at SkyrimSE.exe+0B4A908. Swap the two blocks and their two references. Build with python tools/fix/venom_sac.py from the hash-pinned Toxic 1.0 archive. The mesh is the only change."
+
+[[mod]]
 name = "Serana Dialogue Add-On (1.6.1170)"
 nexus = { mod = 32161, file = 815283 } # 4.4.1
 replaces = ["Serana Dialogue Add-On"]

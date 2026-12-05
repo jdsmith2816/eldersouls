@@ -6673,3 +6673,19 @@ recheck = "If a later runtime can test for an animation variable without logging
 repo_paths = ["tools/fix/creature_scripts.py"]
 evidence = ["tools/fix/creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 nexus_reason = "Manual archive TUDM - The Ultimate Dodge Mod v4 x32.rar from the Skyrim LE Nexus page (skyrim/mods/83757); no Skyrim SE Nexus mod/file ID applies."
+
+[[fix]]
+id = "toxic-venom-sac-shape-after-body"
+mod = "Toxic - A Venom Mod"
+nexus = { mod = 42416, file = 170244 }
+version = "1.0"
+affected = ["meshes/MLQ/venomsac.nif", "Toxic.esp:000800 TOX_SpiderVenomSac", "Toxic.esp:000801 TOX_ChaurusVenomSac", "Skyrim.esm:03AD89 DeathItemFrostbiteSpider", "Skyrim.esm:03AD8A DeathItemFrostbiteSpiderGiant", "Skyrim.esm:03ADA1 DeathItemChaurus", "Dawnguard.esm:00D6F8 DLC1DeathItemChaurusHunter", "Skyrim.esm:087133 LItemIngredientsUncommon", "Skyrim.esm:09CD49 LItemApothecaryIngredienstUncommon75", "Skyrim.esm:10F9CE LItemIngredientsUndergroundUncommon", "Dragonborn.esm:02C46A DLC2LItemIngredientsUncommon", "Monsters Merged.esp:002BAB mihailthrikreenNPC"]
+problem = "venomsac.nif is a Daedra Heart copy in the Skyrim LE format. It stores its bhkRigidBody (block 3) before the bhkCapsuleShape that body uses (block 4). All 14,407 rigid bodies in the vanilla Meshes0 and Meshes1 archives follow their shape. Archive Toxic-42416-1-0-1605477611.7z SHA-256 ed048d1c8a906dec5bcc7bcf34a1b197855f4d830c24bd82a6d4226e91456515, member meshes/MLQ/venomsac.nif SHA-256 fb60e490fa872b2ded646d85e919ea36f9be4d9b6637b1e9107107443e6602e2. The 1.5.3 loose file matches that member. Both venom sac ingredients use this mesh. Toxic adds them to the frostbite spider, chaurus and chaurus hunter death lists and to four uncommon ingredient lists. 1,513 of the 14,473 swept creatures reach the mesh, including the Thri-Kreen through DLC1DeathItemChaurusHunter."
+symptom = "A dropped venom sac crashes the cell physics job: hkpContinuousSimulation null-reads the sac's rigid body shape at SkyrimSE.exe+0B4A908. Three sweep runs and two drop-alone sessions crashed this way with the original mesh. Copying the capsule radius into its zero endpoint radii, or giving the sac the Daedra Heart's convex shape in the same block order, still crashed. The same file with only the two blocks swapped settled, took a Havok push and settled again in the session whose original-mesh control crashed."
+fix = "Swap the rigid body and capsule blocks so the shape comes first, and update the body's shape reference and the collision object's body reference. Every other block, the capsule bytes and the LE format stay unchanged. No plugin, ingredient or leveled-list change."
+apply = "python tools/fix/venom_sac.py, then python tools/upgrade/apply.py --only \"Elder Souls - Venom Sac Collision\" with MO2 and Skyrim closed. Sync the flat lane before the next sweep batch."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, re-read the block order. Retire the patch when the shape already precedes its rigid body."
+repo_paths = ["tools/fix/venom_sac.py", "tools/fix/test_venom_sac.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/venom_sac.py", "tools/fix/test_venom_sac.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
