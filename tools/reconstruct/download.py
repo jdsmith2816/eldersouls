@@ -28,22 +28,21 @@ from pathlib import Path
 import requests
 import xxhash
 
-from paths import DOWNLOADS, STATE_DIR, WJ_CLI as CLI
+from paths import DOWNLOADS, STATE_DIR, local_path
 MANIFEST = STATE_DIR / "downloads.json"
 API = "https://api.nexusmods.com/v1"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
 lock = threading.Lock()
 
 
-REFRESH_LOCK = CLI.parent / "nexus-oauth-refresh.lock"
 REFRESH_MARGIN = 300
 
 
 @contextlib.contextmanager
-def refresh_lock():
+def refresh_lock(cli):
     """Serialize decrypt-refresh-encrypt with every process sharing Wabbajack's token store: the refresh token
     rotates on use, so two concurrent refreshes would leave the store holding a dead one."""
-    with open(REFRESH_LOCK, "a+b") as f:
+    with open(cli.parent / "nexus-oauth-refresh.lock", "a+b") as f:
         while True:
             f.seek(0)
             try:
@@ -61,10 +60,11 @@ def refresh_lock():
 
 
 def nexus_token():
-    with refresh_lock(), tempfile.TemporaryDirectory(prefix="wj-nexus-") as tmp:
+    cli = local_path("wabbajack") / "cli" / "wabbajack-cli.exe"
+    with refresh_lock(cli), tempfile.TemporaryDirectory(prefix="wj-nexus-") as tmp:
         out = Path(tmp) / "oauth.json"
-        subprocess.run([str(CLI), "decrypt", "-n", "nexus-oauth-info", "-o", str(out)],
-                       capture_output=True, cwd=CLI.parent, check=True)
+        subprocess.run([str(cli), "decrypt", "-n", "nexus-oauth-info", "-o", str(out)],
+                       capture_output=True, cwd=cli.parent, check=True)
         data = json.loads(out.read_text())
         oauth = data["oauth"]
         received_at = oauth["_received_at"] / 10_000_000 - 11644473600
@@ -82,8 +82,8 @@ def nexus_token():
             if "created_at" in oauth:
                 oauth["created_at"] = refreshed["created_at"]
             out.write_text(json.dumps(data), encoding="utf-8")
-            subprocess.run([str(CLI), "encrypt", "-n", "nexus-oauth-info", "-i", str(out)],
-                           capture_output=True, cwd=CLI.parent, check=True)
+            subprocess.run([str(cli), "encrypt", "-n", "nexus-oauth-info", "-i", str(out)],
+                           capture_output=True, cwd=cli.parent, check=True)
         return oauth["access_token"]
 
 

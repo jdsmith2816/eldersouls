@@ -12,17 +12,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {
-    "tools/dev/test_lane_sync.py": "Imports the download client, which requires local Wabbajack configuration.",
     "tools/fix/monsters/test_plan.py": "An instance-dependent row generator, not an automated test suite.",
     "tools/fix/monsters/test_runtime_rows.py": "Requires .scratch/monsters-fix/missing/unresolved-tests.json.",
+    "tools/fix/test_cfto_fragment.py": "Its archive-build fixture requires the locally configured Wabbajack bundled 7z executable.",
     "tools/recreate/ezmenu/test_devbench.py": "A live-game dialogue script, not an offline test suite.",
-    "tools/upgrade/test_apply.py": "Imports the download client, which requires local Wabbajack configuration.",
-    "tools/upgrade/test_apply_ui.py": "Imports the download client, which requires local Wabbajack configuration.",
-    "tools/upgrade/test_creation_kit.py": "Imports the download client, which requires local Wabbajack configuration.",
-    "tools/upgrade/test_fixes.py": "Its metadata fixtures import the local-config-dependent installer.",
-    "tools/upgrade/test_install_tools.py": "Imports the download client, which requires local Wabbajack configuration.",
+    "tools/upgrade/test_rdo_scripts.py": "Its installation fixture requires the locally configured Wabbajack bundled 7z executable.",
     "tools/upgrade/test_stale_forwards.py": "Creates fixtures inside an existing .scratch directory and needs bundled 7z.",
-    "tools/upgrade/test_stock_game.py": "Imports the download client, which requires local Wabbajack configuration.",
     "tools/wabbajack/test_wabbajack.py": "Requires the locally configured Wabbajack bundled 7z executable.",
 }
 
