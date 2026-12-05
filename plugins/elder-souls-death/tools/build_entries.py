@@ -5,11 +5,14 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
+import sys
 from entry_metadata import classify_entry, load_metadata, write_coverage
 
 ROOT = Path(__file__).resolve().parents[3]
 PLUGIN = Path(__file__).resolve().parents[1]
 PLAYER = {"game.getplayer()", "::playerref_var", "akactionref", "akactivatedby", "activator1", "whodid"}
+sys.path.insert(0, str(ROOT / "tools" / "recreate" / "death"))
+from domain_slots import load as load_slots
 SHADERS = {"door": "Skyrim.esm:03B6CB GhostFXShader", "portal": "Skyrim.esm:01C858 WardFXShader",
            "book": "Skyrim.esm:064D67 GhostEtherealFXShader", "precursor": "Skyrim.esm:054223 SoulTrapTargetActFXS"}
 
@@ -20,15 +23,24 @@ def form_spec(key: str) -> str:
 
 
 def domain_header(policy: Path) -> str:
-    """Realm domain spatial tests in the generated policy's priority order, the domain keys, and the WRLD-flag allow-list."""
+    """Realm domain spatial tests in slot order, the domain keys, and the WRLD-flag allow-list."""
     data = json.loads(policy.read_text(encoding="utf-8"))
-    ordered = sorted(enumerate(data["domains"]), key=lambda item: (-item[1]["priority"], item[0]))
+    table = load_slots()
+    by_key = {domain["key"]: domain for domain in data["domains"]}
+    indexed = [(slot, by_key[entry]) for slot, entry in enumerate(table["domains"])
+               if isinstance(entry, str) and entry in by_key]
+    missing = [domain["key"] for domain in data["domains"] if domain["key"] not in {domain["key"] for _slot, domain in indexed}]
+    if missing:
+        raise ValueError(f"Domain has no slot: {missing[0]}")
+    ordered = sorted(indexed, key=lambda item: (-item[1]["priority"], item[0]))
     lines = ["#pragma once", "", "inline constexpr DomainForm kDomainForms[]{"]
-    for index, domain in ordered:
+    for slot, domain in ordered:
         for field, kind in (("worlds", "World"), ("locations", "Location"), ("cells", "Cell")):
-            lines += [f"\t{{ {index}, DomainFormKind::{kind}, {form_spec(key)} }}," for key in domain[field]]
+            lines += [f"\t{{ {slot}, DomainFormKind::{kind}, {form_spec(key)} }}," for key in domain[field]]
     lines += ["};", "", "inline constexpr const char* kDomainKeys[]{"]
-    lines += [f'\t"{domain["key"]}",' for domain in data["domains"]]
+    for entry in table["domains"]:
+        key = entry if isinstance(entry, str) and entry in by_key else ""
+        lines.append(f'\t"{key}",')
     lines += ["};", "", "inline constexpr FormSpec kFlagAllowlist[]{"]
     lines += [f"\t{form_spec(key)}," for key in data["flag_allowlist"]]
     return "\n".join(lines + ["};", ""])

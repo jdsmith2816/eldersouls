@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from domain_slots import load, order_by_slots, sync
+
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 
@@ -138,9 +140,14 @@ def import_policy(source):
         covered = {form for domain in domains.values() for form in domain[field]}
         if not set(implementation["deny"][source_field]).issubset(covered):
             raise ValueError(f"A named {field} deny was lost")
+    table = load()
+    ordered_domains = order_by_slots(domains.values(), table["domains"], lambda domain: domain["key"])
+    ordered_owners = order_by_slots(corrections["recovery_owners"], table["recovery_owners"], lambda owner: owner["key"])
+    sync([domain["key"] for domain in ordered_domains], [owner["key"] for owner in ordered_owners],
+         [domain["key"] for domain in ordered_domains if domain.get("checkpoint") and domain["checkpoint"].get("enabled")])
     return {"schema_version": 1, "inventory_schema_version": source["schema_version"],
-        "domains": sorted(domains.values(), key=lambda d: d["key"]),
-        "recovery_owners": corrections["recovery_owners"],
+        "domains": ordered_domains,
+        "recovery_owners": ordered_owners,
         "flag_allowlist": sorted(row["id"] for row in implementation["flag_allowlist"]),
         "unproved_fallback": {"enabled": False,
             "warning": implementation["conservative_fallback_deny"]["warning"],

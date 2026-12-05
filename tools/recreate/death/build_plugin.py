@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from esp_edit import Group, Plugin, Record
 from paths import GAME, MO2
 from build_realm_policy import generate, POLICY_SCRIPT
+from domain_slots import load as load_slots
 import start_claims
 
 NAME = "Elder Souls - Death.esp"
@@ -205,7 +206,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
         return sum(1 + (node_count(node.children) if isinstance(node, Group) else 0) for node in nodes)
     version, _, next_id = struct.unpack("<fII", plugin.header.get(b"HEDR"))
     plugin.header.set(b"HEDR", struct.pack("<fII", version, node_count(plugin.nodes) - 1,
-        max(next_id, 0xEA600 + len(realm["checkpoints"]), 0xEB000 + realm["domains"])))
+        max(next_id, 0xEA600 + len(load_slots()["checkpoints"]), 0xEB000 + len(load_slots()["domains"]))))
     output.parent.mkdir(parents=True, exist_ok=True)
     intermediate = output.parent / "base" / NAME
     intermediate.parent.mkdir(exist_ok=True)

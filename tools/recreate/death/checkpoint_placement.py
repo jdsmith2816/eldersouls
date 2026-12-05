@@ -25,19 +25,27 @@ import time
 from make_fixtures import DEFINITIONS, PLAYER, RUNTIME, Session
 from runtime_evidence import capture_args, retain
 
+from domain_slots import checkpoint_ids, evolve, load, slot_of
+
 POLICY = Path(__file__).with_name("realm_policy.json")
 XMARKER = "Skyrim.esm:00003B"
 
 
 def checkpoints(policy):
     """Enabled checkpoints with the brazier and flame identities build_realm_policy.py gives them."""
+    table = load()
+    domain_slots = evolve(table["domains"], [domain["key"] for domain in policy["domains"]])
+    enabled = [domain["key"] for domain in policy["domains"]
+               if domain.get("checkpoint") and domain["checkpoint"].get("enabled")]
+    assigned = evolve(table["checkpoints"], enabled)
+    by_key = {domain["key"]: domain for domain in policy["domains"]}
     found = []
-    for index, domain in enumerate(policy["domains"]):
-        checkpoint = domain["checkpoint"]
-        if checkpoint and checkpoint["enabled"]:
-            found.append(dict(checkpoint, key=domain["key"], domain=index,
-                              brazier=f"Elder Souls - Death.esp:{0xEA500 + len(found):06X}",
-                              flame=f"Elder Souls - Death.esp:{0xEA600 + len(found):06X}"))
+    for cp_slot, entry in enumerate(assigned):
+        if not isinstance(entry, str):
+            continue
+        brazier, flame = checkpoint_ids(cp_slot)
+        found.append(dict(by_key[entry]["checkpoint"], key=entry, domain=slot_of(domain_slots, entry),
+                          brazier=brazier, flame=flame))
     return found
 
 
