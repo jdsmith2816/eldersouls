@@ -65,6 +65,8 @@ def asset_path(value: str, prefix: str = "meshes") -> str:
             parts.append(part)
     return "/".join(parts)
 
+NULL_TEXTURE_SETS = {"skyrim.esm:000014", "skyrim.esm:000028"}
+
 
 def decode_record(raw, plugin, masters):
     record = Record(raw)
@@ -120,7 +122,9 @@ def decode_record(raw, plugin, masters):
                 pos = 4
                 for _ in range(u32(data)):
                     size = u32(data[pos:]); pos += 4 + size
-                    row["links"].append(resolve(u32(data[pos:]))); pos += 8
+                    target = resolve(u32(data[pos:])); pos += 8
+                    if target not in NULL_TEXTURE_SETS:
+                        row["links"].append(target)
     if record.type == "NPC_":
         acbs = record.get(b"ACBS") or b""
         row.update(race=link(b"RNAM"), template=link(b"TPLT"), combat_style=link(b"ZNAM"),
@@ -333,6 +337,8 @@ def inventory(layout, table, touched, assets, provider_map):
             ref = todo.pop()
             if not ref or ref in reached:
                 continue
+            if ref in NULL_TEXTURE_SETS:
+                continue
             if ref not in table or table[ref]["flags"] & 0x20:
                 failures.append("Missing record dependency: " + ref)
                 continue
@@ -442,7 +448,7 @@ def build(instance=MAIN, profile="1. Elder Souls", out=OUT):
                 target = owner.casefold() + ":" + local.casefold()
                 if target in table and table[target]["type"] in VISUAL_TYPES:
                     accepted.append(target)
-                elif target not in table and target not in {"skyrim.esm:000014", "skyrim.esm:000028"} and link["expected"] in VISUAL_GETTERS:
+                elif target not in table and target not in NULL_TEXTURE_SETS and link["expected"] in VISUAL_GETTERS:
                     value["errors"].append(f"Missing typed visual record {link['expected']}: {target}")
             value["links"] = sorted(set(value["links"] + accepted))
             visual_dependencies[key] = accepted
