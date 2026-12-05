@@ -46,23 +46,33 @@ if (selected.Count > 0)
         }
     }
 Directory.CreateDirectory(plan.Output);
-if (plan.ModelBases is { Length: > 0 })
+if (plan.ModelBases is { Length: > 0 } || plan.TestOnlyStaticBases is { Length: > 0 })
 {
-    var keys = plan.ModelBases.Select(value => FormKey.Factory(value)).ToHashSet();
+    var keys = (plan.ModelBases ?? []).Select(value => FormKey.Factory(value)).ToHashSet();
+    var staticKeys = (plan.TestOnlyStaticBases ?? []).Select(value => FormKey.Factory(value)).ToHashSet();
+    var statics = new Dictionary<FormKey, Static>();
     var trees = new Dictionary<FormKey, Tree>();
     foreach (var path in plan.Paths)
     {
         using var source = SkyrimMod.CreateFromBinaryOverlay(path, SkyrimRelease.SkyrimSE);
         foreach (var tree in source.Trees)
             if (keys.Contains(tree.FormKey)) trees[tree.FormKey] = tree.DeepCopy();
+        foreach (var item in source.Statics)
+            if (staticKeys.Contains(item.FormKey)) statics[item.FormKey] = item.DeepCopy();
     }
     if (trees.Count != keys.Count) throw new InvalidDataException("Missing winning prototype TREE bases");
+    if (statics.Count != staticKeys.Count) throw new InvalidDataException("Missing winning test-only STAT bases");
     var patch = new SkyrimMod(ModKey.FromNameAndExtension("Elder Souls - Model Navcuts.esp"), SkyrimRelease.SkyrimSE);
     patch.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
     foreach (var tree in trees.Values)
     {
         tree.MajorRecordFlagsRaw |= 0x02000000;
         patch.Trees.Add(tree);
+    }
+    foreach (var item in statics.Values)
+    {
+        item.MajorRecordFlagsRaw |= 0x02000000;
+        patch.Statics.Add(item);
     }
     var output = Path.Combine(plan.Output, patch.ModKey.ToString());
     patch.WriteToBinary(output, new BinaryWriteParameters {
@@ -71,6 +81,8 @@ if (plan.ModelBases is { Length: > 0 })
     using var check = SkyrimMod.CreateFromBinaryOverlay(output, SkyrimRelease.SkyrimSE);
     if (check.Trees.Count != keys.Count || check.Trees.Any(t => (t.MajorRecordFlagsRaw & 0x02000000) == 0))
         throw new InvalidDataException("Model NAVCUT base-flag round-trip failed");
+    if (check.Statics.Count != staticKeys.Count || check.Statics.Any(t => (t.MajorRecordFlagsRaw & 0x02000000) == 0))
+        throw new InvalidDataException("Test-only STAT obstacle-flag round-trip failed");
     Console.WriteLine($"Staged {keys.Count} TREE obstacle-flag overrides at {output}. Nothing installed.");
     return;
 }
@@ -162,6 +174,6 @@ void Build(string name, Approval[] approvals, bool navcut)
     Console.WriteLine($"Staged {actual.Length} {(navcut ? "NAVCUT boxes" : "disable overrides")} at {path}. Nothing installed or enabled.");
 }
 
-record Plan(string[] Paths, string Output, Approval[] Disables, Approval[] Navcuts, string? NavcutTemplate, Dictionary<string, Reference> References, string[]? ModelBases = null);
+record Plan(string[] Paths, string Output, Approval[] Disables, Approval[] Navcuts, string? NavcutTemplate, Dictionary<string, Reference> References, string[]? ModelBases = null, string[]? TestOnlyStaticBases = null);
 record Approval(string Tree, bool Approved, JsonElement Trunk, double Margin_units = 16, double[]? Center = null);
 record Reference(string? World, string? Cell, string Plugin, double[] Position, double[] Rotation, double Scale);
