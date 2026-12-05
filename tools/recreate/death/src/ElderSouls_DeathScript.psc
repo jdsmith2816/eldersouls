@@ -38,6 +38,15 @@ Bool Property GraveActive = false Auto Hidden
 Int Property RespawnPhase = 0 Auto Hidden
 Int generation = 0
 Bool[] controls
+Bool idleControlsKnown = false
+Bool restoreMovement = false
+Bool restoreFighting = false
+Bool restoreCamSwitch = false
+Bool restoreLooking = false
+Bool restoreSneaking = false
+Bool restoreMenu = false
+Bool restoreActivate = false
+Bool restoreJournal = false
 Bool transitionOwned = false
 Bool noBleedoutRecoveryBeforeDeath = false
 Bool trainingOpen = false
@@ -109,6 +118,7 @@ Event OnUpdate()
         ShowTrainingPanel()
     EndIf
     If RespawnPhase == 0
+        RememberIdleControls()
         ObserveDomain()
         ESDeathNative.RefreshEntryWarnings()
     EndIf
@@ -960,6 +970,28 @@ Bool Function WaitDeathLayer(String layer, Float alpha, Float seconds, Int token
     Return token == generation
 EndFunction
 
+Function RememberIdleControls()
+    If RespawnPhase != 0 || deathPending || !initialized
+        Return
+    EndIf
+    If UI.IsMenuOpen("Loading Menu") || UI.IsMenuOpen("Main Menu")
+        Return
+    EndIf
+    If PlayerRef.GetActorValue("Health") <= 0 || PO3_SKSEFunctions.GetActorKnockState(PlayerRef) != 0
+        Return
+    EndIf
+    restoreMovement = Game.IsMovementControlsEnabled()
+    restoreFighting = Game.IsFightingControlsEnabled()
+    restoreCamSwitch = Game.IsCamSwitchControlsEnabled()
+    restoreLooking = Game.IsLookingControlsEnabled()
+    restoreSneaking = Game.IsSneakingControlsEnabled()
+    restoreMenu = Game.IsMenuControlsEnabled()
+    restoreActivate = Game.IsActivateControlsEnabled()
+    restoreJournal = Game.IsJournalControlsEnabled()
+    idleControlsKnown = true
+    Debug.Trace("[Elder Souls Death] Idle controls movement=" + restoreMovement + " fighting=" + restoreFighting + " looking=" + restoreLooking)
+EndFunction
+
 Function LockControls()
     controls[0] = Game.IsMovementControlsEnabled()
     controls[1] = Game.IsFightingControlsEnabled()
@@ -974,26 +1006,47 @@ Function LockControls()
 EndFunction
 
 Function FinishRespawn(Int token)
-    If !WaitDeathLayer("black", 0.0, 1.0, token)
-        Return
-    EndIf
-    CompleteRespawn(token)
+    While token == generation
+        If !ESDeathNative.FinishPlayerArrival()
+            Utility.Wait(0.1)
+        ElseIf WaitDeathLayer("black", 0.0, 1.0, token) && CompleteRespawn(token)
+            Return
+        ElseIf token == generation
+            ESDeathNative.SetDeathLayer("black", 1.0, 0.0)
+        EndIf
+    EndWhile
 EndFunction
 
-Function CompleteRespawn(Int token)
+Bool Function CompleteRespawn(Int token)
+    Bool movement = restoreMovement || controls[0]
+    Bool fighting = restoreFighting || controls[1]
+    Bool camSwitch = restoreCamSwitch || controls[2]
+    Bool looking = restoreLooking || controls[3]
+    Bool sneaking = restoreSneaking || controls[4]
+    Bool menu = restoreMenu || controls[5]
+    Bool activate = restoreActivate || controls[6]
+    Bool journal = restoreJournal || controls[7]
     If token != generation
-        Return
+        Return false
+    EndIf
+    If !ESDeathNative.FinishPlayerArrival()
+        Debug.Trace("[Elder Souls Death] Reveal refused: player is not standing", 1)
+        Return false
     EndIf
     ESDeathNative.EndDeathProtection()
-    If transitionOwned
-        ESDeathNative.SetDeathLayer("youDied", 0.0, 0.0)
+    If idleControlsKnown
+        Debug.Trace("[Elder Souls Death] Restore idle controls movement=" + movement + " fighting=" + fighting + " looking=" + looking)
+        Game.EnablePlayerControls(movement, fighting, camSwitch, looking, sneaking, menu, activate, journal)
+    ElseIf transitionOwned
+        Debug.Trace("[Elder Souls Death] Restore lock controls movement=" + controls[0])
         Game.EnablePlayerControls(controls[0], controls[1], controls[2], controls[3], controls[4], controls[5], controls[6], controls[7])
-        transitionOwned = false
     EndIf
+    transitionOwned = false
     RespawnPhase = 0
     HoldSavingBlock()
     RegisterForSingleUpdate(2.0)
     Debug.Trace("[Elder Souls Death] Respawn complete")
+    Return true
 EndFunction
 
 Function AbortRespawn(Int token)
@@ -1024,10 +1077,9 @@ Function ContinueAbort()
         Return
     EndIf
     PlayerRef.RestoreActorValue("Health", 1000000.0)
-    If Ready(5) && Ready(6)
+    If Ready(5) && Ready(6) && CompleteRespawn(token)
         recoveryAbort = 0
         ESDeathNative.ClearDeathPresentation()
-        CompleteRespawn(token)
     Else
         RegisterForSingleUpdate(0.1)
     EndIf
