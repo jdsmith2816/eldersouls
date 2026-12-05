@@ -15,6 +15,9 @@ TABLE_PATH = HERE / "domain_slots.json"
 TOKEN_BASE = 0xEB000
 CHECKPOINT_BASE = 0xEA500
 FLAME_BASE = 0xEA600
+VIGILANT_PLUGIN = "Elder Souls - Death - VIGILANT.esp"
+VIGILANT_BRAZIER = 0x800
+VIGILANT_FLAME = 0x801
 SLOT_LIMIT = 128
 
 
@@ -38,6 +41,10 @@ def token_id(slot: int) -> str:
 
 
 def checkpoint_ids(slot: int) -> tuple[str, str]:
+    # Slot 0 is vigilant-coldharbour. The placement cannot stay in the core: the cell is Vigilant's,
+    # and a light plugin cannot use 0xEA500. Later slots stay in the core until a placement exists.
+    if slot == 0:
+        return (f"{VIGILANT_PLUGIN}:{VIGILANT_BRAZIER:06X}", f"{VIGILANT_PLUGIN}:{VIGILANT_FLAME:06X}")
     return (
         f"Elder Souls - Death.esp:{CHECKPOINT_BASE + slot:06X}",
         f"Elder Souls - Death.esp:{FLAME_BASE + slot:06X}",

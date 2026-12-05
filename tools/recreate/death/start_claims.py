@@ -148,7 +148,10 @@ def place_references(cache, wanted):
         here = {ref for ref in wanted if ref.split(":")[0] in plugin["masters"] + [plugin["name"]]}
         if not here:
             continue
-        for tag, raw, cell, world in walk((ROOT / plugin["path"]).read_bytes()):
+        path = ROOT / plugin["path"]
+        if not path.is_file():
+            continue
+        for tag, raw, cell, world in walk(path.read_bytes()):
             if tag in (b"REFR", b"ACHR") and (ident := resolve(struct.unpack_from("<I", raw, 12)[0])) in here:
                 data = Record(raw).get(b"DATA")
                 placed[ident] = dict(cell=resolve(cell) if cell else None, world=resolve(world) if world else None,

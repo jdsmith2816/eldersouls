@@ -17,7 +17,7 @@ def test_new_domain_sorting_first_keeps_slots():
     assert slot_of(updated, newbie) == len(keys)
     assert token_id(slot_of(updated, keys[0])) == token_id(0)
     assert token_id(0) == "Elder Souls - Death.esp:0EB000"
-    assert checkpoint_ids(0) == ("Elder Souls - Death.esp:0EA500", "Elder Souls - Death.esp:0EA600")
+    assert checkpoint_ids(0) == ("Elder Souls - Death - VIGILANT.esp:000800", "Elder Souls - Death - VIGILANT.esp:000801")
 
 
 def test_remove_leaves_hole():
@@ -73,3 +73,4 @@ def test_committed_table_matches_current_policy():
     enabled = [domain["key"] for domain in policy["domains"]
                if domain.get("checkpoint") and domain["checkpoint"].get("enabled")]
     assert live(table["checkpoints"]) == enabled
+    assert live(table["checkpoints"]) == ["vigilant-coldharbour"]

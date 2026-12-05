@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from esp_edit import Group, Plugin, Record
 from paths import GAME, MO2
 from build_realm_policy import generate, POLICY_SCRIPT
-from domain_slots import load as load_slots
+from domain_slots import VIGILANT_PLUGIN as VIGILANT, load as load_slots
 import start_claims
 
 NAME = "Elder Souls - Death.esp"
@@ -236,7 +236,8 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
         "Providers": active,
         "Report": str(output.parent / "guard-records.json"), "Dialogue": str(HERE / "dialogue_overrides.json"),
         "PatchRoot": str(ROOT / "plugins/elder-souls-death"), "PatchedSources": str(ROOT / ".scratch/death-entry/source"),
-        "Audit": str(output.parent.parent / "say-once-audit.md")}), encoding="utf-8")
+        "Audit": str(output.parent.parent / "say-once-audit.md"),
+        "Vigilant": str(output.parent / VIGILANT)}), encoding="utf-8")
     with (output.parent / "guard-build.log").open("w", encoding="utf-8") as log:
         subprocess.run(["dotnet", "run", "--project", str(HERE / "GuardRecords"), "--", str(plan)],
                        stdout=log, stderr=subprocess.STDOUT, check=True)

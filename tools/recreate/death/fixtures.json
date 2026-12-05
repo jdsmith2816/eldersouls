@@ -9754,7 +9754,7 @@
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "Elder Souls - Death.esp:0EA500"
+                "form": "Elder Souls - Death - VIGILANT.esp:000800"
               }
             }
           }
@@ -9765,7 +9765,7 @@
         "domain": 31
       },
       "expected_source": {
-        "formId": "Elder Souls - Death.esp:0EA500"
+        "formId": "Elder Souls - Death - VIGILANT.esp:000800"
       }
     },
     "coldharbour-reentry": {
@@ -9802,7 +9802,7 @@
               ],
               "timeoutMs": 10000,
               "self": {
-                "form": "Elder Souls - Death.esp:0EA500"
+                "form": "Elder Souls - Death - VIGILANT.esp:000800"
               }
             }
           },
@@ -9909,7 +9909,7 @@
         "domain": 31
       },
       "expected_source": {
-        "formId": "Elder Souls - Death.esp:0EA500"
+        "formId": "Elder Souls - Death - VIGILANT.esp:000800"
       }
     },
     "nested-domains": {

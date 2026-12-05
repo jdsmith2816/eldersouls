@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from paths import MO2, instance_processes
-from build_plugin import OLD_STATUE, STATUES
+from build_plugin import OLD_STATUE, STATUES, VIGILANT
 from verify import verify
 
 PACKS = ROOT / "plugins/elder-souls-death/packs"
@@ -63,6 +63,7 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
             raise ValueError("Unexpected statue plugin: " + name)
         artifacts.append((stage / "plugin" / name, name))
     artifacts += [(stage / "plugin" / row["path"], row["path"]) for row in statue["voice"]]
+    artifacts.append((stage / "plugin" / VIGILANT, VIGILANT))
     retired = [OLD_STATUE,
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarncell_00000801_1.fuz",
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarnhere_00000803_1.fuz",

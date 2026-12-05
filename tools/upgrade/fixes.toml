@@ -5312,11 +5312,11 @@ version = "3.2.0.0"
 affected = ["03BC24:Vigilant.esm", "03BC21:Vigilant.esm"]
 problem = "Topic info 03BC24 in topic zzzBMMq03B01mbGreet has ENAM flags 0x0005 (Goodbye, Say Once). Its end fragment BM03_TIF__0103BC24 sets zzzBMMq03 stage 210 only after the Classic death-system entry warning is accepted. The engine marks a Say Once line as said when it plays, before the fragment runs."
 symptom = "[INFERENCE] Choosing Turn back at the warning leaves zzzBMMq03 at stage 200, and the greeting never plays again, so VIGILANT act II stalls."
-fix = "Elder Souls - Death.esp overrides the winning info and clears ENAM bit 0x0004. The existing condition GetStage(zzzBMMq03) == 200 still hides the line once stage 210 is set. Responses, voice, conditions, fragment binding and the other flags are unchanged. The topic override holds only this info."
+fix = "Elder Souls - Death - VIGILANT.esp overrides the winning info and clears ENAM bit 0x0004. The existing condition GetStage(zzzBMMq03) == 200 still hides the line once stage 210 is set. Responses, voice, conditions, fragment binding and the other flags are unchanged. The topic override holds only this info."
 apply = "tools/recreate/death/dialogue_overrides.json, written by python tools/recreate/death/build_plugin.py through GuardRecords."
 classification = "polish"
 status = "applied"
-recheck = "GuardRecords fails the build when the winning 03BC24 no longer has ENAM 0x0005, its two conditions or the BM03_TIF__0103BC24 binding, or when a plugin loaded after Elder Souls - Death.esp overrides it. If upstream clears Say Once or the guard patch is removed, delete the entry."
+recheck = "GuardRecords fails the build when the winning 03BC24 no longer has ENAM 0x0005, its two conditions or the BM03_TIF__0103BC24 binding, or when a plugin loaded after Elder Souls - Death.esp would win over Elder Souls - Death - VIGILANT.esp. If upstream clears Say Once or the guard patch is removed, delete the entry."
 repo_paths = ["tools/recreate/death/dialogue_overrides.json", "tools/recreate/death/GuardRecords/Program.cs", "tools/recreate/death/build_plugin.py"]
 evidence = ["tools/recreate/death/dialogue_overrides.json", "plugins/elder-souls-death/scripts/patches/BM03_TIF__0103BC24.patch", "https://github.com/jdsmith2816/eldersouls/issues/228"]
 
@@ -5328,11 +5328,11 @@ version = "3.2.0.0"
 affected = ["066A3F:Vigilant.esm", "066A3E:Vigilant.esm"]
 problem = "Topic info 066A3F in topic zzzCOq01MolagB02T03 has ENAM flags 0x0005 (Goodbye, Say Once) and is the topic's only info. Its end fragment CO_TIF__01066A3F sets zzzCOMq01 stage 90 only after the Classic death-system entry warning is accepted. The engine marks a Say Once line as said when it plays, before the fragment runs."
 symptom = "[INFERENCE] Choosing Turn back at the warning removes this topic, and the COMq01 ending through stage 90, for the playthrough."
-fix = "Elder Souls - Death.esp overrides the winning info, clears ENAM bit 0x0004 and appends GetStageDone(zzzCOMq01, 90) == 0, so the topic still disappears once stage 90 is done. Responses, voice, the existing GetIsAliasRef(7) condition, fragment binding and the other flags are unchanged. The topic override holds only this info."
+fix = "Elder Souls - Death - VIGILANT.esp overrides the winning info, clears ENAM bit 0x0004 and appends GetStageDone(zzzCOMq01, 90) == 0, so the topic still disappears once stage 90 is done. Responses, voice, the existing GetIsAliasRef(7) condition, fragment binding and the other flags are unchanged. The topic override holds only this info."
 apply = "tools/recreate/death/dialogue_overrides.json, written by python tools/recreate/death/build_plugin.py through GuardRecords."
 classification = "polish"
 status = "applied"
-recheck = "GuardRecords fails the build when the winning 066A3F no longer has ENAM 0x0005, its condition, the CO_TIF__01066A3F binding or owning quest zzzCOMq01, or when a plugin loaded after Elder Souls - Death.esp overrides it. If upstream clears Say Once or the guard patch is removed, delete the entry."
+recheck = "GuardRecords fails the build when the winning 066A3F no longer has ENAM 0x0005, its condition, the CO_TIF__01066A3F binding or owning quest zzzCOMq01, or when a plugin loaded after Elder Souls - Death.esp would win over Elder Souls - Death - VIGILANT.esp. If upstream clears Say Once or the guard patch is removed, delete the entry."
 repo_paths = ["tools/recreate/death/dialogue_overrides.json", "tools/recreate/death/GuardRecords/Program.cs", "tools/recreate/death/build_plugin.py"]
 evidence = ["tools/recreate/death/dialogue_overrides.json", "plugins/elder-souls-death/scripts/patches/CO_TIF__01066A3F.patch", "https://github.com/jdsmith2816/eldersouls/issues/228"]
 
@@ -5344,11 +5344,11 @@ version = "3.2.0.0"
 affected = ["066A38:Vigilant.esm", "066A37:Vigilant.esm"]
 problem = "Topic info 066A38 in topic zzzCOq01MolagB01T04 has ENAM flags 0x0004 (Say Once) and is the topic's only info. Its end fragment CO_TIF__01066A38 sets zzzCOMq01 stage 80 only after the Classic death-system entry warning is accepted. The engine marks a Say Once line as said when it plays, before the fragment runs."
 symptom = "[INFERENCE] Choosing Turn back at the warning removes this topic, and the COMq01 martyr ending through stage 80, for the playthrough."
-fix = "Elder Souls - Death.esp overrides the winning info, clears ENAM bit 0x0004 and appends GetStageDone(zzzCOMq01, 80) == 0, so the topic still disappears once stage 80 is done. Responses, voice, the existing GetIsAliasRef(7) condition, fragment binding and the other flags are unchanged. The topic override holds only this info."
+fix = "Elder Souls - Death - VIGILANT.esp overrides the winning info, clears ENAM bit 0x0004 and appends GetStageDone(zzzCOMq01, 80) == 0, so the topic still disappears once stage 80 is done. Responses, voice, the existing GetIsAliasRef(7) condition, fragment binding and the other flags are unchanged. The topic override holds only this info."
 apply = "tools/recreate/death/dialogue_overrides.json, written by python tools/recreate/death/build_plugin.py through GuardRecords."
 classification = "polish"
 status = "applied"
-recheck = "GuardRecords fails the build when the winning 066A38 no longer has ENAM 0x0004, its condition, the CO_TIF__01066A38 binding or owning quest zzzCOMq01, or when a plugin loaded after Elder Souls - Death.esp overrides it. If upstream clears Say Once or the guard patch is removed, delete the entry."
+recheck = "GuardRecords fails the build when the winning 066A38 no longer has ENAM 0x0004, its condition, the CO_TIF__01066A38 binding or owning quest zzzCOMq01, or when a plugin loaded after Elder Souls - Death.esp would win over Elder Souls - Death - VIGILANT.esp. If upstream clears Say Once or the guard patch is removed, delete the entry."
 repo_paths = ["tools/recreate/death/dialogue_overrides.json", "tools/recreate/death/GuardRecords/Program.cs", "tools/recreate/death/build_plugin.py"]
 evidence = ["tools/recreate/death/dialogue_overrides.json", "plugins/elder-souls-death/scripts/patches/CO_TIF__01066A38.patch", "https://github.com/jdsmith2816/eldersouls/issues/228"]
 

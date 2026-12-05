@@ -9,7 +9,7 @@ import struct
 import sys
 import tomllib
 
-from build_plugin import HERE, NAME, OLD_STATUE, ROOT, STATUES, WORDS_PER_SECOND, build, original_source
+from build_plugin import HERE, NAME, OLD_STATUE, ROOT, STATUES, VIGILANT, WORDS_PER_SECOND, build, original_source
 sys.path.insert(0, str(ROOT / "tools/fix"))
 from groupb import audit, providers
 sys.path.insert(0, str(ROOT / "tools/fix/serana"))
@@ -97,7 +97,6 @@ def verify(stage: Path):
     assert len(realm_forms) == len(set(realm_forms))
     assert prefix | 0xEA4A4 not in records and prefix | 0xEA4A7 not in records
     assert [data.rstrip(b"\0").decode("cp1252") for tag, data in records[prefix | 0xEA4AE].subs if tag == b"ITXT"] == ["Enter", "Turn back"]
-    overrides = {fid(row["info"]): row for row in json.loads((HERE / "dialogue_overrides.json").read_text())["overrides"]}
     topic_infos = []
     def collect_topic_infos(nodes):
         for node in nodes:
@@ -107,34 +106,10 @@ def verify(stage: Path):
                     topic_infos.extend(child.fid for child in node.children)
                 collect_topic_infos(node.children)
     collect_topic_infos(plugin.nodes)
-    assert sorted(topic_infos) == sorted(overrides), "Topic overrides must hold only the reviewed infos"
-    dialogue = []
-    for info, row in overrides.items():
-        flags = struct.unpack_from("<H", records[info].get(b"ENAM"))[0]
-        conditions = sum(tag == b"CTDA" for tag, _ in records[info].subs)
-        assert flags == row["flags"] & ~row["clear_flags"], row["info"]
-        assert conditions == len(row["conditions"]) + len(row["add_conditions"]), row["info"]
-        dialogue.append({"info": row["info"], "flags": f"0x{flags:04X}", "conditions": conditions})
-    placements = []
-    for checkpoint in realm["checkpoints"]:
-        reference = records[fid(checkpoint["id"])]
-        flame = records[fid(checkpoint["flame_id"])]
-        assert reference.flags & 0x400 and bool(reference.flags & 0x800) == (not checkpoint["verified"])
-        assert flame.flags & 0xC00 == 0xC00
-        expected = [a + b for a, b in zip(checkpoint["position_xyz_radians"][:3], checkpoint["offset_xyz"])]
-        assert reference.get(b"DATA")[:12] == struct.pack("<3f", *expected)
-        parent = fid(checkpoint["cell"])
-        def has_placement(nodes):
-            for node in nodes:
-                if hasattr(node, "children"):
-                    label, kind = struct.unpack_from("<Ii", node.header, 8)
-                    if kind == 8 and label == parent and any(getattr(child, "fid", None) == reference.fid for child in node.children):
-                        return True
-                    if has_placement(node.children):
-                        return True
-            return False
-        assert has_placement(plugin.nodes), checkpoint
-        placements.append({"id": checkpoint["id"], "cell": checkpoint["cell"], "verified": checkpoint["verified"]})
+    assert topic_infos == [], "Core plugin must not override another plugin's topic infos"
+    assert prefix | 0xEA500 not in records and prefix | 0xEA600 not in records
+    assert VIGILANT not in plugin.masters
+    dialogue, placements = verify_vigilant(stage, realm)
     _, _, next_id = struct.unpack("<fII", plugin.header.get(b"HEDR"))
     assert next_id > max(record.fid & 0xFFFFFF for record in records.values() if record.fid >> 24 == len(plugin.masters))
     compiled = json.loads((stage / "compiled/compile.json").read_text())
@@ -181,11 +156,12 @@ def verify(stage: Path):
     assert not {"wasdeathfirstperson", "restoredeathcamerazoom"} & native["functions"]
     assert ("esdeathnative", "isstartblocked") in controller["calls"]
     statue = verify_statue(stage, plugin)
-    skip = {name.casefold() for name in (*STATUES, OLD_STATUE)}
+    skip = {name.casefold() for name in (*STATUES, OLD_STATUE, VIGILANT)}
     paths = [item for provider in providers(MO2) if provider.name.casefold() not in skip
-             for item in ([path, *(stage / "plugin" / name for name in STATUES)] if provider.name == NAME else [provider])]
+             for item in ([path, stage / "plugin" / VIGILANT, *(stage / "plugin" / name for name in STATUES)]
+                          if provider.name == NAME else [provider])]
     result = audit(paths, stage, "references")
-    problems = [row for row in result["problems"] if row["Plugin"] in (NAME, *STATUES)]
+    problems = [row for row in result["problems"] if row["Plugin"] in (NAME, VIGILANT, *STATUES)]
     assert not problems, problems
     summary = {"idempotent": True, "aliases": aliases, "objective": 10, "bindings": bindings,
                "typed_reference_problems": problems, "realm_forms": len(realm_forms),
@@ -205,6 +181,63 @@ def xwma_seconds(data):
     channels, rate = struct.unpack_from("<HI", chunks[b"fmt "], 2)
     return struct.unpack_from("<I", chunks[b"dpds"], len(chunks[b"dpds"]) - 4)[0] / (rate * 2 * channels)
 
+
+def verify_vigilant(stage, realm):
+    """The Say Once clears and the Coldharbour placement live in the light plugin, not the core."""
+    path, repeat = stage / "plugin" / VIGILANT, stage / "repeat" / VIGILANT
+    assert path.read_bytes() == repeat.read_bytes(), "VIGILANT plugin is not idempotent"
+    plugin = Plugin(path)
+    assert plugin.header.flags & 0x200, f"{VIGILANT} must be ESL-flagged"
+    assert list(plugin.masters) == ["Skyrim.esm", "Vigilant.esm", NAME], list(plugin.masters)
+    records = {record.fid: record for record in plugin.records()}
+    own = len(plugin.masters)
+    assert all(record.fid & 0xFFFFFF < 0x1000 for record in records.values() if record.fid >> 24 == own)
+    def fid(identity):
+        name, local = identity.split(":")
+        index = own if name == VIGILANT else plugin.masters.index(name)
+        return (index << 24) | int(local, 16)
+    overrides = {fid(row["info"]): row for row in json.loads((HERE / "dialogue_overrides.json").read_text())["overrides"]}
+    topic_infos = []
+    def collect_topic_infos(nodes):
+        for node in nodes:
+            if hasattr(node, "children"):
+                label, kind = struct.unpack_from("<Ii", node.header, 8)
+                if kind == 7 and label >> 24 < own:
+                    topic_infos.extend(child.fid for child in node.children)
+                collect_topic_infos(node.children)
+    collect_topic_infos(plugin.nodes)
+    assert sorted(topic_infos) == sorted(overrides), "Topic overrides must hold only the reviewed infos"
+    dialogue = []
+    for info, row in overrides.items():
+        flags = struct.unpack_from("<H", records[info].get(b"ENAM"))[0]
+        conditions = sum(tag == b"CTDA" for tag, _ in records[info].subs)
+        assert flags == row["flags"] & ~row["clear_flags"], row["info"]
+        assert conditions == len(row["conditions"]) + len(row["add_conditions"]), row["info"]
+        dialogue.append({"info": row["info"], "flags": f"0x{flags:04X}", "conditions": conditions})
+    placements = []
+    for checkpoint in realm["checkpoints"]:
+        reference = records[fid(checkpoint["id"])]
+        flame = records[fid(checkpoint["flame_id"])]
+        assert reference.flags & 0x400 and bool(reference.flags & 0x800) == (not checkpoint["verified"])
+        assert flame.flags & 0xC00 == 0xC00
+        assert struct.unpack_from("<I", reference.get(b"NAME"))[0] == (plugin.masters.index(NAME) << 24) | 0xEA4AD
+        assert struct.unpack_from("<I", flame.get(b"NAME"))[0] == 0x033DA9
+        expected = [a + b for a, b in zip(checkpoint["position_xyz_radians"][:3], checkpoint["offset_xyz"])]
+        assert reference.get(b"DATA")[:12] == struct.pack("<3f", *expected)
+        parent = fid(checkpoint["cell"])
+        def has_placement(nodes):
+            for node in nodes:
+                if hasattr(node, "children"):
+                    label, kind = struct.unpack_from("<Ii", node.header, 8)
+                    if kind == 8 and label == parent and any(getattr(child, "fid", None) == reference.fid for child in node.children):
+                        return True
+                    if has_placement(node.children):
+                        return True
+            return False
+        assert has_placement(plugin.nodes), checkpoint
+        placements.append({"id": checkpoint["id"], "cell": checkpoint["cell"], "verified": checkpoint["verified"],
+                           "disabled": bool(reference.flags & 0x800)})
+    return dialogue, placements
 
 def verify_statue(stage, death):
     """Each statue plugin is a repeatable light plugin. Live Another Life's part does not master New Beginnings.

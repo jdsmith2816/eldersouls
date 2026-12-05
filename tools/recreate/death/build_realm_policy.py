@@ -34,6 +34,13 @@ def generate(output: Path) -> dict:
         elif forms[indices[identity]]["type"] != kind:
             raise ValueError(f"Conflicting types for {identity}")
         return f"(ESDeathNative.FormAt(Forms, {indices[identity]}) as {kind})"
+    def placed(identity, kind):
+        plugin, local = identity.split(":")
+        if plugin == "Elder Souls - Death.esp":
+            return form(identity, kind)
+        # GetFormFromFile uses the file-local ID and adds no master. A missing plugin returns None.
+        return f'(Game.GetFormFromFile(0x{int(local, 16):X}, "{plugin}") as {kind})'
+
 
     def stages(quest, values):
         return "(" + " || ".join(f"{quest}.GetStageDone({value})" for value in values) + ")"
@@ -146,22 +153,22 @@ def generate(output: Path) -> dict:
         if not checkpoint or not checkpoint["enabled"]:
             continue
         verified = all(checkpoint[key] for key in ("navmesh_verified", "entry_side_verified", "before_boss_verified"))
-        # Local IDs belong to Death, not to the arrival marker's origin plugin.
+        # The arrival marker stays in the pool. The placed refs live in the integration plugin.
         identity, flame_id = checkpoint_ids(checkpoint_slot[domain["key"]])
         checkpoints.append(dict(checkpoint, domain=slot, id=identity, flame_id=flame_id, verified=verified))
         form(checkpoint["reference"], "ObjectReference")
         form(checkpoint["cell"], "Cell")
-        lines += [f"    If source == {form(identity, 'ObjectReference')}", f"        Return {slot}", "    EndIf"]
+        lines += [f"    If source == {placed(identity, 'ObjectReference')}", f"        Return {slot}", "    EndIf"]
     lines += ["    Return -1", "EndFunction", "", "Bool Function CheckpointVerified(Int domain)"]
     for checkpoint in checkpoints:
         lines += [f"    If domain == {checkpoint['domain']}", f"        Return {str(checkpoint['verified']).lower()}", "    EndIf"]
     lines += ["    Return false", "EndFunction", "", "ObjectReference Function CheckpointReference(Int domain)"]
     for checkpoint in checkpoints:
-        lines += [f"    If domain == {checkpoint['domain']}", f"        Return {form(checkpoint['id'], 'ObjectReference')}", "    EndIf"]
+        lines += [f"    If domain == {checkpoint['domain']}", f"        Return {placed(checkpoint['id'], 'ObjectReference')}", "    EndIf"]
     lines += ["    Return None", "EndFunction", "", "ObjectReference Function CheckpointFlame(ObjectReference source)"]
     for checkpoint in checkpoints:
-        lines += [f"    If source == {form(checkpoint['id'], 'ObjectReference')}",
-                  f"        Return {form(checkpoint['flame_id'], 'ObjectReference')}", "    EndIf"]
+        lines += [f"    If source == {placed(checkpoint['id'], 'ObjectReference')}",
+                  f"        Return {placed(checkpoint['flame_id'], 'ObjectReference')}", "    EndIf"]
     lines += ["    Return None", "EndFunction", ""]
     output.mkdir(parents=True, exist_ok=True)
     source = output / (POLICY_SCRIPT + ".psc")

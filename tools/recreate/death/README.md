@@ -92,11 +92,11 @@ The Python generator edits the original Death records with the repository's plug
 | `0EA4AB` | Generated typed realm form pool. |
 | `0EA4AC` | Fixed initial checkpoint source, separate from the moving respawn marker. |
 | `0EA4AD`, `0EA4AE` | Dedicated brazier activator and entry confirmation message. |
-| `0EA500`, `0EA600` | Coldharbour brazier and its initially disabled vanilla flame. |
+| `Elder Souls - Death - VIGILANT.esp:000800`, `000801` | Coldharbour brazier and its initially disabled vanilla flame. The activator stays in the core plugin. |
 
 The beam uses `DLC01\Effects\DLC1WayShrineLightBeam01.nif` without changing its graph or sending recurring animation events. The generator binds the chicken and prey factions. It retires the old CELL whitelist, including its duplicate and WRLD entries, and the old spell-based death handlers.
 
-The engine marks a Say Once line as said when it plays, before its end fragment shows the entry warning. Turn back would then hide that line for good. `dialogue_overrides.json` lists each patched topic info that carries Say Once. `GuardRecords` copies the winning info into a topic override that holds only the listed infos, clears ENAM bit `0x0004`, and appends any listed `GetStageDone` condition on the owning quest so an accepted line still disappears. The build fails when a patched info is Say Once without an entry, when a winning info no longer has the listed flags, conditions, fragment script or quest, or when a plugin after the Death plugin overrides it. Each build writes the audit of every patched dialogue fragment to `.scratch/death-fix/say-once-audit.md`.
+The engine marks a Say Once line as said when it plays, before its end fragment shows the entry warning. Turn back would then hide that line for good. `dialogue_overrides.json` lists each patched topic info that carries Say Once. `GuardRecords` copies the winning info into a topic override that holds only the listed infos, clears ENAM bit `0x0004`, and appends any listed `GetStageDone` condition on the owning quest so an accepted line still disappears. The overrides are written to `Elder Souls - Death - VIGILANT.esp`, inserted immediately after the Death plugin. The build fails when a patched info is Say Once without an entry, when a winning info no longer has the listed flags, conditions, fragment script or quest, or when a plugin after the Death plugin would win the info. Each build writes the audit of every patched dialogue fragment to `.scratch/death-fix/say-once-audit.md`.
 
 ### Statue warning
 

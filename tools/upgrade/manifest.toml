@@ -1171,6 +1171,13 @@ after = "Elder Souls - Statue Warning - LAL.esp"
 profiles = ["1. Elder Souls", "Dev - Classic"]
 why = "The same warning for New Beginnings starts. It loads after the LAL statue plugin and masters New Beginnings, so a list without that mod does not install it."
 
+[[plugin]]
+name = "Elder Souls - Death - VIGILANT.esp"
+enabled = true
+after = "Elder Souls - Death.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The three Say Once dialogue clears and the Coldharbour brazier placement. The brazier stays disabled until its placement is verified. tools/recreate/death/install.py ships the light plugin in the Elder Souls - Death mod. It loads after Elder Souls - Death.esp and masters Skyrim, Vigilant, and Elder Souls - Death."
+
 [[mod]]
 name = "Elder Souls - Landscape Fixes"
 source = ".scratch/landscape/mod"
