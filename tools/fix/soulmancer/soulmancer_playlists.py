@@ -25,9 +25,11 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "reconstruct"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from esp_edit import Plugin
 from paths import DOWNLOADS, ROOT
 from wjlib import BsaReader
+from monsters.install import MERGED, merged_input
 
 SOUNDTRACK = "Soulmancer Soundtrack - NoVindDun.esp"
 BRUMA = "Soul Music Bruma Expansion.esp"
@@ -43,10 +45,9 @@ ORIGINALS = {
     GENERAL_PATCH: "0ae7a5f0c524dc62",
     f"mods/Soulmancer Music Merge/{SOUNDTRACK}": "fed5417528dc8649",
     f"mods/Soulmancer Music Merge - Bruma AddOn/{BRUMA}": "d7e1aabbec32d438",
-    "mods/Monsters Merged/Monsters Merged.esp": "e69d32973c0c1c98",
     "mods/Monsters Merged - Patches/optional/Monsters Merged - Soulmancer Music Patch.esp": "8cd916db64b6dc76",
 }
-DEPENDENTS = ["mods/Monsters Merged/Monsters Merged.esp",
+DEPENDENTS = [MERGED,
               "mods/Monsters Merged - Patches/optional/Monsters Merged - Soulmancer Music Patch.esp",
               "mods/Elder Souls - Patches/Synthesis.esp"]
 OWNED = {0x03418E: "MUSCombat", 0x0D777A: "MUSCombatBoss"}  # Skyrim.esm MUSC records this script edits
@@ -255,6 +256,7 @@ def main():
     for rel, prefix in ORIGINALS.items():
         if not sha(lane / rel).startswith(prefix):
             raise ValueError(f"Installed original changed: {rel}")
+    merged_input(lane)
     gp_in = (args.gp_in or lane / GENERAL_PATCH).resolve()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)

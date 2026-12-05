@@ -1,0 +1,6 @@
+--- DLC1_NPCMentalModelScript.psc
++++ DLC1_NPCMentalModelScript.psc
+@@ -630,2 +630,2 @@
+-Function CheckOutfit()
++Function CheckOutfit(Location akLocation = None, Bool abForceRefresh = False)
+ 	Actor rnpcActor = RNPC.GetActorReference()

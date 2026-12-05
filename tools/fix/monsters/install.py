@@ -17,6 +17,8 @@ from paths import MO2, MAIN, instance_path, instance_processes
 
 WORK = ROOT / ".scratch/monsters-fix/build"
 INSTALLED = ROOT / ".scratch/monsters-fix/installed.json"
+MERGED = "mods/Monsters Merged/Monsters Merged.esp"
+ORIGINAL_MERGED_SHA256 = "e69d32973c0c1c9897bb2f166f7290f31adee7ae3214b67cca5b3b04eac930f3"
 
 
 def installed() -> dict[str, str]:
@@ -27,6 +29,16 @@ def installed() -> dict[str, str]:
 def sha(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def merged_input(lane: Path) -> dict:
+    """Identify the unchanged 1.5.3 merge or an exact output recorded by this installer."""
+    digest = sha(lane / MERGED)
+    if digest == ORIGINAL_MERGED_SHA256:
+        return {"sha256": digest, "builder": "original 1.5.3"}
+    if installed().get(MERGED) != digest:
+        raise ValueError("Monsters Merged differs from both the original and the monster installation receipt")
+    return {"sha256": digest, "builder": "tools/fix/monsters", "receipt": str(INSTALLED)}
 
 
 def preflight(lane: Path = MO2, dry: bool = False) -> list[dict]:

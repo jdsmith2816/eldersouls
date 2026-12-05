@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent / "serana"))
 from esp_edit import Plugin
 from esp_raw import restore
 from paths import MO2
+from monsters.install import MERGED, merged_input
 
 GP = "Elder Souls - General Patch.esp"
 SYN = "Synthesis.esp"
@@ -26,7 +27,7 @@ BEAST = "Beast Hair Horn Beard and Brow"
 SOURCE_MODS = (ROM, "Serana Dialogue Add-On", "Wintersun - Serana Dialogue Add-On Patch",
                "Soulmancer Music Merge", "Soulmancer Music Merge - Bruma AddOn", BEAST)
 MUTABLE = {PATCHES, "NPC Retextures Merged", "Relationship Dialogue Overhaul - BeastHHBB Patch",
-           "Obscure's College of Winterhold - BeastHHBB Patch"}
+           "Obscure's College of Winterhold - BeastHHBB Patch", "Monsters Merged"}
 PROFILE = "profiles/1. Elder Souls"
 ORDER = ("rom", "serana", "soulmancer", "beast")
 
@@ -82,6 +83,30 @@ def junction(source, target):
         target.symlink_to(source.resolve(), target_is_directory=True)
 
 
+def refresh_monsters(lane, view, pins):
+    source = lane / MERGED
+    if not source.is_file():
+        return
+    provenance = merged_input(lane)
+    target = view / MERGED
+    folder = target.parent
+    if folder.is_junction():
+        folder.rmdir()
+    elif folder.is_symlink():
+        folder.unlink()
+    if not folder.exists():
+        folder.mkdir(parents=True)
+        for child in source.parent.iterdir():
+            if child.is_dir():
+                junction(child, folder / child.name)
+            else:
+                shutil.copyfile(child, folder / child.name)
+    elif not target.exists() or sha(target) != provenance["sha256"]:
+        shutil.copyfile(source, target)
+    pins[MERGED] = provenance["sha256"]
+    dump(view / "upstream-inputs.json", {MERGED: provenance})
+
+
 def originals(lane, work):
     view = work / "originals"
     marker = view / "inputs.json"
@@ -93,9 +118,12 @@ def originals(lane, work):
                 for target in folder.iterdir():
                     if target.is_junction() or target.is_symlink():
                         junction(lane / target.relative_to(view), target)
-        for rel, digest in json.loads(marker.read_text()).items():
+        pins = json.loads(marker.read_text())
+        refresh_monsters(lane, view, pins)
+        for rel, digest in pins.items():
             if sha(view / rel) != digest:
                 raise ValueError(f"Preserved original changed: {rel}")
+        dump(marker, pins)
         return view
     view.mkdir(parents=True, exist_ok=True)
     profiles = view / PROFILE
@@ -127,6 +155,7 @@ def originals(lane, work):
         for path in (view / "mods" / mod).rglob("*"):
             if path.is_file() and path.suffix.lower() in {".esp", ".esm", ".esl"}:
                 pins[path.relative_to(view).as_posix()] = sha(path)
+    refresh_monsters(lane, view, pins)
     dump(marker, pins)
     return view
 

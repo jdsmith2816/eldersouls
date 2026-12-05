@@ -117,6 +117,7 @@ static class Rebase
 
         report.Add(Da10(gp, plan.Da10, owned));
         report.Add(Friendship(gp, plan.Sda441, owned));
+        report.Add(StartingDrain(gp, plan.Sda441, owned));
         // Masters: keep the input list and add any newly referenced plugin in load-order position.
         var needed = gp.EnumerateMajorRecords().Where(r => owned.Contains(r.FormKey) || IsParentTopic(r, owned, gp))
             .SelectMany(r => r.EnumerateFormLinks().Select(l => l.FormKey.ModKey).Append(r.FormKey.ModKey)).Where(m => m != gp.ModKey && !m.IsNull).ToHashSet();
@@ -229,6 +230,29 @@ static class Rebase
             conflicts = Array.Empty<string>(),
             links = bond.EnumerateFormLinks().Select(l => l.FormKey.ToString()).Distinct().Order().ToList(),
             scripts = Scripts(bond), baseScripts = Scripts(upstream),
+        };
+    }
+
+    static object StartingDrain(SkyrimMod gp, string sdaPath, HashSet<FormKey> owned)
+    {
+        var key = FormKey.Factory("002B6E:Dawnguard.esm");
+        var spell = FormKey.Factory("011F32:Dawnguard.esm");
+        var upstream = Plugins.Get(sdaPath).Quests[key];
+        var exists = gp.Quests.TryGetValue(key, out var existing);
+        var quest = exists ? existing! : upstream.DeepCopy();
+        var alias = quest.Aliases.Single(a => a.ID == 3);
+        var changed = !alias.Spells.Any(s => s.FormKey == spell);
+        if (changed) alias.Spells.Add(new FormLink<ISpellGetter>(spell));
+        gp.Quests.Set(quest);
+        owned.Add(key);
+        return new
+        {
+            key = key.ToString(), type = "QUST", editorId = quest.EditorID,
+            action = changed ? exists ? "replaced" : "added" : "unchanged",
+            log = new[] { "Alias 3.Spells: restore USSEP's starting DLC1SeranaDrain02" },
+            conflicts = Array.Empty<string>(),
+            links = quest.EnumerateFormLinks().Select(l => l.FormKey.ToString()).Distinct().Order().ToList(),
+            scripts = Scripts(quest), baseScripts = Scripts(upstream),
         };
     }
 

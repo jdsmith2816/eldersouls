@@ -1,12 +1,43 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "plugin_sha256": "c06e2fa4ddfba8fb190328c285209ed3f387bb96c02bf5183364ff764b68718f",
   "export_tool_sha256": "450d9c74dade66331d573cfad881ef3e55384b5478e019af6d90a82378d1a1ec",
   "compiler_sha256": "32281080fd8c8382ced212cd9a3d0debca811954d8929cdf1a971d06b1d861a3",
-  "script": {
-    "name": "DLC1SeranaLevelingScript",
-    "member": "scripts\\dlc1seranalevelingscript.pex",
-    "pex_sha256": "5244c47b43e827c3324618a7681725c61a98e57a8a56edd6d42449ae3b21416b",
-    "export_sha256": "bc95aeeb1a75c656304ca58211f22663b63d01f6e5801993da86eecde6958281"
-  }
+  "scripts": [
+    {
+      "name": "DLC1SeranaLevelingScript",
+      "archive": "SeranaDialogAddon.bsa",
+      "member": "scripts\\dlc1seranalevelingscript.pex",
+      "pex_sha256": "5244c47b43e827c3324618a7681725c61a98e57a8a56edd6d42449ae3b21416b",
+      "export_sha256": "bc95aeeb1a75c656304ca58211f22663b63d01f6e5801993da86eecde6958281"
+    },
+    {
+      "name": "DLC1_TIF__02010A71",
+      "archive": "Skyrim - Misc.bsa",
+      "member": "scripts\\dlc1_tif__02010a71.pex",
+      "pex_sha256": "02ee48ebf93d0608cee8f5bdfea9b617fc4d8b2dd3849faf1b2848db7ea82a04",
+      "export_sha256": "17b181cf3731c716080d8e0889966580518efaf4ceb120bc8cdbc246dc2602a3"
+    },
+    {
+      "name": "SDA__TIF__058A46D1",
+      "source_name": "TIF__05B34A71",
+      "archive": "SeranaDialogAddon.bsa",
+      "member": "scripts\\tif__05b34a71.pex",
+      "pex_sha256": "5362e0c95c8628c62429c87a8e05cc891c5ae0ad442070ed0a3413fd705fb775",
+      "export_sha256": "ef1c44feef30a3e9b23e6ff89c6e49104a0b8304fc62ab6f878e81913c959202"
+    }
+  ],
+  "declarations": [
+    {
+      "name": "DLC1_NPCMentalModelScript",
+      "sha256": "9b8417c81a3b2678699ee742e794411adc3158fcb1d9915ae9ca4d5b6199587f"
+    },
+    {
+      "name": "SDA_FGMaintenance",
+      "archive": "SeranaDialogAddon.bsa",
+      "member": "scripts\\sda_fgmaintenance.pex",
+      "pex_sha256": "5675ce99b821edf8625846078802ab52f5d205af31da76e362d4a13db9dadc17",
+      "export_sha256": "bff56029658efcc7f33aacfec8f452325b5cbeddc7864d1a156ad3a87118720b"
+    }
+  ]
 }

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "functions": [
+    {
+      "group": "monsters",
+      "name": "DLC2dunSeekerInvisScript",
+      "function": "waiting::oncellattach",
+      "original_sha256": "abb17b387ac124762e0e25fd64afd107a19b44a287473cb08ceb832ff2c07294",
+      "rebuilt_sha256": "53dce7191d7321f0b33fd48549add384b032b1b666e382a867d4404dde2f631e",
+      "classification": "benign",
+      "evidence": "The rebuilt body folds integer-to-float or integer-to-bool constant casts into typed literals. The gameplay calls, argument values and branches are preserved. Instruction diffs were inspected."
+    },
+    {
+      "group": "death",
+      "name": "OCW_Training_Player",
+      "function": "moveheal::onbeginstate",
+      "original_sha256": "9cb47854544990a76b224949547c5a5ed32ee0cb1d0dbe51dc1a400205a49b6e",
+      "rebuilt_sha256": "78cc8506a78861707d3f0d438bef3efb5bc594987e976533edb3ad203339377e",
+      "classification": "benign",
+      "evidence": "The rebuilt body folds integer-to-float or integer-to-bool constant casts into typed literals. The gameplay calls, argument values and branches are preserved. Instruction diffs were inspected."
+    },
+    {
+      "group": "death",
+      "name": "_Lull_TramScript",
+      "function": "::onload",
+      "original_sha256": "17eca1b9a82c53e8c241f852c1444c88c1e7e97d4498609cfeaf1c512a3c9e82",
+      "rebuilt_sha256": "284d0af829e29b36ed19139577e0e49e345ab689715d1921b5e159750cbdbc4e",
+      "classification": "benign",
+      "evidence": "The rebuilt body folds integer-to-float or integer-to-bool constant casts into typed literals. The gameplay calls, argument values and branches are preserved. Instruction diffs were inspected."
+    },
+    {
+      "group": "monsters",
+      "name": "dunsaarthalmasterscript",
+      "function": "::oncellattach",
+      "original_sha256": "ade5875af70b97bdaaa290b2f4aed0f6f7fb29792a5de123f282f33918586cf3",
+      "rebuilt_sha256": "c78f07fa56b5dbb0b7f1c4d8e92e45202e7200dfb22fc5fa8ea5fb3a6b1ebcb6",
+      "classification": "benign",
+      "evidence": "The rebuilt body folds integer-to-float or integer-to-bool constant casts into typed literals. The gameplay calls, argument values and branches are preserved. Instruction diffs were inspected."
+    },
+    {
+      "group": "monsters",
+      "name": "dunsaarthalmasterscript",
+      "function": "::onupdate",
+      "original_sha256": "14db1c7ea5e513671a7d3e295675c5c8d8b4a78222ddd1cd9e59f011a95d317e",
+      "rebuilt_sha256": "30e2b560edda4fd35eb5f6350e456833c987628d871f5b0a113b042211e471d6",
+      "classification": "benign",
+      "evidence": "The rebuilt body folds integer-to-float or integer-to-bool constant casts into typed literals. The gameplay calls, argument values and branches are preserved. Instruction diffs were inspected."
+    },
+    {
+      "group": "monsters",
+      "name": "ogbm_SacrificeAliasScript",
+      "function": "::sacrificesent",
+      "original_sha256": "ca70ef57e568cd8727484390d04a929093a59d0e002971df103c8116cfa26e2c",
+      "rebuilt_sha256": "670a7a8446dc417f796cf01b3d154feb6d3827b59872461db1d4362607db9680",
+      "classification": "benign",
+      "evidence": "The rebuilt body folds integer-to-float or integer-to-bool constant casts into typed literals. The gameplay calls, argument values and branches are preserved. Instruction diffs were inspected."
+    },
+    {
+      "group": "death",
+      "name": "defaultsetStageAliasScript",
+      "function": "hasbeentriggered::onhit",
+      "original_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "rebuilt_sha256": "d234fa8c6aaa5a5c5f2b7411cad2dcda3d5bb819160248535aba1470d1455230",
+      "classification": "benign",
+      "evidence": "The rebuilt body adds only Debug.Trace and its string conversion. The shipped PSC contains the trace, while the original PEX omitted it. No gameplay operation was removed."
+    },
+    {
+      "group": "death",
+      "name": "defaultsetStageAliasScript",
+      "function": "waitingforplayer::onhit",
+      "original_sha256": "b0c3a0fcd64a680244ca15368dec3ddf6c3bb193063ee8adff7d034ed8af2109",
+      "rebuilt_sha256": "87422be63680e6fdf17729232d217687a16bf77a159c6525000fdbcaaddd429d",
+      "classification": "benign",
+      "evidence": "The rebuilt body adds only Debug.Trace and its string conversion. The shipped PSC contains the trace, while the original PEX omitted it. No gameplay operation was removed."
+    },
+    {
+      "group": "serana",
+      "name": "SDA__TIF__058A46D1",
+      "function": "::fragment_0",
+      "original_sha256": "5c932596acdcaa632f8879cc8d3367910e13b99c0cfe879849e66633ab874d8d",
+      "rebuilt_sha256": "ebefdb18b221254f6ceee05ee2937b36c21b8b3f9aeb00321a07d3036d1188d3",
+      "classification": "benign",
+      "evidence": "The recreated Alex fragment changes only the class name in the exported unnamed sibling source. CK adds one typed-Actor null cast before CowgirlScene, replacing its direct None argument with that typed-null temporary. No later instruction uses that temporary. All calls, argument values and the SetStage(15) transition are preserved. The Group B test compares all functions against all six shipped name variants after folding only this verified null cast."
+    }
+  ]
+}

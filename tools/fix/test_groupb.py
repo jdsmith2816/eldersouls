@@ -174,3 +174,171 @@ def test_staged_output_carries_both_sda_fixes(tmp_path):
     targets = {target.relative_to(groupb.ROOT / "MO2").as_posix()
                for _, target in groupb.install_plan(groupb.ROOT / "MO2", work / "first/out")}
     assert "mods/Elder Souls - Patches/Scripts/DLC1SeranaLevelingScript.pex" in targets
+
+
+@pytest.mark.skipif(not (groupb.ROOT / ".scratch/groupb/combined/first/out").is_dir(),
+                    reason="Requires the staged Group B pass and local Papyrus toolchain")
+def test_staged_outfit_fragment_matches_sda_call_contract():
+    from tools.audit import export_integrity, script_conflicts
+    work = groupb.ROOT / ".scratch/groupb/combined/first"
+    name = "DLC1_TIF__02010A71"
+    patched = work / "out" / groupb.PATCHES / "Scripts" / (name + ".pex")
+    source = work / "steps/serana/state/scripts" / name
+    original = (source / (name + ".pex")).read_bytes()
+    rebuilt = patched.read_bytes()
+    assert not (patched.parent / "DLC1_NPCMentalModelScript.pex").exists()
+    mental = export_integrity.read_input(
+        ".scratch/groupb/combined/first/steps/serana/state/sda441/SeranaDialogAddon.bsa"
+        "::scripts\\dlc1_npcmentalmodelscript.pex")
+    contracts = {script_conflicts.digest(data): script_conflicts.script_contract(data)
+                 for data in (original, rebuilt, mental)}
+    provider = {"sha256": script_conflicts.digest(rebuilt)}
+    mental_provider = {"sha256": script_conflicts.digest(mental)}
+    scripts = {name.casefold(): [provider], "dlc1_npcmentalmodelscript": [mental_provider]}
+    index = script_conflicts.object_index(scripts, contracts)
+    before = script_conflicts.call_audit(
+        {name.casefold(): [{"sha256": script_conflicts.digest(original)}]}, contracts, index)
+    after = script_conflicts.call_audit(scripts, contracts, index)
+    old_call = next(c for c in before[script_conflicts.digest(original)] if c["method"] == "checkoutfit")
+    call = next(c for c in after[provider["sha256"]] if c["method"] == "checkoutfit")
+    assert old_call["arity_mismatch"] and old_call["argument_count"] == 0
+    assert not call["arity_mismatch"]
+    assert call["expected_arguments"] == [2]
+    assert call["arguments"][1] == {"kind": 5, "value": False}
+    argument = call["arguments"][0]
+    fragment = next(f for o in script_conflicts.papyrus.pex(rebuilt)["objects"]
+                    for state in o["states"] for f in state["functions"]
+                    if f["name"].casefold() == "fragment_0")
+    assert argument["kind"] == 1
+    assert any(i["op"] == "cast" and i["args"] == [argument, {"kind": 0, "value": None}]
+               for i in fragment["instructions"])
+    rows = export_integrity.compare_functions(
+        original, rebuilt, (source / "exports" / (name + ".psc")).read_text(encoding="utf-8-sig"),
+        (source / "source" / (name + ".psc")).read_text())
+    assert next(r for r in rows if r["function"] == "::fragment_0")["status"] == "intended_change"
+    assert all(r["status"] in ("unchanged", "identifier_only") for r in rows if r["function"] != "::fragment_0")
+    targets = {target.relative_to(groupb.ROOT / "MO2").as_posix()
+               for _, target in groupb.install_plan(groupb.ROOT / "MO2", work / "out")}
+    assert "mods/Elder Souls - Patches/Scripts/DLC1_TIF__02010A71.pex" in targets
+
+
+@pytest.mark.skipif(not (groupb.ROOT / ".scratch/groupb/combined/first/out").is_dir(),
+                    reason="Requires the staged Group B pass")
+def test_staged_serana_restores_starting_drain_on_original_alias(tmp_path):
+    work = groupb.ROOT / ".scratch/groupb/combined/first"
+    project = groupb.ROOT / "tools/fix/serana/SeranaRebase"
+    subprocess.run(["dotnet", "run", "-c", "Release", "--project", str(project), "--", "dump",
+                    str(tmp_path / "records"),
+                    f"upstream={work / 'steps/serana/state/sda441/SeranaDialogAddon.esp'}",
+                    f"staged={work / 'out' / groupb.PATCHES / groupb.GP}",
+                    "--", "002B6E:Dawnguard.esm"], check=True, capture_output=True)
+    record_dir = next((tmp_path / "records").iterdir())
+    def alias(text, ident):
+        lines = text.splitlines()
+        index = next(i for i, line in enumerate(lines) if line.strip() == f"ID => {ident}")
+        indent = len(lines[index]) - len(lines[index].lstrip()) - 4
+        start = max(i for i in range(index) if lines[i] == " " * indent + "[")
+        end = next(i for i in range(index, len(lines)) if lines[i] == " " * indent + "]")
+        return "\n".join(lines[start:end + 1])
+    upstream = alias((record_dir / "upstream.txt").read_text(), 3)
+    staged = alias((record_dir / "staged.txt").read_text(), 3)
+    assert "011F32:Dawnguard.esm" not in upstream
+    assert staged.count("011F32:Dawnguard.esm") == 1
+    assert re.sub(r"(?m)^( +)\[\n +011F32:Dawnguard\.esm\n\1\]\n", "", staged) == upstream
+
+
+def test_monster_receipt_refreshes_preserved_input_and_rejects_drift(tmp_path, monkeypatch):
+    from monsters import install
+    lane, work = tmp_path / "lane", tmp_path / "work"
+    profile = lane / groupb.PROFILE
+    profile.mkdir(parents=True)
+    for name in ("modlist.txt", "plugins.txt", "loadorder.txt"):
+        (profile / name).write_text("")
+    source = lane / install.MERGED
+    source.parent.mkdir(parents=True)
+    plugin(source, b"first monster fix")
+    receipt = tmp_path / "installed.json"
+    monkeypatch.setattr(install, "INSTALLED", receipt)
+    receipt.write_text(json.dumps({install.MERGED: groupb.sha(source)}))
+    view = groupb.originals(lane, work)
+    preserved = view / install.MERGED
+    first = preserved.read_bytes()
+    assert not preserved.parent.is_junction() and not preserved.parent.is_symlink()
+    plugin(source, b"next monster fix")
+    assert preserved.read_bytes() == first
+    receipt.write_text(json.dumps({install.MERGED: groupb.sha(source)}))
+    assert groupb.originals(lane, work) == view
+    assert preserved.read_bytes() == source.read_bytes()
+    pins = json.loads((view / "inputs.json").read_text())
+    provenance = json.loads((view / "upstream-inputs.json").read_text())
+    assert pins[install.MERGED] == groupb.sha(source)
+    assert provenance[install.MERGED]["builder"] == "tools/fix/monsters"
+    accepted = preserved.read_bytes()
+    source.write_bytes(b"unrecorded change")
+    with pytest.raises(ValueError, match="installation receipt"):
+        groupb.originals(lane, work)
+    assert preserved.read_bytes() == accepted
+
+
+def test_monster_receipt_migrates_legacy_groupb_junction(tmp_path, monkeypatch):
+    from monsters import install
+    lane, view = tmp_path / "lane", tmp_path / "work/originals"
+    source = lane / install.MERGED
+    source.parent.mkdir(parents=True)
+    plugin(source)
+    target = view / install.MERGED
+    groupb.junction(source.parent, target.parent)
+    receipt = tmp_path / "installed.json"
+    receipt.write_text(json.dumps({install.MERGED: groupb.sha(source)}))
+    monkeypatch.setattr(install, "INSTALLED", receipt)
+    pins = {}
+    groupb.refresh_monsters(lane, view, pins)
+    assert target.read_bytes() == source.read_bytes()
+    assert not target.parent.is_junction() and not target.parent.is_symlink()
+    assert pins == {install.MERGED: groupb.sha(source)}
+
+
+@pytest.mark.skipif(not (groupb.ROOT / ".scratch/groupb/combined/first/out").is_dir(),
+                    reason="Requires the staged Group B pass")
+def test_staged_alex_fragment_matches_all_shipped_name_variants():
+    from tools.audit import export_integrity, script_conflicts
+    work = groupb.ROOT / ".scratch/groupb/combined/first"
+    compiled = work / "out" / groupb.PATCHES / "Scripts/SDA__TIF__058A46D1.pex"
+    rebuilt = compiled.read_bytes()
+    assert not compiled.with_suffix(".psc").exists()
+    obj = script_conflicts.script_contract(rebuilt)["objects"]["sda__tif__058a46d1"]
+    assert obj["properties"]["fginterface"]["type"] == "sda_fgmaintenance"
+    actual = export_integrity.functions(rebuilt)
+    def comparable(fn):
+        instructions = list(fn["instructions"])
+        types = {name.casefold(): kind.casefold() for name, kind in fn["locals"]}
+        for index in range(len(instructions) - 2, -1, -1):
+            ins, following = instructions[index:index + 2]
+            if ins["op"] != "cast" or ins["args"][1] != {"kind": 0, "value": None}:
+                continue
+            target = ins["args"][0]
+            if types.get(target["value"].casefold()) != "actor":
+                continue
+            if (following["op"] != "callmethod"
+                    or following["args"][0]["value"].casefold() != "cowgirlscene"
+                    or following["args"][-1] != target):
+                continue
+            assert not any(target in item["args"] for item in instructions[index + 2:])
+            instructions[index + 1] = {**following, "args": [*following["args"][:-1], ins["args"][1]]}
+            del instructions[index]
+        return export_integrity.body({**fn, "instructions": instructions}, True)
+    reader = export_integrity.BsaReader(work / "steps/serana/state/sda441/SeranaDialogAddon.bsa")
+    try:
+        for name in ("TIF__05B34A71", "SDA__TIF__058953AE", "SDA__TIF__0600FB15",
+                     "SDA__TIF__0600FB05", "SDA__TIF__0606B2B1", "MM__TIF__05239011"):
+            expected = export_integrity.functions(reader.read("scripts\\" + name.casefold() + ".pex"))
+            assert actual.keys() == expected.keys()
+            for function in actual:
+                assert script_conflicts.digest(json.dumps(comparable(actual[function]), sort_keys=True).encode()) == script_conflicts.digest(
+                    json.dumps(comparable(expected[function]), sort_keys=True).encode())
+    finally:
+        reader.close()
+    calls = [c for c in obj["calls"] if c["function"] == "::fragment_0"]
+    assert [c["method"] for c in calls] == ["cowgirlscene", "getowningquest", "setstage"]
+    assert calls[-1]["arguments"] == [{"kind": 3, "value": 15}]
+    assert not (compiled.parent / "SDA_FGMaintenance.pex").exists()

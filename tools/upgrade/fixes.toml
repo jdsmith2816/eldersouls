@@ -4150,6 +4150,54 @@ repo_paths = ["tools/fix/serana/script_fixes.py", "tools/fix/serana/inputs.json"
 evidence = ["tools/upgrade/fixes.toml", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "sda-441-stock-outfit-fragment-arguments"
+mod = "Serana Dialogue Add-On"
+nexus = { mod = 32161, file = 815283 }
+version = "4.4.1"
+affected = ["Dawnguard.esm:010A71", "Scripts/DLC1_TIF__02010A71.pex", "DLC1_NPCMentalModelScript.CheckOutfit"]
+problem = "The stock dialogue fragment passes no arguments to CheckOutfit, but SDA 4.4.1 requires a Location and a Bool."
+symptom = "[INFERENCE] The end fragment on Serana's line 'I guess I'm expected.' fails instead of checking her outfit and hood."
+fix = "Compile a hash-pinned patch of the stock fragment that calls CheckOutfit(None, False). None uses Serana's current location. False keeps SDA's cached outfit choice while still checking her hood; this scene line is not an outfit-change request."
+apply = "With MO2 and Skyrim closed, python tools/fix/groupb.py --apply; the Serana step installs the loose fragment into Elder Souls - Patches."
+classification = "runtime-upgrade breakage"
+status = "applied"
+recheck = "Compare SDA's CheckOutfit signature, current-location fallback and refresh/cache branches after an upgrade. Retire this fragment when upstream provides a compatible call. Rebase the source patch if the pinned stock fragment changes."
+repo_paths = ["tools/fix/serana/inputs.json", "tools/fix/serana/script_fixes.py", "tools/fix/serana/patches/DLC1_TIF__02010A71.patch", "tools/fix/serana/patches/DLC1_NPCMentalModelScript.declaration.patch", "tools/fix/serana/serana_rebase.py", "tools/fix/test_groupb.py"]
+evidence = ["tools/fix/serana/inputs.json", "tools/fix/serana/patches/DLC1_TIF__02010A71.patch"]
+
+[[fix]]
+id = "sda-441-starting-drain-alias"
+mod = "Serana Dialogue Add-On"
+nexus = { mod = 32161, file = 815283 }
+version = "4.4.1; USSEP 4.2.4b baseline"
+affected = ["Dawnguard.esm:002B6E alias 3", "Dawnguard.esm:002B6C", "Dawnguard.esm:011F32"]
+problem = "USSEP moves Serana's starting drain02 from her NPC spell list to mental-model alias 3. SDA 4.4.1 removes that alias spell, and Monsters Merged still forwards USSEP's NPC spell removal."
+symptom = "[INFERENCE] Serana has no starting drain spell below SDA's first leveling threshold."
+fix = "Restore only DLC1SeranaDrain02 on mental-model alias 3 in the General Patch, matching the effective 1.5.3 USSEP provision. Keep the NPC spell list, SDA leveling thresholds and cure-related alias lifecycle unchanged."
+apply = "With MO2 and Skyrim closed, python tools/fix/groupb.py --apply; the Serana step writes the existing General Patch."
+classification = "parity restoration"
+status = "applied"
+recheck = "Compare the effective NPC spells, mental-model alias 3 and winning leveling script after SDA or USSEP updates. Remove this restoration if upstream supplies drain02 through the same alias or replaces that lifecycle."
+repo_paths = ["tools/fix/serana/SeranaRebase/Program.cs", "tools/fix/serana/serana_rebase.py", "tools/fix/test_groupb.py"]
+evidence = ["tools/fix/serana/SeranaRebase/Program.cs", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "sda-441-missing-alex-romance-fragment"
+mod = "Serana Dialogue Add-On"
+nexus = { mod = 32161, file = 815283 }
+version = "4.4.1"
+affected = ["SeranaDialogAddon.esp:8A46D1", "Scripts/SDA__TIF__058A46D1.pex", "SeranaDialogAddon.esp:B2F967 stage 15"]
+problem = "Upstream packaging omission. The Alex-name response attaches SDA__TIF__058A46D1, but the 4.4.1 download supplies neither its PEX nor its source. The installed ESP and BSA match the download."
+symptom = "[INFERENCE] The response ends without its fade-to-black sequence or the stage-15 transition that starts the following romance dialogue."
+fix = "Recreate the missing fragment from the hash-pinned exported source of the equivalent unnamed response, changing only the script class name. Preserve its interface call and SetStage(15). Check every function's normalized PEX instructions against all six shipped name variants; ship PEX only."
+apply = "With MO2 and Skyrim closed, python tools/fix/groupb.py --apply; the Serana step installs the recreated loose fragment into Elder Souls - Patches."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Remove this recreation when SDA supplies a compatible Alex fragment. If the six equivalent responses stop sharing the same instructions or VMAD property, review the intended progression before rebuilding."
+repo_paths = ["tools/fix/serana/inputs.json", "tools/fix/serana/script_fixes.py", "tools/fix/serana/patches/SDA__TIF__058A46D1.patch", "tools/fix/test_groupb.py"]
+evidence = ["tools/fix/serana/inputs.json", "tools/fix/serana/patches/SDA__TIF__058A46D1.patch"]
+
+[[fix]]
 id = "pending-sda-441-package-drift"
 mod = "Serana Dialogue Add-On"
 nexus = { mod = 32161, file = 815283 }

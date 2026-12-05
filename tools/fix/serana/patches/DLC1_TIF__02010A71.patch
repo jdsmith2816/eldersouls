@@ -1,0 +1,8 @@
+--- DLC1_TIF__02010A71.psc
++++ DLC1_TIF__02010A71.psc
+@@ -14,4 +14,4 @@
+ Function Fragment_0(ObjectReference akSpeakerRef)
+   Actor akSpeaker = akSpeakerRef as Actor
+-  MM.CheckOutfit()
++  MM.CheckOutfit(None, False)
+ EndFunction
