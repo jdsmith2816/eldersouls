@@ -109,6 +109,8 @@ Bugs: fix easy, safe bugs that 1.5.3 already had (scripted fixes, no gameplay re
 
 Visual Studio Build Tools 2022 (MSVC 14.44), Windows SDK, CMake, Ninja, LLVM, vcpkg, .NET 8/9 SDK, Python 3.11+ with `xxhash`, `lz4`, `pefile`, `requests`, `capstone`, `numpy` and hdiffpatch.
 
+A second-vendor opinion from Gemini runs through `python tools/dev/gemini.py "<question>" --file <path> ...` (Antigravity CLI `agy`, path in `tools/local.toml`, signed in once by the curator). It inlines the files, runs read-only from a fresh `.scratch/gemini` folder with no repository access, and defaults to `gemini-4-neon-xhigh`; use `--model gemini-4-hydrogen-low` for small text jobs. Use it for cross-vendor code review and as a first try on forensic questions other models refuse. Never pass harness or skill text in the prompt.
+
 ## Glossary
 
 - **Classic**: the 1.6.1170 checkpoint of the 1.5.3 list with identical mechanics.

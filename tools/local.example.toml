@@ -10,6 +10,9 @@ steam_game = "C:/Program Files (x86)/Steam/steamapps/common/Skyrim Special Editi
 # Papyrus script export tool
 papyrus_export = "C:/Tools/Papyrus/export.exe"
 
+# Antigravity CLI (agy), signed in once interactively; tools/dev/gemini.py calls it headless.
+agy = "C:/Tools/agy/agy.exe"
+
 # Optional local wording check. Each entry has a pattern (with * for a word suffix) and a reason.
 [wording]
 avoid = []
