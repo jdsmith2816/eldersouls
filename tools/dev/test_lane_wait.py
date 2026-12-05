@@ -172,7 +172,8 @@ class WaitTests(unittest.TestCase):
         out = io.StringIO()
         with patch.object(lane, "MAIN", self.target), patch.object(lane, "launch") as launch, \
              patch.object(lane, "refuse_under_tests"), patch.object(lane, "STATUS", self.target / "ingame-status.txt"), \
-             patch.object(sys, "argv", ["lane.py", "launch", "main", "--exe", "SKSE", "--wait"]), \
+             patch.object(lane, "require_claim"), \
+             patch.object(sys, "argv", ["lane.py", "launch", "main", "--exe", "SKSE", "--who", "WaitTests", "--wait"]), \
              redirect_stdout(out), self.assertRaises(SystemExit) as exit:
             lane.main()
         launch.assert_called_once_with(self.target, None, "SKSE", False, False)

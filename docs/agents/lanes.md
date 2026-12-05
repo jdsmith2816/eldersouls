@@ -38,3 +38,5 @@ The Python API is `should_yield(target: Path, who: str) -> list[str]`. It return
 ## Time a launch
 
 Time-to-game: `launch`, `--close` and `wait` append each launch's phases (MO2, Skyrim, DevBench, main menu, loaded) to `.scratch\launch-timings.jsonl`, and DevBench rows that load through `Row.load_save` add each save load. Read them with `python tools\dev\lane.py timings [--last N]`; time a running game's save loads with `python tools\dev\load_probe.py <instance> --save <name> ...` from the main menu.
+
+Every launch writes `.scratch\launch-fingerprints\<session>.json` before starting MO2 or the flat game; its launch timing event includes the `fingerprint` path. The file records the instance, profile, slot holder, and SHA-256 hashes with provider paths for SKSE DLLs, enabled game plugins in load order, and the profile's three plugin lists. MO2 resolves file winners from enabled mod priority and overwrite; flat lanes hash deployed files. New flat deployments retain `modlist.txt`; older deployments record its absence. Fingerprint errors stay in the file and do not prevent launch; an unwritable fingerprint reports a warning instead.

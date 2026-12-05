@@ -32,6 +32,7 @@ class StatusTests(unittest.TestCase):
         self.launch = stack.enter_context(patch.object(lane, "launch"))
         self.launch_flat = stack.enter_context(patch.object(lane, "launch_flat"))
         stack.enter_context(patch.object(lane, "refuse_under_tests"))
+        stack.enter_context(patch.object(lane, "require_claim"))
 
     def run_lane(self, *arguments):
         with patch.object(sys, "argv", ["lane.py", *arguments]):
@@ -56,11 +57,16 @@ class StatusTests(unittest.TestCase):
                       "--who", "GapTests", "--doing", "concurrency test")
         self.assertEqual(self.entries(), {"MO2": "GapTests: concurrency test"})
 
-    def test_launch_without_who_or_doing_describes_the_launch(self):
-        self.run_lane("launch", "main", "--profile", "Dev - Classic", "--exe", "SKSE")
-        self.assertEqual(self.entries(), {"MO2": "unnamed agent: Dev - Classic, SKSE"})
-        self.run_lane("launch", "flat", "--flat")
-        self.assertEqual(self.entries()["flat"], "unnamed agent: flat lane, profile Dev - Classic")
+    def test_launch_without_doing_describes_the_launch(self):
+        self.run_lane("launch", "main", "--profile", "Dev - Classic", "--exe", "SKSE", "--who", "Runner")
+        self.assertEqual(self.entries(), {"MO2": "Runner: Dev - Classic, SKSE"})
+        self.run_lane("launch", "flat", "--flat", "--who", "Runner")
+        self.assertEqual(self.entries()["flat"], "Runner: flat lane, profile Dev - Classic")
+
+    def test_launch_without_who_refuses_before_starting(self):
+        self.assertEqual(self.run_lane("launch", "main", "--exe", "SKSE"), 1)
+        self.launch.assert_not_called()
+        self.assertFalse(self.status.exists())
 
     def test_two_games_each_keep_a_line_until_the_last_closes(self):
         self.run_lane("launch", "main", "--exe", "SKSE", "--who", "A", "--doing", "rows")

@@ -82,6 +82,10 @@ class DeployTests(unittest.TestCase):
         self.deploy()
         self.assertEqual((self.lane / "Profile/Skyrim.ini").read_text(), "[General]\nsLocalSavePath=ESFlat-lane\\\n")
         self.assertEqual((self.lane / "Profile/plugins.txt").read_text(), "plugins.txt")
+        self.assertEqual((self.lane / "Profile/modlist.txt").read_bytes(),
+                         (self.instance / "profiles/P/modlist.txt").read_bytes())
+        self.assertFalse(os.path.samefile(self.lane / "Profile/modlist.txt",
+                                         self.instance / "profiles/P/modlist.txt"))
 
     def test_refresh_is_idempotent_and_repairs_drift(self):
         self.deploy()

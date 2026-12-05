@@ -240,7 +240,7 @@ def write_profile(lane: Path, instance: Path, profile: str, resolution: str) -> 
     source = instance / "profiles" / profile
     target = lane / "Profile"
     target.mkdir(exist_ok=True)
-    for name in OWNED:
+    for name in (*OWNED, "modlist.txt"):
         data = (source / name).read_bytes()
         (target / name).write_bytes(profile_ini(name, data, lane, resolution) if name.casefold().endswith(".ini") else data)
 

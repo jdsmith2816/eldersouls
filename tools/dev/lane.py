@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "upgrade"))  # creation_kit, imported when an instance moves
-from paths import ROOT, game_logs, instance_path, instance_processes  # noqa: E402
+from paths import ROOT, game_logs, instance_path, instance_processes, selected_profile  # noqa: E402
 from game_guard import refuse_under_tests  # noqa: E402
 import game_guard  # noqa: E402
 import flat  # noqa: E402
@@ -690,6 +691,7 @@ def run_minimized(target: Path, arguments: list[str], folder: Path) -> None:
         f'shell.Run "{command}", 7, True\r\n',
         encoding="utf-16", newline="",
     )
+    write_launch_fingerprint(target, script.stem, arguments)
     subprocess.Popen(["explorer.exe", str(script)], creationflags=subprocess.CREATE_NO_WINDOW)
     print(f"Launch requested for {target} via {script}.")
 
@@ -1120,6 +1122,98 @@ def latest_launch(target: Path) -> tuple[str, float] | None:
     return stem, mtime
 
 
+def launch_fingerprint(target: Path, profile: str | None, who: str | None) -> dict:
+    """Hash the launch's winning native and enabled game plugins without scanning unrelated assets."""
+    started = time.perf_counter()
+    result = {"instance": str(target), "profile": profile, "who": who, "method": "filesystem",
+              "captured_at": datetime.now(timezone.utc).isoformat(), "skse_plugins": [],
+              "game_plugins": [], "profile_files": {}, "errors": []}
+
+    def hashed(path: Path, **fields) -> dict:
+        entry = {"path": str(path), **fields}
+        try:
+            with path.open("rb") as stream:
+                entry["sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+            entry["size_bytes"] = path.stat().st_size
+        except Exception as error:
+            entry["error"] = f"{type(error).__name__}: {error}"
+            result["errors"].append(f"{path}: {entry['error']}")
+        return entry
+
+    try:
+        is_flat = flat.is_flat(target)
+        profile = metadata(target)["profile"] if is_flat else profile or selected_profile(target)
+        result["profile"] = profile
+        folder = target / "Profile" if is_flat else target / "profiles" / profile
+        for name in ("plugins.txt", "loadorder.txt", "modlist.txt"):
+            result["profile_files"][name] = hashed(folder / name)
+        enabled = [line[1:].strip() for line in read_text(folder / "plugins.txt")[0].splitlines()
+                   if line.startswith("*")]
+        implicit = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"]
+        game = game_folder(target)
+        ccc = game / "Skyrim.ccc"
+        if ccc.is_file():
+            implicit.extend(line.strip() for line in read_text(ccc)[0].splitlines()
+                            if line.strip() and not line.startswith("#"))
+            result["creation_club_list"] = hashed(ccc)
+        active = {name.casefold() for name in enabled + implicit}
+        order = [line.strip() for line in read_text(folder / "loadorder.txt")[0].splitlines()
+                 if line.strip() and not line.startswith("#")]
+        ordered = list(dict.fromkeys(name.casefold() for name in implicit + order + enabled
+                                    if name.casefold() in active))
+        names = {name.casefold(): name for name in implicit + order + enabled}
+        origins = [(str(game / "Data"), game / "Data")] if is_flat else flat.data_origins(target, profile)
+        plugins = {}
+        dlls = {}
+        for origin, data in origins:
+            if not data.is_dir():
+                continue
+            for path in data.iterdir():
+                if path.is_file() and path.name.casefold() in active:
+                    plugins[path.name.casefold()] = (path, origin)
+            native = data / "SKSE" / "Plugins"
+            if native.is_dir():
+                for path in native.iterdir():
+                    if path.is_file() and path.suffix.casefold() == ".dll":
+                        dlls[path.name.casefold()] = (path, origin)
+        for key in sorted(dlls):
+            path, origin = dlls[key]
+            result["skse_plugins"].append(hashed(path, name=path.name, origin=origin))
+        for key in ordered:
+            if key in plugins:
+                path, origin = plugins[key]
+                result["game_plugins"].append(hashed(path, name=path.name, origin=origin))
+            elif key not in {name.casefold() for name in implicit}:
+                error = f"Enabled plugin has no provider: {names[key]}"
+                result["game_plugins"].append({"name": names[key], "error": error})
+                result["errors"].append(error)
+    except Exception as error:
+        result["errors"].append(f"{type(error).__name__}: {error}")
+    result["seconds"] = round(time.perf_counter() - started, 6)
+    return result
+
+
+def write_launch_fingerprint(target: Path, session: str, arguments: list[str]) -> None:
+    """Keep provenance failures out of the launch path, including failures writing the record itself."""
+    path = ROOT / ".scratch" / "launch-fingerprints" / f"{session}.json"
+    result = {"instance": str(target), "profile": None, "who": None, "method": "filesystem", "errors": []}
+    try:
+        entries = json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.is_file() else []
+        result["who"] = next((entry["who"] for entry in entries
+                              if entry["held"] and entry["instance"] == target.name), None)
+        if "-p" in arguments:
+            result["profile"] = arguments[arguments.index("-p") + 1]
+        result = launch_fingerprint(target, result["profile"], result["who"])
+    except Exception as error:
+        result["errors"].append(f"{type(error).__name__}: {error}")
+    result["session"] = session
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    except Exception as error:
+        print(f"Launch fingerprint could not be written to {path}: {error}", file=sys.stderr)
+
+
 def enb_on(target: Path) -> bool:
     """Whether the instance's game loads ENB, whose d3d11.dll sits beside SkyrimSE.exe."""
     return (game_folder(target) / flat.ENB).is_file()
@@ -1130,6 +1224,8 @@ def record(target: Path, event: str, at: float, **fields) -> None:
     launch = latest_launch(target)
     if launch is None:
         return
+    if event == "launch":
+        fields["fingerprint"] = str(ROOT / ".scratch" / "launch-fingerprints" / f"{launch[0]}.json")
     TIMINGS.parent.mkdir(parents=True, exist_ok=True)
     with TIMINGS.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps({"session": launch[0], "instance": target.name, "event": event,
