@@ -8,6 +8,10 @@ Rebuild the in-game test profile `Dev - Classic` after a plugin build: `python t
 
 The 1.5.3 profiles `Dev - Original` and `Dev - Recreation` come from `ES_MO2=lanes/original python tools\dev\dev_profiles.py`.
 
+## DevBench console commands
+
+Write a reference in a console command as bare hex, `FF0014BC.setpos x 100`, never `0xFF0014BC.setpos`. The console rejects the `0x` form with `Script command "0xFF0014BC.setpos" not found.`, yet DevBench's `console` still returns `completed=true`. Pass `capture=true` and treat any returned line containing "not found", "error" or "invalid" as a failure. For a numeric reference, prefer the Papyrus call (`ObjectReference.SetPosition`) through DevBench's `papyrus` tool.
+
 ## Debug Menu
 
 `Debug Menu (dev only)` installs Sp0derm0n's [Debug Menu 4.0.2](https://www.nexusmods.com/skyrimspecialedition/mods/136456).
