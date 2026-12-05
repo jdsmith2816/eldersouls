@@ -11,6 +11,7 @@
 
 #include "Dump.h"
 #include "Scan.h"
+#include "WaterWatch.h"
 #include "WriterWatch.h"
 #include <SKSE/ContextHook.h>
 
@@ -415,7 +416,8 @@ namespace
 			g_watching.load(), std::chrono::milliseconds(kInterval).count(), kSliceSlots, g_stats.passes, g_stats.partial, PassJson(g_stats.last),
 			g_stats.sumWallUs / passes, g_stats.sumHoldUs / passes, g_stats.maxWallUs, g_stats.maxHoldUs, g_stats.maxWaitUs, g_stats.slices, kLongHoldUs,
 			g_stats.longHolds, g_stats.maxScripts, g_stats.candidates, g_stats.transient, g_stats.confirmed, dumps, Quote(g_dumpDirectory.string())) +
-			std::format(R"(,"writerHits":{},"writerDropped":{},"writerPreferred":"{:08X}")", writer::Hits(), writer::Dropped(), writer::PreferredForm());
+			std::format(R"(,"writerHits":{},"writerDropped":{},"writerPreferred":"{:08X}",{})", writer::Hits(), writer::Dropped(), writer::PreferredForm(),
+				water::StatusJson());
 	}
 
 	// Proves the walk, detection, report, notice and dump path on real data without touching the VM: checks
@@ -509,6 +511,8 @@ namespace
 			} else if (args.contains(R"("action":"scan")")) {
 				const auto confirmed = Cycle(vm);
 				reply = std::format(R"({{"scanConfirmed":{},{}}})", confirmed, StatusJson());
+			} else if (args.contains(R"("action":"waterselftest")")) {
+				reply = std::format("{{{},{}}}", water::SelfTest(), StatusJson());
 			} else if (args.contains(R"("action":"selftest")")) {
 				reply = std::format("{{{},{}}}", SelfTest(vm), StatusJson());
 			} else {
@@ -523,6 +527,7 @@ namespace
 	void Watch()
 	{
 		const auto vm = VM::GetSingleton();
+		bool       staleWaterNoticed = false;
 		for (;;) {
 			std::this_thread::sleep_for(kInterval);
 			if (RE::Main::GetSingleton()->quitGame) {
@@ -531,6 +536,10 @@ namespace
 			}
 			std::scoped_lock guard(g_mutex);
 			Cycle(vm);
+			if (!staleWaterNoticed && water::StaleWrites() != 0) {
+				staleWaterNoticed = true;
+				Notify("vmwatch-water", "critical", "TESWaterNormals wrote scroll offsets through a pointer to a freed water material; see ElderSoulsVMWatch.log", 0);
+			}
 			if (g_stats.passes % kSummaryPasses == 0) {
 				logger::info("status {{{}}}", StatusJson());
 			}
@@ -594,12 +603,16 @@ namespace
 			g_dumpDirectory = SKSE::log::log_directory().value_or(std::filesystem::temp_directory_path());
 		}
 
-		if (ini.GetBoolValue("Watch", "WriterBreakpoints", false)) {
+		const bool writerBreakpoints = ini.GetBoolValue("Watch", "WriterBreakpoints", false);
+		const bool waterWatch = ini.GetBoolValue("Watch", "WaterWatch", false);
+		if (writerBreakpoints || waterWatch) {
+			SKSE::AllocTrampoline(640);  // one allocation: the constructor hook's 512 bytes and the water watch's five calls
+		}
+		if (writerBreakpoints) {
 			const REL::Relocation<std::uintptr_t> constructor{ RELOCATION_ID(97471, 104255) };
 			const std::uint8_t expected[]{ 0x48, 0x8B, 0xC7, 0x48, 0x8B, 0x5C, 0x24, 0x50 };
 			if (std::memcmp(reinterpret_cast<void*>(constructor.address() + 0x79), expected, sizeof(expected)) == 0 &&
 			    writer::Start(g_dumpDirectory, REL::Module::get().base())) {
-				SKSE::AllocTrampoline(512);
 				if (SKSE::stl::install_context_hook(constructor.address() + 0x79, 8, WatchAllocation, -8)) {
 					std::thread(SelectWriterTargets).detach();
 					logger::info("Writer breakpoints enabled: complete 24-byte range, header lifetime watch, 10 ms thread enrollment.");
@@ -609,6 +622,9 @@ namespace
 			} else {
 				logger::error("Writer breakpoints refused: constructor bytes or output initialization failed.");
 			}
+		}
+		if (waterWatch && water::Install()) {
+			logger::info("Water watch enabled: water material lifetimes and both TESWaterNormals::Update calls.");
 		}
 
 		devbench::Message message;
@@ -620,7 +636,7 @@ namespace
 			g_devbenchBuild = g_devbench->GetBuildNumber();
 			if (g_devbenchBuild >= devbench::kExtensionsBuild) {
 				g_devbench->RegisterToolExtension("inspect", "vmwatch",
-					R"({"description":"Elder Souls VM Watch: validates every attached Papyrus script variable as the save's string pass reads it. action=status (default) returns pass counts, cost and hits; action=scan runs a pass now; action=selftest proves detection, report and dump on a copy of a live object."})",
+					R"({"description":"Elder Souls VM Watch: validates every attached Papyrus script variable as the save's string pass reads it. action=status (default) returns pass counts, cost and hits; action=scan runs a pass now; action=selftest proves detection, report and dump on a copy of a live object; action=waterselftest frees a real water material under a stand-in holder and must report the next update."})",
 					Tool, nullptr);
 			}
 		}
