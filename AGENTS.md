@@ -32,6 +32,7 @@ The repo root holds the gitignored instance, so every path derives from one root
 Each line starts with the word that triggers it. Read the guide before you start that work.
 
 - FaceGen: before generating or packaging faces, read [`docs\agents\facegen.md`](docs/agents/facegen.md).
+- Landscape: before auditing terrain seams or tree clipping, or changing LAND records, read [`docs\agents\landscape.md`](docs/agents/landscape.md).
 - Creation Kit: before deploying or launching the Creation Kit, read [`docs\agents\creation-kit.md`](docs/agents/creation-kit.md).
 - Stock Game: before building or assembling `MO2\Stock Game`, read [`docs\agents\stock-game.md`](docs/agents/stock-game.md).
 - Flat lane: before deploying, launching or closing a game that runs without MO2, read [`docs\agents\flat-lane.md`](docs/agents/flat-lane.md).

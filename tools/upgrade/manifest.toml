@@ -1145,11 +1145,11 @@ why = "The Statue of Mara warns that death stays final at starts whose first res
 
 [[mod]]
 name = "Elder Souls - Landscape Fixes"
-source = ".scratch/landscape-fix/mod"
+source = ".scratch/landscape/mod"
 above = "Elder Souls - Patches"
 profiles = ["1. Elder Souls", "Dev - Classic"]
 files = { "Elder Souls - Landscape Fixes.esp" = "" }
-why = "Match Dark Forests' stale east LAND edge near Bonemist Crypt to the current Dragonborn neighbor. Build with python tools/fix/landscape.py. Interior heights, texture layers, references and navmesh stay unchanged."
+why = "Close reviewed terrain edges in Dark Forests Solstheim, grass fixes, Wyrmstooth, Darkend and Beyond Reach. Build and check with python tools/audit/landscape_gaps.py. Interior heights, terrain layers, references and navmesh stay unchanged; shared normals are regenerated."
 
 [[plugin]]
 name = "Elder Souls - Landscape Fixes.esp"
@@ -1157,4 +1157,4 @@ mod = "Elder Souls - Landscape Fixes"
 enabled = true
 after = "Synthesis.esp"
 profiles = ["1. Elder Souls", "Dev - Classic"]
-why = "The ESL-flagged terrain override must win after Dark_Forests_Solstheim.esp and the CELL and world metadata forwards in Occlusion.esp and Synthesis.esp."
+why = "The override-only terrain ESL must win after its source mods and the CELL and WRLD metadata forwards in Occlusion.esp and Synthesis.esp. The builder preserves the resolved winning metadata."

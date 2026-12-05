@@ -6500,16 +6500,16 @@ id = "landscape-dark-forests-solstheim-stale-bonemist-edge"
 mod = "Dark Forests of Skyrim - Solstheim Apocalypse"
 nexus = { mod = 84511, file = 1000299163 }
 version = "3.0.0.0D-1"
-affected = ["Dark_Forests_Solstheim.esp / Dragonborn.esm:011175 LAND / east edge of CELL 00EE94 at 7,10", "Dragonborn.esm:011154 and 011155 LAND / shared corner normals at Solstheim 8,10"]
+affected = ["Dark_Forests_Solstheim.esp / Dragonborn.esm:011175 LAND / east edge of CELL 00EE94 at 7,10", "Dragonborn.esm:011176 LAND / adjoining post-edit normal stencil"]
 problem = "Dark Forests keeps the matching 1.5.3 heights next to Dragonborn's updated Classic LAND. The mixed edge differs by 24, 8, 16 and 96 units at samples 9 through 12 near Bonemist Crypt."
-symptom = "[INFERENCE] A player near Bonemist Crypt can see a terrain tear and a lighting discontinuity along the shared edge."
-fix = "Stage one ESL-flagged list-owned plugin with three LAND overrides. Match the current Dragonborn west edge, then close its southwest shared normal on the two adjoining LANDs. Preserve all interior heights, all heights on the corner-only LANDs, texture layers, CELL metadata, references and navmesh."
-apply = "python tools/fix/landscape.py stages .scratch/landscape-fix/mod/Elder Souls - Landscape Fixes.esp. The manifest installs it after Synthesis.esp. No instance files are changed by the builder."
+symptom = "An exposed dark ground opening near Bonemist Crypt is visible in the archived unpatched frame. The installed repair and expanded replacement both close it in the matched control view."
+fix = "Match the current Dragonborn west edge in the expanded override-only terrain ESL. Recompute normals from the combined post-edit heights on both sides. Preserve interior heights, texture layers, vertex colors, CELL metadata, references and navmesh."
+apply = "python tools/audit/landscape_gaps.py stages and checks .scratch/landscape/mod/Elder Souls - Landscape Fixes.esp. The reviewed expanded build has 52 LAND overrides and zero new records, SHA-256 7d018673babba89a27a37b40c596edc6958499f96b141d6a164bf9e94696a07b. Install by sibling copy and os.replace with MO2 and its game closed; see docs/agents/landscape.md."
 classification = "runtime-upgrade breakage"
 status = "applied"
 recheck = "Rebase the hash-pinned inputs after any terrain or generated metadata update. Rerun the overlay audit and the screenshot batch. Remove the edge operation if both winning LANDs already agree."
-repo_paths = ["tools/fix/landscape.py", "tools/fix/landscape/plan.json", "tools/audit/landscape_seams.py", "tools/audit/landscape_seams_patch.cs", "tools/upgrade/manifest.toml"]
-evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_seams.py"]
+repo_paths = ["tools/fix/landscape.py", "tools/fix/landscape/plan.json", "tools/audit/landscape_gaps.py", "tools/audit/landscape_seams_patch.cs", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_seams.py", "tools/audit/test_landscape_normals.py", "https://github.com/jdsmith2816/eldersouls/issues/229#issuecomment-7433349949"]
 
 [[fix]]
 id = "es-ui-glenmoril-gimmick-key"
@@ -6542,3 +6542,67 @@ status = "pending"
 recheck = "Rerun audit_keys.py after any control-map or hotkey change. Check for plugin VMAD overrides of keySGT and changes to the pinned vMCMscript before rebasing. Remove this patch if upstream no longer binds G."
 repo_paths = ["tools/recreate/es-ui/build.py", "tools/recreate/es-ui/test_effect_keys.py", "tools/recreate/es-ui/audit_keys.py"]
 evidence = ["tools/recreate/es-ui/README.md", "https://github.com/jdsmith2816/eldersouls/issues/153"]
+
+[[fix]]
+id = "landscape-grass-stale-official-edges"
+mod = "Landscape Fixes For Grass Mods"
+nexus = { mod = 9005, file = 186053 }
+version = "4.8.0.0"
+affected = ["Tamriel -26,-9 east / -25,-9 west near Cradle Stone Tower", "Tamriel 43,-31 east / 44,-31 west"]
+problem = "The grass-mod LAND overrides disagree with clean official neighbors by 64 and 24 units. Both official-master pairs agree before the grass overrides."
+symptom = "[INFERENCE] Exposed portions of these stored boundaries can show terrain cracks. No live visibility check was run."
+fix = "Match only the wrong boundary samples to the current official heights. Recompute the adjoining normal stencils, including shared copies. Preserve all interior heights and terrain layers."
+apply = "python tools/audit/landscape_gaps.py stages and checks Elder Souls - Landscape Fixes.esp under .scratch/landscape. It never writes an instance."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After the post-Classic upgrade, rerun the clean-master comparison and retire each edge whose winning samples agree. Rebase the plan's exact input hashes before rebuilding."
+repo_paths = ["tools/fix/landscape/plan.json", "tools/fix/landscape_plan.py", "tools/audit/landscape_gaps.py"]
+evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_gaps.py", "docs/agents/landscape.md"]
+
+[[fix]]
+id = "landscape-wyrmstooth-reachable-shared-edges"
+mod = "Wyrmstooth"
+nexus = { mod = 45565, file = 194591 }
+version = "1.19.2.0"
+affected = ["WyrmstoothWorld 12,-4 north / 12,-3 south", "WyrmstoothWorld 15,-5 north / 15,-4 south", "WyrmstoothWorld 17,-6 east / 18,-6 west"]
+problem = "Three above-water boundaries in Wyrmstooth's own LAND disagree by 64, 8 and 8 units. The same gaps exist in the 1.5.3 reference."
+symptom = "The exposed eight-unit triangular snow tear at 17,-6 east sample 18 disappears in the matched candidate view. Walking crosses this edge in both directions over the snow-covered rock above the LAND. The other two Wyrmstooth edges remain visually unverified."
+fix = "Select the existing edge with the lower cross-edge curvature cost, then match the other boundary and regenerate its shared normals. The 424-unit Wayshrine edges remain excluded because every mismatching sample is submerged."
+apply = "python tools/audit/landscape_gaps.py stages and checks the shared terrain ESL. Install the reviewed expanded build by sibling copy and os.replace with MO2 and its game closed; see docs/agents/landscape.md. The source plugin remains unchanged."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Re-evaluate all inherited Wyrmstooth gaps after the post-Classic mod upgrade. Repeat the matched views and bidirectional walk. The two other selected edges remain unverified; inspect their exposure and source-side ownership."
+repo_paths = ["tools/fix/landscape/plan.json", "tools/fix/landscape_plan.py", "tools/audit/landscape_gaps.py", "tools/audit/landscape_screenshots.py"]
+evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_normals.py", "docs/agents/landscape.md", "https://github.com/jdsmith2816/eldersouls/issues/229#issuecomment-7433349949"]
+
+[[fix]]
+id = "landscape-darkend-reachable-shared-edges"
+mod = "Darkend"
+nexus = { mod = 10423, file = 44256 }
+version = "1.4.0.0"
+affected = ["XJKislandWorld 1,-1 east / 2,-1 west", "XJKislandWorld 2,-1 east / 3,-1 west", "XJKislandWorld 2,-1 north / 2,0 south", "XJKislandWorld -1,-6 east / 0,-6 west"]
+problem = "Darkend's own adjacent LAND records have three 352-unit gaps and one 8-unit gap in above-water samples. The official masters do not own this world."
+symptom = "[INFERENCE] Exposed LAND at these boundaries can show cracks. Mesh coverage and player paths have not been checked live."
+fix = "Match representable shared vertices to an existing neighbor value, selected by the lower cross-edge curvature cost. Close every adjoining corner copy and regenerate the changed normal stencils. Do not shift either cell's interior terrain."
+apply = "python tools/audit/landscape_gaps.py stages and checks the shared terrain ESL without installing it."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Re-evaluate against the upgraded Darkend plugin and the paired screenshot rows. The geometric source choice is an inference, not proof of author intent."
+repo_paths = ["tools/fix/landscape/plan.json", "tools/fix/landscape_plan.py", "tools/audit/landscape_gaps.py"]
+evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_gaps.py", "tools/audit/test_landscape_normals.py"]
+
+[[fix]]
+id = "landscape-beyond-reach-representable-shared-edges"
+mod = "Beyond Reach"
+nexus = { mod = 3008, file = 109471 }
+version = "4.0.0.0"
+affected = ["arnima.esm / the boundary-only LAND operations and shared normal stencils listed in tools/fix/landscape/plan.json"]
+problem = "Beyond Reach contains inherited stored height disagreements inside its exported border and above water. Some can be closed with signed-byte gradients while preserving every interior height; others cannot."
+symptom = "The exposed straight ground opening at -2,-20 north sample 16 disappears in the matched candidate view. Keyboard walking crosses that edge in both directions without an observed fall-through, snag or invisible wall. Other selected Reach edges remain unverified or occluded."
+fix = "Stage only representable edges with a strict geometric source preference and a complete consistent normal stencil. Use world-vertex assignments to close every corner copy. Reject tied authorities, unrepresentable gradients and normal stencils that cross unresolved gaps."
+apply = "python tools/audit/landscape_gaps.py stages and checks the shared terrain ESL. Install the reviewed expanded build by sibling copy and os.replace with MO2 and its game closed; see docs/agents/landscape.md. Replanning is explicit and does not replace the reviewed plan automatically."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Re-evaluate the full inherited list after the post-Classic Beyond Reach upgrade. Repeat the matched view and bidirectional walk at -2,-20 north sample 16. Other geometric source choices and occluded edges still require review."
+repo_paths = ["tools/fix/landscape/plan.json", "tools/fix/landscape_plan.py", "tools/audit/landscape_gaps.py"]
+evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_normals.py", "docs/agents/landscape.md", "https://github.com/jdsmith2816/eldersouls/issues/229#issuecomment-7433349949"]

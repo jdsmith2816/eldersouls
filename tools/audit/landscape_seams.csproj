@@ -4,8 +4,11 @@
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="landscape_seams.cs" />
+    <Compile Include="landscape_seams_patch.cs" />
     <PackageReference Include="Mutagen.Bethesda.Skyrim" Version="0.53.1" />
   </ItemGroup>
 </Project>

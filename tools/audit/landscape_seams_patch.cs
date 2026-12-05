@@ -12,9 +12,10 @@ static class LandscapePatch
         var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         var plan = JsonSerializer.Deserialize<PatchPlan>(File.ReadAllText(planPath), json)!;
         if (plan.Operations.Length == 0) throw new InvalidDataException("A patch needs explicit operations and an area-owning source side.");
-        if (plan.Operations.GroupBy(o => o.TargetCell).Any(group => group.Select(o => o.Mode).Distinct().Count() > 1))
+        if (plan.Operations.GroupBy(o => o.TargetCell).Any(group => group.Any(o => o.Mode == "vanilla") && group.Count() > 1))
             throw new InvalidDataException("Do not mix vanilla forwards and edge matches on one CELL.");
-        var keys = plan.Operations.SelectMany(o => new[] { o.TargetCell, o.SourceCell }).Select(key => FormKey.Factory(key)).ToHashSet();
+        var keys = plan.Operations.SelectMany(o => new[] { o.TargetCell, o.SourceCell })
+            .Concat(plan.NormalCells ?? Array.Empty<string>()).Select(key => FormKey.Factory(key)).ToHashSet();
         var worlds = new Dictionary<FormKey, Worldspace>();
         var cells = new Dictionary<FormKey, Cell>();
         var lands = new Dictionary<FormKey, Landscape>();
@@ -48,6 +49,7 @@ static class LandscapePatch
         }
         var changed = new Dictionary<FormKey, Landscape>();
         var assigned = new Dictionary<(FormKey Cell, int X, int Y), double>();
+        var heightEdits = new Dictionary<FormKey, double[,]>();
         foreach (var operation in plan.Operations)
         {
             var world = FormKey.Factory(operation.World);
@@ -90,9 +92,13 @@ static class LandscapePatch
                     t.Y * 32 + targetPoints[i].Y != s.Y * 32 + sourcePoints[i].Y)
                     throw new InvalidDataException("Source and target must describe the same shared edge or corner.");
             if (!changed.TryGetValue(target, out var terrain)) changed[target] = terrain = original.DeepCopy();
-            var heights = Decode(terrain);
+            if (!heightEdits.TryGetValue(target, out var heights))
+                heightEdits[target] = heights = Decode(terrain);
             var sourceHeights = Decode(authority);
-            for (var i = 0; i < targetPoints.Length; i++)
+            var indices = operation.Vertices ?? Enumerable.Range(0, targetPoints.Length).ToArray();
+            if (indices.Length == 0 || indices.Distinct().Count() != indices.Length || indices.Any(i => i < 0 || i >= targetPoints.Length))
+                throw new InvalidDataException("Selected vertex indices must be unique and inside the edge.");
+            foreach (var i in indices)
             {
                 var (x, y) = targetPoints[i];
                 var (sx, sy) = sourcePoints[i];
@@ -103,11 +109,14 @@ static class LandscapePatch
                 heights[x, y] = value;
                 if (terrain.VertexNormals != null && authority.VertexNormals != null)
                     terrain.VertexNormals[x, y] = authority.VertexNormals[sx, sy];
-                if (terrain.VertexColors != null && authority.VertexColors != null)
+                if (!plan.RegenerateNormals && terrain.VertexColors != null && authority.VertexColors != null)
                     terrain.VertexColors[x, y] = authority.VertexColors[sx, sy];
             }
-            Encode(terrain, heights);
         }
+        foreach (var (key, heights) in heightEdits)
+            Encode(changed[key], heights);
+        if (plan.RegenerateNormals)
+            RegenerateNormals(changed, lands, cells, cellWorlds);
         var patch = new SkyrimMod(ModKey.FromNameAndExtension(Path.GetFileName(outputPath)), SkyrimRelease.SkyrimSE);
         patch.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
         foreach (var (key, terrain) in changed)
@@ -131,11 +140,84 @@ static class LandscapePatch
             if (sub == null) block.Items.Add(sub = new WorldspaceSubBlock { BlockNumberX = subX, BlockNumberY = subY, GroupType = GroupTypeEnum.ExteriorCellSubBlock });
             sub.Items.Add(cell);
         }
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
-        patch.WriteToBinary(outputPath, new BinaryWriteParameters {
-            MastersListOrdering = new MastersListOrderingByLoadOrder(plan.Paths.Select(p => ModKey.FromNameAndExtension(Path.GetFileName(p))).ToArray())
-        });
-        Console.WriteLine($"Staged {changed.Count} LAND overrides at {outputPath}. Nothing installed. Edge operations preserve interior terrain and texture layers and match the authority's boundary normals and colors where present.");
+        var outputDirectory = Path.GetDirectoryName(Path.GetFullPath(outputPath))!;
+        Directory.CreateDirectory(outputDirectory);
+        var stagingDirectory = Path.Combine(outputDirectory, ".landscape-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stagingDirectory);
+        try
+        {
+            var staged = Path.Combine(stagingDirectory, Path.GetFileName(outputPath));
+            patch.WriteToBinary(staged, new BinaryWriteParameters {
+                MastersListOrdering = new MastersListOrderingByLoadOrder(plan.Paths.Select(p => ModKey.FromNameAndExtension(Path.GetFileName(p))).ToArray())
+            });
+            File.Move(staged, outputPath, true);
+        }
+        finally
+        {
+            Directory.Delete(stagingDirectory, true);
+        }
+        Console.WriteLine($"Staged {changed.Count} LAND overrides at {outputPath}. Nothing installed. Interior heights and texture layers are preserved. Normal regeneration: {plan.RegenerateNormals}.");
+    }
+
+    static void RegenerateNormals(Dictionary<FormKey, Landscape> changed, Dictionary<FormKey, Landscape> lands,
+        Dictionary<FormKey, Cell> cells, Dictionary<FormKey, FormKey> cellWorlds)
+    {
+        var grids = lands.Where(pair => !pair.Value.IsDeleted && pair.Value.VertexHeightMap != null)
+            .ToDictionary(pair => pair.Key, pair => Decode(changed.GetValueOrDefault(pair.Key) ?? pair.Value));
+        var shared = new Dictionary<(FormKey World, int X, int Y), List<(FormKey Cell, int X, int Y)>>();
+        foreach (var (key, heights) in grids)
+        {
+            var origin = cells[key].Grid!.Point;
+            for (var y = 0; y < 33; y++)
+                for (var x = 0; x < 33; x++)
+                {
+                    var position = (cellWorlds[key], origin.X * 32 + x, origin.Y * 32 + y);
+                    if (!shared.TryGetValue(position, out var copies)) shared[position] = copies = new();
+                    copies.Add((key, x, y));
+                }
+        }
+        var affected = new HashSet<(FormKey World, int X, int Y)>();
+        ReadOnlySpan<(int X, int Y)> stencil = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)];
+        foreach (var (key, terrain) in changed)
+        {
+            var before = Decode(lands[key]);
+            var after = grids[key];
+            var origin = cells[key].Grid!.Point;
+            for (var y = 0; y < 33; y++)
+                for (var x = 0; x < 33; x++)
+                    if (before[x, y] != after[x, y])
+                        foreach (var (dx, dy) in stencil)
+                            affected.Add((cellWorlds[key], origin.X * 32 + x + dx, origin.Y * 32 + y + dy));
+        }
+        double Height((FormKey World, int X, int Y) point)
+        {
+            if (!shared.TryGetValue(point, out var copies))
+                throw new InvalidDataException($"Normal stencil is incomplete at {point}. Include adjacent CELLs in normalCells.");
+            var first = copies[0];
+            var value = grids[first.Cell][first.X, first.Y];
+            if (copies.Any(copy => grids[copy.Cell][copy.X, copy.Y] != value))
+                throw new InvalidDataException($"Normal stencil crosses an unresolved height gap at {point}.");
+            return value;
+        }
+        foreach (var point in affected.OrderBy(p => p.World.ToString()).ThenBy(p => p.X).ThenBy(p => p.Y))
+        {
+            if (!shared.TryGetValue(point, out var copies)) continue;
+            var dx = (Height((point.World, point.X + 1, point.Y)) - Height((point.World, point.X - 1, point.Y))) / 256.0;
+            var dy = (Height((point.World, point.X, point.Y + 1)) - Height((point.World, point.X, point.Y - 1))) / 256.0;
+            var length = Math.Sqrt(dx * dx + dy * dy + 1);
+            byte Component(double value) => unchecked((byte)(sbyte)Math.Clamp(Math.Round(value * 127 / length), -127, 127));
+            var normal = new P3UInt8(Component(-dx), Component(-dy), Component(1));
+            foreach (var copy in copies)
+            {
+                var terrain = changed.GetValueOrDefault(copy.Cell) ?? lands[copy.Cell];
+                if (terrain.VertexNormals == null)
+                    throw new InvalidDataException($"Cannot regenerate missing VNML in {copy.Cell}.");
+                if (terrain.VertexNormals[copy.X, copy.Y].Equals(normal)) continue;
+                if (!changed.ContainsKey(copy.Cell))
+                    changed[copy.Cell] = terrain = terrain.DeepCopy();
+                terrain.VertexNormals![copy.X, copy.Y] = normal;
+            }
+        }
     }
 
     static (int X, int Y)[] Edge(string? name) => name switch {
@@ -178,11 +260,11 @@ static class LandscapePatch
                 var predecessor = x > 0 ? heights[x - 1, y] : y > 0 ? heights[0, y - 1] : heights[0, 0];
                 var delta = (heights[x, y] - predecessor) / 8;
                 if (Math.Abs(delta - Math.Round(delta)) > 0.0001 || delta < -128 || delta > 127)
-                    throw new InvalidDataException("Edge cannot be represented by signed-byte VHGT without smoothing or quantization; no plugin was written.");
+                    throw new InvalidDataException($"LAND {terrain.FormKey} at {x},{y} needs delta {delta}; signed-byte VHGT cannot represent it without changing interiors.");
                 map.HeightMap[x, y] = unchecked((byte)(sbyte)Math.Round(delta));
             }
     }
 
-    record PatchPlan(string[] Paths, PatchOperation[] Operations);
-    record PatchOperation(string Mode, string World, string TargetCell, string SourceCell, string? TargetEdge, string? SourceEdge, string? SourcePlugin);
+    record PatchPlan(string[] Paths, PatchOperation[] Operations, bool RegenerateNormals = false, string[]? NormalCells = null);
+    record PatchOperation(string Mode, string World, string TargetCell, string SourceCell, string? TargetEdge, string? SourceEdge, string? SourcePlugin, int[]? Vertices = null);
 }

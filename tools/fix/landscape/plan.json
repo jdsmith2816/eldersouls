@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "reason": "Keep Dark Forests interior terrain; match the stale east edge to the current Dragonborn west edge at Bonemist Crypt.",
+  "schema": 2,
+  "reason": "Close representable above-water non-vanilla height gaps of at least eight units without moving interior vertices. Retain the reviewed Bonemist full-edge normal match and shared-corner closure.",
   "inputs": [
     {
       "path": "MO2/Stock Game/Data/Skyrim.esm",
@@ -23,16 +23,392 @@
       "sha256": "3b8bf5ead27337f829fa4d474f0363324124a9696d33fe1aee7b01262eff5bd1"
     },
     {
+      "path": "MO2/mods/NPC Retextures Merged/NPC Retextures Merged.esp",
+      "sha256": "25805c49776e63510f33b63062955c0724d073aeb837340b5a0df8aeb47b4144"
+    },
+    {
+      "path": "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.esp",
+      "sha256": "f5c1ddc6898c7a741beb06412e8c1d8f30c359f82d692ff6a65914964262baa1"
+    },
+    {
+      "path": "MO2/mods/WACCF - Weapons Armor Clothing and Clutter Fixes/Weapons Armor Clothing & Clutter Fixes.esp",
+      "sha256": "376b648e3f72c8656d3a2f175667ef3a468bf4c9cbdb33f2a2a5d72fd1a94aa6"
+    },
+    {
+      "path": "MO2/mods/Majestic Mountains/MajesticMountains.esp",
+      "sha256": "ed5a458baf042871a3f2b3dace3d56cbc106ae2203bf4124f69de04498727c61"
+    },
+    {
+      "path": "MO2/mods/Beyond Reach/arnima.esm",
+      "sha256": "f425beb9799869330e00c2f3965549151af1f6e4baef765db4e820ac58527439"
+    },
+    {
+      "path": "MO2/mods/Beyond Reach - Tweaks and Enhancements/arnima - Shields and Cloaks.esp",
+      "sha256": "6f59440ba5e1eb22f5af8a1db1b48949a9df7575aa1913e8cf1eff37f237979e"
+    },
+    {
+      "path": "MO2/mods/Better Dynamic Snow/Better Dynamic Snow SE.esp",
+      "sha256": "cb7ba48c07941aa601429fe2ee217310f4c3a3c045cefc5dfb23ce8b7c3535a8"
+    },
+    {
+      "path": "MO2/mods/Dark Forests of Skyrim - Beyond Reach Edition/Dark_Forests_Arnima.esp",
+      "sha256": "df6126993c50a61c64a75a9a98fb721b5aa5f6408fef66d8bf5c68dd7cda551d"
+    },
+    {
+      "path": "MO2/mods/Dark Forests of Skyrim/Dark_Forests_FULL.esp",
+      "sha256": "147f54660b9ad62f4d8061f03c297c950fa012bc75c3dcc1f0822143129f1fa9"
+    },
+    {
+      "path": "MO2/mods/Dark Forests of Skyrim - Solstheim Apocalypse/Dark_Forests_Solstheim.esp",
+      "sha256": "15222f209fc5f7082819173b92f41e4089a0e70956f8418b12dad0f6896b946d"
+    },
+    {
+      "path": "MO2/mods/Landscape Fixes For Grass Mods/Landscape Fixes For Grass Mods.esp",
+      "sha256": "9844f3ffb0447c92b12dd8de7fdc2481be40b7f62cfd8f80f77240d1dcb2c858"
+    },
+    {
+      "path": "MO2/mods/Skyrim Underground/AKSkyrimUnderground.esm",
+      "sha256": "7413e4e855bb99c0a5d4769cb341a35af26f8a58495a0c0488ab8c9f575c2c0e"
+    },
+    {
+      "path": "MO2/mods/Darkend/Darkend.esp",
+      "sha256": "7868d48241ca85ed499cc61d38cb684615988b77fde7215a9b15217483ef7d2f"
+    },
+    {
       "path": "MO2/mods/Forgotten Dungeons/Forgotten DungeonsSSE.esm",
       "sha256": "36fd0232b273b7ac03d2b53d41882f950ee9f5c61f198398809d800ffed92a0b"
+    },
+    {
+      "path": "MO2/mods/GLENMORIL - English Translation/Glenmoril.esm",
+      "sha256": "49bf015abdd817d626ed9bfcaf7c5dd5838062c01570cb893fd66f2792737664"
     },
     {
       "path": "MO2/mods/Hammet's Dungeon Packs/HammetDungeons.esm",
       "sha256": "3ec56473e98f703bdb50874493f1e3a53925125d2cf29025e01e22d807fe095f"
     },
     {
-      "path": "MO2/mods/Dark Forests of Skyrim - Solstheim Apocalypse/Dark_Forests_Solstheim.esp",
-      "sha256": "15222f209fc5f7082819173b92f41e4089a0e70956f8418b12dad0f6896b946d"
+      "path": "MO2/mods/Lanterns of Skyrim II/Lanterns Of Skyrim II.esm",
+      "sha256": "f94dd015d804f50d68982e33454906d17bad369230720e9d67313f6c0bfc1563"
+    },
+    {
+      "path": "MO2/mods/Relics of Hyrule/RelicsofHyruleDragonborn.esp",
+      "sha256": "8f032e7b885b000df84d86a8a55c7ec9b6577d79fcc643c281ff9bf31acc0bcf"
+    },
+    {
+      "path": "MO2/mods/UNSLAAD Voiced/Unslaad.esm",
+      "sha256": "115956123b976719b1fdd44442bdcd86c099f916094d3db583a2ab28ea0497d2"
+    },
+    {
+      "path": "MO2/mods/VIGILANT - Voiced/Vigilant.esm",
+      "sha256": "37645b84e6d5773a7e8ea5777d17e0b39f4689bc4cfed8f597d23a62b626e92d"
+    },
+    {
+      "path": "MO2/mods/VIGILANT - Voiced/Vigilant Voiced.esp",
+      "sha256": "6470f006d7b3e1482a706d830613e40ac61208b1a3ba231662051c1cb14caa9c"
+    },
+    {
+      "path": "MO2/mods/Land of Vominheim/Vominheim.esp",
+      "sha256": "3a78cdcab97046bedf1f9172b64654f5d1f9981d2bf72100c548e66376de0cfe"
+    },
+    {
+      "path": "MO2/mods/The Wheels of Lull/WheelsOfLull.esp",
+      "sha256": "1199f5a52cd02b860ef5c0d73fa5673d64c89b45faf35bd916985fde402544f5"
+    },
+    {
+      "path": "MO2/mods/Wyrmstooth/Wyrmstooth.esp",
+      "sha256": "77e2a56645f9931eb31436a929bad8cbba531c118a03a6b430a07f8a2d70a6ea"
+    },
+    {
+      "path": "MO2/mods/Elder Souls - LOD Output/DynDOLOD.esm",
+      "sha256": "70ec448ad4c2fcdf9a2fb5db02914c0203cb47c49aa3bdb59a4235fc3cacfc35"
+    },
+    {
+      "path": "MO2/mods/aMidianBorn Armor Variants Lite/aMidianBorn Armor Variants Lite.esp",
+      "sha256": "2084cd380844652bef6ac98226b0095ef4137408d2a7e6aa5abdea7d788d2030"
+    },
+    {
+      "path": "MO2/mods/Arcwind Point Dungeon/Arcwind Point Dungeon.esp",
+      "sha256": "f568794861c07636613a584da3687fe5a7e60243229d85d288f90f0d660b6748"
+    },
+    {
+      "path": "MO2/mods/Artifacts - The Tournament of the Ten Bloods/ArtifactsOfBoethiah.esp",
+      "sha256": "ad0775e68d707da5d6414804c82fbddbcc649f123bb09d11a384e721288c2063"
+    },
+    {
+      "path": "MO2/mods/Blackreach Railroad/blackreachrailroadnew.esp",
+      "sha256": "85e3e452e6cf8352ac6efd0241657606e74d4dbb0faa478bc39b7fb7cf57041b"
+    },
+    {
+      "path": "MO2/mods/Bleak Falls Barrow - Revisited/BleakFallsBarrowRevisited.esp",
+      "sha256": "6f7d4e0f61e451d1ffe120538a94c523f4f4bf73a80719667116263c37c40804"
+    },
+    {
+      "path": "MO2/mods/Book Covers Skyrim/Book Covers Skyrim.esp",
+      "sha256": "47b4c78e22d793e116cc24255ada23e23d141ad81d0a681e3d3ff38328c618b8"
+    },
+    {
+      "path": "MO2/mods/Castle Volkihar Rebuilt/Castle Volkihar Rebuilt.esp",
+      "sha256": "309a0708a07b3fcabd46d5fc57c07040fc976aa326d665e04b693b74a61b967c"
+    },
+    {
+      "path": "MO2/mods/DIVERSE SKYRIM/DIVERSE SKYRIM.esp",
+      "sha256": "508342aad770bea928b21d0bdcfb15f4c7da821178d65edf9c75bebd242bbe25"
+    },
+    {
+      "path": "MO2/mods/Diverse Dragons Collection/DiverseDragonsCollectionSE.esp",
+      "sha256": "6f8ecccfd9e2975cedd28d19188573ca23fc6581f5af92992f8b6a8cb004811b"
+    },
+    {
+      "path": "MO2/mods/Diverse Werewolves Collection/DiverseWerewolvesCollection.esp",
+      "sha256": "697b1e5ccb12e9de05afb66f1d2dedd582fa38e99266ea06a980272c99f655c9"
+    },
+    {
+      "path": "MO2/mods/Dwemer Spectres/DwemerSpectresLegendary.esp",
+      "sha256": "462f58a87c87dfbb474d74d525d4828c737b9b1cf6b3a0e7cac338d9049bd7b3"
+    },
+    {
+      "path": "MO2/mods/Elemental Staffs/Elemental_Staffs.esp",
+      "sha256": "e4f4d9c68d432a6828c6c92114bf54115e129ce70b012b0a77ddc9adaf744ad0"
+    },
+    {
+      "path": "MO2/mods/Dovahkiin's Vault/Eli_Dovah Vault.esp",
+      "sha256": "84a155dac7528271dc168573d22bfa46decdc785388ae0c7d4cd216978414f21"
+    },
+    {
+      "path": "MO2/mods/Embershard Mine - Revisited/EmbershardMineRevisited.esp",
+      "sha256": "9e56d54b58282100913c16e45571e9e7a56a74d88a2b48fb1f0515a1169dbe62"
+    },
+    {
+      "path": "MO2/mods/GIST - Genuinely Intelligent Soul Trap/GIST soul trap.esp",
+      "sha256": "d52954c742c7bd22865a248605107e860b700f8cd72a94cd305b3cba833db9cc"
+    },
+    {
+      "path": "MO2/mods/G.R.I.M/GrimmerReaper.esp",
+      "sha256": "0964086e477224106971413995ce4fece4b7f24ae2a8325e63f4a796591c94bb"
+    },
+    {
+      "path": "MO2/mods/Staff of Shalidor/Haem Projects Shalidor.esp",
+      "sha256": "dcf28fff278e9da8854262a4de1647e62546723f712661ff440953e2b68664f8"
+    },
+    {
+      "path": "MO2/mods/Here There Be Monsters/Here There Be Monsters.esp",
+      "sha256": "d51c7c60f5e117279084c74ea2a22d14e1be3e902988576fbc8bd73c98ca6559"
+    },
+    {
+      "path": "MO2/mods/Artifacts - The Ice Blade of the Monarch/icebladeofthemonarch.esp",
+      "sha256": "c3d4f0a4fd488b761e9ff80848b79138ce8c9cf67761629ebbcc4a82337291f6"
+    },
+    {
+      "path": "MO2/mods/Identity Crisis/Identity Crisis.esp",
+      "sha256": "b3bb32fe12771834c40eb8b0fbb8fa490020e3c7c06dc15b47ba3368585e0896"
+    },
+    {
+      "path": "MO2/mods/INIGO/Inigo.esp",
+      "sha256": "62c2af0edecdb05c81e4ed13087fa230895c5725371e2d99eb016330a13ea0cf"
+    },
+    {
+      "path": "MO2/mods/King of Worms I Queen of Dawn/King of Worms, Queen of Dawn.esp",
+      "sha256": "e3a61242ed6caf625ebc174c44e46909c430265f303d869a309fd78d3cf2bdcd"
+    },
+    {
+      "path": "MO2/mods/Krovaxis/Krovaxis.esp",
+      "sha256": "0b6ba93754554955a482690722d93f31cc2941909c695c0e0e2f22a446ae9d77"
+    },
+    {
+      "path": "MO2/mods/LifeSong - The Grove Matron Staff/LB_GroveMatronStaff.esp",
+      "sha256": "22a14b5412f3fe65f3473fa6b715f7f3290ee67a6ab81d4abc146e3d3697dcf2"
+    },
+    {
+      "path": "MO2/mods/Lucien/Lucien.esp",
+      "sha256": "56de1f9edc636c1a580908287d35f236af4f6ec9938fa0a17664a30cec1369ef"
+    },
+    {
+      "path": "MO2/mods/Splendor - Dragon Variants/ogSplendorDragons.esp",
+      "sha256": "55ea212ba0e976e01552c2915deb84b971b11778e031c47af3d1ec7371d85493"
+    },
+    {
+      "path": "MO2/mods/Prince and the Pauper/PrinceandPauper.esp",
+      "sha256": "15bb1a888963e5b947cb2a516d8d782e418c4111fec7547c9cfda8bf56e0af47"
+    },
+    {
+      "path": "MO2/mods/Providence and Pestilence/Providence and Pestilence.esp",
+      "sha256": "185836550ce6ad672d833575df437406ec876ab1dc67578e98ec4926757ce638"
+    },
+    {
+      "path": "MO2/mods/Faction - Pit Fighter/quest_pitfighter.esp",
+      "sha256": "0578f0467fd472fea112b3c59ea9bc10c758452fb33c6b5f70ce2c8a6cfd6e73"
+    },
+    {
+      "path": "MO2/mods/Faction - Pit Fighter/quest_pitfighter_dlc01.esp",
+      "sha256": "588666090404628b4039d62a9619d12dadfed448f20f65cafeddb0439297c7c0"
+    },
+    {
+      "path": "MO2/mods/Save the Icerunner - Lights Out Alternate Routes/SaveTheIcerunner.esp",
+      "sha256": "cbcb6918d19f6699877cf8a43d67c8c9a4084d147e2a0df81cfe25d3d5cf75f8"
+    },
+    {
+      "path": "MO2/mods/Shalidor's Migrant Portals/ShalidorsMigrantPortals.esp",
+      "sha256": "1bc4b0253e07e56b13ff29f56935d30cd6667c7bda2153b36b1ac8c7416af0dc"
+    },
+    {
+      "path": "MO2/mods/Skyrim Sewers/SkyrimSewers.esp",
+      "sha256": "57f7d9d8e836b756ddd6d61df029221cfda3f470f3a200397c8da78ed855a781"
+    },
+    {
+      "path": "MO2/mods/Special Edition Followers/specialeditionfollowers.esp",
+      "sha256": "fcecf0c562354419c00c2461ddfa2bd99e1502213cae1517699d964de05f82bd"
+    },
+    {
+      "path": "MO2/mods/The Paarthurnax Dilemma/The Paarthurnax Dilemma.esp",
+      "sha256": "08976edc06b558171e0889fffbbf2c270cac53b01cfd89cbe8dc3db490cb56b0"
+    },
+    {
+      "path": "MO2/mods/The Tale of Tsatampra Xiros/The Tale of Tsatampra Xiros.esp",
+      "sha256": "24c7891c275fa9db05d7b0d7ea37b7b8aa31a39da79db792db1bb1a9c22e7a8a"
+    },
+    {
+      "path": "MO2/mods/The Tools of Kagrenac/Tools of Kagrenac.esp",
+      "sha256": "8072b0fc345d330c0b0ce933e9212d3bd5be3ae5ae57bd46809fce1bb160c95f"
+    },
+    {
+      "path": "MO2/mods/Teldryn Serious/TSR_TeldrynSerious.esp",
+      "sha256": "a8cf6205c774ad8407dda6610006b0a33ad374f643c0f1c43c55558076e43a77"
+    },
+    {
+      "path": "MO2/mods/Unique Barbas Retexture/UniqueBarbas.esp",
+      "sha256": "37e7d4556c93c2c13e346ea023a4b4106bf170938371d9f1e16065a60e482824"
+    },
+    {
+      "path": "MO2/mods/Ustengrav - Revisited/UstengravRevisited.esp",
+      "sha256": "4c8f58bbed5f1a6c2ddd3d9ef8f425923b35d8c21ef748d6314c1e6355270fa8"
+    },
+    {
+      "path": "MO2/mods/WACCF - Armor and Clothing Extension/WACCF_Armor and Clothing Extension.esp",
+      "sha256": "468e9508d06d248a7e2a7d49ea2a7ef822718779a1dbb6a18545fa3de64f4d49"
+    },
+    {
+      "path": "MO2/mods/Waking Nightmare/Waking Nightmare.esp",
+      "sha256": "c3a65a4f75c089b8b94ee35e3ded6d41cea94b7a8ebe82caf438c7c57c967f41"
+    },
+    {
+      "path": "MO2/mods/Zulfardin/Zulfardin, the Wretched Hive.esp",
+      "sha256": "0989fa0ee97b2cfc4d7dee5a82f48219a9decdacc95844a443d06966e16589f3"
+    },
+    {
+      "path": "MO2/mods/Song of the Green/018Auri.esp",
+      "sha256": "65e9f67b042aaffb7713489022c71bd95bbf3717c164bb7c9c7610f537dfecd3"
+    },
+    {
+      "path": "MO2/mods/Finding Helgi and Laelette/Finding_Helgi_and_Laelette.esp",
+      "sha256": "714b80d18c0d821ccef617967411aba8f6d5f168c52948c2d7d70ed6e88b6be8"
+    },
+    {
+      "path": "MO2/mods/Heritage - Reflexive Enemies/Heritage.esp",
+      "sha256": "2f01271d2295c1070a8e256f4072117e4184dac7e592f7099c1f1728cc5133fc"
+    },
+    {
+      "path": "MO2/mods/Legendary Skyrim Crossbows and Bows/Legendary Skyrim Crossbows.esp",
+      "sha256": "0bdb06589cb6c40330c39720697ee32b9107bf8dec6bcb2df144e91ab02c51ac"
+    },
+    {
+      "path": "MO2/mods/Animated Armoury/NewArmoury.esp",
+      "sha256": "43615280dff7a16bb786f70e9fbe18124cab1cd6a09365f301b08df26a40bd73"
+    },
+    {
+      "path": "MO2/mods/Heavy Armory/PrvtI_HeavyArmory.esp",
+      "sha256": "0f998909baec7de0e0a6ea1c165377e7570eee354a8c7a9abdda531b07d98bbb"
+    },
+    {
+      "path": "MO2/mods/Relationship Dialogue Overhaul - MCM/Relationship Dialogue Overhaul.esp",
+      "sha256": "0d6d5a94872cfdf0ad83a20deeec79fc3666df61d93d9bcd9b58feb448fd14d0"
+    },
+    {
+      "path": "MO2/mods/Warmonger Armory - Loremonger Edition/WarmongerArmory_SSE.esp",
+      "sha256": "4ad8cb1145771327ab598898ff0165e07e8e6452757c7ac9d8014cab5d3ff80d"
+    },
+    {
+      "path": "MO2/mods/Wintersun - Faiths of Skyrim/Wintersun - Faiths of Skyrim.esp",
+      "sha256": "7c2f4f45f75db30c32abd777ac91ff22722d614914b6e06a7c80d6cff5c27a2a"
+    },
+    {
+      "path": "MO2/mods/The Denizens of Morthal/Denizens of Morthal__Lollia.esp",
+      "sha256": "3ba3aa07c9d06375000fd534ad93f2379502f9b5d4bf505ce6518bc2e80dd2ce"
+    },
+    {
+      "path": "MO2/mods/Manbeast - A Werewolf Overhaul/Manbeast.esp",
+      "sha256": "8ba39e45eaa6591be7607341f859228658346b7beebe5c34ebbf33f92f1fa5b2"
+    },
+    {
+      "path": "MO2/mods/Mysticism - A Magic Overhaul/MysticismMagic.esp",
+      "sha256": "ea65d5ed7c0800afba2eea28c08a8ab933b5bc34e6ab0f28c7c3be790caad67c"
+    },
+    {
+      "path": "MO2/mods/Reliquary of Myth - Artifact Overhaul (1.6.1170)/Reliquary of Myth.esp",
+      "sha256": "66a8b58455d9781f51de7d812ceaed564e33ba29186ebb17c08d61cd7caf7961"
+    },
+    {
+      "path": "MO2/mods/Obscure's College of Winterhold/OCW_Obscure's_CollegeofWinterhold.esp",
+      "sha256": "2986e52a425dd04aebe7fe9950db6ed5774c8eeffa7b6cba75f57575e023d4fe"
+    },
+    {
+      "path": "MO2/mods/Weathered Road Signs Fixed/Weathered Road Signs.esp",
+      "sha256": "24594f75064a03893744a8f1fd096a4e70830bdb26790ff4ab1bc41565c1db4d"
+    },
+    {
+      "path": "MO2/mods/Alternate Start - Live Another Life/Alternate Start - Live Another Life.esp",
+      "sha256": "f5e80876e34f6bfc136445433f39f08c579629c4d75605b41ab7e1ba4067304a"
+    },
+    {
+      "path": "MO2/mods/Audio Overhaul for Skyrim/Audio Overhaul Skyrim.esp",
+      "sha256": "9f07e4c12f170b1b9637e5bb8c93e125ef0cd134d2f9f091baa5fc3ae07cd928"
+    },
+    {
+      "path": "MO2/mods/Enhanced Lights and FX/EnhancedLightsandFX.esp",
+      "sha256": "57d02cb8f760e6a59f1837aad403df7f014d43db4d889b81ab579bc1a01dfcc8"
+    },
+    {
+      "path": "MO2/mods/Enhanced Lights and FX - Enhancer/EnhancedLightsandFX - Enhancer.esp",
+      "sha256": "df67bd47812c28a37aa24e7430e2ed076b7a9d096bfe46d82c5f21adddb58709"
+    },
+    {
+      "path": "MO2/mods/Enhanced Lights and FX - Fixes/EnhancedLightsandFX - Fixes.esp",
+      "sha256": "db0654daf476be46d0c8428ed539e5c6fca3565b208c7dc6b18c4b99acbda36c"
+    },
+    {
+      "path": "MO2/mods/Immersive Sounds - Compendium/Immersive Sounds - Compendium.esp",
+      "sha256": "ec5498034385ed273e3ff2ed42d6e3e78db7a6e8a58c582e5a587cb565cd9c40"
+    },
+    {
+      "path": "MO2/mods/Morrowloot Miscellania - Dremora Bound Weapons/Morrowloot Miscellania - Dremora Bound Weapons.esp",
+      "sha256": "33c46951f9f1d29b787dd36674e81adc06624223f86548709e753dfbaf24ffd6"
+    },
+    {
+      "path": "MO2/mods/Morrowloot Miscellania - Hybrid Loot/Morrowloot Miscellania - Hybrid Loot.esp",
+      "sha256": "f63e5b110f91550f4e27dd8b4d1ef109caefc1f59b12d9cbb9873cf6f0e032fc"
+    },
+    {
+      "path": "MO2/mods/Morrowloot Miscellania - Item Distribution/Morrowloot Miscellania - Item Distribution.esp",
+      "sha256": "31b0075a835704de37941213b23a3ea34306977bb0d679dac87b81027bcf4c83"
+    },
+    {
+      "path": "MO2/mods/Soulmancer Music Merge (1.6.1170)/Soulmancer Soundtrack - NoVindDun.esp",
+      "sha256": "303883c0888c57d6514e314c08d00dfd779a44f609c4dc2a1abb5fc5299cfe42"
+    },
+    {
+      "path": "MO2/mods/Realistic Water Two/RealisticWaterTwo.esp",
+      "sha256": "65a8f585cde3b47311b786fb38be2165c48d80366f673b6bc956be7d40938ad0"
+    },
+    {
+      "path": "MO2/mods/New Equippables Merged/New Equippables Merged.esp",
+      "sha256": "e4dfeb752b0021f776cede5fe91c7f537960341b8bebb8822f7a7bf58d224ed8"
+    },
+    {
+      "path": "MO2/mods/Monsters Merged/Monsters Merged.esp",
+      "sha256": "3dd65b948733fea575d7b21056976c552d8bd5505c7037d6036cef485b9782c0"
+    },
+    {
+      "path": "MO2/mods/Lanterns of Skyrim II - Tamriel Master Lights/LoS II - Tamriel Master Lights.esp",
+      "sha256": "5cb83782f9a6459ec5dceb17908284a3942a7201483f049dfae131787771c0a2"
     },
     {
       "path": "MO2/mods/Elder Souls - LOD Output/Occlusion.esp",
@@ -43,7 +419,369 @@
       "sha256": "a48ba04555e4af4ada524316bc4312d289bdd762cdc050b96e7a123db27264d1"
     }
   ],
+  "regenerateNormals": true,
+  "normalCells": [
+    "000D63:Darkend.esp",
+    "000D79:Darkend.esp",
+    "000D7B:Darkend.esp",
+    "000D7D:Darkend.esp",
+    "000D81:Darkend.esp",
+    "000D83:Darkend.esp",
+    "000D85:Darkend.esp",
+    "000D87:Darkend.esp",
+    "000D8B:Darkend.esp",
+    "000D8D:Darkend.esp",
+    "000D8F:Darkend.esp",
+    "000D91:Darkend.esp",
+    "000D95:Darkend.esp",
+    "000D97:Darkend.esp",
+    "000D99:Darkend.esp",
+    "000D9B:Darkend.esp",
+    "000DD1:Darkend.esp",
+    "000DD3:Darkend.esp",
+    "000DD5:Darkend.esp",
+    "000DD7:Darkend.esp",
+    "001395:arnima.esm",
+    "001397:arnima.esm",
+    "00197C:arnima.esm",
+    "0019D8:arnima.esm",
+    "001A08:arnima.esm",
+    "001A74:arnima.esm",
+    "001A76:arnima.esm",
+    "001A78:arnima.esm",
+    "001A7E:arnima.esm",
+    "001A80:arnima.esm",
+    "001A82:arnima.esm",
+    "001A94:arnima.esm",
+    "001A96:arnima.esm",
+    "005D3E:arnima.esm",
+    "005DA9:arnima.esm",
+    "005DB1:arnima.esm",
+    "005DB3:arnima.esm",
+    "005DE0:arnima.esm",
+    "005DE2:arnima.esm",
+    "005E06:arnima.esm",
+    "006B89:arnima.esm",
+    "006BAD:arnima.esm",
+    "00787C:arnima.esm",
+    "00787E:arnima.esm",
+    "007E4D:arnima.esm",
+    "0084EE:arnima.esm",
+    "00851E:arnima.esm",
+    "008520:arnima.esm",
+    "008522:arnima.esm",
+    "008540:arnima.esm",
+    "008542:arnima.esm",
+    "009846:arnima.esm",
+    "009AC2:Skyrim.esm",
+    "009AC3:Skyrim.esm",
+    "009AC4:Skyrim.esm",
+    "009AE3:Skyrim.esm",
+    "009AE4:Skyrim.esm",
+    "009AE5:Skyrim.esm",
+    "009B04:Skyrim.esm",
+    "009B05:Skyrim.esm",
+    "009B06:Skyrim.esm",
+    "00B51A:arnima.esm",
+    "00B51D:arnima.esm",
+    "00B51F:arnima.esm",
+    "00B521:arnima.esm",
+    "00BD94:Skyrim.esm",
+    "00BD95:Skyrim.esm",
+    "00BD96:Skyrim.esm",
+    "00BDC9:Skyrim.esm",
+    "00BDCA:Skyrim.esm",
+    "00BDCB:Skyrim.esm",
+    "00BDCC:Skyrim.esm",
+    "00BDCD:Skyrim.esm",
+    "00BDCE:Skyrim.esm",
+    "00BE7B:arnima.esm",
+    "00BE84:arnima.esm",
+    "00BE85:arnima.esm",
+    "00BE86:arnima.esm",
+    "00EE72:Dragonborn.esm",
+    "00EE73:Dragonborn.esm",
+    "00EE74:Dragonborn.esm",
+    "00EE93:Dragonborn.esm",
+    "00EE94:Dragonborn.esm",
+    "00EE95:Dragonborn.esm",
+    "00EEB4:Dragonborn.esm",
+    "00EEB5:Dragonborn.esm",
+    "00EEB6:Dragonborn.esm",
+    "012094:arnima.esm",
+    "012095:arnima.esm",
+    "0120AC:arnima.esm",
+    "0120B2:arnima.esm",
+    "0120B6:arnima.esm",
+    "0120B7:arnima.esm",
+    "0120F1:arnima.esm",
+    "01214C:arnima.esm",
+    "01214D:arnima.esm",
+    "012244:arnima.esm",
+    "012245:arnima.esm",
+    "012246:arnima.esm",
+    "01225C:arnima.esm",
+    "01225D:arnima.esm",
+    "01225E:arnima.esm",
+    "01226C:arnima.esm",
+    "01226D:arnima.esm",
+    "01226E:arnima.esm",
+    "01226F:arnima.esm",
+    "01227A:arnima.esm",
+    "01227B:arnima.esm",
+    "01227C:arnima.esm",
+    "012286:arnima.esm",
+    "012287:arnima.esm",
+    "012288:arnima.esm",
+    "01CB3E:arnima.esm",
+    "01CB3F:arnima.esm",
+    "01DA76:arnima.esm",
+    "01DA77:arnima.esm",
+    "01DA78:arnima.esm",
+    "01DA79:arnima.esm",
+    "01DA9E:arnima.esm",
+    "01DA9F:arnima.esm",
+    "01DAA0:arnima.esm",
+    "01DAA1:arnima.esm",
+    "01DAC6:arnima.esm",
+    "01DAC7:arnima.esm",
+    "01DAC8:arnima.esm",
+    "01DAC9:arnima.esm",
+    "01DAEF:arnima.esm",
+    "01DAF0:arnima.esm",
+    "01DAF1:arnima.esm",
+    "01DB45:arnima.esm",
+    "01DB46:arnima.esm",
+    "01DB47:arnima.esm",
+    "01DB4A:arnima.esm",
+    "01DB4B:arnima.esm",
+    "01DB57:arnima.esm",
+    "01DB58:arnima.esm",
+    "01DB59:arnima.esm",
+    "01DB5C:arnima.esm",
+    "01DB5D:arnima.esm",
+    "01DB6A:arnima.esm",
+    "01DB6B:arnima.esm",
+    "01DB6C:arnima.esm",
+    "01DB6F:arnima.esm",
+    "01DB70:arnima.esm",
+    "01DC79:arnima.esm",
+    "01DC91:arnima.esm",
+    "01DCA6:arnima.esm",
+    "01DCB6:arnima.esm",
+    "026233:arnima.esm",
+    "026235:arnima.esm",
+    "026237:arnima.esm",
+    "02CA9D:Wyrmstooth.esp",
+    "02CA9E:Wyrmstooth.esp",
+    "02CA9F:Wyrmstooth.esp",
+    "02CAA1:Wyrmstooth.esp",
+    "02CAA2:Wyrmstooth.esp",
+    "02CAA3:Wyrmstooth.esp",
+    "02CAA8:Wyrmstooth.esp",
+    "02CAA9:Wyrmstooth.esp",
+    "02CAAA:Wyrmstooth.esp",
+    "02CAB0:Wyrmstooth.esp",
+    "02D706:Wyrmstooth.esp",
+    "02D708:Wyrmstooth.esp",
+    "02D71E:Wyrmstooth.esp",
+    "02D720:Wyrmstooth.esp",
+    "03B91C:Wyrmstooth.esp",
+    "040BA0:Wyrmstooth.esp",
+    "040BA2:Wyrmstooth.esp",
+    "040BA4:Wyrmstooth.esp",
+    "040BA6:Wyrmstooth.esp",
+    "040BB0:Wyrmstooth.esp",
+    "040BB1:Wyrmstooth.esp",
+    "040BB2:Wyrmstooth.esp",
+    "040BD1:Wyrmstooth.esp",
+    "040BD3:Wyrmstooth.esp",
+    "040BD5:Wyrmstooth.esp",
+    "04D984:Darkend.esp",
+    "04D986:Darkend.esp",
+    "04D991:Darkend.esp",
+    "0FF789:Darkend.esp",
+    "0FF78B:Darkend.esp",
+    "0FF78D:Darkend.esp",
+    "0FF791:Darkend.esp",
+    "0FF793:Darkend.esp",
+    "0FF795:Darkend.esp"
+  ],
   "operations": [
+    {
+      "mode": "corner",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D83:Darkend.esp",
+      "sourceEdge": "NW",
+      "targetEdge": "NE",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D85:Darkend.esp",
+      "sourceEdge": "NW",
+      "targetEdge": "SE",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D8F:Darkend.esp",
+      "sourceEdge": "NE",
+      "targetEdge": "SE",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D8F:Darkend.esp",
+      "sourceEdge": "NW",
+      "targetEdge": "SW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D97:Darkend.esp",
+      "sourceEdge": "NE",
+      "targetEdge": "NW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D99:Darkend.esp",
+      "sourceEdge": "NE",
+      "targetEdge": "SW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "00B51D:arnima.esm",
+      "targetCell": "0120B7:arnima.esm",
+      "sourceEdge": "SW",
+      "targetEdge": "NW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0120B7:arnima.esm",
+      "targetCell": "00B51D:arnima.esm",
+      "sourceEdge": "NE",
+      "targetEdge": "SE",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0120B7:arnima.esm",
+      "targetCell": "00B51F:arnima.esm",
+      "sourceEdge": "NE",
+      "targetEdge": "SW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0120B7:arnima.esm",
+      "targetCell": "00BE7B:arnima.esm",
+      "sourceEdge": "NE",
+      "targetEdge": "NW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01DAC7:arnima.esm",
+      "targetCell": "01DA9F:arnima.esm",
+      "sourceEdge": "SE",
+      "targetEdge": "NE",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01DAC7:arnima.esm",
+      "targetCell": "01DAA0:arnima.esm",
+      "sourceEdge": "SE",
+      "targetEdge": "NW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "corner",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01DAC7:arnima.esm",
+      "targetCell": "01DAC8:arnima.esm",
+      "sourceEdge": "SE",
+      "targetEdge": "SW",
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "00003C:Skyrim.esm",
+      "sourceCell": "009AE5:Skyrim.esm",
+      "targetCell": "009AE4:Skyrim.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        8,
+        9,
+        11,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "00003C:Skyrim.esm",
+      "sourceCell": "00BDC9:Skyrim.esm",
+      "targetCell": "00BDCB:Skyrim.esm",
+      "sourceEdge": "W",
+      "targetEdge": "E",
+      "vertices": [
+        6,
+        8,
+        9,
+        13
+      ]
+    },
     {
       "mode": "edge",
       "world": "000800:Dragonborn.esm",
@@ -67,6 +805,1241 @@
       "targetCell": "00EEB4:Dragonborn.esm",
       "sourceEdge": "SW",
       "targetEdge": "NW"
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D83:Darkend.esp",
+      "sourceEdge": "W",
+      "targetEdge": "E",
+      "vertices": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D8F:Darkend.esp",
+      "sourceEdge": "N",
+      "targetEdge": "S",
+      "vertices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "000D8D:Darkend.esp",
+      "targetCell": "000D97:Darkend.esp",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Darkend.esp",
+      "sourceCell": "0FF789:Darkend.esp",
+      "targetCell": "0FF78B:Darkend.esp",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        5
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Wyrmstooth.esp",
+      "sourceCell": "02CAA3:Wyrmstooth.esp",
+      "targetCell": "02CAA2:Wyrmstooth.esp",
+      "sourceEdge": "S",
+      "targetEdge": "N",
+      "vertices": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Wyrmstooth.esp",
+      "sourceCell": "02D720:Wyrmstooth.esp",
+      "targetCell": "02D71E:Wyrmstooth.esp",
+      "sourceEdge": "S",
+      "targetEdge": "N",
+      "vertices": [
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:Wyrmstooth.esp",
+      "sourceCell": "040BD3:Wyrmstooth.esp",
+      "targetCell": "040BB1:Wyrmstooth.esp",
+      "sourceEdge": "W",
+      "targetEdge": "E",
+      "vertices": [
+        18
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0019D8:arnima.esm",
+      "targetCell": "006B89:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        27
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "001A76:arnima.esm",
+      "targetCell": "001A80:arnima.esm",
+      "sourceEdge": "W",
+      "targetEdge": "E",
+      "vertices": [
+        3
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "005D3E:arnima.esm",
+      "targetCell": "005DB3:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        22
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0084EE:arnima.esm",
+      "targetCell": "008520:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        17
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "00B51D:arnima.esm",
+      "targetCell": "0120B7:arnima.esm",
+      "sourceEdge": "S",
+      "targetEdge": "N",
+      "vertices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0120B7:arnima.esm",
+      "targetCell": "00BE7B:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "0120B7:arnima.esm",
+      "targetCell": "0120B6:arnima.esm",
+      "sourceEdge": "W",
+      "targetEdge": "E",
+      "vertices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01225C:arnima.esm",
+      "targetCell": "01225D:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        7
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01227A:arnima.esm",
+      "targetCell": "01227B:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        12
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01DAC7:arnima.esm",
+      "targetCell": "01DAC8:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01DB57:arnima.esm",
+      "targetCell": "01DB58:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        1
+      ]
+    },
+    {
+      "mode": "edge",
+      "world": "000D62:arnima.esm",
+      "sourceCell": "01DB5C:arnima.esm",
+      "targetCell": "01DB5D:arnima.esm",
+      "sourceEdge": "E",
+      "targetEdge": "W",
+      "vertices": [
+        11
+      ]
+    }
+  ],
+  "findings": [
+    "000D62:Darkend.esp|1,-1|E|height",
+    "000D62:Darkend.esp|2,-1|E|height",
+    "000D62:Darkend.esp|2,-1|N|height",
+    "000800:Dragonborn.esm|7,10|E|height",
+    "000D62:arnima.esm|20,-20|E|height",
+    "00003C:Skyrim.esm|-26,-9|E|height",
+    "000D62:Wyrmstooth.esp|12,-4|N|height",
+    "000D62:arnima.esm|-2,-20|E|height",
+    "000D62:arnima.esm|-2,-20|N|height",
+    "000D62:arnima.esm|-3,-20|E|height",
+    "000D62:arnima.esm|-3,-26|E|height",
+    "000D62:arnima.esm|-3,-27|N|height",
+    "000D62:arnima.esm|4,-22|E|height",
+    "000D62:arnima.esm|5,-20|E|height",
+    "00003C:Skyrim.esm|43,-31|E|height",
+    "000D62:arnima.esm|15,-20|E|height",
+    "000D62:arnima.esm|9,2|E|height",
+    "000D62:Darkend.esp|-1,-6|E|height",
+    "000D62:Wyrmstooth.esp|15,-5|N|height",
+    "000D62:Wyrmstooth.esp|17,-6|E|height",
+    "000D62:arnima.esm|-12,-2|E|height",
+    "000D62:arnima.esm|3,-4|E|height",
+    "000D62:arnima.esm|8,-5|E|height"
+  ],
+  "decisions": [
+    {
+      "id": "000D62:Darkend.esp|1,-1|E|height",
+      "source_mod": "Darkend.esp",
+      "source_cell": "000D8D:Darkend.esp",
+      "gap": 352.0,
+      "curvature_a_b": [
+        10480.0,
+        4800.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:Darkend.esp|2,-1|E|height",
+      "source_mod": "Darkend.esp",
+      "source_cell": "000D8D:Darkend.esp",
+      "gap": 352.0,
+      "curvature_a_b": [
+        3360.0,
+        10384.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:Darkend.esp|2,-1|N|height",
+      "source_mod": "Darkend.esp",
+      "source_cell": "000D8D:Darkend.esp",
+      "gap": 352.0,
+      "curvature_a_b": [
+        6624.0,
+        17792.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000800:Dragonborn.esm|7,10|E|height",
+      "source_mod": "Dark_Forests_Solstheim.esp",
+      "source_cell": "00EE93:Dragonborn.esm",
+      "gap": 96.0,
+      "curvature_a_b": [
+        48.0,
+        288.0
+      ],
+      "reason": "Preserve the current official-master edge; the other side is the non-official override."
+    },
+    {
+      "id": "000D62:arnima.esm|20,-20|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "01DB5C:arnima.esm",
+      "gap": 72.0,
+      "curvature_a_b": [
+        288.0,
+        432.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "00003C:Skyrim.esm|-26,-9|E|height",
+      "source_mod": "Landscape Fixes For Grass Mods.esp",
+      "source_cell": "009AE5:Skyrim.esm",
+      "gap": 64.0,
+      "curvature_a_b": [
+        312.0,
+        200.0
+      ],
+      "reason": "Preserve the current official-master edge; the other side is the non-official override."
+    },
+    {
+      "id": "000D62:Wyrmstooth.esp|12,-4|N|height",
+      "source_mod": "Wyrmstooth.esp",
+      "source_cell": "02CAA3:Wyrmstooth.esp",
+      "gap": 64.0,
+      "curvature_a_b": [
+        408.0,
+        232.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|-2,-20|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "0120B7:arnima.esm",
+      "gap": 48.0,
+      "curvature_a_b": [
+        1944.0,
+        2120.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|-2,-20|N|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "00B51D:arnima.esm",
+      "gap": 48.0,
+      "curvature_a_b": [
+        4704.0,
+        3872.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|-3,-20|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "0120B7:arnima.esm",
+      "gap": 48.0,
+      "curvature_a_b": [
+        2912.0,
+        2688.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|-3,-26|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "01DAC7:arnima.esm",
+      "gap": 40.0,
+      "curvature_a_b": [
+        144.0,
+        192.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|-3,-27|N|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "01DA9F:arnima.esm",
+      "gap": 40.0,
+      "curvature_a_b": [
+        16.0,
+        64.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|4,-22|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "01225C:arnima.esm",
+      "gap": 40.0,
+      "curvature_a_b": [
+        16.0,
+        96.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|5,-20|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "01227A:arnima.esm",
+      "gap": 32.0,
+      "curvature_a_b": [
+        208.0,
+        272.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "00003C:Skyrim.esm|43,-31|E|height",
+      "source_mod": "Landscape Fixes For Grass Mods.esp",
+      "source_cell": "00BDC9:Skyrim.esm",
+      "gap": 24.0,
+      "curvature_a_b": [
+        128.0,
+        48.0
+      ],
+      "reason": "Preserve the current official-master edge; the other side is the non-official override."
+    },
+    {
+      "id": "000D62:arnima.esm|15,-20|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "01DB57:arnima.esm",
+      "gap": 16.0,
+      "curvature_a_b": [
+        96.0,
+        128.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|9,2|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "005D3E:arnima.esm",
+      "gap": 16.0,
+      "curvature_a_b": [
+        144.0,
+        176.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:Darkend.esp|-1,-6|E|height",
+      "source_mod": "Darkend.esp",
+      "source_cell": "0FF789:Darkend.esp",
+      "gap": 8.0,
+      "curvature_a_b": [
+        0.0,
+        16.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:Wyrmstooth.esp|15,-5|N|height",
+      "source_mod": "Wyrmstooth.esp",
+      "source_cell": "02D720:Wyrmstooth.esp",
+      "gap": 8.0,
+      "curvature_a_b": [
+        16.0,
+        0.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:Wyrmstooth.esp|17,-6|E|height",
+      "source_mod": "Wyrmstooth.esp",
+      "source_cell": "040BD3:Wyrmstooth.esp",
+      "gap": 8.0,
+      "curvature_a_b": [
+        16.0,
+        0.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|-12,-2|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "001A76:arnima.esm",
+      "gap": 8.0,
+      "curvature_a_b": [
+        24.0,
+        8.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|3,-4|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "0019D8:arnima.esm",
+      "gap": 8.0,
+      "curvature_a_b": [
+        0.0,
+        16.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    },
+    {
+      "id": "000D62:arnima.esm|8,-5|E|height",
+      "source_mod": "arnima.esm",
+      "source_cell": "0084EE:arnima.esm",
+      "gap": 8.0,
+      "curvature_a_b": [
+        56.0,
+        72.0
+      ],
+      "reason": "Choose the existing side with the lower summed absolute cross-edge second difference; preserve both interiors. Area ownership and exposure remain inferred."
+    }
+  ],
+  "deferred": [
+    {
+      "id": "000D62:arnima.esm|-3,-21|E|height",
+      "gap": 2016.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "000D62:arnima.esm|-3,-21|N|height",
+      "gap": 2016.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "000D62:arnima.esm|-4,-21|E|height",
+      "gap": 2016.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-10|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-11|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-12|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-13|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-14|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-1|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-2|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-3|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-4|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-5|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-6|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-7|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-8|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-9|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,0|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,10|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,11|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,12|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,13|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,14|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,15|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,16|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,17|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,18|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,1|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,2|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,3|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,4|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,5|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,6|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,7|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,8|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,9|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-10|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-11|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-12|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-13|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-14|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-15|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-16|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-17|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-18|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-1|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-2|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-3|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-4|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-5|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-6|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-7|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-8|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-9|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,0|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,10|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,11|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,12|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,13|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,14|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,15|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,16|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,17|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,18|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,1|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,2|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,3|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,4|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,5|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,6|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,7|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,8|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,9|E|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|31,17|N|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|31,18|N|height",
+      "gap": 1032.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "0825E1:Wyrmstooth.esp|4,-9|E|height",
+      "gap": 1024.0,
+      "reason": "Both existing sides have equal curvature cost. There is no evidence for choosing an authority."
+    },
+    {
+      "id": "0825E1:Wyrmstooth.esp|5,-9|N|height",
+      "gap": 1024.0,
+      "reason": "Both existing sides have equal curvature cost. There is no evidence for choosing an authority."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-15|E|height",
+      "gap": 1024.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-25|E|height",
+      "gap": 1024.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|31,-25|N|height",
+      "gap": 1024.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "000D62:arnima.esm|-6,-26|E|height",
+      "gap": 424.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "1E224D:arnima.esm|-6,-26|E|height",
+      "reason": "Inherited parent terrain is selected in its owning world only."
+    },
+    {
+      "id": "0D290F:TSR_TeldrynSerious.esp|26,4|N|height",
+      "reason": "Inherited parent terrain is selected in its owning world only."
+    },
+    {
+      "id": "000D62:arnima.esm|9,-11|E|height",
+      "gap": 248.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "000D62:arnima.esm|5,-15|E|height",
+      "gap": 240.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "05E764:arnima.esm|-1,11|E|height",
+      "gap": 192.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "05E764:arnima.esm|0,11|N|height",
+      "gap": 192.0,
+      "reason": "Neither permitted authority can close the edge with signed-byte VHGT while preserving interior heights and prior shared-corner assignments."
+    },
+    {
+      "id": "000D62:arnima.esm|0,-23|N|height",
+      "gap": 184.0,
+      "reason": "Both existing sides have equal curvature cost. There is no evidence for choosing an authority."
+    },
+    {
+      "id": "000D62:arnima.esm|31,0|E|height",
+      "gap": 80.0,
+      "reason": "Both existing sides have equal curvature cost. There is no evidence for choosing an authority."
+    },
+    {
+      "id": "1E224D:arnima.esm|-3,-26|E|height",
+      "reason": "Inherited parent terrain is selected in its owning world only."
+    },
+    {
+      "id": "1E224D:arnima.esm|-3,-27|N|height",
+      "reason": "Inherited parent terrain is selected in its owning world only."
+    },
+    {
+      "id": "1F3ED9:arnima.esm|-3,-26|E|height",
+      "reason": "Inherited parent terrain is selected in its owning world only."
+    },
+    {
+      "id": "0D9829:arnima.esm|9,2|E|height",
+      "reason": "Inherited parent terrain is selected in its owning world only."
+    },
+    {
+      "id": "000D62:arnima.esm|-7,-10|N|height",
+      "gap": 8.0,
+      "reason": "Both existing sides have equal curvature cost. There is no evidence for choosing an authority."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-25|N|height",
+      "gap": 912.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-25|E|height",
+      "gap": 8.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-24|E|height",
+      "gap": 904.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-23|E|height",
+      "gap": 752.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-22|E|height",
+      "gap": 608.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|31,-24|N|height",
+      "gap": 1008.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-21|E|height",
+      "gap": 520.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-23|E|height",
+      "gap": 1008.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-20|E|height",
+      "gap": 536.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-22|E|height",
+      "gap": 984.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-19|E|height",
+      "gap": 656.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-21|E|height",
+      "gap": 952.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-18|E|height",
+      "gap": 800.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-20|E|height",
+      "gap": 960.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-17|E|height",
+      "gap": 936.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "05E764:arnima.esm|0,12|E|height",
+      "gap": 32.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "05E764:arnima.esm|0,12|N|height",
+      "gap": 32.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|29,-16|E|height",
+      "gap": 1016.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "66688B:RelicsofHyruleDragonborn.esp|30,-19|E|height",
+      "gap": 1000.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "41D57D:Darkend.esp|-1,5|E|height",
+      "gap": 312.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "41D57D:Darkend.esp|0,5|E|height",
+      "gap": 312.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "000D62:arnima.esm|-1,-23|E|height",
+      "gap": 184.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "05E764:arnima.esm|0,11|E|height",
+      "gap": 152.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
+    },
+    {
+      "id": "05E764:arnima.esm|-1,12|E|height",
+      "gap": 32.0,
+      "reason": "Normal regeneration would cross a remaining height gap or missing terrain. Repairing that additional terrain is outside the selected reachable edge."
     }
   ]
 }

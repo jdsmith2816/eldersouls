@@ -586,8 +586,8 @@ def main():
             parser.error("--patch-name must be an ESP basename")
         requested = json.loads(args.patch_plan.read_text(encoding="utf-8-sig"))
         staged_plan = args.out / "selected-patch-plan.json"
-        staged_plan.write_text(json.dumps({"paths": [str(p) for p in current_paths],
-                                          "operations": requested["operations"]}, indent=2), encoding="utf-8")
+        staged_plan.write_text(json.dumps({**requested, "paths": [str(p) for p in current_paths]},
+                                          indent=2), encoding="utf-8")
         subprocess.run(["dotnet", str(DLL), "--build-patch", str(staged_plan),
                         str(args.out / args.patch_name)], check=True)
         return
