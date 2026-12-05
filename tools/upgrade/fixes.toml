@@ -1177,15 +1177,15 @@ mod = "Draugr Upgrades and Improvements"
 nexus = { mod = 21775, file = 154319 }
 version = "2.2.0.0"
 affected = ["meshes/azcreatures/wisp/azwispbody.nif / textures/\bnor"]
-problem = "The active-provider scan finds no file for the named record or NIF shader paths. The lane comparison reports the missing record paths in both original and Classic; absence alone does not establish reachability."
-symptom = "[INFERENCE] Reachable missing ground/equipped models or shader textures can render incorrectly. Female-only Mimic/Driller bindings remain latent where current actors are male; no crash is claimed from file absence alone."
-fix = "Restore the author intended payload or correct a path only after matching geometry, shader slot and texture identity. Check sex-specific reachability and dynamic consumers before deleting or substituting anything."
-apply = "Pending asset review; no blanket replacement or file-existence-only fix is authorized."
+problem = "The original DUI azWispBody.nif has a malformed normal-map slot, textures/ plus byte 0x08 and NOR. The current upstream mesh is byte-identical. The three reachable Blighted Wisps share this mesh; their source-to-winning appearance links contain no conversion breakage unique to NPC 221775."
+symptom = "All three reachable wisp bases (21756C, 221775 and 221776) render their orange core and trails in inspected lit cage-stage frames. The earlier invisible verdict is not reproduced with corrected placement and inspected frames. No purple model or missing body was observed in the corrected run."
+fix = "Keep the shared body, races and summon references unchanged. Correct the normal slot only after establishing a matching texture or an approved shader change; a missing path alone does not justify removing a visible creature."
+apply = "No wisp visibility patch or summon-reference cut. The normal-map correction remains pending a demonstrated, approved replacement."
 classification = "pre-existing bug"
 status = "pending"
 recheck = "Diff these exact paths, the current author archive, model/shader bindings, and winning loose/BSA providers after an update. If upstream supplies or corrects a matching asset, this proposal is obsolete. Do not change collision, equipped geometry or visual identity merely to make a path exist."
-repo_paths = ["tools/upgrade/fixes.toml"]
-evidence = ["tools/upgrade/fixes.toml", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+repo_paths = ["tools/upgrade/fixes.toml", "tools/fix/monsters/runtime_rows.py", "tools/dev/monster_stage.py"]
+evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231", "https://github.com/jdsmith2816/eldersouls/issues/229"]
 
 [[fix]]
 id = "pending-ms12-draugr-upgrades-and-improvements"
@@ -3051,14 +3051,14 @@ nexus = { mod = 30493, file = 128635 }
 version = "1.1.0.0"
 affected = ["MM - Rock Atronachs.esp:005906 MOD2", "Monsters Merged.esp:0021B5 MOD2", "meshes/actors/atronachfrost/character assets/shield.nif"]
 problem = "The shield armor's ground and inventory model (MOD2) names Actors\\FrostAtronach\\shield.nif, which no archive, installed mod or vanilla provides. The unmodified Nexus plugin names the same missing path. The worn model (ARMA 0021B6) uses the vanilla Actors\\AtronachFrost\\Character Assets\\shield.nif."
-symptom = "The shield the Rock Atronach (0021B3) carries renders when worn, but a dropped copy and its inventory preview show nothing."
-fix = "Point MOD2 at the vanilla Actors\\AtronachFrost\\Character Assets\\shield.nif that the worn model uses, in the MM source, and mirror it through the cached map into the shipped merge. The female model (MOD4, Armor\\Steel\\Shield.nif) and every other field stay unchanged."
-apply = "Stage with python tools/fix/monsters/build.py --verify. After closing MO2/Skyrim, run python tools/upgrade/apply.py --only \"Elder Souls - Monsters Fixes\"; its install.py hook installs the direct MM source edit and the shipped merge. Nothing is installed by the build. Check in game with python tools/fix/monsters/runtime_rows.py shield."
+symptom = "No player-visible MOD2 defect is established. ARMO NonPlayable flag 0x4 prevents looting, inventory display and dropping in normal play. The worn ARMA model is separate and renders."
+fix = "The installed source-key and mapped-merge repoint to Actors\\AtronachFrost\\Character Assets\\shield.nif is retained pending a curator choice. That vanilla asset is a tiny single-shape stub, about 0.78 by 0.60 by 0.15 game units, not a meaningful visible shield replacement. Choose either the inherited 1.5.3 path or Armor\\Steel\\Shield.nif, which is already the female world model. No creature body, spawn reference, female model or record flag changes."
+apply = "The current python tools/fix/monsters/build.py --verify and guarded Monsters installer reproduce the installed repoint. Its source and merge bytes pass offline verification, but no visible-ground-model repair is accepted and no normal-play inventory/drop test is applicable."
 classification = "pre-existing bug"
 status = "applied"
-recheck = "If the source changes or the author ships Actors\\FrostAtronach\\shield.nif, compare MOD2 with the worn ARMA model and retire this repoint."
+recheck = "Resolve the curator's MOD2 choice without changing the nonplayable flag or worn ARMA. Rescan every later merge input and active plugin, including Balance and Tweaks and Synthesis; neither currently overrides this shield. Do not treat a forced debug drop or a numeric footprint as normal-play reachability."
 repo_paths = ["tools/fix/monsters/record-fixes.json", "tools/fix/monsters/records.py", "tools/fix/monsters/Records/Program.cs", "tools/fix/monsters/install.py", "tools/fix/monsters/runtime_rows.py"]
-evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231", "https://github.com/jdsmith2816/eldersouls/issues/229"]
 
 [[fix]]
 id = "pending-audio-level-review-mm-rock-golems"
@@ -3083,14 +3083,14 @@ nexus = { mod = 34388, file = 132584 }
 version = "1.0.0.0"
 affected = ["MM - Rock Golems.esp:00AA28 MOD2", "Monsters Merged.esp:0021DE MOD2", "meshes/actors/atronachfrost/character assets/shield.nif"]
 problem = "The shield armor's ground and inventory model (MOD2) names Actors\\FrostAtronach\\shield.nif, which no archive, installed mod or vanilla provides. The unmodified Nexus plugin names the same missing path. The worn model is the vanilla frost atronach shield ARMA (Skyrim.esm:044091)."
-symptom = "The shield 39 Rock Golem NPCs carry renders when worn, but a dropped copy and its inventory preview show nothing."
-fix = "Point MOD2 at the vanilla Actors\\AtronachFrost\\Character Assets\\shield.nif in the MM source and mirror it through the cached map into the shipped merge. The female model (MOD4, Armor\\Steel\\Shield.nif) and every other field stay unchanged."
-apply = "Stage with python tools/fix/monsters/build.py --verify. After closing MO2/Skyrim, run python tools/upgrade/apply.py --only \"Elder Souls - Monsters Fixes\"; its install.py hook installs the direct MM source edit and the shipped merge. Nothing is installed by the build. Check in game with python tools/fix/monsters/runtime_rows.py shield."
+symptom = "No player-visible MOD2 defect is established. ARMO NonPlayable flag 0x4 prevents looting, inventory display and dropping in normal play. The worn ARMA model is separate and renders."
+fix = "The installed source-key and mapped-merge repoint to Actors\\AtronachFrost\\Character Assets\\shield.nif is retained pending a curator choice. That vanilla asset is a tiny single-shape stub, about 0.78 by 0.60 by 0.15 game units, not a meaningful visible shield replacement. Choose either the inherited 1.5.3 path or Armor\\Steel\\Shield.nif, which is already the female world model. No creature body, spawn reference, female model or record flag changes."
+apply = "The current python tools/fix/monsters/build.py --verify and guarded Monsters installer reproduce the installed repoint. Its source and merge bytes pass offline verification, but no visible-ground-model repair is accepted and no normal-play inventory/drop test is applicable."
 classification = "pre-existing bug"
 status = "applied"
-recheck = "If the source changes or the author ships Actors\\FrostAtronach\\shield.nif, compare MOD2 with the worn ARMA model and retire this repoint."
+recheck = "Resolve the curator's MOD2 choice without changing the nonplayable flag or worn ARMA. Rescan every later merge input and active plugin, including Balance and Tweaks and Synthesis; neither currently overrides this shield. Do not treat a forced debug drop or a numeric footprint as normal-play reachability."
 repo_paths = ["tools/fix/monsters/record-fixes.json", "tools/fix/monsters/records.py", "tools/fix/monsters/Records/Program.cs", "tools/fix/monsters/install.py", "tools/fix/monsters/runtime_rows.py"]
-evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231", "https://github.com/jdsmith2816/eldersouls/issues/229"]
 
 [[fix]]
 id = "pending-audio-level-review-mm-sea-giants"
