@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from paths import MO2, instance_processes
-from build_plugin import STATUE
+from build_plugin import OLD_STATUE, STATUES
 from verify import verify
 
 PACKS = ROOT / "plugins/elder-souls-death/packs"
@@ -56,10 +56,18 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.dll", "SKSE/Plugins/ElderSoulsDeath.dll"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.ini", "SKSE/Plugins/ElderSoulsDeath.ini")]
     artifacts += pack_plan()
-    # The Statue of Mara's warning plugin and its silent voice files ship in the same mod.
+    # The Statue of Mara's warning plugins and their silent voice files ship in the same mod.
     statue = json.loads((stage / "plugin/plugin.json").read_text())["statue"]
-    artifacts += [(stage / "plugin" / STATUE, STATUE)] + [(stage / "plugin" / row["path"], row["path"]) for row in statue["voice"]]
-    retired = ["meshes/ElderSoulsDeath/DeathMarker.new.nif"]
+    for name in statue["plugins"]:
+        if name not in STATUES:
+            raise ValueError("Unexpected statue plugin: " + name)
+        artifacts.append((stage / "plugin" / name, name))
+    artifacts += [(stage / "plugin" / row["path"], row["path"]) for row in statue["voice"]]
+    retired = [OLD_STATUE,
+               "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarncell_00000801_1.fuz",
+               "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarnhere_00000803_1.fuz",
+               "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathhelgen_00000805_1.fuz",
+               "meshes/ElderSoulsDeath/DeathMarker.new.nif"]
     for name in ("GoldGrantToken", "Immortality", "Resurrection", "Delay"):
         retired += ["Scripts/ElderSouls_Death_" + name + "Script.pex",
                     "Scripts/Source/ElderSouls_Death_" + name + "Script.psc"]

@@ -29,10 +29,12 @@ BEAM_REF = OWN | 0xEA4A2
 SAFE_REF = OWN | 0xEA4A3
 WAREHOUSE = OWN | 0x18C2F
 CAPTURE_REF = OWN | 0xEA4A8
-# A light plugin of its own: it overrides New Beginnings' infos, and Elder Souls - Death.esp must not master New Beginnings.
-STATUE = "Elder Souls - Statue Warning.esp"
-# Warning kind: (topic editor ID, topic local FormID; its one info is the next ID). Editor IDs stay within the 15
-# characters a voice file name takes from a topic.
+# The statue warnings are two light plugins so a list can ship LAL without New Beginnings.
+# Elder Souls - Death.esp masters neither.
+OLD_STATUE = "Elder Souls - Statue Warning.esp"
+STATUE_LAL = "Elder Souls - Statue Warning - LAL.esp"
+STATUE_NB = "Elder Souls - Statue Warning - New Beginnings.esp"
+STATUES = (STATUE_LAL, STATUE_NB)
 STATUE_TOPICS = {start_claims.WARN_CELL: ("ESDeathWarnCell", 0x800), start_claims.WARN_HERE: ("ESDeathWarnHere", 0x802),
                  start_claims.WARN_HELGEN: ("ESDeathHelgen", 0x804)}
 # The list's Fuz Ro D'oh setting (WordsPerSecondSilence in its INI from the MCM Configuration mod).
@@ -97,7 +99,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     original = {fid: record.to_bytes() for fid, record in records.items()}
     main = records[MAIN]
     main.set(b"VMAD", vmad("ElderSouls_DeathScript", {
-        "ARTHLALCharGenQuest": 0x0C000DAF, "MQ101": 0x3372B,
+        "MQ101": 0x3372B,
         "ElderSouls_Death_DeathMarkerActivator": OWN | 0xC8167,
         "ElderSouls_Death_ElderScroll": OWN | 0x83F4,
         "ElderSouls_Death_ElderScrollAlias": (MAIN, 0),
@@ -266,26 +268,47 @@ def silent_fuz(text: str, path: Path) -> float:
 
 
 def build_statue(folder: Path, active: list[str], records: Path, texts: dict) -> dict:
-    """The statue's warning for every topic info of a start whose first respawn point is deferred, classified by
-    start_claims with this build's dungeon keywords, as a light plugin and its silent voice files."""
+    """One light plugin per start mod, each with the warnings for that mod's deferred starts."""
     warnings = start_claims.statue_warnings(start_claims.stage_rows(records, folder / "guard-records.json"))
-    plan = folder / "statue-plan.json"
-    report = folder / "statue-records.json"
-    plan.write_text(json.dumps({"Providers": active, "Output": str(folder / STATUE), "Report": str(report), "After": NAME,
-        "Quest": f"{start_claims.LAL}:000DAF", "Speaker": f"{start_claims.LAL}:00C179", "Branch": f"{start_claims.LAL}:00C70B",
-        "Topics": [{"Kind": kind, "Edid": edid, "Topic": f"{topic:06X}", "Info": f"{topic + 1:06X}", "Text": texts[kind]}
-                   for kind, (edid, topic) in STATUE_TOPICS.items()],
-        "Warnings": warnings}, indent=1), encoding="utf-8")
-    with (folder / "statue-build.log").open("w", encoding="utf-8") as log:
-        subprocess.run(["dotnet", "run", "--project", str(HERE / "GuardRecords"), "--", "statue", str(plan)],
-                       stdout=log, stderr=subprocess.STDOUT, check=True)
+    skip = {name.casefold() for name in (*STATUES, OLD_STATUE)}
+    providers = [path for path in active if Path(path).name.casefold() not in skip]
+    parts = []
     voice = []
-    for row in json.loads(report.read_text(encoding="utf-8"))["voice_files"]:
-        path = folder / row["path"]
-        seconds = silent_fuz(row["text"], path)
-        voice.append({"path": row["path"], "seconds": seconds, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
-    return {"plugin": STATUE, "sha256": hashlib.sha256((folder / STATUE).read_bytes()).hexdigest(),
-            "warned_infos": len(warnings), "voice": voice}
+    for name, owner in ((STATUE_LAL, start_claims.LAL), (STATUE_NB, start_claims.NB)):
+        owned = [row for row in warnings if row["info"].startswith(owner + ":")]
+        if not owned:
+            raise ValueError(f"{name} has no deferred-start warnings")
+        kinds = {row["kind"] for row in owned}
+        stem = Path(name).stem
+        plan = folder / f"statue-plan-{stem}.json"
+        report_path = folder / f"statue-records-{stem}.json"
+        plan.write_text(json.dumps({
+            "Providers": providers, "Output": str(folder / name), "Report": str(report_path), "After": NAME,
+            "Quest": f"{start_claims.LAL}:000DAF", "Speaker": f"{start_claims.LAL}:00C179",
+            "Branch": f"{start_claims.LAL}:00C70B",
+            "Topics": [{"Kind": kind, "Edid": edid, "Topic": f"{topic:06X}", "Info": f"{topic + 1:06X}", "Text": texts[kind]}
+                       for kind, (edid, topic) in STATUE_TOPICS.items() if kind in kinds],
+            "Warnings": owned,
+        }, indent=1), encoding="utf-8")
+        with (folder / f"statue-build-{stem}.log").open("w", encoding="utf-8") as log:
+            subprocess.run(["dotnet", "run", "--project", str(HERE / "GuardRecords"), "--", "statue", str(plan)],
+                           stdout=log, stderr=subprocess.STDOUT, check=True)
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        part_voice = []
+        for row in report["voice_files"]:
+            path = folder / row["path"]
+            seconds = silent_fuz(row["text"], path)
+            part_voice.append({"path": row["path"], "seconds": seconds,
+                               "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+        voice.extend(part_voice)
+        parts.append({"plugin": name, "sha256": hashlib.sha256((folder / name).read_bytes()).hexdigest(),
+                      "warned_infos": len(owned), "masters": report["masters"], "voice": part_voice})
+    leftover = [row["info"] for row in warnings
+                if not row["info"].startswith((start_claims.LAL + ":", start_claims.NB + ":"))]
+    if leftover:
+        raise ValueError("Statue warnings belong to an unexpected plugin: " + ", ".join(leftover))
+    return {"plugins": [part["plugin"] for part in parts], "parts": parts, "voice": voice,
+            "warned_infos": sum(part["warned_infos"] for part in parts)}
 
 
 def main():

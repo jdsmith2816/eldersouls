@@ -21,8 +21,22 @@ FAMILIES = {
     "quest_pitfighter.esp": "pit-fighter",
     "quest_pitfighter_dlc01.esp": "pit-fighter",
 }
-REQUIRES = {"core": ["Skyrim.esm"], "pit-fighter": ["quest_pitfighter.esp"]}
+REQUIRES = {
+    "core": ["Skyrim.esm"],
+    "pit-fighter": ["quest_pitfighter.esp"],
+    "lal": ["Alternate Start - Live Another Life.esp"],
+}
 OPTIONAL = {"pit-fighter": ["quest_pitfighter_dlc01.esp"]}
+LAL = "Alternate Start - Live Another Life.esp"
+# The controller waits while any of these is active. The second row is LAL's vanilla Helgen start:
+# chargen completes at stage 20 before MQ101 puts the player on the cart.
+START_GATES = {
+    "lal": [
+        {"quest": f"{LAL}:000DAF", "until_completed": True},
+        {"quest": f"{LAL}:000DAF", "start_stages": [20], "end_quest": "Skyrim.esm:03372B",
+         "end_until_completed": True},
+    ],
+}
 
 
 def plugin_of(form: str) -> str:
@@ -108,6 +122,8 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
     for gate in gates:
         forms = [gate["trigger"], gate["destination"], *([gate["quest"]] if "quest" in gate else [])]
         pack(pack_of(forms))["gates"].append(gate)
+    for name, rows in START_GATES.items():
+        pack(name)["start_gates"] = rows
     for name, document in packs.items():
         document["requires"] = ["Skyrim.esm"] if name == "core" else REQUIRES.get(name) or _requires(name, document)
         document["domains"].sort(key=lambda row: row["index"])

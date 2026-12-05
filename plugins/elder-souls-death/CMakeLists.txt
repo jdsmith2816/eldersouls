@@ -43,6 +43,15 @@ add_custom_command(TARGET elder-souls-death-quest-test POST_BUILD
 	VERBATIM)
 add_dependencies(elder-souls-death elder-souls-death-quest-test)
 
+# The start-gate predicate test runs the same way.
+add_executable(elder-souls-death-start-gate-test tests/StartGateTest.cpp)
+target_include_directories(elder-souls-death-start-gate-test PRIVATE src)
+target_compile_options(elder-souls-death-start-gate-test PRIVATE /W4 /permissive- /utf-8 /EHsc)
+add_custom_command(TARGET elder-souls-death-start-gate-test POST_BUILD
+	COMMAND elder-souls-death-start-gate-test
+	VERBATIM)
+add_dependencies(elder-souls-death elder-souls-death-start-gate-test)
+
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/scripts/Source/ESDeathNative.psc"
 	DESTINATION "ElderSoulsDeath/Scripts/Source")
 

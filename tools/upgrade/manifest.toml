@@ -1153,10 +1153,23 @@ why = "Use the cleaned aspect-aware preset instead of fixed ultrawide globals."
 
 [[plugin]]
 name = "Elder Souls - Statue Warning.esp"
+enabled = false
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Retired. The LAL and New Beginnings statue plugins replace this combined file so a list can ship one without the other."
+
+[[plugin]]
+name = "Elder Souls - Statue Warning - LAL.esp"
 enabled = true
 after = "Elder Souls - Death.esp"
 profiles = ["1. Elder Souls", "Dev - Classic"]
-why = "The Statue of Mara warns that death stays final at starts whose first respawn point is deferred (#228). tools/recreate/death/install.py ships the light plugin in the Elder Souls - Death mod; it loads after Elder Souls - Death.esp, past LAL and New Beginnings, whose infos it overrides."
+why = "The Statue of Mara warns that death stays final at Live Another Life starts whose first respawn point is deferred (#228). tools/recreate/death/install.py ships the light plugin in the Elder Souls - Death mod. It loads after Elder Souls - Death.esp and masters only Skyrim and Live Another Life."
+
+[[plugin]]
+name = "Elder Souls - Statue Warning - New Beginnings.esp"
+enabled = true
+after = "Elder Souls - Statue Warning - LAL.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The same warning for New Beginnings starts. It loads after the LAL statue plugin and masters New Beginnings, so a list without that mod does not install it."
 
 [[mod]]
 name = "Elder Souls - Landscape Fixes"

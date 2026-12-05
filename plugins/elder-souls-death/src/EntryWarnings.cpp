@@ -2,6 +2,7 @@
 #include "PackLoader.h"
 #include "SkillSettings.h"
 #include "DomainIndex.h"
+#include "StartGate.h"
 
 #include <SimpleIni.h>
 #include <algorithm>
@@ -66,6 +67,7 @@ namespace EntryWarnings
 		std::unordered_map<RE::FormID, LoadedGate> gates;
 		DomainIndex domainIndex;
 		std::unordered_set<RE::FormID> flagAllowlist;
+		std::vector<PackLoader::StartGate> startGates;
 		std::unordered_map<RE::FormID, RE::FormID> shaderOverrides;
 		// Keep engine smart pointers out of static destruction after the game has shut down.
 		auto& visuals = *new std::unordered_map<RE::FormID, EntryVisual>;
@@ -529,6 +531,50 @@ namespace EntryWarnings
 				return RE::BSEventNotifyControl::kContinue;
 			}
 		} attachSink;
+
+		bool StageDone(const RE::TESQuest* quest, std::uint16_t stage)
+		{
+			// GetStage returns the highest completed stage. The executed-stage list walk does not
+			// report every stage Papyrus GetStageDone does (measured: list 5,0 while 5, 10, 15, 20 were done).
+			if (!quest || stage == 0) return false;
+			if (quest->currentStage == stage) return true;
+			if (!quest->executedStages) return false;
+			for (const auto& row : *quest->executedStages) {
+				if (row.data.index == stage) return true;
+			}
+			return false;
+		}
+
+		bool IsStartBlocked(RE::StaticFunctionTag*)
+		{
+			auto data = RE::TESDataHandler::GetSingleton();
+			if (!data) return true;
+			if (startGates.empty()) {
+				auto quest = data->LookupForm<RE::TESQuest>(0x3372B, "Skyrim.esm");
+				return !quest || !quest->IsCompleted();
+			}
+			for (const auto& gate : startGates) {
+				auto quest = data->LookupForm<RE::TESQuest>(gate.quest.local, gate.quest.plugin.c_str());
+				bool stageMatched = gate.startStages.empty();
+				if (!stageMatched && quest) {
+					for (const auto stage : gate.startStages) {
+						if (StageDone(quest, static_cast<std::uint16_t>(stage))) {
+							stageMatched = true;
+							break;
+						}
+					}
+				}
+				RE::TESQuest* end = nullptr;
+				if (gate.endUntilCompleted && !gate.endQuest.plugin.empty()) {
+					end = data->LookupForm<RE::TESQuest>(gate.endQuest.local, gate.endQuest.plugin.c_str());
+				}
+				if (StartGate::Active(gate.untilCompleted, quest == nullptr, quest && quest->IsCompleted(),
+						!gate.startStages.empty(), stageMatched, gate.endUntilCompleted, end == nullptr, end && end->IsCompleted())) {
+					return true;
+				}
+			}
+			return false;
+		}
 	}
 
 	bool Install(std::uintptr_t pickAddress, std::uintptr_t activateAddress)
@@ -591,6 +637,14 @@ namespace EntryWarnings
 		if (warningsAvailable) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESCellAttachDetachEvent>(&attachSink);
 		logger::info("Guarded entry bindings loaded: {}; realm domain forms: {}; flag allow-list worlds: {}",
 			gates.size(), domainIndex.Size(), flagAllowlist.size());
+		startGates = loaded.startGates;
+		for (const auto& gate : startGates) {
+			if (!data->LookupForm<RE::TESQuest>(gate.quest.local, gate.quest.plugin.c_str())) {
+				logger::error("Start gate quest {}:{:06X} is not loaded", gate.quest.plugin, gate.quest.local);
+			}
+		}
+		if (startGates.empty()) logger::info("No start pack: initialization waits until MQ101 completes");
+		else logger::info("Start gates loaded: {}", startGates.size());
 		SkillSettings::Apply();
 	}
 
@@ -647,5 +701,6 @@ namespace EntryWarnings
 		vm->RegisterFunction("DomainsAt", "ESDeathNative", DomainsAt);
 		vm->RegisterFunction("IsWorldFastTravelBlocked", "ESDeathNative", IsWorldFastTravelBlocked, true);
 		vm->RegisterFunction("FormAt", "ESDeathNative", FormAt, true);
+		vm->RegisterFunction("IsStartBlocked", "ESDeathNative", IsStartBlocked, true);
 	}
 }

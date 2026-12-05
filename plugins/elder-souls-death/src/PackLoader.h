@@ -44,6 +44,15 @@ namespace PackLoader
 		std::uint8_t shader{};
 	};
 
+	struct StartGate
+	{
+		FormRef quest;
+		bool untilCompleted{};
+		std::vector<std::int32_t> startStages;
+		FormRef endQuest;
+		bool endUntilCompleted{};
+	};
+
 	struct Notice
 	{
 		bool error{};
@@ -56,6 +65,7 @@ namespace PackLoader
 		std::vector<std::string> keys;
 		std::vector<FormRef> allowlist;
 		std::vector<Gate> gates;
+		std::vector<StartGate> startGates;
 		std::vector<Notice> notices;
 	};
 
@@ -339,6 +349,7 @@ namespace PackLoader
 			std::vector<std::string> required;
 			std::vector<Domain> domains;
 			std::vector<Gate> gates;
+			std::vector<StartGate> startGates;
 			std::vector<FormRef> allowlist;
 		};
 
@@ -420,6 +431,67 @@ namespace PackLoader
 				gate.intercept = intercept->boolean;
 				pack.gates.push_back(std::move(gate));
 			}
+			if (const auto* starts = root.find("start_gates")) {
+				if (starts->type != Json::Type::Array) {
+					error = "Invalid start_gates";
+					return false;
+				}
+				for (const auto& item : starts->array) {
+					if (item.type != Json::Type::Object) {
+						error = "Invalid start gate";
+						return false;
+					}
+					const auto* quest = require(item, "quest", Json::Type::String, error);
+					if (!quest) return false;
+					StartGate gate;
+					if (!formRef(quest->text, gate.quest)) {
+						error = "Invalid start gate quest";
+						return false;
+					}
+					if (const auto* until = item.find("until_completed")) {
+						if (until->type != Json::Type::Bool) {
+							error = "Invalid start gate until_completed";
+							return false;
+						}
+						gate.untilCompleted = until->boolean;
+					}
+					if (const auto* stages = item.find("start_stages")) {
+						if (stages->type != Json::Type::Array) {
+							error = "Invalid start gate stages";
+							return false;
+						}
+						for (const auto& stage : stages->array) {
+							if (stage.type != Json::Type::Number || stage.number < 0 || stage.number > 0xFFFF) {
+								error = "Invalid start gate stage";
+								return false;
+							}
+							gate.startStages.push_back(static_cast<std::int32_t>(stage.number));
+						}
+					}
+					if (const auto* end = item.find("end_quest")) {
+						if (end->type != Json::Type::String || !formRef(end->text, gate.endQuest)) {
+							error = "Invalid start gate end quest";
+							return false;
+						}
+					}
+					if (const auto* endUntil = item.find("end_until_completed")) {
+						if (endUntil->type != Json::Type::Bool) {
+							error = "Invalid start gate end_until_completed";
+							return false;
+						}
+						gate.endUntilCompleted = endUntil->boolean;
+					}
+					if (gate.endUntilCompleted && gate.endQuest.plugin.empty()) {
+						error = "Start gate end_until_completed needs end_quest";
+						return false;
+					}
+					if (!gate.untilCompleted && gate.startStages.empty() && !gate.endUntilCompleted) {
+						error = "Start gate has no predicate";
+						return false;
+					}
+					pack.startGates.push_back(std::move(gate));
+				}
+			}
 			return formList(*allow, pack.allowlist, error);
 		}
 	}
@@ -465,6 +537,7 @@ namespace PackLoader
 			for (const auto& domain : pack.domains) seen.push_back(domain.key);
 			domains.insert(domains.end(), pack.domains.begin(), pack.domains.end());
 			tables.gates.insert(tables.gates.end(), pack.gates.begin(), pack.gates.end());
+			tables.startGates.insert(tables.startGates.end(), pack.startGates.begin(), pack.startGates.end());
 			tables.allowlist.insert(tables.allowlist.end(), pack.allowlist.begin(), pack.allowlist.end());
 		}
 		std::ranges::sort(domains, [](const detail::Domain& left, const detail::Domain& right) {

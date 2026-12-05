@@ -93,8 +93,8 @@ EndEvent
 
 Event OnUpdate()
     If !initialized
-        ; LAL's vanilla start completes character creation at stage 20, before MQ101 puts the player on the cart.
-        If !ARTHLALCharGenQuest.IsCompleted() || (ARTHLALCharGenQuest.GetStageDone(20) && !MQ101.IsCompleted())
+        ; A loaded start pack blocks initialization while one of its gates is active. With none, wait until MQ101 completes.
+        If ESDeathNative.IsStartBlocked()
             RegisterForSingleUpdate(5.0)
             Return
         EndIf

@@ -9,7 +9,7 @@ import struct
 import sys
 import tomllib
 
-from build_plugin import HERE, NAME, ROOT, STATUE, WORDS_PER_SECOND, build, original_source
+from build_plugin import HERE, NAME, OLD_STATUE, ROOT, STATUES, WORDS_PER_SECOND, build, original_source
 sys.path.insert(0, str(ROOT / "tools/fix"))
 from groupb import audit, providers
 sys.path.insert(0, str(ROOT / "tools/fix/serana"))
@@ -179,11 +179,13 @@ def verify(stage: Path):
     assert ("esdeathnative", "isdeathpending") in controller["calls"]
     native = read_pex((stage / "compiled/ESDeathNative.pex").read_bytes())["esdeathnative"]
     assert not {"wasdeathfirstperson", "restoredeathcamerazoom"} & native["functions"]
+    assert ("esdeathnative", "isstartblocked") in controller["calls"]
     statue = verify_statue(stage, plugin)
-    paths = [item for provider in providers(MO2) if provider.name.casefold() != STATUE.casefold()
-             for item in ([path, stage / "plugin" / STATUE] if provider.name == NAME else [provider])]
+    skip = {name.casefold() for name in (*STATUES, OLD_STATUE)}
+    paths = [item for provider in providers(MO2) if provider.name.casefold() not in skip
+             for item in ([path, *(stage / "plugin" / name for name in STATUES)] if provider.name == NAME else [provider])]
     result = audit(paths, stage, "references")
-    problems = [row for row in result["problems"] if row["Plugin"] in (NAME, STATUE)]
+    problems = [row for row in result["problems"] if row["Plugin"] in (NAME, *STATUES)]
     assert not problems, problems
     summary = {"idempotent": True, "aliases": aliases, "objective": 10, "bindings": bindings,
                "typed_reference_problems": problems, "realm_forms": len(realm_forms),
@@ -205,40 +207,55 @@ def xwma_seconds(data):
 
 
 def verify_statue(stage, death):
-    """The statue warning plugin: repeatable, light, the only Death file that masters New Beginnings, every warned info
-    continuing into its warning, a silent voice file per warning as long as its text needs, and a ledger entry per
-    overridden plugin."""
+    """Each statue plugin is a repeatable light plugin. Live Another Life's part does not master New Beginnings.
+    The core plugin masters neither. Every warned info continues into its warning, and each warning has a silent
+    voice file as long as its text needs."""
     folder, repeat = stage / "plugin", stage / "repeat"
-    report = json.loads((folder / "statue-records.json").read_text(encoding="utf-8"))
     built = json.loads((folder / "plugin.json").read_text(encoding="utf-8"))["statue"]
-    assert (folder / STATUE).read_bytes() == (repeat / STATUE).read_bytes(), "Statue plugin is not idempotent"
-    statue = Plugin(folder / STATUE)
-    assert statue.header.flags & 0x200, "The statue plugin must be ESL-flagged"
-    own = len(statue.masters)
-    assert all(record.fid & 0xFFFFFF < 0x1000 for record in statue.records() if record.fid >> 24 == own)
-    assert "Alternate Start - Live Another Life - New Beginnings.esp" not in death.masters, "Elder Souls - Death.esp must not master New Beginnings"
+    assert built["plugins"] == list(STATUES), built["plugins"]
+    lal = "Alternate Start - Live Another Life.esp"
+    new_beginnings = "Alternate Start - Live Another Life - New Beginnings.esp"
+    assert lal not in death.masters, "Elder Souls - Death.esp must not master Live Another Life"
+    assert new_beginnings not in death.masters, "Elder Souls - Death.esp must not master New Beginnings"
     texts = json.loads((HERE / "guard_policy.json").read_text(encoding="utf-8"))["statue_warnings"]
-    assert {row["kind"]: row["text"] for row in report["topics"]} == texts
     voice = []
-    for row in built["voice"]:
-        data = (folder / row["path"]).read_bytes()
-        assert data == (repeat / row["path"]).read_bytes(), row["path"]
-        magic, version, lip = struct.unpack_from("<4sII", data)
-        assert (magic, version, lip) == (b"FUZE", 1, 0), row["path"]
-        text = next(item["text"] for item in report["voice_files"] if item["path"] == row["path"])
-        expected = min(10.0, len(text.split()) / WORDS_PER_SECOND + 1)
-        seconds = xwma_seconds(data[12:])
-        assert abs(seconds - expected) < 0.1, (row["path"], seconds, expected)
-        voice.append({"path": row["path"], "seconds": round(seconds, 3)})
     overridden = {}
-    for row in report["overrides"]:
-        assert row["flags_after"] == f"0x{(int(row['flags_before'], 16) & ~1) | 0x40:04X}", row
-        plugin, local = row["info"].split(":")
-        overridden.setdefault(plugin, set()).add(f"{local}:{plugin}")
+    masters = {}
+    seen = {}
+    by_plugin = {part["plugin"]: part for part in built["parts"]}
+    for name in STATUES:
+        assert (folder / name).read_bytes() == (repeat / name).read_bytes(), f"{name} is not idempotent"
+        statue = Plugin(folder / name)
+        assert statue.header.flags & 0x200, f"{name} must be ESL-flagged"
+        own = len(statue.masters)
+        assert all(record.fid & 0xFFFFFF < 0x1000 for record in statue.records() if record.fid >> 24 == own)
+        report = json.loads((folder / f"statue-records-{Path(name).stem}.json").read_text(encoding="utf-8"))
+        assert report["masters"] == list(statue.masters), name
+        masters[name] = report["masters"]
+        for row in report["topics"]:
+            assert row["text"] == texts[row["kind"]], row
+            seen[row["kind"]] = row["text"]
+        for row in report["overrides"]:
+            assert row["flags_after"] == f"0x{(int(row['flags_before'], 16) & ~1) | 0x40:04X}", row
+            plugin, local = row["info"].split(":")
+            overridden.setdefault(plugin, set()).add(f"{local}:{plugin}")
+        for row in by_plugin[name]["voice"]:
+            data = (folder / row["path"]).read_bytes()
+            assert data == (repeat / row["path"]).read_bytes(), row["path"]
+            magic, version, lip = struct.unpack_from("<4sII", data)
+            assert (magic, version, lip) == (b"FUZE", 1, 0), row["path"]
+            text = next(item["text"] for item in report["voice_files"] if item["path"] == row["path"])
+            expected = min(10.0, len(text.split()) / WORDS_PER_SECOND + 1)
+            seconds = xwma_seconds(data[12:])
+            assert abs(seconds - expected) < 0.1, (row["path"], seconds, expected)
+            voice.append({"path": row["path"], "seconds": round(seconds, 3)})
+    assert seen == texts, seen
+    assert new_beginnings not in masters[STATUES[0]], masters[STATUES[0]]
+    assert lal in masters[STATUES[0]] and new_beginnings in masters[STATUES[1]], masters
     ledger = {row["mod"] + ".esp": set(row["affected"]) for row in tomllib.loads((ROOT / "tools/upgrade/fixes.toml").read_text(encoding="utf-8"))["fix"]
               if row["id"].startswith("death-statue-warning-")}
     assert ledger == overridden, f"tools/upgrade/fixes.toml death-statue-warning-* affected lists differ from the build: {overridden}"
-    return {"masters": report["masters"], "warned_infos": len(report["overrides"]), "voice": voice}
+    return {"masters": masters, "warned_infos": built["warned_infos"], "voice": voice}
 
 
 if __name__ == "__main__":
