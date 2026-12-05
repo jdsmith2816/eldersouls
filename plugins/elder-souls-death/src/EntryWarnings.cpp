@@ -1,4 +1,5 @@
 #include "EntryWarnings.h"
+#include "PackLoader.h"
 #include "DomainIndex.h"
 #include <SimpleIni.h>
 #include <algorithm>
@@ -24,18 +25,7 @@ namespace EntryWarnings
 		using ScriptObject = RE::BSTSmartPointer<RE::BSScript::Object>;
 		constexpr auto kEntryTimeout = std::chrono::seconds(3);
 		enum class ShaderKind : std::uint8_t { Door, Portal, Book, Precursor };
-		struct GateBinding
-		{
-			FormSpec trigger;
-			FormSpec destination;
-			bool prospective;
-			FormSpec quest{};
-			std::int32_t firstStage{}, endStage{};
-			bool intercept{ true };
-			ShaderKind shader{ ShaderKind::Portal };
-		};
-#include "EntryBindings.h"
-#include "RealmDomains.h"
+
 		struct Destination { RE::NiPointer<RE::TESObjectREFR> reference; bool prospective; bool gate{}; };
 		struct LoadedGate
 		{
@@ -567,22 +557,34 @@ namespace EntryWarnings
 	{
 		auto data = RE::TESDataHandler::GetSingleton();
 		LoadShaderSettings();
-		for (const auto& binding : kGateBindings) {
-			auto trigger = data->LookupForm(binding.trigger.local, binding.trigger.plugin);
-			auto destination = data->LookupForm<RE::TESObjectREFR>(binding.destination.local, binding.destination.plugin);
-			auto quest = binding.quest.plugin ? data->LookupForm<RE::TESQuest>(binding.quest.local, binding.quest.plugin) : nullptr;
-			if (trigger && destination && (!binding.quest.plugin || quest)) gates[trigger->GetFormID()] = {
-				destination->CreateRefHandle(), binding.prospective, quest, binding.firstStage, binding.endStage, binding.intercept, binding.shader };
+		const auto directory = std::filesystem::path(REL::Module::get().filePath()).parent_path() / "Data" / "SKSE" / "Plugins" / "ElderSoulsDeath";
+		const auto loaded = PackLoader::Load(directory, [&](const std::string& plugin) {
+			return data && data->LookupLoadedModByName(plugin) != nullptr;
+		});
+		for (const auto& notice : loaded.notices) {
+			if (notice.error) logger::error("{}", notice.text);
+			else logger::info("{}", notice.text);
+		}
+		for (const auto& binding : loaded.gates) {
+			auto trigger = data->LookupForm(binding.trigger.local, binding.trigger.plugin.c_str());
+			auto destination = data->LookupForm<RE::TESObjectREFR>(binding.destination.local, binding.destination.plugin.c_str());
+			auto quest = binding.quest.plugin.empty() ? nullptr :
+				data->LookupForm<RE::TESQuest>(binding.quest.local, binding.quest.plugin.c_str());
+			if (trigger && destination && (binding.quest.plugin.empty() || quest)) gates[trigger->GetFormID()] = {
+				destination->CreateRefHandle(), binding.prospective, quest, binding.firstStage, binding.endStage, binding.intercept,
+				static_cast<ShaderKind>(binding.shader) };
 			else logger::warn("Entry binding skipped: trigger {}:{:06X}, destination {}:{:06X}, quest {}:{:06X}",
 				binding.trigger.plugin, binding.trigger.local, binding.destination.plugin, binding.destination.local,
-				binding.quest.plugin ? binding.quest.plugin : "(none)", binding.quest.local);
+				binding.quest.plugin.empty() ? "(none)" : binding.quest.plugin, binding.quest.local);
 		}
-		for (const auto& entry : kDomainForms) {
-			if (auto form = data->LookupForm(entry.form.local, entry.form.plugin)) domainIndex.Add(entry.domain, form->GetFormID());
-			else logger::error("Realm domain {} form {}:{:06X} is not loaded", kDomainKeys[entry.domain], entry.form.plugin, entry.form.local);
+		for (const auto& entry : loaded.forms) {
+			if (auto form = data->LookupForm(entry.form.local, entry.form.plugin.c_str())) domainIndex.Add(entry.domain, form->GetFormID());
+			else logger::error("Realm domain {} form {}:{:06X} is not loaded",
+				entry.domain >= 0 && static_cast<std::size_t>(entry.domain) < loaded.keys.size() ? loaded.keys[static_cast<std::size_t>(entry.domain)] : "",
+				entry.form.plugin, entry.form.local);
 		}
-		for (const auto& spec : kFlagAllowlist) {
-			if (auto form = data->LookupForm(spec.local, spec.plugin)) flagAllowlist.insert(form->GetFormID());
+		for (const auto& spec : loaded.allowlist) {
+			if (auto form = data->LookupForm(spec.local, spec.plugin.c_str())) flagAllowlist.insert(form->GetFormID());
 		}
 		if (warningsAvailable) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESCellAttachDetachEvent>(&attachSink);
 		logger::info("Guarded entry bindings loaded: {}; realm domain forms: {}; flag allow-list worlds: {}",

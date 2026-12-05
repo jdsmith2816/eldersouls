@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "lucien",
+  "requires": [
+    "Lucien.esp"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "lucien-oblivion",
+      "index": 15,
+      "priority": 10,
+      "worlds": [
+        "Lucien.esp:26D315"
+      ],
+      "locations": [],
+      "cells": []
+    }
+  ],
+  "gates": [],
+  "flag_allowlist": []
+}

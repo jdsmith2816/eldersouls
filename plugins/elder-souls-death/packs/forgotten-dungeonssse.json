@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "forgotten-dungeonssse",
+  "requires": [
+    "Forgotten DungeonsSSE.esm"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [
+    "Forgotten DungeonsSSE.esm:4EF69F"
+  ]
+}

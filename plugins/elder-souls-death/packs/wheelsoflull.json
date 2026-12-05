@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "id": "wheelsoflull",
+  "requires": [
+    "WheelsOfLull.esp"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "lull-foundry-encounter",
+      "index": 16,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "WheelsOfLull.esp:152225"
+      ]
+    },
+    {
+      "key": "lull-hub",
+      "index": 17,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "WheelsOfLull.esp:4EF8F8",
+        "WheelsOfLull.esp:4EF8F9",
+        "WheelsOfLull.esp:4EF8FE",
+        "WheelsOfLull.esp:4EF8FF"
+      ],
+      "cells": [
+        "WheelsOfLull.esp:00AA4E"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "WheelsOfLull.esp:000899",
+      "destination": "WheelsOfLull.esp:3571F9",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 5,
+      "end_stage": 10,
+      "intercept": false,
+      "quest": "WheelsOfLull.esp:005912"
+    },
+    {
+      "trigger": "WheelsOfLull.esp:00089A",
+      "destination": "WheelsOfLull.esp:3571F9",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 5,
+      "end_stage": 10,
+      "intercept": false,
+      "quest": "WheelsOfLull.esp:005912"
+    },
+    {
+      "trigger": "WheelsOfLull.esp:25D29A",
+      "destination": "WheelsOfLull.esp:59186A",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:2C372C",
+      "destination": "WheelsOfLull.esp:2C374A",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:2C3744",
+      "destination": "WheelsOfLull.esp:37154A",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "WheelsOfLull.esp:2FB6F4",
+      "destination": "WheelsOfLull.esp:18AB39",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:300998",
+      "destination": "WheelsOfLull.esp:30099E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:36718E",
+      "destination": "WheelsOfLull.esp:59186A",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:36C34C",
+      "destination": "WheelsOfLull.esp:30099E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:3E6B41",
+      "destination": "WheelsOfLull.esp:37154A",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "WheelsOfLull.esp:49E199",
+      "destination": "WheelsOfLull.esp:49E1A0",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "WheelsOfLull.esp:49E1A5",
+      "destination": "WheelsOfLull.esp:59186B",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    }
+  ],
+  "flag_allowlist": []
+}

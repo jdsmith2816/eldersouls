@@ -72,3 +72,17 @@ def test_running_main_session_blocks_before_verification(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match='this MO2 instance'):
         installer.install(tmp_path)
     assert seen == [installer.MO2]
+
+
+def test_pack_plan_ships_current_json_and_names_stale_files(tmp_path):
+    planned = installer.pack_plan()
+    names = [Path(relative).name for _, relative in planned]
+    assert "core.json" in names
+    assert all(relative.startswith("SKSE/Plugins/ElderSoulsDeath/") for _, relative in planned)
+    installed = tmp_path / "SKSE/Plugins/ElderSoulsDeath"
+    installed.mkdir(parents=True)
+    (installed / "core.json").write_text("{}", encoding="utf-8")
+    (installed / "gone.json").write_text("{}", encoding="utf-8")
+    (installed / "ElderSoulsDeath.dll").write_bytes(b"dll")
+    stale = installer.stale_packs(tmp_path, [relative for _, relative in planned])
+    assert stale == ["SKSE/Plugins/ElderSoulsDeath/gone.json"]

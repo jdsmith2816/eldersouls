@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "glenmoril",
+  "requires": [
+    "Glenmoril.esm"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "glenmoril-hubs",
+      "index": 7,
+      "priority": 10,
+      "worlds": [
+        "Glenmoril.esm:006F1A",
+        "Glenmoril.esm:00981E"
+      ],
+      "locations": [
+        "Glenmoril.esm:006F1B",
+        "Glenmoril.esm:00981F"
+      ],
+      "cells": []
+    },
+    {
+      "key": "glenmoril-missions",
+      "index": 8,
+      "priority": 10,
+      "worlds": [
+        "Glenmoril.esm:009598",
+        "Glenmoril.esm:009DE8",
+        "Glenmoril.esm:00AA1A",
+        "Glenmoril.esm:00BC78",
+        "Glenmoril.esm:00CA16",
+        "Glenmoril.esm:00DE4D",
+        "Glenmoril.esm:00EF8C",
+        "Glenmoril.esm:00FDFA",
+        "Glenmoril.esm:0109CC",
+        "Glenmoril.esm:01159E"
+      ],
+      "locations": [
+        "Glenmoril.esm:009599",
+        "Glenmoril.esm:009DEA",
+        "Glenmoril.esm:00AA1B",
+        "Glenmoril.esm:00BC7D",
+        "Glenmoril.esm:00CA17",
+        "Glenmoril.esm:00DE4E",
+        "Glenmoril.esm:00EF8D",
+        "Glenmoril.esm:00F817",
+        "Glenmoril.esm:0109CD",
+        "Glenmoril.esm:0115A0"
+      ],
+      "cells": []
+    },
+    {
+      "key": "glenmoril-void",
+      "index": 9,
+      "priority": 10,
+      "worlds": [
+        "Glenmoril.esm:000D62"
+      ],
+      "locations": [
+        "Glenmoril.esm:006FFC"
+      ],
+      "cells": [
+        "Glenmoril.esm:0162A6"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "Glenmoril.esm:0077A9",
+      "destination": "Glenmoril.esm:008401",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 80,
+      "intercept": true,
+      "quest": "Glenmoril.esm:007733"
+    }
+  ],
+  "flag_allowlist": []
+}

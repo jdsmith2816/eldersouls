@@ -1,0 +1,488 @@
+#pragma once
+
+#include <algorithm>
+#include <charconv>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+// Realm packs are Data/SKSE/Plugins/ElderSoulsDeath/*.json, loaded in file-name order.
+// A pack whose requires are not loaded is skipped. A later pack that repeats a domain key is rejected.
+// Accepted domain forms are ordered by descending priority, then slot, then worlds, locations, cells.
+namespace PackLoader
+{
+	enum class FormKind : std::uint8_t { Cell, World, Location };
+
+	struct FormRef
+	{
+		std::string plugin;
+		std::uint32_t local{};
+	};
+
+	struct DomainForm
+	{
+		std::int32_t domain{};
+		FormKind kind{};
+		FormRef form;
+	};
+
+	struct Gate
+	{
+		FormRef trigger;
+		FormRef destination;
+		bool prospective{};
+		FormRef quest;
+		std::int32_t firstStage{};
+		std::int32_t endStage{};
+		bool intercept{ true };
+		std::uint8_t shader{};
+	};
+
+	struct Notice
+	{
+		bool error{};
+		std::string text;
+	};
+
+	struct Tables
+	{
+		std::vector<DomainForm> forms;
+		std::vector<std::string> keys;
+		std::vector<FormRef> allowlist;
+		std::vector<Gate> gates;
+		std::vector<Notice> notices;
+	};
+
+	namespace detail
+	{
+		struct Json
+		{
+			enum class Type { Null, Bool, Number, String, Array, Object };
+			Type type{ Type::Null };
+			bool boolean{};
+			std::int64_t number{};
+			std::string text;
+			std::vector<Json> array;
+			std::vector<std::pair<std::string, Json>> object;
+
+			const Json* find(std::string_view key) const
+			{
+				if (type != Type::Object) return nullptr;
+				for (const auto& [name, value] : object) {
+					if (name == key) return &value;
+				}
+				return nullptr;
+			}
+		};
+
+		class Parser
+		{
+		public:
+			explicit Parser(std::string_view text) : text(text) {}
+
+			bool parse(Json& out, std::string& error)
+			{
+				skip();
+				if (!value(out, error) || !skip() && pos != text.size()) {
+					if (error.empty()) error = "Invalid JSON";
+					return false;
+				}
+				skip();
+				if (pos != text.size()) {
+					error = "Trailing JSON";
+					return false;
+				}
+				return true;
+			}
+
+		private:
+			std::string_view text;
+			std::size_t pos{};
+
+			bool skip()
+			{
+				while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t' || text[pos] == '\n' || text[pos] == '\r')) ++pos;
+				return pos < text.size();
+			}
+
+			bool value(Json& out, std::string& error)
+			{
+				if (!skip()) {
+					error = "Unexpected end of JSON";
+					return false;
+				}
+				const auto mark = text[pos];
+				if (mark == '{') return object(out, error);
+				if (mark == '[') return array(out, error);
+				if (mark == '"') return string(out.text, error) && (out.type = Json::Type::String, true);
+				if (mark == 't' || mark == 'f') return boolean(out, error);
+				if (mark == 'n') return literal("null") && (out.type = Json::Type::Null, true);
+				if (mark == '-' || (mark >= '0' && mark <= '9')) return number(out, error);
+				error = "Invalid JSON value";
+				return false;
+			}
+
+			bool literal(std::string_view word)
+			{
+				if (text.substr(pos, word.size()) != word) return false;
+				pos += word.size();
+				return true;
+			}
+
+			bool boolean(Json& out, std::string& error)
+			{
+				if (literal("true")) out.boolean = true;
+				else if (literal("false")) out.boolean = false;
+				else {
+					error = "Invalid JSON boolean";
+					return false;
+				}
+				out.type = Json::Type::Bool;
+				return true;
+			}
+
+			bool number(Json& out, std::string& error)
+			{
+				const auto start = pos;
+				if (text[pos] == '-') ++pos;
+				if (pos >= text.size() || text[pos] < '0' || text[pos] > '9') {
+					error = "Invalid JSON number";
+					return false;
+				}
+				while (pos < text.size() && text[pos] >= '0' && text[pos] <= '9') ++pos;
+				try {
+					out.number = std::stoll(std::string(text.substr(start, pos - start)));
+				} catch (const std::exception&) {
+					error = "JSON number is out of range";
+					return false;
+				}
+				out.type = Json::Type::Number;
+				return true;
+			}
+
+			bool string(std::string& out, std::string& error)
+			{
+				if (text[pos] != '"') return false;
+				++pos;
+				out.clear();
+				while (pos < text.size()) {
+					const auto mark = text[pos++];
+					if (mark == '"') return true;
+					if (mark != '\\') {
+						out.push_back(mark);
+						continue;
+					}
+					if (pos >= text.size()) break;
+					const auto escaped = text[pos++];
+					switch (escaped) {
+					case '"':
+					case '\\':
+					case '/': out.push_back(escaped); break;
+					case 'b': out.push_back('\b'); break;
+					case 'f': out.push_back('\f'); break;
+					case 'n': out.push_back('\n'); break;
+					case 'r': out.push_back('\r'); break;
+					case 't': out.push_back('\t'); break;
+					case 'u': {
+						if (pos + 4 > text.size()) {
+							error = "Short Unicode escape";
+							return false;
+						}
+						int code = 0;
+						for (int i = 0; i < 4; ++i) {
+							const auto digit = text[pos++];
+							code <<= 4;
+							if (digit >= '0' && digit <= '9') code += digit - '0';
+							else if (digit >= 'a' && digit <= 'f') code += digit - 'a' + 10;
+							else if (digit >= 'A' && digit <= 'F') code += digit - 'A' + 10;
+							else {
+								error = "Invalid Unicode escape";
+								return false;
+							}
+						}
+						if (code < 0x80) out.push_back(static_cast<char>(code));
+						else {
+							error = "Non-ASCII Unicode escape";
+							return false;
+						}
+						break;
+					}
+					default:
+						error = "Invalid string escape";
+						return false;
+					}
+				}
+				error = "Unclosed string";
+				return false;
+			}
+
+			bool array(Json& out, std::string& error)
+			{
+				++pos;
+				out.type = Json::Type::Array;
+				if (skip() && text[pos] == ']') {
+					++pos;
+					return true;
+				}
+				while (pos < text.size()) {
+					Json item;
+					if (!value(item, error)) return false;
+					out.array.push_back(std::move(item));
+					if (!skip()) break;
+					if (text[pos] == ']') {
+						++pos;
+						return true;
+					}
+					if (text[pos] != ',') {
+						error = "Expected comma in array";
+						return false;
+					}
+					++pos;
+				}
+				error = error.empty() ? "Unclosed array" : error;
+				return false;
+			}
+
+			bool object(Json& out, std::string& error)
+			{
+				++pos;
+				out.type = Json::Type::Object;
+				if (skip() && text[pos] == '}') {
+					++pos;
+					return true;
+				}
+				while (pos < text.size()) {
+					if (!skip() || text[pos] != '"') {
+						error = "Expected object key";
+						return false;
+					}
+					std::string key;
+					if (!string(key, error) || !skip() || text[pos] != ':') {
+						if (error.empty()) error = "Expected colon";
+						return false;
+					}
+					++pos;
+					Json item;
+					if (!value(item, error)) return false;
+					out.object.emplace_back(std::move(key), std::move(item));
+					if (!skip()) break;
+					if (text[pos] == '}') {
+						++pos;
+						return true;
+					}
+					if (text[pos] != ',') {
+						error = "Expected comma in object";
+						return false;
+					}
+					++pos;
+				}
+				error = error.empty() ? "Unclosed object" : error;
+				return false;
+			}
+		};
+
+		inline const Json* require(const Json& object, std::string_view key, Json::Type type, std::string& error)
+		{
+			const auto* value = object.find(key);
+			if (!value || value->type != type) {
+				error = "Missing or wrong-type field " + std::string(key);
+				return nullptr;
+			}
+			return value;
+		}
+
+		inline bool formRef(const std::string& text, FormRef& out)
+		{
+			const auto split = text.rfind(':');
+			if (split == std::string::npos || split == 0 || split + 1 >= text.size()) return false;
+			std::uint32_t local = 0;
+			const auto* begin = text.data() + split + 1;
+			const auto* end = text.data() + text.size();
+			if (std::from_chars(begin, end, local, 16).ec != std::errc{} || local > 0xFFFFFF) return false;
+			out.plugin = text.substr(0, split);
+			out.local = local;
+			return !out.plugin.empty();
+		}
+
+		inline bool formList(const Json& array, std::vector<FormRef>& out, std::string& error)
+		{
+			for (const auto& item : array.array) {
+				FormRef form;
+				if (item.type != Json::Type::String || !formRef(item.text, form)) {
+					error = "Invalid form reference";
+					return false;
+				}
+				out.push_back(std::move(form));
+			}
+			return true;
+		}
+
+		struct Domain
+		{
+			std::string key;
+			std::int32_t index{};
+			std::int32_t priority{};
+			std::vector<FormRef> worlds;
+			std::vector<FormRef> locations;
+			std::vector<FormRef> cells;
+		};
+
+		struct Pack
+		{
+			std::string id;
+			std::vector<std::string> required;
+			std::vector<Domain> domains;
+			std::vector<Gate> gates;
+			std::vector<FormRef> allowlist;
+		};
+
+		inline bool parsePack(const Json& root, Pack& pack, std::string& error)
+		{
+			const auto* schema = require(root, "schema", Json::Type::Number, error);
+			const auto* id = schema ? require(root, "id", Json::Type::String, error) : nullptr;
+			const auto* required = id ? require(root, "requires", Json::Type::Array, error) : nullptr;
+			const auto* domains = required ? require(root, "domains", Json::Type::Array, error) : nullptr;
+			const auto* gates = domains ? require(root, "gates", Json::Type::Array, error) : nullptr;
+			const auto* allow = gates ? require(root, "flag_allowlist", Json::Type::Array, error) : nullptr;
+			if (!allow || schema->number != 1) {
+				if (error.empty()) error = "Unsupported pack schema";
+				return false;
+			}
+			pack.id = id->text;
+			for (const auto& item : required->array) {
+				if (item.type != Json::Type::String) {
+					error = "Invalid requires entry";
+					return false;
+				}
+				pack.required.push_back(item.text);
+			}
+			for (const auto& item : domains->array) {
+				if (item.type != Json::Type::Object) {
+					error = "Invalid domain";
+					return false;
+				}
+				const auto* key = require(item, "key", Json::Type::String, error);
+				const auto* index = key ? require(item, "index", Json::Type::Number, error) : nullptr;
+				const auto* priority = index ? require(item, "priority", Json::Type::Number, error) : nullptr;
+				const auto* worlds = priority ? require(item, "worlds", Json::Type::Array, error) : nullptr;
+				const auto* locations = worlds ? require(item, "locations", Json::Type::Array, error) : nullptr;
+				const auto* cells = locations ? require(item, "cells", Json::Type::Array, error) : nullptr;
+				if (!cells) return false;
+				Domain domain;
+				domain.key = key->text;
+				domain.index = static_cast<std::int32_t>(index->number);
+				domain.priority = static_cast<std::int32_t>(priority->number);
+				if (!formList(*worlds, domain.worlds, error) || !formList(*locations, domain.locations, error) ||
+					!formList(*cells, domain.cells, error)) return false;
+				pack.domains.push_back(std::move(domain));
+			}
+			for (const auto& item : gates->array) {
+				if (item.type != Json::Type::Object) {
+					error = "Invalid gate";
+					return false;
+				}
+				const auto* trigger = require(item, "trigger", Json::Type::String, error);
+				const auto* destination = trigger ? require(item, "destination", Json::Type::String, error) : nullptr;
+				const auto* kind = destination ? require(item, "kind", Json::Type::String, error) : nullptr;
+				const auto* prospective = kind ? require(item, "prospective", Json::Type::Bool, error) : nullptr;
+				const auto* first = prospective ? require(item, "first_stage", Json::Type::Number, error) : nullptr;
+				const auto* end = first ? require(item, "end_stage", Json::Type::Number, error) : nullptr;
+				const auto* intercept = end ? require(item, "intercept", Json::Type::Bool, error) : nullptr;
+				if (!intercept) return false;
+				Gate gate;
+				if (!formRef(trigger->text, gate.trigger) || !formRef(destination->text, gate.destination)) {
+					error = "Invalid gate form";
+					return false;
+				}
+				if (const auto* quest = item.find("quest")) {
+					if (quest->type != Json::Type::String || !formRef(quest->text, gate.quest)) {
+						error = "Invalid gate quest";
+						return false;
+					}
+				}
+				if (kind->text == "door") gate.shader = 0;
+				else if (kind->text == "portal") gate.shader = 1;
+				else if (kind->text == "book") gate.shader = 2;
+				else if (kind->text == "precursor") gate.shader = 3;
+				else {
+					error = "Invalid gate kind";
+					return false;
+				}
+				gate.prospective = prospective->boolean;
+				gate.firstStage = static_cast<std::int32_t>(first->number);
+				gate.endStage = static_cast<std::int32_t>(end->number);
+				gate.intercept = intercept->boolean;
+				pack.gates.push_back(std::move(gate));
+			}
+			return formList(*allow, pack.allowlist, error);
+		}
+	}
+
+	inline Tables Load(const std::filesystem::path& directory, const std::function<bool(const std::string&)>& pluginLoaded)
+	{
+		Tables tables;
+		std::vector<std::filesystem::path> files;
+		std::error_code failure;
+		for (const auto& entry : std::filesystem::directory_iterator(directory, failure)) {
+			if (entry.path().extension() == ".json") files.push_back(entry.path());
+		}
+		if (failure) {
+			tables.notices.push_back({ true, "Cannot read realm packs from " + directory.string() });
+			return tables;
+		}
+		std::ranges::sort(files);
+		std::vector<detail::Domain> domains;
+		std::vector<std::string> seen;
+		for (const auto& path : files) {
+			std::ifstream stream(path);
+			std::stringstream buffer;
+			buffer << stream.rdbuf();
+			const auto body = buffer.str();
+			detail::Json root;
+			std::string error;
+			detail::Parser parser(body);
+			detail::Pack pack;
+			if (!stream || !parser.parse(root, error) || !detail::parsePack(root, pack, error)) {
+				tables.notices.push_back({ true, path.filename().string() + ": " + (error.empty() ? "Cannot read pack" : error) });
+				continue;
+			}
+			if (std::ranges::any_of(pack.required, [&](const std::string& plugin) { return !pluginLoaded(plugin); })) {
+				tables.notices.push_back({ false, "Skipped realm pack " + pack.id + ": a required plugin is not loaded" });
+				continue;
+			}
+			if (std::ranges::any_of(pack.domains, [&](const detail::Domain& domain) {
+				return std::ranges::find(seen, domain.key) != seen.end();
+			})) {
+				tables.notices.push_back({ true, "Rejected realm pack " + pack.id + ": it repeats a domain key" });
+				continue;
+			}
+			for (const auto& domain : pack.domains) seen.push_back(domain.key);
+			domains.insert(domains.end(), pack.domains.begin(), pack.domains.end());
+			tables.gates.insert(tables.gates.end(), pack.gates.begin(), pack.gates.end());
+			tables.allowlist.insert(tables.allowlist.end(), pack.allowlist.begin(), pack.allowlist.end());
+		}
+		std::ranges::sort(domains, [](const detail::Domain& left, const detail::Domain& right) {
+			if (left.priority != right.priority) return left.priority > right.priority;
+			return left.index < right.index;
+		});
+		std::int32_t width = 0;
+		for (const auto& domain : domains) width = std::max(width, domain.index + 1);
+		tables.keys.assign(static_cast<std::size_t>(width), {});
+		const auto append = [&](std::int32_t domain, FormKind kind, const std::vector<FormRef>& forms) {
+			for (const auto& form : forms) tables.forms.push_back({ domain, kind, form });
+		};
+		for (const auto& domain : domains) {
+			if (domain.index >= 0) tables.keys[static_cast<std::size_t>(domain.index)] = domain.key;
+			append(domain.index, FormKind::World, domain.worlds);
+			append(domain.index, FormKind::Location, domain.locations);
+			append(domain.index, FormKind::Cell, domain.cells);
+		}
+		return tables;
+	}
+}

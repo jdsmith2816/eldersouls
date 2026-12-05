@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "artifactsofboethiah",
+  "requires": [
+    "ArtifactsOfBoethiah.esp"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "boethiah-plane",
+      "index": 5,
+      "priority": 10,
+      "worlds": [
+        "ArtifactsOfBoethiah.esp:004FC2"
+      ],
+      "locations": [],
+      "cells": [
+        "ArtifactsOfBoethiah.esp:007244"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "ArtifactsOfBoethiah.esp:0387F9",
+      "destination": "ArtifactsOfBoethiah.esp:00DD52",
+      "kind": "door",
+      "prospective": true,
+      "first_stage": 30,
+      "end_stage": 40,
+      "intercept": false,
+      "quest": "ArtifactsOfBoethiah.esp:003DFB"
+    },
+    {
+      "trigger": "ArtifactsOfBoethiah.esp:0387FD",
+      "destination": "ArtifactsOfBoethiah.esp:00DD52",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 30,
+      "end_stage": 40,
+      "intercept": false,
+      "quest": "ArtifactsOfBoethiah.esp:003DFB"
+    }
+  ],
+  "flag_allowlist": []
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "wyrmstooth",
+  "requires": [
+    "Wyrmstooth.esp"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [
+    "Wyrmstooth.esp:0825E1"
+  ]
+}

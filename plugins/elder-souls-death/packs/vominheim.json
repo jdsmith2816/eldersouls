@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "vominheim",
+  "requires": [
+    "Vominheim.esp"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [
+    "Vominheim.esp:578090",
+    "Vominheim.esp:5D1207"
+  ]
+}

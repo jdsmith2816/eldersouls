@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "pit-fighter",
+  "requires": [
+    "quest_pitfighter.esp"
+  ],
+  "optional": [
+    "quest_pitfighter_dlc01.esp"
+  ],
+  "domains": [
+    {
+      "key": "pit-fighter-arenas",
+      "index": 19,
+      "priority": 10,
+      "worlds": [
+        "quest_pitfighter.esp:001426",
+        "quest_pitfighter.esp:002D16",
+        "quest_pitfighter.esp:00F20D",
+        "quest_pitfighter.esp:014CA9",
+        "quest_pitfighter_dlc01.esp:00D1B8",
+        "quest_pitfighter_dlc01.esp:00FB2D",
+        "quest_pitfighter_dlc01.esp:050D5A"
+      ],
+      "locations": [],
+      "cells": [
+        "quest_pitfighter.esp:00130A",
+        "quest_pitfighter.esp:00147B",
+        "quest_pitfighter.esp:00278C",
+        "quest_pitfighter.esp:002D7F",
+        "quest_pitfighter.esp:0057CE",
+        "quest_pitfighter.esp:0068E4",
+        "quest_pitfighter.esp:0069B3",
+        "quest_pitfighter.esp:007BE5",
+        "quest_pitfighter.esp:00F20E",
+        "quest_pitfighter.esp:00F300",
+        "quest_pitfighter_dlc01.esp:002FB0",
+        "quest_pitfighter_dlc01.esp:00D1B9",
+        "quest_pitfighter_dlc01.esp:00FB2E",
+        "quest_pitfighter_dlc01.esp:014BC5",
+        "quest_pitfighter_dlc01.esp:028B28",
+        "quest_pitfighter_dlc01.esp:030531",
+        "quest_pitfighter_dlc01.esp:050D5C",
+        "quest_pitfighter_dlc01.esp:055F8A"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "quest_pitfighter.esp:0088BA",
+      "destination": "quest_pitfighter.esp:001519",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 200,
+      "intercept": false,
+      "quest": "quest_pitfighter.esp:00945B"
+    },
+    {
+      "trigger": "quest_pitfighter.esp:0197A0",
+      "destination": "quest_pitfighter.esp:001519",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 200,
+      "intercept": false,
+      "quest": "quest_pitfighter.esp:018C97"
+    }
+  ],
+  "flag_allowlist": []
+}

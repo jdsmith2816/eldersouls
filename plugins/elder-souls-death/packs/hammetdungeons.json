@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "hammetdungeons",
+  "requires": [
+    "HammetDungeons.esm"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [
+    "HammetDungeons.esm:5CF5D6",
+    "HammetDungeons.esm:E98FCB"
+  ]
+}

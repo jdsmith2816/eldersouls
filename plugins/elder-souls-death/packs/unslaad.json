@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "unslaad",
+  "requires": [
+    "Unslaad.esm"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "unslaad",
+      "index": 26,
+      "priority": 10,
+      "worlds": [
+        "Unslaad.esm:004E70",
+        "Unslaad.esm:064266",
+        "Unslaad.esm:0A750C",
+        "Unslaad.esm:32F628"
+      ],
+      "locations": [
+        "Unslaad.esm:004E72",
+        "Unslaad.esm:064268",
+        "Unslaad.esm:0A750E",
+        "Unslaad.esm:32F629"
+      ],
+      "cells": []
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "Unslaad.esm:020129",
+      "destination": "Unslaad.esm:020128",
+      "kind": "door",
+      "prospective": true,
+      "first_stage": 15,
+      "end_stage": 50,
+      "intercept": true,
+      "quest": "Unslaad.esm:02299D"
+    }
+  ],
+  "flag_allowlist": []
+}

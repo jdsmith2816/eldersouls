@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "grimmerreaper",
+  "requires": [
+    "GrimmerReaper.esp"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "grim-reaper-realm",
+      "index": 10,
+      "priority": 10,
+      "worlds": [
+        "GrimmerReaper.esp:02E13A"
+      ],
+      "locations": [],
+      "cells": []
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "GrimmerReaper.esp:29F27D",
+      "destination": "Dawnguard.esm:0066E0",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    }
+  ],
+  "flag_allowlist": []
+}

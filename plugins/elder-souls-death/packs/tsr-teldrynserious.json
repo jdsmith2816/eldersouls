@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "tsr-teldrynserious",
+  "requires": [
+    "TSR_TeldrynSerious.esp"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "teldryn-realms",
+      "index": 24,
+      "priority": 10,
+      "worlds": [
+        "TSR_TeldrynSerious.esp:02C6EB",
+        "TSR_TeldrynSerious.esp:0D290F",
+        "TSR_TeldrynSerious.esp:939A2E"
+      ],
+      "locations": [],
+      "cells": []
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "TSR_TeldrynSerious.esp:08B366",
+      "destination": "TSR_TeldrynSerious.esp:076D4A",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "TSR_TeldrynSerious.esp:0A4A70",
+      "destination": "TSR_TeldrynSerious.esp:09F96A",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "TSR_TeldrynSerious.esp:949579",
+      "destination": "TSR_TeldrynSerious.esp:94E6FF",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    }
+  ],
+  "flag_allowlist": []
+}

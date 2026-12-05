@@ -34,9 +34,6 @@ ROOT = Path(__file__).resolve().parents[3]
 PLUGIN = ROOT / "plugins/elder-souls-death"
 OUT = ROOT / ".scratch/death-fix/batch-prep"
 ATOM = re.compile(r"\(ESDeathNative\.FormAt\(Forms, (\d+)\) as (\w+)\)\.(GetStageDone|IsRunning|IsLocked)\((\d*)\)")
-FORM = re.compile(r'\{ "([^"]+)", 0x([0-9A-Fa-f]+) \}')
-DOMAIN_FORM = re.compile(r'\{ (\d+), DomainFormKind::\w+, \{ "([^"]+)", 0x([0-9A-Fa-f]+) \} \}')
-GATE_FLAGS = re.compile(r'\}, (true|false), (?:\{\}|\{ "[^"]+", 0x[0-9A-Fa-f]+ \}), (\d+), (\d+), (true|false), ShaderKind::(\w+) \}')
 SCRIPTED_KINDS = {"book", "precursor"}  # runtime_tests.py picks the controller query by catalogue kind
 STATUSES = ("guarded-from-base", "needs-window", "initially-disabled", "same-domain-source", "no-destination")
 
@@ -151,37 +148,54 @@ class State:
 
 
 # Model -------------------------------------------------------------------------------------------------
+def load_packs():
+    """Domain slots, priority rank, spatial forms and gates from the native pack JSON."""
+    domains = []
+    seen = set()
+    gates = {}
+    for path in sorted((PLUGIN / "packs").glob("*.json")):
+        document = json.loads(path.read_text(encoding="utf-8"))
+        for domain in document["domains"]:
+            if domain["key"] in seen:
+                raise ValueError(f"Duplicate domain key {domain['key']}")
+            seen.add(domain["key"])
+            domains.append(domain)
+        for gate in document["gates"]:
+            gates[gate["trigger"]] = {
+                "destination": gate["destination"], "prospective": gate["prospective"], "quest": gate.get("quest"),
+                "first": gate["first_stage"], "end": gate["end_stage"], "intercept": gate["intercept"],
+                "shader": gate["kind"].title(),
+            }
+    rank = []
+    forms = {}
+    for domain in sorted(domains, key=lambda row: (-row["priority"], row["index"])):
+        for form in [*domain["worlds"], *domain["locations"], *domain["cells"]]:
+            if domain["index"] not in rank:
+                rank.append(domain["index"])
+            forms.setdefault(form, set()).add(domain["index"])
+    table = json.loads((ROOT / "tools/recreate/death/domain_slots.json").read_text(encoding="utf-8"))
+    keys = [entry for entry in table["domains"] if isinstance(entry, str)]
+    if {domain["key"] for domain in domains} != set(keys):
+        raise ValueError("Pack domain keys differ from the live slot order")
+    return keys, rank, forms, gates
+
+
 class Model:
     def __init__(self, policy_path: Path, policy_source: Path, audit: Path):
         self.catalogue = json.loads((PLUGIN / "entry-review.json").read_text(encoding="utf-8"))
         policy = json.loads(policy_path.read_text(encoding="utf-8"))
-        header = (PLUGIN / "src/RealmDomains.h").read_text(encoding="utf-8")
-        spatial, keys = header.split("kDomainKeys[]")
-        self.keys = re.findall(r'^\t"([^"]+)",$', keys.split("};")[0], re.M)
-        if self.keys != [domain["key"] for domain in policy["domains"]]:
-            raise ValueError("RealmDomains.h domain keys differ from realm_policy.json; regenerate the header")
+        self.keys, self.rank, self.forms_by_domain, self.gates = load_packs()
+        if self.keys != [entry for entry in json.loads((ROOT / "tools/recreate/death/domain_slots.json").read_text(encoding="utf-8"))["domains"] if isinstance(entry, str)]:
+            raise ValueError("Pack domain keys differ from the live slot order")
         self.policy = policy["domains"]
-        self.forms_by_domain: dict[str, set[int]] = {}
-        self.rank: list[int] = []  # DomainIndex: a domain's first form in the header fixes its priority
-        for domain, plugin, local in DOMAIN_FORM.findall(spatial):
-            if int(domain) not in self.rank:
-                self.rank.append(int(domain))
-            self.forms_by_domain.setdefault(identity(plugin, local), set()).add(int(domain))
         source = policy_source.read_text(encoding="utf-8")
         forms = json.loads((policy_source.parent / "realm-records.json").read_text(encoding="utf-8"))["forms"]
         self.blocked_text = function_cases(source, "DomainBlocked")
         self.blocked = {index: predicate(text, forms) for index, text in self.blocked_text.items()}
         self.quest_recovery = {index for index, text in function_cases(source, "QuestRecoveryDomain").items() if text == "true"}
         if sorted(self.blocked) != list(range(len(self.keys))):
-            raise ValueError("The generated DomainBlocked does not cover every domain in RealmDomains.h")
-        self.gates = {}
-        for line in (PLUGIN / "src/EntryBindings.h").read_text(encoding="utf-8").splitlines():
-            if line.startswith("\t{ {"):
-                specs, flags = FORM.findall(line), GATE_FLAGS.search(line)
-                self.gates[identity(*specs[0])] = {
-                    "destination": identity(*specs[1]), "prospective": flags[1] == "true",
-                    "quest": identity(*specs[2]) if len(specs) == 3 else None,
-                    "first": int(flags[2]), "end": int(flags[3]), "intercept": flags[4] == "true", "shader": flags[5]}
+            raise ValueError("The generated DomainBlocked does not cover every live domain slot")
+
         cache = load_json(audit / "scan-cache.json")
         self.records, self.doors = cache["records"], cache["doors"]
         references = load_json(audit / "references.json")

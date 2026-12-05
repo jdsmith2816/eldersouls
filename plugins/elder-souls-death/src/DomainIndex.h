@@ -23,7 +23,7 @@ struct DomainPlace
 class DomainIndex
 {
 public:
-	// Add in RealmDomains.h order: a domain's first entry fixes its priority.
+	// Add in pack priority order: a domain's first entry fixes its priority.
 	void Add(std::int32_t domain, std::uint32_t form)
 	{
 		const auto rank = static_cast<std::size_t>(std::ranges::find(byRank, domain) - byRank.begin());

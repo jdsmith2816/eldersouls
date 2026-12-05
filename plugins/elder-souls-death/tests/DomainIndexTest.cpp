@@ -1,19 +1,20 @@
-// Builds the realm domain index from the generated RealmDomains.h, as the plugin does at data load, and checks that
+// Builds the realm domain index from the pack JSON, as the plugin does at data load, and checks that
 // the door filter (DomainIndex::Contains) and ESDeathNative.DomainsAt (DomainIndex::At) agree on every generated entry
 // and on representative places. Every build of elder-souls-death runs it first; a failure stops the build.
 #include "DomainIndex.h"
+#include "PackLoader.h"
 
 #include <cstdio>
+#include <filesystem>
 #include <map>
 #include <string>
 #include <string_view>
 #include <utility>
 
-#include "RealmDomains.h"
-
 namespace
 {
 	int failures = 0;
+	const PackLoader::Tables* tables = nullptr;
 
 	void Expect(bool ok, const std::string& what)
 	{
@@ -30,24 +31,31 @@ namespace
 		return ids.try_emplace({ std::string(plugin), local }, static_cast<std::uint32_t>(ids.size() + 1)).first->second;
 	}
 
-	std::string Name(const DomainForm& entry)
+	std::string Key(std::int32_t domain)
 	{
-		char local[8];
+		if (!tables || domain < 0 || static_cast<std::size_t>(domain) >= tables->keys.size()) return "?";
+		const auto& key = tables->keys[static_cast<std::size_t>(domain)];
+		return key.empty() ? "?" : key;
+	}
+
+	std::string Name(const PackLoader::DomainForm& entry)
+	{
+		char local[16];
 		std::snprintf(local, sizeof(local), "%06X", entry.form.local);
-		return std::string(kDomainKeys[entry.domain]) + " " + entry.form.plugin + ":" + local;
+		return Key(entry.domain) + " " + entry.form.plugin + ":" + local;
 	}
 
 	std::string Keys(const std::vector<std::int32_t>& domains)
 	{
 		std::string text = "[";
-		for (const auto domain : domains) text += std::string(text.size() > 1 ? ", " : "") + kDomainKeys[domain];
+		for (const auto domain : domains) text += std::string(text.size() > 1 ? ", " : "") + Key(domain);
 		return text + "]";
 	}
 
 	DomainIndex Build()
 	{
 		DomainIndex index;
-		for (const auto& entry : kDomainForms) index.Add(entry.domain, Id(entry.form.plugin, entry.form.local));
+		for (const auto& entry : tables->forms) index.Add(entry.domain, Id(entry.form.plugin, entry.form.local));
 		return index;
 	}
 
@@ -60,12 +68,12 @@ namespace
 	void EveryGeneratedEntry(const DomainIndex& index)
 	{
 		std::map<std::int32_t, std::size_t> rank;
-		for (const auto& entry : kDomainForms) rank.try_emplace(entry.domain, rank.size());
-		for (const auto& entry : kDomainForms) {
+		for (const auto& entry : tables->forms) rank.try_emplace(entry.domain, rank.size());
+		for (const auto& entry : tables->forms) {
 			const auto form = Id(entry.form.plugin, entry.form.local);
 			DomainPlace place;
-			if (entry.kind == DomainFormKind::Cell) place.cell = form;
-			else if (entry.kind == DomainFormKind::World) place.world = form;
+			if (entry.kind == PackLoader::FormKind::Cell) place.cell = form;
+			else if (entry.kind == PackLoader::FormKind::World) place.world = form;
 			// A location entry matches a place whose own location is a child of it.
 			else place.locations = { Id("test child of", form), form };
 			const auto found = index.At(place);
@@ -76,7 +84,7 @@ namespace
 				Expect(rank[found[i - 1]] < rank[found[i]], Name(entry) + ": DomainsAt " + Keys(found) + " is out of priority order");
 			}
 		}
-		Expect(rank.size() == std::size(kDomainKeys), "every domain key has a generated form");
+		Expect(rank.size() == tables->keys.size(), "every domain key has a generated form");
 	}
 
 	DomainPlace Place(std::uint32_t cell, std::uint32_t world, std::vector<std::uint32_t> locations)
@@ -111,7 +119,7 @@ namespace
 		for (const auto& test : cases) {
 			const auto found = index.At(test.place);
 			std::vector<std::string_view> keys;
-			for (const auto domain : found) keys.emplace_back(kDomainKeys[domain]);
+			for (const auto domain : found) keys.emplace_back(tables->keys[static_cast<std::size_t>(domain)]);
 			Expect(keys == test.expected, std::string(test.name) + ": DomainsAt " + Keys(found));
 			Expect(index.Contains(test.place) == !test.expected.empty(), std::string(test.name) + ": door filter");
 			ExpectAgreement(index, test.place, test.name);
@@ -121,6 +129,11 @@ namespace
 
 int main()
 {
+	const auto directory = std::filesystem::path(__FILE__).parent_path().parent_path() / "packs";
+	const auto loaded = PackLoader::Load(directory, [](const std::string&) { return true; });
+	for (const auto& notice : loaded.notices) std::fprintf(stderr, "%s\n", notice.text.c_str());
+	if (!loaded.notices.empty() || loaded.forms.empty()) return 1;
+	tables = &loaded;
 	const auto index = Build();
 	EveryGeneratedEntry(index);
 	Representative(index);
@@ -128,6 +141,7 @@ int main()
 		std::fprintf(stderr, "%d realm domain index checks failed\n", failures);
 		return 1;
 	}
-	std::printf("Realm domain index: %zu generated entries, %zu forms, door filter and DomainsAt agree\n", std::size(kDomainForms), index.Size());
+	std::printf("Realm domain index: %zu generated entries, %zu forms, door filter and DomainsAt agree\n",
+		loaded.forms.size(), index.Size());
 	return 0;
 }

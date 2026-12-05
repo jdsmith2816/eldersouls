@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "id": "core",
+  "requires": [
+    "Skyrim.esm"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "apocrypha",
+      "index": 0,
+      "priority": 10,
+      "worlds": [
+        "Dragonborn.esm:01C0B2"
+      ],
+      "locations": [
+        "Dragonborn.esm:016E2B"
+      ],
+      "cells": []
+    },
+    {
+      "key": "azuras-star",
+      "index": 1,
+      "priority": 10,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Skyrim.esm:0152BD"
+      ]
+    },
+    {
+      "key": "cidhna-mine",
+      "index": 6,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "Skyrim.esm:018C91",
+        "Skyrim.esm:0E2502"
+      ],
+      "cells": []
+    },
+    {
+      "key": "irkngthand-flood",
+      "index": 11,
+      "priority": 10,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Skyrim.esm:0466CB"
+      ]
+    },
+    {
+      "key": "japhets-folly",
+      "index": 12,
+      "priority": 10,
+      "worlds": [
+        "Skyrim.esm:094B35"
+      ],
+      "locations": [
+        "Skyrim.esm:019178"
+      ],
+      "cells": [
+        "Skyrim.esm:015281",
+        "Skyrim.esm:0414DD"
+      ]
+    },
+    {
+      "key": "pelagius-mind",
+      "index": 18,
+      "priority": 10,
+      "worlds": [
+        "Skyrim.esm:034240"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "skuldafn",
+      "index": 21,
+      "priority": 10,
+      "worlds": [
+        "Skyrim.esm:0278DD"
+      ],
+      "locations": [
+        "Skyrim.esm:0192AB"
+      ],
+      "cells": [
+        "Skyrim.esm:028EDF",
+        "Skyrim.esm:0317E7",
+        "Skyrim.esm:0A0877",
+        "Skyrim.esm:0A73F4"
+      ]
+    },
+    {
+      "key": "soul-cairn",
+      "index": 22,
+      "priority": 10,
+      "worlds": [
+        "Dawnguard.esm:001408",
+        "Dawnguard.esm:00528D"
+      ],
+      "locations": [
+        "Dawnguard.esm:003B8F"
+      ],
+      "cells": []
+    },
+    {
+      "key": "sovngarde",
+      "index": 23,
+      "priority": 10,
+      "worlds": [
+        "Skyrim.esm:02EE41"
+      ],
+      "locations": [
+        "Skyrim.esm:0192B2",
+        "Skyrim.esm:0F0A18"
+      ],
+      "cells": [
+        "Skyrim.esm:095C44"
+      ]
+    },
+    {
+      "key": "thalmor-embassy",
+      "index": 25,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "Skyrim.esm:018C92"
+      ],
+      "cells": []
+    },
+    {
+      "key": "vaermina-torpor",
+      "index": 27,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "Skyrim.esm:0192B9"
+      ],
+      "cells": [
+        "Skyrim.esm:09AA4A"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "Dawnguard.esm:0088EE",
+      "destination": "Dawnguard.esm:003B92",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:016E22",
+      "destination": "Dragonborn.esm:016E2E",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:016E2C",
+      "destination": "Dragonborn.esm:01EE15",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:016E2D",
+      "destination": "Dragonborn.esm:016E30",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:01E99C",
+      "destination": "Dragonborn.esm:01EDE7",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:01E99D",
+      "destination": "Dragonborn.esm:01EDE5",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:01E99E",
+      "destination": "Dragonborn.esm:01EE05",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Dragonborn.esm:01E99F",
+      "destination": "Dragonborn.esm:016E2F",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Skyrim.esm:013485",
+      "destination": "Skyrim.esm:0368C6",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 90,
+      "end_stage": 95,
+      "intercept": false,
+      "quest": "Skyrim.esm:035D5F"
+    },
+    {
+      "trigger": "Skyrim.esm:01E7D5",
+      "destination": "Skyrim.esm:093791",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 75,
+      "end_stage": 85,
+      "intercept": false,
+      "quest": "Skyrim.esm:028AD6"
+    },
+    {
+      "trigger": "Skyrim.esm:045921",
+      "destination": "Skyrim.esm:04DE49",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 40,
+      "end_stage": 50,
+      "intercept": false,
+      "quest": "Skyrim.esm:046EF0"
+    },
+    {
+      "trigger": "Skyrim.esm:052280",
+      "destination": "Skyrim.esm:05227E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 40,
+      "end_stage": 42,
+      "intercept": false,
+      "quest": "Skyrim.esm:01DBFC"
+    },
+    {
+      "trigger": "Skyrim.esm:05423B",
+      "destination": "Skyrim.esm:054239",
+      "kind": "door",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 60,
+      "intercept": true,
+      "quest": "Skyrim.esm:021554"
+    },
+    {
+      "trigger": "Skyrim.esm:05F6DF",
+      "destination": "Skyrim.esm:09DDE1",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 120,
+      "end_stage": 145,
+      "intercept": false,
+      "quest": "Skyrim.esm:0242AF"
+    },
+    {
+      "trigger": "Skyrim.esm:085C55",
+      "destination": "Skyrim.esm:085C53",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 50,
+      "end_stage": 55,
+      "intercept": false,
+      "quest": "Skyrim.esm:02AC68"
+    },
+    {
+      "trigger": "Skyrim.esm:092493",
+      "destination": "Skyrim.esm:093791",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 60,
+      "end_stage": 70,
+      "intercept": false,
+      "quest": "Skyrim.esm:028AD6"
+    },
+    {
+      "trigger": "Skyrim.esm:1070EA",
+      "destination": "Skyrim.esm:0368C6",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 90,
+      "end_stage": 95,
+      "intercept": true,
+      "quest": "Skyrim.esm:035D5F"
+    },
+    {
+      "trigger": "Skyrim.esm:10DE04",
+      "destination": "Skyrim.esm:0B647C",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Skyrim.esm:10DE05",
+      "destination": "Skyrim.esm:0B647C",
+      "kind": "door",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 60,
+      "intercept": true,
+      "quest": "Skyrim.esm:021554"
+    }
+  ],
+  "flag_allowlist": [
+    "Dawnguard.esm:0048C7",
+    "Skyrim.esm:01CDD9",
+    "Skyrim.esm:01FAE2",
+    "Skyrim.esm:0204C7",
+    "Skyrim.esm:020BFE",
+    "Skyrim.esm:020DCB",
+    "Skyrim.esm:021EDB",
+    "Skyrim.esm:0243DE",
+    "Skyrim.esm:02A9D8",
+    "Skyrim.esm:02B101",
+    "Skyrim.esm:02C965",
+    "Skyrim.esm:03A9D6",
+    "Skyrim.esm:050015",
+    "Skyrim.esm:069857"
+  ]
+}

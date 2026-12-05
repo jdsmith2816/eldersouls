@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "arnima",
+  "requires": [
+    "arnima.esm"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "beyond-reach-dagon",
+      "index": 2,
+      "priority": 10,
+      "worlds": [
+        "arnima.esm:1BCA5B"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "beyond-reach-main",
+      "index": 3,
+      "priority": 10,
+      "worlds": [
+        "arnima.esm:000D62",
+        "arnima.esm:00CA74",
+        "arnima.esm:024CD9",
+        "arnima.esm:0D9829",
+        "arnima.esm:1E224D",
+        "arnima.esm:1F3ED9"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "beyond-reach-pockets",
+      "index": 4,
+      "priority": 10,
+      "worlds": [
+        "arnima.esm:0178A4",
+        "arnima.esm:05E764"
+      ],
+      "locations": [
+        "arnima.esm:070CF1",
+        "arnima.esm:505C5B"
+      ],
+      "cells": [
+        "arnima.esm:098FDE",
+        "arnima.esm:09D2C6"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "arnima.esm:020E33",
+      "destination": "arnima.esm:020E7E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "arnima.esm:022D43",
+      "destination": "arnima.esm:020E7E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "arnima.esm:022D47",
+      "destination": "arnima.esm:022D46",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "arnima.esm:022D48",
+      "destination": "arnima.esm:020E7E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "arnima.esm:022D4A",
+      "destination": "arnima.esm:020E7E",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "arnima.esm:09E7F5",
+      "destination": "Dragonborn.esm:01EE15",
+      "kind": "book",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "arnima.esm:0DB439",
+      "destination": "arnima.esm:1DD65A",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "arnima.esm:6BD4E2",
+      "destination": "arnima.esm:1DD65A",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 70,
+      "intercept": false,
+      "quest": "arnima.esm:3B67E6"
+    }
+  ],
+  "flag_allowlist": []
+}

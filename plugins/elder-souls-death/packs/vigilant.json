@@ -1,0 +1,610 @@
+{
+  "schema": 1,
+  "id": "vigilant",
+  "requires": [
+    "Vigilant.esm"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "vigilant-act2-dream",
+      "index": 28,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:035457"
+      ],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:035441"
+      ]
+    },
+    {
+      "key": "vigilant-act2-matron",
+      "index": 29,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "Vigilant.esm:37FC01"
+      ],
+      "cells": [
+        "Vigilant.esm:034E12"
+      ]
+    },
+    {
+      "key": "vigilant-act3",
+      "index": 30,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:047CFA",
+        "Vigilant.esm:0619A2"
+      ],
+      "locations": [
+        "Vigilant.esm:047CFC",
+        "Vigilant.esm:04A8BB"
+      ],
+      "cells": []
+    },
+    {
+      "key": "vigilant-coldharbour",
+      "index": 31,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:06D275"
+      ],
+      "locations": [
+        "Vigilant.esm:06D7EA"
+      ],
+      "cells": [
+        "Vigilant.esm:04C45B",
+        "Vigilant.esm:064F28",
+        "Vigilant.esm:07FB11",
+        "Vigilant.esm:083681",
+        "Vigilant.esm:088A8D",
+        "Vigilant.esm:0AE0E4",
+        "Vigilant.esm:0AFB4B",
+        "Vigilant.esm:0AFB8D",
+        "Vigilant.esm:0B018E",
+        "Vigilant.esm:0B01E1",
+        "Vigilant.esm:0B07D1",
+        "Vigilant.esm:0B0EF5",
+        "Vigilant.esm:0B0F6B",
+        "Vigilant.esm:0B1581",
+        "Vigilant.esm:0B15BC",
+        "Vigilant.esm:0B1BDB",
+        "Vigilant.esm:0B54AA",
+        "Vigilant.esm:0B5BBE",
+        "Vigilant.esm:0B6206",
+        "Vigilant.esm:0B62DD",
+        "Vigilant.esm:0B630B",
+        "Vigilant.esm:0B6933",
+        "Vigilant.esm:0B704A",
+        "Vigilant.esm:0B76F6",
+        "Vigilant.esm:0BD759",
+        "Vigilant.esm:0C09BA",
+        "Vigilant.esm:0C13C0",
+        "Vigilant.esm:0C1FE9",
+        "Vigilant.esm:0C2BA1",
+        "Vigilant.esm:0C2D85",
+        "Vigilant.esm:0C3764",
+        "Vigilant.esm:0C3A57",
+        "Vigilant.esm:0C485F",
+        "Vigilant.esm:0C62F3",
+        "Vigilant.esm:0C8FCF",
+        "Vigilant.esm:0C98F8",
+        "Vigilant.esm:0CB07C",
+        "Vigilant.esm:0CF815",
+        "Vigilant.esm:0D6B49",
+        "Vigilant.esm:0D8C1F",
+        "Vigilant.esm:0DD006",
+        "Vigilant.esm:0DD01F",
+        "Vigilant.esm:0DD5ED",
+        "Vigilant.esm:0E0889",
+        "Vigilant.esm:0E2693",
+        "Vigilant.esm:0E63D8",
+        "Vigilant.esm:0E75A0",
+        "Vigilant.esm:0E9062",
+        "Vigilant.esm:0EB072",
+        "Vigilant.esm:0EDDF6",
+        "Vigilant.esm:0EE812",
+        "Vigilant.esm:0F024E",
+        "Vigilant.esm:0F4D2F",
+        "Vigilant.esm:0F86C4",
+        "Vigilant.esm:0F9C21",
+        "Vigilant.esm:101AA1",
+        "Vigilant.esm:1038CB",
+        "Vigilant.esm:109458",
+        "Vigilant.esm:10CDFD",
+        "Vigilant.esm:10EBFD",
+        "Vigilant.esm:1114AF",
+        "Vigilant.esm:1157FC",
+        "Vigilant.esm:11821A",
+        "Vigilant.esm:119953",
+        "Vigilant.esm:11B381",
+        "Vigilant.esm:11BC4B",
+        "Vigilant.esm:11C93B",
+        "Vigilant.esm:11E11F",
+        "Vigilant.esm:11E8D4",
+        "Vigilant.esm:120DA9",
+        "Vigilant.esm:121AA2",
+        "Vigilant.esm:123F84",
+        "Vigilant.esm:125336",
+        "Vigilant.esm:125B35",
+        "Vigilant.esm:1353E4",
+        "Vigilant.esm:136194",
+        "Vigilant.esm:140815",
+        "Vigilant.esm:143B78",
+        "Vigilant.esm:145672",
+        "Vigilant.esm:1E3F63",
+        "Vigilant.esm:21AEA7",
+        "Vigilant.esm:21AFA1",
+        "Vigilant.esm:224E78",
+        "Vigilant.esm:239B51",
+        "Vigilant.esm:253895",
+        "Vigilant.esm:259C5B",
+        "Vigilant.esm:273443",
+        "Vigilant.esm:295515",
+        "Vigilant.esm:297C76"
+      ]
+    },
+    {
+      "key": "vigilant-dream-hole",
+      "index": 32,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "Vigilant.esm:4419CF"
+      ],
+      "cells": [
+        "Vigilant.esm:4419CE"
+      ]
+    },
+    {
+      "key": "vigilant-jovanni-dream",
+      "index": 33,
+      "priority": 10,
+      "worlds": [],
+      "locations": [
+        "Vigilant.esm:37FBBC"
+      ],
+      "cells": [
+        "Vigilant.esm:00185C"
+      ]
+    },
+    {
+      "key": "vigilant-segment-06c8a8",
+      "index": 34,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:06C8A8"
+      ],
+      "locations": [
+        "Vigilant.esm:06C8A9"
+      ],
+      "cells": []
+    },
+    {
+      "key": "vigilant-segment-078779",
+      "index": 35,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:078779"
+      ],
+      "locations": [
+        "Vigilant.esm:07877A"
+      ],
+      "cells": []
+    },
+    {
+      "key": "vigilant-segment-0b2aee",
+      "index": 36,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:0B2AEE"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "vigilant-segment-2c5db1",
+      "index": 37,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:2C5DB1"
+      ],
+      "locations": [
+        "Vigilant.esm:2C6035"
+      ],
+      "cells": []
+    },
+    {
+      "key": "vigilant-segment-2da92a",
+      "index": 38,
+      "priority": 10,
+      "worlds": [
+        "Vigilant.esm:2DA92A"
+      ],
+      "locations": [
+        "Vigilant.esm:2DA92B"
+      ],
+      "cells": []
+    },
+    {
+      "key": "vigilant-unclassified-segment",
+      "index": 39,
+      "priority": 10,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:025091"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest01",
+      "index": 40,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:12BE8C"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest02",
+      "index": 41,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:136F82"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest03",
+      "index": 42,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:137C97",
+        "Vigilant.esm:138F9A"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest04",
+      "index": 43,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:13F449"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest05",
+      "index": 44,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:05426A"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest06",
+      "index": 45,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:06A202"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest07",
+      "index": 46,
+      "priority": 100,
+      "worlds": [
+        "Vigilant.esm:06C8A8"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "zzzchmemoryquest08",
+      "index": 47,
+      "priority": 100,
+      "worlds": [
+        "Vigilant.esm:078779"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "zzzchmemoryquest09",
+      "index": 48,
+      "priority": 100,
+      "worlds": [
+        "Vigilant.esm:2C5DB1",
+        "Vigilant.esm:2DA92A"
+      ],
+      "locations": [],
+      "cells": []
+    },
+    {
+      "key": "zzzchmemoryquest10",
+      "index": 49,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:28A47A"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest11",
+      "index": 50,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:2B8757"
+      ]
+    },
+    {
+      "key": "zzzchmemoryquest12",
+      "index": 51,
+      "priority": 100,
+      "worlds": [],
+      "locations": [],
+      "cells": [
+        "Vigilant.esm:2BC266"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "trigger": "Vigilant.esm:033C55",
+      "destination": "Vigilant.esm:034E6B",
+      "kind": "door",
+      "prospective": true,
+      "first_stage": 10,
+      "end_stage": 20,
+      "intercept": true,
+      "quest": "Vigilant.esm:038526"
+    },
+    {
+      "trigger": "Vigilant.esm:03B67B",
+      "destination": "Vigilant.esm:036E5D",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 20,
+      "intercept": false,
+      "quest": "Vigilant.esm:038526"
+    },
+    {
+      "trigger": "Vigilant.esm:049730",
+      "destination": "Vigilant.esm:048B7C",
+      "kind": "door",
+      "prospective": true,
+      "first_stage": 20,
+      "end_stage": 30,
+      "intercept": true,
+      "quest": "Vigilant.esm:065932"
+    },
+    {
+      "trigger": "Vigilant.esm:05823A",
+      "destination": "Vigilant.esm:05823F",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Vigilant.esm:05AE05",
+      "destination": "Vigilant.esm:05ADFE",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:05AE03"
+    },
+    {
+      "trigger": "Vigilant.esm:05BBF4",
+      "destination": "Vigilant.esm:05BBF5",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Vigilant.esm:05DBC2",
+      "destination": "Vigilant.esm:05DBC3",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Vigilant.esm:06078E",
+      "destination": "Vigilant.esm:0601F0",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Vigilant.esm:06486D",
+      "destination": "Vigilant.esm:06486E",
+      "kind": "portal",
+      "prospective": false,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": true
+    },
+    {
+      "trigger": "Vigilant.esm:06B546",
+      "destination": "Vigilant.esm:06B549",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:06A23B"
+    },
+    {
+      "trigger": "Vigilant.esm:06F53A",
+      "destination": "Vigilant.esm:06CA17",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:06F53C"
+    },
+    {
+      "trigger": "Vigilant.esm:08220D",
+      "destination": "Vigilant.esm:07FA2D",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:080E91"
+    },
+    {
+      "trigger": "Vigilant.esm:0CAA73",
+      "destination": "Vigilant.esm:13FC5D",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:140225"
+    },
+    {
+      "trigger": "Vigilant.esm:0E6A49",
+      "destination": "Vigilant.esm:137E61",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:13965A"
+    },
+    {
+      "trigger": "Vigilant.esm:106678",
+      "destination": "Vigilant.esm:13712A",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:13712B"
+    },
+    {
+      "trigger": "Vigilant.esm:1435CA",
+      "destination": "Vigilant.esm:08F2F3",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:08F2F4"
+    },
+    {
+      "trigger": "Vigilant.esm:2A5330",
+      "destination": "Vigilant.esm:292EAB",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "Vigilant.esm:2B9BAF",
+      "destination": "Vigilant.esm:2B8836",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "Vigilant.esm:2BC397",
+      "destination": "Vigilant.esm:2BC385",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "Vigilant.esm:2C9AE8",
+      "destination": "Vigilant.esm:2C9AF5",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 10,
+      "intercept": true,
+      "quest": "Vigilant.esm:2CAE30"
+    },
+    {
+      "trigger": "Vigilant.esm:32622C",
+      "destination": "Vigilant.esm:081E4C",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 20,
+      "end_stage": 50,
+      "intercept": true,
+      "quest": "Vigilant.esm:324E7E"
+    },
+    {
+      "trigger": "Vigilant.esm:363ED1",
+      "destination": "Vigilant.esm:081E4C",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 0,
+      "intercept": false
+    },
+    {
+      "trigger": "Vigilant.esm:442D8C",
+      "destination": "Vigilant.esm:081E4C",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 40,
+      "intercept": false,
+      "quest": "Vigilant.esm:4419E5"
+    },
+    {
+      "trigger": "Vigilant.esm:4454B8",
+      "destination": "Vigilant.esm:081E4C",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 40,
+      "intercept": false,
+      "quest": "Vigilant.esm:444115"
+    },
+    {
+      "trigger": "Vigilant.esm:4D039F",
+      "destination": "Vigilant.esm:081E4C",
+      "kind": "precursor",
+      "prospective": true,
+      "first_stage": 0,
+      "end_stage": 70,
+      "intercept": false,
+      "quest": "Vigilant.esm:4D0376"
+    }
+  ],
+  "flag_allowlist": [
+    "Vigilant.esm:166857"
+  ]
+}

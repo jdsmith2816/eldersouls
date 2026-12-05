@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "relicsofhyruledragonborn",
+  "requires": [
+    "RelicsofHyruleDragonborn.esp"
+  ],
+  "optional": [],
+  "domains": [
+    {
+      "key": "ruptured-towers",
+      "index": 20,
+      "priority": 10,
+      "worlds": [
+        "RelicsofHyruleDragonborn.esp:66688B",
+        "RelicsofHyruleDragonborn.esp:66688C",
+        "RelicsofHyruleDragonborn.esp:684AC0",
+        "RelicsofHyruleDragonborn.esp:6C24E1",
+        "RelicsofHyruleDragonborn.esp:6DEFD1",
+        "RelicsofHyruleDragonborn.esp:705747",
+        "RelicsofHyruleDragonborn.esp:713776",
+        "RelicsofHyruleDragonborn.esp:730BB1"
+      ],
+      "locations": [],
+      "cells": []
+    }
+  ],
+  "gates": [],
+  "flag_allowlist": []
+}

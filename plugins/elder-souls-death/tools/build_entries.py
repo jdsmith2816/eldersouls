@@ -5,49 +5,17 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
-import sys
 from entry_metadata import classify_entry, load_metadata, write_coverage
 
 ROOT = Path(__file__).resolve().parents[3]
 PLUGIN = Path(__file__).resolve().parents[1]
 PLAYER = {"game.getplayer()", "::playerref_var", "akactionref", "akactivatedby", "activator1", "whodid"}
-sys.path.insert(0, str(ROOT / "tools" / "recreate" / "death"))
-from domain_slots import load as load_slots
 SHADERS = {"door": "Skyrim.esm:03B6CB GhostFXShader", "portal": "Skyrim.esm:01C858 WardFXShader",
            "book": "Skyrim.esm:064D67 GhostEtherealFXShader", "precursor": "Skyrim.esm:054223 SoulTrapTargetActFXS"}
 
 
-def form_spec(key: str) -> str:
-    plugin, local = key.rsplit(":", 1)
-    return f'{{ "{plugin}", 0x{local} }}'
 
 
-def domain_header(policy: Path) -> str:
-    """Realm domain spatial tests in slot order, the domain keys, and the WRLD-flag allow-list."""
-    data = json.loads(policy.read_text(encoding="utf-8"))
-    table = load_slots()
-    by_key = {domain["key"]: domain for domain in data["domains"]}
-    indexed = [(slot, by_key[entry]) for slot, entry in enumerate(table["domains"])
-               if isinstance(entry, str) and entry in by_key]
-    missing = [domain["key"] for domain in data["domains"] if domain["key"] not in {domain["key"] for _slot, domain in indexed}]
-    if missing:
-        raise ValueError(f"Domain has no slot: {missing[0]}")
-    ordered = sorted(indexed, key=lambda item: (-item[1]["priority"], item[0]))
-    lines = ["#pragma once", "", "inline constexpr DomainForm kDomainForms[]{"]
-    for slot, domain in ordered:
-        for field, kind in (("worlds", "World"), ("locations", "Location"), ("cells", "Cell")):
-            lines += [f"\t{{ {slot}, DomainFormKind::{kind}, {form_spec(key)} }}," for key in domain[field]]
-    lines += ["};", "", "inline constexpr const char* kDomainKeys[]{"]
-    for entry in table["domains"]:
-        key = entry if isinstance(entry, str) and entry in by_key else ""
-        lines.append(f'\t"{key}",')
-    lines += ["};", "", "inline constexpr FormSpec kFlagAllowlist[]{"]
-    lines += [f"\t{form_spec(key)}," for key in data["flag_allowlist"]]
-    return "\n".join(lines + ["};", ""])
-
-
-def write_domain_header(policy: Path) -> None:
-    (PLUGIN / "src/RealmDomains.h").write_text(domain_header(policy), encoding="utf-8")
 
 
 def build(inventory: Path, policy: Path):
@@ -186,17 +154,8 @@ def build(inventory: Path, policy: Path):
         row["cell"] = ref.get("cell")
         row["initially_disabled"] = bool(ref.get("flags", 0) & 0x800)
 
-    form = form_spec
-
-    header = ["#pragma once", "", "inline constexpr GateBinding kGateBindings[]{"]
-    for key, binding in sorted(bindings.items()):
-        quest = form(binding["quest"]) if "quest" in binding else "{}"
-        condition = (f', {quest}, {binding.get("first_stage", 0)}, {binding.get("end_stage", 0)}, '
-                     f'{str(binding.get("intercept", True)).lower()}, ShaderKind::{binding["kind"].title()}')
-        header.append(f'\t{{ {form(key)}, {form(binding["destination"])}, {str(binding["prospective"]).lower()}{condition} }},')
-    header += ["};", ""]
-    (PLUGIN / "src/EntryBindings.h").write_text("\n".join(header), encoding="utf-8")
-    write_domain_header(policy)
+    import write_packs
+    write_packs.write(write_packs.documents(json.loads(policy.read_text(encoding="utf-8")), write_packs.gates_from_bindings(bindings)))
     report = {"schema_version": 1, "shader_review": "Candidate defaults. All four require in-game comparison before curator approval.",
               "shader_candidates": list(SHADERS.values()), "entries": rows,
               "scripted_entries": scripted,
@@ -239,9 +198,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, default=ROOT / ".scratch/death-audit")
     parser.add_argument("--policy", type=Path, default=ROOT / "tools/recreate/death/realm_policy.json")
-    parser.add_argument("--domains-only", action="store_true", help="regenerate only src/RealmDomains.h")
+    parser.add_argument("--domains-only", action="store_true", help="regenerate realm packs from the policy, keeping existing gates")
     args = parser.parse_args()
     if args.domains_only:
-        write_domain_header(args.policy)
+        import write_packs
+        write_packs.write(write_packs.documents(json.loads(args.policy.read_text(encoding="utf-8")), write_packs.gates_on_disk()))
     else:
         build(args.inventory, args.policy)

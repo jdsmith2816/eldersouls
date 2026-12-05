@@ -16,6 +16,25 @@ from paths import MO2, instance_processes
 from build_plugin import STATUE
 from verify import verify
 
+PACKS = ROOT / "plugins/elder-souls-death/packs"
+PACK_DIR = "SKSE/Plugins/ElderSoulsDeath"
+
+
+def pack_plan() -> list[tuple[Path, str]]:
+    if not PACKS.is_dir():
+        raise ValueError("Missing realm packs: " + str(PACKS))
+    packs = sorted(path for path in PACKS.glob("*.json") if path.is_file())
+    if not packs:
+        raise ValueError("Missing realm packs: " + str(PACKS))
+    return [(path, PACK_DIR + "/" + path.name) for path in packs]
+
+
+def stale_packs(installed: Path, planned: list[str]) -> list[str]:
+    directory = installed / PACK_DIR
+    if not directory.is_dir():
+        return []
+    keep = {Path(relative).name for relative in planned}
+    return [PACK_DIR + "/" + path.name for path in sorted(directory.glob("*.json")) if path.name not in keep]
 
 def replace_file(source: Path, destination: Path):
     with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=destination.name + ".", suffix=".tmp", delete=False) as pending:
@@ -36,6 +55,7 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
                  (stage / "screen/textures/ElderSoulsDeath/youdied.dds", "textures/ElderSoulsDeath/youdied.dds"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.dll", "SKSE/Plugins/ElderSoulsDeath.dll"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.ini", "SKSE/Plugins/ElderSoulsDeath.ini")]
+    artifacts += pack_plan()
     # The Statue of Mara's warning plugin and its silent voice files ship in the same mod.
     statue = json.loads((stage / "plugin/plugin.json").read_text())["statue"]
     artifacts += [(stage / "plugin" / STATUE, STATUE)] + [(stage / "plugin" / row["path"], row["path"]) for row in statue["voice"]]
@@ -61,6 +81,7 @@ def install(stage: Path):
     verify(stage)
     target = MO2 / "mods/Elder Souls - Death"
     artifacts, retired = plan(stage)
+    retired += stale_packs(target, [relative for _, relative in artifacts if relative.startswith(PACK_DIR + "/")])
     missing = [str(source) for source, _ in artifacts if not source.is_file()]
     if missing:
         raise ValueError("Missing artifacts: " + ", ".join(missing))
