@@ -4,6 +4,8 @@ Every record path and every path stored in a reached NIF is resolved through the
 layout's mounted archives and loose files. A path is flagged when it is absolute (a drive
 letter), holds a control byte, has no file extension, or does not resolve. Each finding is
 compared with the reconstructed 1.5.3 lane and lists same-named files that do resolve.
+
+Run with --collision to report a NIF whose collision block references a later block, because that order crashes the physics job.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ from pathlib import Path, PurePosixPath
 import re
 import struct
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -234,12 +237,167 @@ def render(result) -> str:
     return "\n".join(lines)
 
 
+COLLISION_OUT = ROOT / ".scratch/collision-audit"
+FIXED_COLLISION = (
+    ("meshes/mlq/venomsac.nif", "venom sac"),
+    ("meshes/armor/majorasmask/stone mask/stonemaskgnd.nif", "Stone Mask"),
+    ("meshes/weapons/hylian/gerudo/serpentsword/ophidian_swordostatue.nif", "Ophidian statue"),
+)
+
+
+def forward_finding(path, data, records):
+    """A mesh the report should list, or None when every collision reference points earlier."""
+    from tools.fix.collision_order import later_refs
+    refs = later_refs(data)
+    if not refs:
+        return None
+    return dict(path=path, refs=refs, referenced=bool(records), records=list(records))
+
+
+def collision_scan(inventory: Path, out: Path):
+    """Winning meshes in the release layout, including sweep meshes and active plugin archives."""
+    from tools.fix.collision_order import later_refs
+    monsters, fingerprint = load_inventory(inventory)
+    sweep = defaultdict(set)
+    for monster in monsters:
+        for root in monster["roots"]:
+            if root.casefold().endswith(".nif"):
+                sweep[root.casefold()].add(monster["id"])
+    layout = scripts.release(MAIN, "1. Elder Souls")
+    classic = Resolver(layout)
+    started = time.perf_counter()
+    table, _, record_errors = inv.records(layout)
+    record_refs = defaultdict(list)
+    for key, row in table.items():
+        for asset in row["assets"]:
+            if asset["path"].endswith(".nif"):
+                record_refs[asset["path"]].append(dict(
+                    record=key, type=row["type"], edid=row["edid"], field=asset["field"], plugin=row["provider_plugin"]))
+    record_seconds = time.perf_counter() - started
+    findings, errors, fixed = [], [], {}
+    scanned = 0
+    nif_started = time.perf_counter()
+    try:
+        for key in sorted(path for path in classic.winners if path.endswith(".nif")):
+            scanned += 1
+            winner = classic.winners[key]
+            try:
+                data = classic.read(key)
+                refs = later_refs(data)
+            except Exception as exc:
+                errors.append(dict(path=key, error=f"{type(exc).__name__}: {exc}"[:200]))
+                if key in {path for path, _ in FIXED_COLLISION}:
+                    fixed[key] = dict(path=key, present=True, clean=False, provider=winner["mod"], kind=winner["kind"], error=errors[-1]["error"])
+                continue
+            digest = hashlib.sha256(data).hexdigest()
+            records = record_refs.get(key, [])
+            bases = len(sweep.get(key, ()))
+            if key in {path for path, _ in FIXED_COLLISION}:
+                fixed[key] = dict(path=key, present=True, clean=not refs, provider=winner["mod"], kind=winner["kind"],
+                                  sha256=digest, refs=refs, records=len(records), sweep_bases=bases)
+            if refs:
+                row = forward_finding(key, data, records)
+                row.update(provider=winner["mod"], kind=winner["kind"], sha256=digest, sweep_bases=bases)
+                findings.append(row)
+        sweep_present = sum(path in classic.winners for path in sweep)
+    finally:
+        classic.close()
+    for path, name in FIXED_COLLISION:
+        fixed.setdefault(path, dict(path=path, name=name, present=False, clean=False))
+        fixed[path]["name"] = name
+    nif_seconds = time.perf_counter() - nif_started
+    result = dict(
+        schema=1, inventory_fingerprint=fingerprint, monsters=len(monsters),
+        scanned=scanned, sweep_roots=len(sweep), sweep_present=sweep_present,
+        parse_errors=errors, record_errors=len(record_errors),
+        seconds=round(record_seconds + nif_seconds, 1), record_seconds=round(record_seconds, 1), nif_seconds=round(nif_seconds, 1),
+        fixed=[fixed[path] for path, _ in FIXED_COLLISION],
+        findings=sorted(findings, key=lambda row: (not row["referenced"], row["path"])))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    (out / "report.md").write_text(render_collision(result), encoding="utf-8")
+    return result
+
+
+def render_collision(result) -> str:
+    fixed = result["fixed"]
+    clean = [row for row in fixed if row.get("clean")]
+    lines = ["# Collision reference audit", "",
+             "Goal: flag any NIF whose collision block references a later block, so the next occurrence shows on the first look.",
+             "",
+             "A collision object, rigid body, list shape, or MOPP shape that references a later block crashes Skyrim SE at load or in the physics job. Every vanilla collision reference points to an earlier block. The scan reads the winning file for each mesh.",
+             "",
+             "## Scope", "",
+             (f"Scanned {result['scanned']} winning `.nif` files in the 1. Elder Souls layout in {result['seconds']} seconds. "
+              "That set is every mesh the release resolves, so it includes the sweep inventory's meshes and every mesh in a mounted archive. "
+              "Loose files win over archives."),
+             (f"Sweep inventory `{result['inventory_fingerprint'][:16]}` names {result['sweep_roots']} mesh roots, "
+              f"{result['sweep_present']} of them present. Parse failures: {len(result['parse_errors'])}. "
+              f"Forward references: {len(result['findings'])}. Record decode errors: {result['record_errors']}."),
+             ""]
+    objects = {"bhkCollisionObject", "bhkNPCollisionObject", "bhkSPCollisionObject", "bhkBlendCollisionObject"}
+    body = [row for row in result["findings"] if any(ref["kind"] not in objects for ref in row["refs"])]
+    object_only = [row for row in result["findings"] if row not in body]
+    lines += ["",
+              (f"{len(body)} meshes store a rigid body before the shape it references. "
+               f"{sum(row['referenced'] for row in body)} of those are named by an active plugin. "
+               f"{len(object_only)} store only a collision object before its body. "
+               f"{sum(row['referenced'] for row in object_only)} of those are named by an active plugin."),
+              ""]
+    lines += ["## Fixed meshes", ""]
+    if len(clean) == len(fixed):
+        lines.append("The venom sac, Stone Mask, and Ophidian statue are clean. Each winning file has no collision reference to a later block.")
+    else:
+        lines.append("Not every previously fixed mesh is clean in the winning file.")
+    lines += ["", "| Mesh | Winner | SHA-256 | Plugin records | Sweep bases |", "|---|---|---|---|---|"]
+    for row in fixed:
+        status = "missing" if not row.get("present") else row["provider"] + " (" + row["kind"] + ")"
+        digest = row.get("sha256", row.get("error", ""))
+        lines.append(f"| `{row['path']}` {row['name']} | {status} | `{digest}` | {row.get('records', '')} | {row.get('sweep_bases', '')} |")
+    lines.append("")
+    referenced = [row for row in result["findings"] if row["referenced"]]
+    unreferenced = [row for row in result["findings"] if not row["referenced"]]
+    lines += [f"## Referenced by an active plugin ({len(referenced)})", ""]
+    lines += _collision_table(referenced)
+    lines += ["", f"## Not referenced by an active plugin ({len(unreferenced)})", ""]
+    lines += _collision_table(unreferenced)
+    if result["parse_errors"]:
+        lines += ["", f"## Parse failures ({len(result['parse_errors'])})", ""]
+        for row in result["parse_errors"][:20]:
+            lines.append(f"- `{row['path']}` {row['error']}")
+        if len(result["parse_errors"]) > 20:
+            lines.append(f"- {len(result['parse_errors']) - 20} more")
+    lines += ["", "Regenerate with `python tools/audit/asset_paths.py --collision`.", ""]
+    return "\n".join(lines)
+
+
+def _collision_table(rows) -> list[str]:
+    if not rows:
+        return ["None.", ""]
+    lines = ["| Mesh | Winner | Plugins | Records | Sweep bases | References |", "|---|---|---|---|---|---|"]
+    for row in rows:
+        plugins = sorted({ref["plugin"] for ref in row["records"]})
+        refs = "<br>".join(f"{ref['kind']} {ref['block']} references {ref['child']} {ref['child_kind'] or 'missing'}" for ref in row["refs"])
+        lines.append("| `{}` | {} ({}) | {} | {} | {} | {} |".format(
+            row["path"], row["provider"], row["kind"], "<br>".join(plugins[:4]) + (f"<br>+{len(plugins) - 4}" if len(plugins) > 4 else ""),
+            len(row["records"]), row["sweep_bases"], refs))
+    return lines + [""]
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inventory", type=Path, default=SWEEP / "inventory.json")
     parser.add_argument("--cases", type=Path, default=SWEEP / "cases.json")
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--collision", action="store_true", help="report collision references to a later block")
+    parser.add_argument("--collision-out", type=Path, default=COLLISION_OUT)
     args = parser.parse_args()
+    if args.collision:
+        result = collision_scan(args.inventory, args.collision_out)
+        print(json.dumps(dict(scanned=result["scanned"], findings=len(result["findings"]),
+                              referenced=sum(row["referenced"] for row in result["findings"]),
+                              fixed_clean=sum(row.get("clean") for row in result["fixed"]),
+                              report=str(args.collision_out / "report.md"))))
+        return
     result = scan(args.inventory, args.cases, args.out)
     print(json.dumps(dict(findings=len(result["findings"]), reached=result["reached_paths"], report=str(args.out / "scan.md"))))
 

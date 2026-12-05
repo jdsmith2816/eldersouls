@@ -139,15 +139,25 @@ def child_first(data: bytes) -> bytes:
     return reordered
 
 
-def check(data: bytes) -> None:
-    """Every collision reference points to an earlier block, as in vanilla."""
+def later_refs(data: bytes) -> list[dict]:
+    """Collision references that point at this block or a later one."""
     nif = parse(data)
+    found = []
     for index, kind in enumerate(nif.types):
         if kind in COLLISION_OBJECTS or kind in SINGLE_CHILD or kind == "bhkListShape":
             for _, child in child_refs(kind, nif.blocks[index]):
                 if child >= index:
-                    raise ValueError(f"{kind} {index} references later block {child}")
+                    child_kind = nif.types[child] if 0 <= child < len(nif.types) else None
+                    found.append(dict(kind=kind, block=index, child=child, child_kind=child_kind))
+    return found
 
+
+def check(data: bytes) -> None:
+    """Every collision reference points to an earlier block, as in vanilla."""
+    later = later_refs(data)
+    if later:
+        row = later[0]
+        raise ValueError(f"{row['kind']} {row['block']} references later block {row['child']}")
 
 def source_member(archive: str, archive_sha256: str, member: str, member_sha256: str) -> bytes:
     path = DOWNLOADS / archive
