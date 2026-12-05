@@ -6606,3 +6606,19 @@ status = "applied"
 recheck = "Re-evaluate the full inherited list after the post-Classic Beyond Reach upgrade. Repeat the matched view and bidirectional walk at -2,-20 north sample 16. Other geometric source choices and occluded edges still require review."
 repo_paths = ["tools/fix/landscape/plan.json", "tools/fix/landscape_plan.py", "tools/audit/landscape_gaps.py"]
 evidence = ["tools/fix/landscape/plan.json", "tools/audit/test_landscape_normals.py", "docs/agents/landscape.md", "https://github.com/jdsmith2816/eldersouls/issues/229#issuecomment-7433349949"]
+
+[[fix]]
+id = "acc-gdo-shout-warning-setting"
+mod = "ACC - Autorun Console Commands"
+nexus = { mod = 24919, file = 88428 }
+version = "ACC 2.3.0.0 with inherited Elder Souls 1.5.3 Autorun.txt; GDO 2.16.0.0"
+affected = ["Autorun.txt / set GDODisableWarning to 1"]
+problem = "Both 1.5.3 and Classic run a nonexistent GDODisableWarning global. Their identical GDO plugin defines GDOShoutWarning at local FormID DA0A05 with default 1. The embedded GDO documentation specifies 0 for no shouting warnings, 1 until Alduin is defeated, and 2 forever."
+symptom = "The console reports Unknown variable 'GDODisableWarning'. The intended Disable guard shout warning setting never applied."
+fix = "Stage a byte-preserving replacement of only set GDODisableWarning to 1 with set GDOShoutWarning to 0 against Autorun.txt SHA-256 5cc6b1ab5283780943dc281f5cc6b3daeae36291b3e5cc0255306b4e9142a993. This restores the comment's intent but changes the actual inherited behavior."
+apply = "python tools/fix/gdo_autorun.py stages only. The curator approved the warning-dialogue change on 2026-12-05 after tracing the quest and fragments and finding no bounty, crime or hostility consequence. Installed into MO2 under its slot with no game running. Flat copy remains pending because its game was occupied. Claim each destination's slot and require no game before installing by sibling copy and os.replace. Preserve lanes/original unchanged."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After changing ACC or GDO, verify the input hash, GDOShoutWarning EditorID and default, and the documented value meanings. Retire the patch if upstream corrects Autorun.txt. Runtime acceptance must show GDOShoutWarning equals 0 without the unknown-variable error."
+repo_paths = ["tools/fix/gdo_autorun.py"]
+evidence = ["tools/fix/gdo_autorun.py", "https://www.nexusmods.com/skyrimspecialedition/mods/22075", "https://www.nexusmods.com/skyrimspecialedition/mods/24919"]
