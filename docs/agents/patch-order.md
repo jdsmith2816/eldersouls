@@ -11,6 +11,7 @@ Close MO2, Skyrim, and DynDOLOD before changing Classic. Do not close a running 
    Run `python tools\fix\dyndolod_scripts.py`, then `python tools\fix\dyndolod_messages.py --apply`. The script repair restores Zulfardin's shipped Tribute vendor, which did not work in 1.5.3, and compiles OCW's shipped quest-dressing source with the Steam Creation Kit.
 3. Regenerate behaviors, FaceGen, grass, and LOD only after those repaired plugins are installed. Generated outputs must reflect the final load order.
    After TexGen and DynDOLOD complete, close the lane and install their outputs with `python tools\upgrade\install_lod.py xLODGen TexGen DynDOLOD`.
+   Never edit DynDOLOD output, by hand or by patch. Treat it as correct for the load order it was generated from. When its placement disagrees with the current source, the output is stale: fix the source record and rerun DynDOLOD. `dyndolod_scripts.py` and `dyndolod_messages.py` repair the source mods that DynDOLOD's log flags, not its output.
 
 Do not compile or launch Classic between archive installation and the patch pass.
 
