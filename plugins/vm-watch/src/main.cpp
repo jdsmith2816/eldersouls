@@ -11,6 +11,8 @@
 
 #include "Dump.h"
 #include "Scan.h"
+#include "WriterWatch.h"
+#include <SKSE/ContextHook.h>
 
 #include <SimpleIni.h>
 
@@ -412,7 +414,8 @@ namespace
 			R"("watching":{},"intervalMs":{},"sliceSlots":{},"passes":{},"partial":{},"last":{},"meanWallUs":{:.0f},"meanHoldUs":{:.0f},"maxWallUs":{:.0f},"maxHoldUs":{:.1f},"maxWaitUs":{:.1f},"slices":{},"holdsOver{:.0f}Us":{},"maxScripts":{},"candidates":{},"transient":{},"confirmed":{},"dumps":[{}],"dumpDirectory":{})",
 			g_watching.load(), std::chrono::milliseconds(kInterval).count(), kSliceSlots, g_stats.passes, g_stats.partial, PassJson(g_stats.last),
 			g_stats.sumWallUs / passes, g_stats.sumHoldUs / passes, g_stats.maxWallUs, g_stats.maxHoldUs, g_stats.maxWaitUs, g_stats.slices, kLongHoldUs,
-			g_stats.longHolds, g_stats.maxScripts, g_stats.candidates, g_stats.transient, g_stats.confirmed, dumps, Quote(g_dumpDirectory.string()));
+			g_stats.longHolds, g_stats.maxScripts, g_stats.candidates, g_stats.transient, g_stats.confirmed, dumps, Quote(g_dumpDirectory.string())) +
+			std::format(R"(,"writerHits":{},"writerDropped":{},"writerPreferred":"{:08X}")", writer::Hits(), writer::Dropped(), writer::PreferredForm());
 	}
 
 	// Proves the walk, detection, report, notice and dump path on real data without touching the VM: checks
@@ -534,6 +537,50 @@ namespace
 		}
 	}
 
+	void WatchAllocation(CONTEXT& a_context)
+	{
+		const auto object = static_cast<std::uintptr_t>(a_context.Rdi);
+		std::uintptr_t type = 0;
+		std::uintptr_t name = 0;
+		char text[128]{};
+		if (!SafeCopy(&type, object + layout::kObjectType, sizeof(type)) ||
+		    !SafeCopy(&name, type + layout::kTypeName, sizeof(name)) ||
+		    !SafeCopy(text, name, sizeof(text) - 1)) return;
+		if (_stricmp(text, "traptriggerbase") == 0) writer::Offer({ object, 0, 13 }, true);
+		else if (_stricmp(text, "TrapFlamethrower") == 0) writer::Offer({ object, 0, 77 }, true);
+	}
+
+	void SelectWriterTargets()
+	{
+		const auto vm = VM::GetSingleton();
+		while (!RE::Main::GetSingleton()->quitGame) {
+			{
+				RE::BSSpinLockGuard guard(vm->attachedScriptsLock);
+				const auto handle = std::uint64_t{ 0x0000FFFF00000000 } | writer::PreferredForm();
+				const auto entry = vm->attachedScripts.find(handle);
+				if (entry != vm->attachedScripts.end()) {
+					for (const auto& script : entry->second) {
+						std::uintptr_t object = 0;
+						std::memcpy(&object, &script, sizeof(object));
+						object &= ~std::uintptr_t{ 1 };
+						std::uintptr_t type = 0;
+						std::uintptr_t name = 0;
+						std::uint32_t flags = 0;
+						char text[128]{};
+						if (!SafeCopy(&flags, object, sizeof(flags)) || !(flags & 1) ||
+						    !SafeCopy(&type, object + layout::kObjectType, sizeof(type)) ||
+						    !SafeCopy(&name, type + layout::kTypeName, sizeof(name)) ||
+						    !SafeCopy(text, name, sizeof(text) - 1)) continue;
+						const auto variable = _stricmp(text, "traptriggerbase") == 0 ? 13u :
+						                      _stricmp(text, "TrapFlamethrower") == 0 ? 77u : kHeader;
+						if (variable != kHeader) writer::Offer({ object, handle, variable });
+					}
+				}
+			}
+			std::this_thread::sleep_for(10ms);
+		}
+	}
+
 	void Start()
 	{
 		if (REL::Module::get().version() != SKSE::RUNTIME_SSE_1_6_1170) {
@@ -545,6 +592,23 @@ namespace
 		g_dumpDirectory = ini.GetValue("Watch", "DumpDirectory", "");
 		if (g_dumpDirectory.empty()) {
 			g_dumpDirectory = SKSE::log::log_directory().value_or(std::filesystem::temp_directory_path());
+		}
+
+		if (ini.GetBoolValue("Watch", "WriterBreakpoints", false)) {
+			const REL::Relocation<std::uintptr_t> constructor{ RELOCATION_ID(97471, 104255) };
+			const std::uint8_t expected[]{ 0x48, 0x8B, 0xC7, 0x48, 0x8B, 0x5C, 0x24, 0x50 };
+			if (std::memcmp(reinterpret_cast<void*>(constructor.address() + 0x79), expected, sizeof(expected)) == 0 &&
+			    writer::Start(g_dumpDirectory, REL::Module::get().base())) {
+				SKSE::AllocTrampoline(512);
+				if (SKSE::stl::install_context_hook(constructor.address() + 0x79, 8, WatchAllocation, -8)) {
+					std::thread(SelectWriterTargets).detach();
+					logger::info("Writer breakpoints enabled: complete 24-byte range, header lifetime watch, 10 ms thread enrollment.");
+				} else {
+					logger::error("Writer constructor hook failed.");
+				}
+			} else {
+				logger::error("Writer breakpoints refused: constructor bytes or output initialization failed.");
+			}
 		}
 
 		devbench::Message message;
