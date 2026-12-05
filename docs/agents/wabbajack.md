@@ -14,6 +14,10 @@ Read this guide before you compile or test-install the list, write download meta
 
 `tools\wabbajack\compile.py` excludes Creation Kit files through the instance's record under `.scratch\facegen\editor-deployment`. It refuses to prepare settings if it finds editor files but no matching record. Restore the record for that instance before compiling.
 
+The default `python tools\wabbajack\compile.py` writes settings under `Outputs\wabbajack output` and checks shipped PDB sources. It does not resolve every installed file or run a compile. Only `--run` starts Wabbajack.
+
+`AUTHORED_INLINE` in `compile.py` names the list-owned repairs that ship inside the `.wabbajack`, including the Death compatibility plugins. Add a new repair there only when it follows that policy. Native recreations, including the water material fix, keep their published-release-asset policy. `package_assets.py` discovers enabled manifest `source` mods, but its inventory alone is not a downloadable source. Stage and publish their archives and download metas before compiling.
+
 A `CreateBSA` with zero `TEMP_BSA_FILES` directives means stale rows in Wabbajack's local `GlobalVFSCache5`. Delete those rows; the backup is `.scratch\wabbajack\GlobalVFSCache5.backup.sqlite`.
 
 ## Release assets

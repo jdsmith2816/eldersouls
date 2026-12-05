@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -55,6 +56,35 @@ class PreparationTests(unittest.TestCase):
                 (root / "profiles" / compiler.PROFILE / "modlist.txt").write_text("+" + name + "\n")
                 with self.assertRaisesRegex(ValueError, "authoring mods"):
                     compiler.settings_for(root, root.parent, root.parent / "out.wabbajack", "1.0.0.0")
+
+    def test_list_owned_repairs_are_inlined_without_archives(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            names = (
+                "Elder Souls - Death", "Open Animation Replacer - ES Config",
+                "Elder Souls - CFTO Missing Fragment", "Elder Souls - Creature Script Fixes",
+                "Elder Souls - Dragon Disarm", "Elder Souls - Landscape Fixes",
+                "Elder Souls - Monsters Fixes", "Elder Souls - Relics of Hyrule Collision",
+                "Elder Souls - MCM Configuration (Elder Souls - UI)",
+                "Elder Souls - Texture Path Fixes", "Elder Souls - Venom Sac Collision",
+                "Elder Souls - Wintersun Collision",
+            )
+            profile = root / "profiles" / compiler.PROFILE
+            profile.mkdir(parents=True)
+            (profile / "modlist.txt").write_text("".join("+" + name + "\n" for name in names))
+            for name in (*names, "Elder Souls - Water Material Fix", "Unlisted"):
+                (root / "mods" / name).mkdir(parents=True)
+            original = root / "original.wabbajack"
+            with zipfile.ZipFile(original, "w") as archive:
+                archive.writestr("modlist", json.dumps({"Directives": []}))
+            with patch.object(compiler, "WABBAJACK", original):
+                settings = compiler.settings_for(
+                    root, root.parent, root.parent / "out.wabbajack", "1",
+                    compiler.inlined_folders(root),
+                )
+            self.assertEqual(settings["NoMatchInclude"], sorted("mods\\" + name for name in names))
+            self.assertNotIn("mods\\Elder Souls - Water Material Fix", settings["NoMatchInclude"])
+            self.assertNotIn("mods\\Unlisted", settings["NoMatchInclude"])
 
     def test_editor_files_require_the_instances_own_deployment_record(self):
         with tempfile.TemporaryDirectory() as temporary:

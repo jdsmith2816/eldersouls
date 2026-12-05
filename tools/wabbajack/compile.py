@@ -29,7 +29,15 @@ EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.
 # Run-time leftovers in the game folder: ENB's shader cache, screenshots, editor crash logs.
 GAME_LEFTOVERS = ("enbcache", "logs", "screenshot")
 # Classic's own outputs are inlined rather than republished as a new archive for each repair.
-AUTHORED_INLINE = ("Reliquary of Myth - Artifact Overhaul (1.6.1170)", "Elder Souls - Death")
+AUTHORED_INLINE = (
+    "Reliquary of Myth - Artifact Overhaul (1.6.1170)", "Elder Souls - Death",
+    "Open Animation Replacer - ES Config", "Elder Souls - CFTO Missing Fragment",
+    "Elder Souls - Creature Script Fixes", "Elder Souls - Dragon Disarm",
+    "Elder Souls - Landscape Fixes", "Elder Souls - Monsters Fixes",
+    "Elder Souls - MCM Configuration (Elder Souls - UI)",
+    "Elder Souls - Relics of Hyrule Collision", "Elder Souls - Texture Path Fixes",
+    "Elder Souls - Venom Sac Collision", "Elder Souls - Wintersun Collision",
+)
 # The list's changed merge outputs and outputs whose 1.5.3 hosted archives are gone.
 INLINE_FILES = (
     "mods\\Monsters Merged\\Monsters Merged.esp", "mods\\NPC Retextures Merged\\NPC Retextures Merged.esp",
