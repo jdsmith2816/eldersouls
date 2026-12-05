@@ -66,6 +66,9 @@ Function Refresh()
 EndFunction
 
 Event OnUpdate()
+    if GetActorReference() == None
+        return
+    endif
     if UI.GetBool("HUD Menu", "_root.HUDMovieBaseInstance.ESUIReady")
         if startupPending && !UI.IsMenuOpen("Loading Menu")
             startupLogFailed = !MiscUtil.WriteToFile(startupLog, "Elder Souls startup notifications; [ms] is the time after loading ended, negative while loading\n", false, false)
@@ -101,6 +104,9 @@ Event OnUpdate()
 EndEvent
 
 Function PushGold()
+    if GetActorReference() == None
+        return
+    endif
     if UI.GetBool("HUD Menu", "_root.HUDMovieBaseInstance.ESUIReady")
         UI.InvokeInt("HUD Menu", "_root.HUDMovieBaseInstance.SetESUIGold", GetActorReference().GetItemCount(Gold001))
         goldPending = false
@@ -118,6 +124,9 @@ Event OnItemRemoved(Form baseItem, int count, ObjectReference item, ObjectRefere
 EndEvent
 
 Function PushBeastForm()
+    if GetActorReference() == None
+        return
+    endif
     if UI.GetBool("HUD Menu", "_root.HUDMovieBaseInstance.ESUIReady")
         Race playerRace = GetActorReference().GetRace()
         bool beast = playerRace == werewolfRace || playerRace == werebearRace || playerRace == vampireLordRace

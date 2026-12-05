@@ -24,3 +24,11 @@ Both modes install the MO2 plugin `MO2\plugins\es_profile_logs.py` (source `tool
 SKSE's own `skse64.log` always stays in Documents, because SKSE opens it before usvfs hooks the game.
 
 Repo tools find a session's logs with `game_logs` in `tools\reconstruct\paths.py`; delete the plugin file to return to Documents.
+
+## Crash triage
+
+Crash Logger names functions from the community PDB in `MO2/mods/Crash Logger - Skyrim PDBs`. That PDB labels Address Library IDs 104853 and 104854 as `BSLightingShaderMaterialLandscape::Ctor`. On 1.6.1170 the fault inside 104854 is `SkyrimSE.exe+144EF1A`.
+
+Those IDs are the Papyrus VM return path. ID 104853 is `AttemptFunctionCall`. ID 104854 pops the returning frame. `SkyrimSE.exe+144EF1A` reads `Stack::top->previousFrame`. It does not construct a landscape material.
+
+A crash in either ID is that return path. The retained hits came within seconds of `Game.QuitToMainMenu`, with a null `Stack::top` after a native returned. Do not change LAND records or landscape texture sets because of the PDB name.
