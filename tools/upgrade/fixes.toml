@@ -6623,3 +6623,53 @@ status = "applied"
 recheck = "After changing ACC or GDO, verify the input hash, GDOShoutWarning EditorID and default, and the documented value meanings. Retire the patch if upstream corrects Autorun.txt. Runtime acceptance must show GDOShoutWarning equals 0 without the unknown-variable error."
 repo_paths = ["tools/fix/gdo_autorun.py"]
 evidence = ["tools/fix/gdo_autorun.py", "https://www.nexusmods.com/skyrimspecialedition/mods/22075", "https://www.nexusmods.com/skyrimspecialedition/mods/24919"]
+
+[[fix]]
+id = "ussep-sprigganfx-optional-properties"
+mod = "Unofficial Skyrim Special Edition Patch"
+nexus = { mod = 266, file = 175218 }
+version = "4.2.4.0b"
+affected = ["Scripts/SprigganFXSCRIPT.pex", "Monsters Merged.esp:000F5B", "MGEF Monsters Merged.esp:001CF8", "MGEF Monsters Merged.esp:001CF9", "MGEF Monsters Merged.esp:001CFE", "MGEF Monsters Merged.esp:001D0A", "MGEF Monsters Merged.esp:001D0C", "MGEF Monsters Merged.esp:001D31", "MGEF Monsters Merged.esp:001D33"]
+problem = "USSEP 4.2.4b SprigganFXSCRIPT calls Play, Stop, PlayIdle and Cast without checking the property. The Sparkling Spectre race abilities fill only the visual or the call-creatures spell and leave the other properties empty. The same empty-property pattern is on 114 merged effects. The 1.5.3 merge and this USSEP build already had the script. Source member SHA-256 cc76f27aee4836856d56ac822ce4c545d30389c1850ea9af57826bfd4a00bbdb."
+symptom = "Placing the Sparkling Spectre logs Cannot call Play() on a None object, Cannot play a None idle, and Cannot call Cast() on a None object. The filled attach effect and the filled call-creatures spell still run when the call is reached."
+fix = "Skip Play, Stop, PlayIdle and Cast when that property is None. Keep every filled call, the three-second combat wait, and PlaySubGraphAnimation KillFX. Do not invent idle, spell or visual forms for properties the effect left empty."
+apply = "python tools/fix/creature_scripts.py, then python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If USSEP replaces SprigganFXSCRIPT, rebase the six hunks onto the new source. Retire the override if upstream skips None properties. A creature that should play an idle or cast must have that property filled on its effect; this guard does not add one."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "vanilla-ghost-onload-optional-ability"
+mod = "Cleaned Vanilla ESMs"
+nexus = { mod = 0, file = 0 }
+version = "Skyrim SE 1.6.1170 base-game script"
+affected = ["Scripts/defaultGhostScript.pex", "Monsters Merged.esp:000F5B defaultGhostScript.pGhostAbilityNew", "MM - Guardian Spectres.esp:000F5B"]
+problem = "defaultGhostScript.OnLoad adds pGhostAbilityNew and then pGhostResistsAbility. The Sparkling Spectre, its elemental siblings and 23 merged ghost NPCs omit pGhostAbilityNew, so the first AddSpell gets None and aborts before the filled resist ability. Liches that set the property to None have the same abort. The source plugin and the 1.5.3 merge already omit it. Creation Kit source SHA-256 33432220a4451feb564b16449c0a7e52341824b585c463e42dc5fbca27b3e0d9. Vanilla ghosts fill pGhostAbilityNew with Skyrim.esm:000D2056 GhostAbilityNew; these records do not, so the guard does not add that spell."
+symptom = "The placed spectre logs Cannot add a None spell to the actor and never receives GhostResistsAbility (AbResistFrost and AbResistPoison). Its race ability already includes AbResistPoison and AbResistShock."
+fix = "Skip each AddSpell when that property is None. A filled pGhostResistsAbility now applies, including frost resist the abort used to drop. pGhostAbilityNew stays unfilled, so GhostAbilityNew is not added."
+apply = "python tools/fix/creature_scripts.py, then python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the base script or the spectre VMAD changes, rebase the OnLoad hunk. Retire it if upstream skips None. Do not fill pGhostAbilityNew unless a record review shows the author meant GhostAbilityNew."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+nexus_reason = "Base-game script from the Creation Kit source on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
+
+[[fix]]
+id = "ultimate-dodge-missing-dodgeid"
+mod = "The Ultimate Dodge Mod"
+nexus = { mod = 0, file = 0 }
+version = "4.04b"
+affected = ["Scripts/UDBattleReady.pex", "Scripts/UDSKSEArmorCheckNPC.pex", "Monsters Merged.esp:000F5B"]
+problem = "UDBattleReady.DodgeStyleCheck and UDSKSEArmorCheckNPC.OnEffectStart read animation variable DodgeID. The engine logs an error and returns 0 when the race graph has no such variable. The Sparkling Spectre uses Actors\\Wisp\\WispProject.hkx. UDToArmsSpell's UDBattleStart effect adds UDBattleReadySpell to combat actors, so every actor on an unpatched graph logs this. The script already treats 0 as a dodge style. GetAnimationVariableInt cannot be checked without the log. Adding DodgeID to creature graphs, or removing the effect from non-humanoids, would change who can dodge."
+symptom = "Combat with the spectre logs cannot fetch variable named DodgeID, returning 0. The same line is expected on every actor whose behavior graph lacks that variable. It is not a missing property on this NPC."
+fix = "No patch. The return value is already 0, which the script handles. A record or graph edit would be a dodge-mechanics change."
+apply = "pending"
+classification = "pre-existing bug"
+status = "pending"
+recheck = "If a later runtime can test for an animation variable without logging, a guard that still returns 0 is safe. Do not add DodgeID to creature graphs or strip UDBattleReadySpell from non-humanoids without a measured dodge comparison."
+repo_paths = ["tools/fix/creature_scripts.py"]
+evidence = ["tools/fix/creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+nexus_reason = "Manual archive TUDM - The Ultimate Dodge Mod v4 x32.rar from the Skyrim LE Nexus page (skyrim/mods/83757); no Skyrim SE Nexus mod/file ID applies."

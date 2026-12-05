@@ -717,6 +717,14 @@ files = { "Scripts/TIF__051F5F71.pex" = "Scripts" }
 why = "Restore the inherited missing Windhelm ferry response fragment without replacing CFTO's plugin or scripts. Build with python tools/fix/cfto_fragment.py from the hash-pinned CFTO 2.0 archive. The PEX changes only its sibling's class-name string; all opcodes, properties and fragment names remain identical. Ships PEX only."
 
 [[mod]]
+name = "Elder Souls - Creature Script Fixes"
+source = ".scratch/creature-fixes/mod"
+above = "Unofficial Skyrim Special Edition Patch"
+hook = "tools/fix/creature_scripts.py"
+files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts" }
+why = "Skip empty SprigganFXSCRIPT and defaultGhostScript properties. Mihail effects fill only the property they use, and the Sparkling Spectre's ghost script is missing pGhostAbilityNew, so the unguarded calls abort. Filled calls, the combat wait and KillFX stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
+
+[[mod]]
 name = "Serana Dialogue Add-On (1.6.1170)"
 nexus = { mod = 32161, file = 815283 } # 4.4.1
 replaces = ["Serana Dialogue Add-On"]
