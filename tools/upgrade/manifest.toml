@@ -677,8 +677,9 @@ name = "Elder Souls - RDO Missing Scripts"
 nexus = { mod = 44601, file = 810215, sha256 = "288e42627ba1e8024791de20bb35fd9fbf300a07a588c59cc4167d33b1d2e688" }
 above = "Relationship Dialogue Overhaul - MCM"
 profiles = ["1. Elder Souls", "Dev - Classic"]
-why = "Repair an inherited 1.5.3 packaging gap in RDO's MCM replacement plugin. Add only absent scripts for 355 existing bindings, including Khajiit marriage, spouse relocation, store income and meals. Keep every installed script and plugin; omit the optional update plugin and incompatible helpers."
+why = "Repair inherited 1.5.3 packaging gaps. Add only absent scripts for 355 existing RDO bindings, including Khajiit marriage, spouse relocation, store income and meals, plus the General Patch's invisibility eye fix. Keep every installed script and plugin; omit the optional update plugin and incompatible helpers."
 [mod.files]
+"scripts/eyesfix.pex" = "scripts"
 "scripts/inviseyesfix.pex" = "scripts"
 "scripts/rdo_calmactorseffect.pex" = "scripts"
 "scripts/rdo_defaultidlecommenttimer.pex" = "scripts"
@@ -699,6 +700,14 @@ why = "Repair an inherited 1.5.3 packaging gap in RDO's MCM replacement plugin. 
 "scripts/rdo_ownquestsetstage200.pex" = "scripts"
 "scripts/rdo_ownquestsetstage40.pex" = "scripts"
 "scripts/rdo_spousegivegold.pex" = "scripts"
+
+[[mod]]
+name = "Elder Souls - CFTO Missing Fragment"
+source = ".scratch/cfto-fragment/mod"
+above = "Carriage and Ferry Travel Overhaul - Fixes and Winterhold"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+files = { "Scripts/TIF__051F5F71.pex" = "Scripts" }
+why = "Restore the inherited missing Windhelm ferry response fragment without replacing CFTO's plugin or scripts. Build with python tools/fix/cfto_fragment.py from the hash-pinned CFTO 2.0 archive. The PEX changes only its sibling's class-name string; all opcodes, properties and fragment names remain identical. Ships PEX only."
 
 [[mod]]
 name = "Serana Dialogue Add-On (1.6.1170)"

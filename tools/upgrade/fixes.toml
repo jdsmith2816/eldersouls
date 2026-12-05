@@ -42,16 +42,49 @@ id = "rdo-inherited-mcm-script-packaging-gap"
 mod = "Relationship Dialogue Overhaul - MCM"
 nexus = { mod = 9951, file = 117437 }
 version = "MCM 1.3 over RDO Final; script recovery from Update and MCM 1.1"
-affected = ["355 existing VMAD bindings, including Khajiit marriage, spouse relocation, store income and meal gifts", "20 absent scripts selected by Elder Souls - RDO Missing Scripts"]
+affected = ["355 existing VMAD bindings, including Khajiit marriage, spouse relocation, store income and meal gifts", "20 RDO scripts in Elder Souls - RDO Missing Scripts; the companion eyesfix addition has its own ledger entry"]
 problem = "Inherited from 1.5.3: the MCM replacement plugin refers to scripts that RDO Final does not ship. The original Wabbajack directives installed only three MCM scripts and omitted this optional payload. This is a packaging gap, not a Classic regression."
 symptom = "The added Khajiit dialogue can speak without completing its marriage, relocation, income or meal result. Other missing results fail to advance their existing quests or comment timers."
-fix = "Install only the 20 absent compatible PEXs from Nexus 44601 file 810215, pinned by SHA-256 in the manifest. Replace no existing script or plugin. Omit the optional update plugin, six incompatible follower-relax results, four uninitialized stage-20 results, one incompatible MCM helper and the unfinished Edda alias."
+fix = "Install the 20 absent compatible RDO PEXs from Nexus 44601 file 810215, pinned by SHA-256 in the manifest. The companion eyesfix addition is recorded separately. Replace no existing script or plugin. Omit the optional update plugin, six incompatible follower-relax results, four uninitialized stage-20 results, one incompatible MCM helper and the unfinished Edda alias."
 apply = "python tools/upgrade/apply.py --only \"Elder Souls - RDO Missing Scripts\" after closing the instance. Staged only; not installed into the release instance by this change."
 classification = "pre-existing bug"
 status = "applied"
 recheck = "Before retaining this selection after an RDO update, verify its archive hash, the exact absent-file list and the winning VMAD/property/call contracts. Remove recovered files if the new upstream package supplies them. Do not replace the installed RDO plugin or scripts with the optional update."
 repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "tools/upgrade/test_rdo_scripts.py", "tools/audit/script_conflicts.py", "tools/audit/test_script_conflicts.py"]
 evidence = ["tools/upgrade/manifest.toml", "tools/upgrade/test_rdo_scripts.py", "https://www.nexusmods.com/skyrimspecialedition/mods/44601", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "general-patch-inherited-invisibility-eyes"
+mod = "Elder Souls - Patches"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned General Patch; optional script donor is Nexus 44601 file 810215."
+version = "Inherited 1.5.3 invisibility attachment; Update and MCM 1.1 script donor"
+affected = ["scripts/eyesfix.pex", "scripts/inviseyesfix.pex", "Skyrim.esm:01EA6B invisibility effect and its existing helper spell"]
+problem = "Inherited from 1.5.3: the General Patch forwards eyesfix onto the invisibility effect, but the optional scripts were omitted from the original installation."
+symptom = "The authored visual eye repair after invisibility cannot run."
+fix = "Extend the existing hash-pinned Elder Souls - RDO Missing Scripts selection with only the absent eyesfix.pex. Keep its existing inviseyesfix.pex helper selection. Replace no installed file, plugin binding or helper spell."
+apply = "python tools/upgrade/apply.py --only \"Elder Souls - RDO Missing Scripts\" after closing the instance. Staged only; this change does not write to MO2."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After updating the General Patch or RDO, check both absent script paths, the invisibility attachment and helper spell. Remove the additive selection if upstream supplies the same scripts."
+repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/test_rdo_scripts.py"]
+evidence = ["tools/upgrade/manifest.toml", "https://www.nexusmods.com/skyrimspecialedition/mods/44601", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "cfto-inherited-windhelm-ferry-fragment"
+mod = "Carriage and Ferry Travel Overhaul - Fixes and Winterhold"
+nexus = { mod = 40651, file = 167001 }
+version = "CFTO Fixes and Winterhold 2.1; CFTO 2.0 sibling PEX"
+affected = ["CFTO.esp:1F5F71", "Scripts/TIF__051F5F71.pex"]
+problem = "Inherited from 1.5.3: the replacement CFTO plugin keeps an INFO bound to TIF__051F5F71, absent from both upstream packages. Its seven properties and Fragment_1 begin / Fragment_0 end links match the shipped Windhelm sibling."
+symptom = "The extra Windhelm ferry response cannot charge gold or run the authored fade and travel sequence."
+fix = "Build a copy of the hash-pinned KmodFerryWindhelmScript01.pex with only its class-name string changed to TIF__051F5F71. Preserve every instruction, property, variable and fragment name. Install the PEX-only list-owned Elder Souls - CFTO Missing Fragment mod through the manifest; no plugin or source ships."
+apply = "python tools/fix/cfto_fragment.py, then python tools/upgrade/apply.py --only \"Elder Souls - CFTO Missing Fragment\" after closing the instance. Staged only; this change does not write to MO2."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After updating CFTO or its fixes, check INFO 1F5F71, sibling 019DAD, their seven properties and begin/end mapping. Retire this addition if upstream supplies the missing PEX; otherwise recheck the pinned archive and opcode hashes."
+repo_paths = ["tools/fix/cfto_fragment.py", "tools/fix/test_cfto_fragment.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/cfto_fragment.py", "https://www.nexusmods.com/skyrimspecialedition/mods/40651", "https://www.nexusmods.com/skyrimspecialedition/mods/8379", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
 id = "manifest-crash-logger-sse-ae-vr-net-script-framework"

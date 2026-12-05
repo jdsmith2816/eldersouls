@@ -13,7 +13,7 @@ import apply as upgrade
 
 NAME = "Elder Souls - RDO Missing Scripts"
 SCRIPTS = {
-    "inviseyesfix", "rdo_calmactorseffect", "rdo_defaultidlecommenttimer",
+    "eyesfix", "inviseyesfix", "rdo_calmactorseffect", "rdo_defaultidlecommenttimer",
     "rdo_ffriftengrelkaqitemaliasscript", "rdo_giveplayerpotionitemtif",
     "rdo_hirelingcommentfdelf", "rdo_hirelingcommentfnord",
     "rdo_hirelingcommentmbrute", "rdo_hirelingcommentmdelf",
@@ -36,7 +36,6 @@ class RdoScriptInstallTests(unittest.TestCase):
                 output.writestr(f"scripts/{name}.pex", name.encode())
             output.writestr("scripts/rdo_mcmconfig.pex", b"must not replace the existing script")
             output.writestr("scripts/rdo_ownquestsetstage20.pex", b"unapproved binding")
-            output.writestr("scripts/eyesfix.pex", b"separate unapproved fix")
             output.writestr("RDO Updated.esp", b"must not add a plugin")
         return archive
 
