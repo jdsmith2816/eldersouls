@@ -750,6 +750,10 @@ def check_monster(row, monster, ref, slot, args):
         row.stage_actor(ref)
         observed = list(bones)
         alive_pose = row.pose_or_loaded(ref, slot, observed, world=True)[1] if observed else None
+        if row.vm("Actor", "IsInvulnerable", ref) is True:
+            row.check("authored invulnerability", True, True)
+            terminal.update(authored_invulnerability=True, kill_refused=True, reference=row.ref(ref))
+            return dict(terminal)
         base = rows.reference(row.vm("Actor", "GetActorBase", ref))
         essential = row.vm("ActorBase", "IsEssential", base)
         try:

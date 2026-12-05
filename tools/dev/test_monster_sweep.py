@@ -462,6 +462,8 @@ class ScenarioRow:
             return {"formId": "0x01000801"}
         if function == "IsEssential":
             return False
+        if function == "IsInvulnerable":
+            return self.fault == "invulnerable"
         if function == "Is3DLoaded":
             return self.fault != "drop3d"
         if function == "GetActorKnockState":
@@ -657,6 +659,13 @@ class RuntimeDecisionTests(unittest.TestCase):
         result = self.exercise("corpse", lifecycle=dict(may_dissolve=True, reasons=["NPC ACBS Summonable flag"]))
         self.assertEqual(result["status"], "pass")
         self.assertTrue(result["checks"]["corpse and settled ragdoll"]["evidence"]["authored_dissolution"])
+        self.assertEqual(result["checks"]["corpse frame"]["status"], "not-applicable")
+        self.assertEqual(result["checks"]["loot resolution and pickup"]["status"], "not-applicable")
+
+    def test_authored_invulnerability_is_asserted_without_a_corpse(self):
+        result = self.exercise("invulnerable")
+        self.assertEqual(result["status"], "pass")
+        self.assertTrue(result["checks"]["corpse and settled ragdoll"]["evidence"]["authored_invulnerability"])
         self.assertEqual(result["checks"]["corpse frame"]["status"], "not-applicable")
         self.assertEqual(result["checks"]["loot resolution and pickup"]["status"], "not-applicable")
 
