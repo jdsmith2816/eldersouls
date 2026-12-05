@@ -44,13 +44,16 @@ class Stage:
     def view(self, free=False, *, reset_player=True):
         self.row.invoke("camera", {"action": "freecam", "on": False}, "fixed stage freecam off")
         self.row.invoke("camera", {"action": "setPov", "pov": "first"}, "fixed stage first person")
-        if reset_player:
+        def reset_player_position():
             if self.marker is not None:
                 offsets = [value - origin for value, origin in zip(self.position, self.marker_position)]
                 self.call("ObjectReference", "MoveTo", PLAYER, self.marker, *offsets, False)
             else:
                 self.call("ObjectReference", "SetPosition", PLAYER, *self.position)
             self.call("ObjectReference", "SetAngle", PLAYER, 0.0, 0.0, math.degrees(self.yaw) % 360)
+
+        if reset_player:
+            reset_player_position()
         self.row.console(f"fov {self.fov:g} {self.fov:g}")
         time.sleep(0.15)
         camera = self.row.invoke("camera", {"action": "get"}, "fixed stage camera")
@@ -59,7 +62,12 @@ class Stage:
         if reset_player:
             actual = [float(self.call("ObjectReference", "GetPosition" + axis, PLAYER)) for axis in "XYZ"]
             if math.dist(actual, self.position) > 15:
-                raise HarnessFault(f"The player left the fixed stage: expected {self.position}, got {actual}")
+                first = actual
+                reset_player_position()
+                time.sleep(0.15)
+                actual = [float(self.call("ObjectReference", "GetPosition" + axis, PLAYER)) for axis in "XYZ"]
+                if math.dist(actual, self.position) > 48 or (math.dist(first, actual) > 8 and math.dist(actual, self.position) > 15):
+                    raise HarnessFault(f"The player left the fixed stage: expected {self.position}, got {actual}")
         if free:
             self.row.invoke("camera", dict(action="freecam", on=True), "fixed visual freecam on")
             self.row.invoke("camera", dict(action="drive",
@@ -138,7 +146,10 @@ class Stage:
             self.fov = math.degrees(2 * math.atan(1.7 * max(vertical_extent * ASPECT, horizontal_extent)))
         else:
             self.fov = FOV
-        if not preserve:
+        def move_subject():
+            if actor:
+                self.call("Actor", "EnableAI", target, True)
+                self.call("Actor", "SetDontMove", target, True)
             if self.marker is not None:
                 offsets = [value - origin for value, origin in zip(expected, self.marker_position)]
                 self.call("ObjectReference", "MoveTo", target, self.marker, *offsets, False)
@@ -149,10 +160,39 @@ class Stage:
                 self.call("Actor", "SetDontMove", target, True)
             elif visual:
                 self.call("ObjectReference", "SetAngle", target, 0.0, 0.0, math.degrees(self.yaw) % 360)
-        time.sleep(0.25)
-        actual = [float(self.call("ObjectReference", "GetPosition" + axis, target)) for axis in "XYZ"]
-        if math.dist(actual[:2], expected[:2]) > 5 or abs(actual[2] - expected[2]) > 15:
-            raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}")
+
+        def read_position():
+            time.sleep(0.25)
+            return [float(self.call("ObjectReference", "GetPosition" + axis, target)) for axis in "XYZ"]
+
+        def missed(point):
+            return math.dist(point[:2], expected[:2]) > 5 or abs(point[2] - expected[2]) > 15
+
+        if not preserve:
+            move_subject()
+            actual = read_position()
+            if actor:
+                self.call("Actor", "EnableAI", target, False)
+                self.call("Actor", "SetDontMove", target, True)
+                previous = actual
+                settled = False
+                for _ in range(8):
+                    time.sleep(0.2)
+                    current = [float(self.call("ObjectReference", "GetPosition" + axis, target)) for axis in "XYZ"]
+                    settled = math.dist(previous[:2], current[:2]) < 3 and abs(previous[2] - current[2]) < 3
+                    previous = current
+                    actual = current
+                    if settled:
+                        break
+                if not settled:
+                    raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}; the actor was still moving")
+                if math.dist(actual[:2], expected[:2]) > 48 or abs(actual[2] - expected[2]) > 32:
+                    raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}; the move did not land")
+            elif missed(actual):
+                raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}")
+        else:
+            time.sleep(0.25)
+            actual = read_position()
         camera = self.view(free=visual)
         return dict(player=list(self.position), camera_anchor=list(self.view_position), fixture_player=list(self.position), yaw=self.yaw, pitch=self.pitch,
                     fov=self.fov, aspect=ASPECT, bounds=bounds, distance=distance, camera_back=back,

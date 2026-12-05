@@ -90,11 +90,17 @@ def require_controls(out):
         raise RuntimeError("A vanilla control failed; fix the observation method before testing added creatures")
 
 
+def evidence_path(value):
+    if isinstance(value, dict):
+        value = value.get("output", "")
+    return Path(value or "")
+
+
 def render_report(data, out, state):
     results = state.get("results", {})
     combined, review, judges = {}, [], {}
     for key, result in results.items():
-        evidence = Path(result.get("evidence", ""))
+        evidence = evidence_path(result.get("evidence", ""))
         judge_path = evidence / "judge.json"
         if judge_path not in judges:
             judges[judge_path] = load(judge_path) if judge_path.is_file() else {}
@@ -196,7 +202,8 @@ def finish_attempt(state, task, status, evidence):
             item["children"] = [child["node"] for child in children]
             state["pending"][:0] = children
         else:
-            state["results"][task["members"][0]] = dict(status="fail", failures=["Isolated process crash"], evidence=evidence)
+            state["results"][task["members"][0]] = dict(status="fail", failures=["Isolated process crash"],
+                                                        evidence=evidence.get("output") if isinstance(evidence, dict) else evidence)
     elif task["node"]:
         state["bisection"].append(dict(node=task["node"], parent=task["parent"], members=task["members"], status="no-crash", evidence=evidence))
     for item in state["bisection"]:
@@ -334,8 +341,14 @@ class SweepRow(rows.Row):
         if result.get("truncated"):
             raise RuntimeError("Skeleton enumeration truncated")
         nodes = result.get("nodes", [])
-        names = list(dict.fromkeys(node["name"] for node in nodes if node.get("type") == "NiNode" and node.get("name")
-            and BONES.search(node["name"]) and not re.search(r"magic|proxy|box|attach", node["name"], re.I)))
+        def usable(node):
+            return node.get("type") == "NiNode" and node.get("name") and not re.search(r"magic|proxy|box|attach", node["name"], re.I)
+        preferred = list(dict.fromkeys(node["name"] for node in nodes if usable(node) and BONES.search(node["name"])))
+        names = preferred if len(preferred) >= 2 else list(dict.fromkeys(node["name"] for node in nodes if usable(node)))
+        if len(names) < 2:
+            root = next((node["name"] for node in nodes if node.get("name") and re.search(r"root", node["name"], re.I)), None)
+            other = next((node["name"] for node in nodes if node.get("name") and node["name"] != root), None)
+            names = [name for name in (root, other) if name]
         if len(names) < 2:
             raise RuntimeError("No two named skeleton bones were found")
         bones = [names[index] for index in sorted({round(i * (len(names) - 1) / min(11, len(names) - 1)) for i in range(min(12, len(names)))})]
@@ -969,11 +982,17 @@ def validate_inputs(data, args, target):
             raise RuntimeError("Observer build is stale: " + str(path))
     import monster_cases
     pins = monster_cases.release_pins(args.out)
-    release_hashes = {name: value["sha256"] for name, value in pins["plugins"].items()}
+    release_hashes = {name: value.get("sha256") for name, value in pins["plugins"].items()}
     verified = []
     for plugin in data["plugins"]:
         name = Path(plugin["path"]).name
         path = target / "Game/Data" / name
+        pin = pins["plugins"].get(name.casefold())
+        if pin and pin.get("removed"):
+            if path.is_file():
+                raise RuntimeError("A plugin pinned as removed is on the flat lane: " + str(path))
+            verified.append(dict(plugin=name, removed=True, flat_sha256=None))
+            continue
         expected = release_hashes.get(name.casefold(), plugin["sha256"])
         actual = sha(path) if path.is_file() else None
         verified.append(dict(plugin=name, inventory_sha256=plugin["sha256"], release_sha256=expected, flat_sha256=actual))

@@ -369,17 +369,18 @@ class ErrorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             results = {key: dict(status="pass", evidence=str(out), failures=[]) for key in ("clear", "uncertain", "broken")}
+            results["crashed"] = dict(status="fail", failures=["Isolated process crash"], evidence={"output": str(out)})
             inv.save(out / "judge.json", dict(visual_verdicts=dict(clear="pass", uncertain="review", broken="fail"),
                 frames=[dict(creature="uncertain", frame="uncertain.png")],
                 review=[dict(frame="uncertain.png", question="missing_parts", probability=0.5)]))
             def render(data, folder, state):
                 (folder / "report.md").write_text("# Monster sweep\n", encoding="utf-8")
             with patch.object(sweep.inventory, "render", side_effect=render) as renderer:
-                sweep.render_report(dict(monsters=[{}, {}, {}]), out, dict(results=results))
+                sweep.render_report(dict(monsters=[{}, {}, {}, {}]), out, dict(results=results))
             rendered = renderer.call_args.args[2]["results"]
             self.assertEqual({key: value["status"] for key, value in rendered.items()},
-                             dict(clear="pass", uncertain="review", broken="fail"))
-            self.assertTrue(all(value["status"] == "pass" for value in results.values()))
+                             dict(clear="pass", uncertain="review", broken="fail", crashed="fail"))
+            self.assertTrue(all(results[key]["status"] == "pass" for key in ("clear", "uncertain", "broken")))
             self.assertEqual(sweep.load(out / "visual-review.json"),
                              [dict(creature="uncertain", frame="uncertain.png", question="missing_parts", probability=0.5)])
 
@@ -1020,6 +1021,60 @@ class StageTests(unittest.TestCase):
         self.assertGreater(placement["distance"], 150)
         self.assertEqual(placement["expected"], placement["actual"])
         self.assertEqual(positions["0x14"], [0, 0, 0])
+
+    def test_actor_stage_freezes_before_the_move_and_accepts_a_stable_snap(self):
+        row = Mock()
+        target = {"form": "0xFF000123"}
+        stored = {"0x14": [0, 0, 0], target["form"]: [0, 0, 0]}
+        reads = {"count": 0}
+        def papyrus(script, function, args, reference):
+            if function in ("GetHeight", "GetWidth", "GetLength"):
+                return {"GetHeight": 80, "GetWidth": 100, "GetLength": 50}[function]
+            if function == "SetPosition" and reference == target:
+                stored[reference["form"]] = list(args)
+            if function.startswith("GetPosition"):
+                if reference == target:
+                    return [12.0, 200.0, 0.0]["XYZ".index(function[-1])]
+                return stored[reference["form"]]["XYZ".index(function[-1])]
+        row.papyrus.side_effect = papyrus
+        row.invoke.return_value = dict(pov="first", freeCam=False, camZ=64)
+        with patch.object(monster_stage.time, "sleep"):
+            placement = monster_stage.Stage(row, [0, 0, 0]).place(target, actor=True)
+        calls = [(args[0], args[1], args[3]) for args, _ in row.papyrus.call_args_list]
+        freeze = next(index for index, call in enumerate(calls) if call[:2] == ("Actor", "EnableAI"))
+        moved = next(index for index, call in enumerate(calls) if call[1] == "SetPosition" and call[2] == target)
+        self.assertLess(freeze, moved)
+        self.assertEqual(placement["actual"][:2], [12.0, 200.0])
+        walking = Mock()
+        walking.papyrus.side_effect = papyrus
+        walking.invoke.return_value = dict(pov="first", freeCam=False, camZ=64)
+        reads["count"] = 0
+        def drifting(script, function, args, reference):
+            if function.startswith("GetPosition") and reference == target:
+                reads["count"] += 1
+                return [reads["count"] * 20.0, 0.0, 0.0]["XYZ".index(function[-1])]
+            return papyrus(script, function, args, reference)
+        walking.papyrus.side_effect = drifting
+        with patch.object(monster_stage.time, "sleep"):
+            with self.assertRaises(monster_stage.HarnessFault):
+                monster_stage.Stage(walking, [0, 0, 0]).place(target, actor=True)
+
+    def test_player_reset_accepts_a_stable_snap_and_rejects_a_missed_return(self):
+        def stage(reads):
+            row = Mock()
+            row.invoke.return_value = dict(pov="first", freeCam=False, camZ=64)
+            cursor = {"n": 0}
+            def papyrus(script, function, args, reference):
+                if function.startswith("GetPosition"):
+                    point = reads[min(cursor["n"] // 3, len(reads) - 1)]
+                    cursor["n"] += 1
+                    return point["XYZ".index(function[-1])]
+            row.papyrus.side_effect = papyrus
+            return monster_stage.Stage(row, [0, 0, 0])
+        with patch.object(monster_stage.time, "sleep"):
+            stage([[21.0, 0.0, 0.0]]).view()
+            with self.assertRaises(monster_stage.HarnessFault):
+                stage([[200.0, 0.0, 0.0]]).view()
 
     def test_zero_record_bounds_use_base_nif_dimensions(self):
         row, positions = Mock(), {"0x14": [0, 0, 0]}

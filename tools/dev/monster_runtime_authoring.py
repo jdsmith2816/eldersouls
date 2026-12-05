@@ -47,7 +47,10 @@ def attach(data, out):
     cache_path = out / "runtime-authoring.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.is_file() else {}
     if cache.get("fingerprint") != key:
-        table, *_ = cases.read_records(data, {name: value["sha256"] for name, value in pins["plugins"].items()})
+        removed = {name for name, value in pins["plugins"].items() if value.get("removed")}
+        approvals = {name: value["sha256"] for name, value in pins["plugins"].items() if value.get("sha256")}
+        readable = [plugin for plugin in data["plugins"] if Path(plugin["path"]).name.casefold() not in removed]
+        table, *_ = cases.read_records(dict(data, plugins=readable), approvals)
         models = {base: variant["signature"]["body"]["models"]
                   for variant in coverage["cases"] for base in variant["members"]}
         loads = {}
