@@ -10,5 +10,7 @@
   "flag_allowlist": [
     "Vominheim.esp:578090",
     "Vominheim.esp:5D1207"
-  ]
+  ],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

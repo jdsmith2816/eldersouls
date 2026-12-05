@@ -12,6 +12,12 @@
       "key": "pit-fighter-arenas",
       "index": 19,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "quest_pitfighter.esp:001426",
         "quest_pitfighter.esp:002D16",
@@ -66,5 +72,7 @@
       "quest": "quest_pitfighter.esp:018C97"
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

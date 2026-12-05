@@ -10,5 +10,9 @@
   "flag_allowlist": [
     "HammetDungeons.esm:5CF5D6",
     "HammetDungeons.esm:E98FCB"
+  ],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "HammetDungeons.esm:61DA20"
   ]
 }

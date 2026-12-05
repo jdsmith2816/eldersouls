@@ -8,6 +8,8 @@
   "domains": [],
   "gates": [],
   "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": [],
   "start_gates": [
     {
       "quest": "Alternate Start - Live Another Life.esp:000DAF",

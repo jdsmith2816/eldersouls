@@ -67,11 +67,11 @@ Float deathY
 Float deathZ
 ObjectReference checkpointSource
 Int checkpointKind = -1
-Int checkpointDomain = -1
-Int[] domainStack
+String checkpointDomain = ""
+String[] domainStack
 ObjectReference[] sourceStack
 Int[] kindStack
-Int[] sourceDomainStack
+String[] sourceDomainStack
 Int domainDepth = 0
 Bool observingDomain = false
 Int sleepStarts = 0
@@ -161,10 +161,7 @@ Function Initialize()
     controls = new Bool[8]
     PlayerMarker = PlayerRef.PlaceAtMe(XMarkerElderSoulsDeathRespawn, 1, true, false)
     DeathMarker = PlayerRef.PlaceAtMe(ElderSouls_Death_DeathMarkerActivator, 1, true, true)
-    domainStack = new Int[128]
-    sourceStack = new ObjectReference[128]
-    kindStack = new Int[128]
-    sourceDomainStack = new Int[128]
+    EnsureDomainStack()
     firstCheckpointPending = !ClaimFirstCheckpoint()
     BeamRef.BlockActivation(true)
     RegisterForSleep()
@@ -188,7 +185,7 @@ Bool Function ClaimFirstCheckpoint()
     If !checkpointSource
         checkpointSource = InitialCheckpointRef
         checkpointKind = 0
-        checkpointDomain = RealmPolicy.DomainAt(InitialCheckpointRef)
+        checkpointDomain = RealmPolicy.DomainKey(RealmPolicy.DomainAt(InitialCheckpointRef))
         PlayerMarker.MoveTo(InitialCheckpointRef)
         PO3_SKSEFunctions.MoveToNearestNavmeshLocation(PlayerMarker)
     EndIf
@@ -228,12 +225,12 @@ Event OnSleepStop(Bool abInterrupted)
         sleepBed = None
         Return
     EndIf
-    If sleepBed && sleepWasOwned
+    If sleepBed && IsEligibleBed(sleepBed)
         PlayerMarker.MoveTo(sleepBed)
         PO3_SKSEFunctions.MoveToNearestNavmeshLocation(PlayerMarker)
         checkpointSource = sleepBed
         checkpointKind = 1
-        checkpointDomain = RealmPolicy.DomainAt(sleepBed)
+        checkpointDomain = RealmPolicy.DomainKey(RealmPolicy.DomainAt(sleepBed))
         Debug.Notification("Your respawn point has been updated")
     EndIf
     sleepBed = None
@@ -350,7 +347,7 @@ EndFunction
 Bool Function IsUnsafePlace(ObjectReference place)
     Int domain = RealmPolicy.GuardDomainAt(place)
     If domain >= 0
-        If checkpointKind != 2 || checkpointDomain != domain || !checkpointSource || !ESDeathNative.IsReferenceAvailable(checkpointSource)
+        If checkpointKind != 2 || RealmPolicy.DomainSlot(checkpointDomain) != domain || !checkpointSource || !ESDeathNative.IsReferenceAvailable(checkpointSource)
             Return true
         EndIf
     EndIf
@@ -394,7 +391,7 @@ Function LoseCheckpoint(Bool openWorld)
     If openWorld && !firstCheckpointPending && RestorableCheckpoint(fallback, 0, fallbackDomain)
         checkpointSource = fallback
         checkpointKind = 0
-        checkpointDomain = fallbackDomain
+        checkpointDomain = RealmPolicy.DomainKey(fallbackDomain)
         PlayerMarker.MoveTo(fallback)
         PO3_SKSEFunctions.MoveToNearestNavmeshLocation(PlayerMarker)
         If lost && lost != fallback
@@ -409,28 +406,44 @@ Function LoseCheckpoint(Bool openWorld)
     EndIf
     checkpointSource = None
     checkpointKind = -1
-    checkpointDomain = -1
+    checkpointDomain = ""
     If lost
         Debug.Notification("Your resting place is lost")
     EndIf
+EndFunction
+
+Function EnsureDomainStack()
+    If domainStack
+        Return
+    EndIf
+    ; An Int[] save restores into these String[] variables as None. Depth is an Int and survives, so the
+    ; next walk would index None and leave that stale depth in place. Start the stack over.
+    domainStack = new String[128]
+    sourceStack = new ObjectReference[128]
+    kindStack = new Int[128]
+    sourceDomainStack = new String[128]
+    domainDepth = 0
 EndFunction
 
 Function ObserveDomain()
     If !initialized || RespawnPhase != 0 || observingDomain
         Return
     EndIf
+    EnsureDomainStack()
     observingDomain = true
     Int current = RealmPolicy.DomainAt(PlayerRef)
+    String residentKey = RealmPolicy.DomainKey(current)
     Int resident = domainDepth - 1
-    While resident >= 0 && domainStack[resident] != current
+    While resident >= 0 && domainStack[resident] != residentKey
         resident -= 1
     EndWhile
     If resident < 0 && !RealmPolicy.DomainBlocked(current) && !RealmPolicy.QuestRecoveryDomain(current)
         current = RealmPolicy.GuardDomainAt(PlayerRef)
+        residentKey = RealmPolicy.DomainKey(current)
     EndIf
     Bool leaving = false
     Int ancestor = domainDepth - 1
-    While ancestor >= 0 && domainStack[ancestor] != current
+    While ancestor >= 0 && domainStack[ancestor] != residentKey
         ancestor -= 1
     EndWhile
     If current < 0 || ancestor >= 0
@@ -441,6 +454,7 @@ Function ObserveDomain()
             checkpointKind = kindStack[domainDepth]
             checkpointDomain = sourceDomainStack[domainDepth]
             sourceStack[domainDepth] = None
+            domainStack[domainDepth] = ""
         EndWhile
         If !leaving
             observingDomain = false
@@ -448,21 +462,21 @@ Function ObserveDomain()
             WarnLocation(PlayerRef.GetCurrentLocation())
             Return
         EndIf
-        If checkpointSource && RestorableCheckpoint(checkpointSource, checkpointKind, checkpointDomain)
+        If checkpointSource && RestorableCheckpoint(checkpointSource, checkpointKind, RealmPolicy.DomainSlot(checkpointDomain))
             PlayerMarker.MoveTo(checkpointSource)
             PO3_SKSEFunctions.MoveToNearestNavmeshLocation(PlayerMarker)
         Else
             LoseCheckpoint(ancestor < 0)
         EndIf
     ElseIf domainDepth < RealmPolicy.DomainCount()
-        domainStack[domainDepth] = current
+        domainStack[domainDepth] = residentKey
         sourceStack[domainDepth] = checkpointSource
         kindStack[domainDepth] = checkpointKind
         sourceDomainStack[domainDepth] = checkpointDomain
         domainDepth += 1
         checkpointSource = None
         checkpointKind = -1
-        checkpointDomain = -1
+        checkpointDomain = ""
     EndIf
     RestoreLitCheckpoint(current)
     observingDomain = false
@@ -492,11 +506,11 @@ Bool Function SelectCheckpoint(ObjectReference source)
     EndIf
     checkpointSource = source
     checkpointKind = 2
-    checkpointDomain = domain
+    checkpointDomain = RealmPolicy.DomainKey(domain)
     If IsUnsafePlace(PlayerRef)
         checkpointSource = None
         checkpointKind = -1
-        checkpointDomain = -1
+        checkpointDomain = ""
         Return false
     EndIf
     PlayerMarker.MoveTo(source)
@@ -1099,6 +1113,7 @@ Function RecoverAfterLoad()
         scrollReader.CancelRead()
     EndIf
     observingDomain = false
+    EnsureDomainStack()
     deathPending = false
     entryPromptOpen = false
     warningLocation = false
@@ -1347,7 +1362,7 @@ Int Function GetCheckpointKind()
 EndFunction
 
 Int Function GetCheckpointDomain()
-    Return checkpointDomain
+    Return RealmPolicy.DomainSlot(checkpointDomain)
 EndFunction
 
 Int Function GetDomainDepth()

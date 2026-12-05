@@ -54,6 +54,15 @@ add_custom_command(TARGET elder-souls-death-start-gate-test POST_BUILD
 	VERBATIM)
 add_dependencies(elder-souls-death elder-souls-death-start-gate-test)
 
+# The realm-policy predicate test runs the same way.
+add_executable(elder-souls-death-policy-test tests/PolicyEvalTest.cpp)
+target_include_directories(elder-souls-death-policy-test PRIVATE src)
+target_compile_options(elder-souls-death-policy-test PRIVATE /W4 /permissive- /utf-8 /EHsc)
+add_custom_command(TARGET elder-souls-death-policy-test POST_BUILD
+	COMMAND elder-souls-death-policy-test
+	VERBATIM)
+add_dependencies(elder-souls-death elder-souls-death-policy-test)
+
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/scripts/Source/ESDeathNative.psc"
 	DESTINATION "ElderSoulsDeath/Scripts/Source")
 

@@ -3,6 +3,9 @@
 #include "SkillSettings.h"
 #include "DomainIndex.h"
 #include "StartGate.h"
+#include "PolicyEval.h"
+#include "DungeonKeywords.h"
+#include "QuestRunning.h"
 
 #include <SimpleIni.h>
 #include <algorithm>
@@ -601,6 +604,154 @@ namespace EntryWarnings
 		}
 	}
 
+		bool QuestRunning(const RE::TESQuest* quest)
+		{
+			return quest && PapyrusQuestRunning(quest->data.flags.underlying(), quest->promoteTask != nullptr);
+		}
+
+		bool AnyStage(const RE::TESQuest* quest, const std::vector<std::uint16_t>& stages)
+		{
+			if (!quest) return false;
+			for (const auto stage : stages) if (StageDone(quest, stage)) return true;
+			return false;
+		}
+
+		struct BoundWindow
+		{
+			RE::TESQuest* quest{};
+			bool requireRunning{};
+			std::vector<std::uint16_t> startStages;
+			RE::TESQuest* endQuest{};
+			std::vector<std::uint16_t> ends;
+			RE::TESObjectREFR* door{};
+			bool hasDoor{};
+			bool residenceRelease{};
+		};
+		struct BoundDomain
+		{
+			std::string key;
+			PolicyEval::Class classification{ PolicyEval::Class::Locked };
+			bool questOwned{};
+			RE::TESQuest* ownerQuest{};
+			std::int32_t ownerAlias{ -1 };
+			bool allowAfterRelease{};
+			std::vector<BoundWindow> windows;
+		};
+		struct BoundOwner
+		{
+			std::string key;
+			RE::TESQuest* quest{};
+			std::int32_t alias{ -1 };
+			bool suspended{};
+		};
+		std::vector<BoundDomain> policies;
+		std::vector<BoundOwner> owners;
+		std::unordered_set<RE::FormID> unsafeCells;
+		std::unordered_set<RE::FormID> dungeonKeywords;
+
+		PolicyEval::Class ClassOf(PackLoader::Classification value)
+		{
+			if (value == PackLoader::Classification::Returnable) return PolicyEval::Class::Returnable;
+			if (value == PackLoader::Classification::Conditional) return PolicyEval::Class::Conditional;
+			return PolicyEval::Class::Locked;
+		}
+
+		const BoundDomain* PolicyOf(std::int32_t domain)
+		{
+			if (domain < 0 || static_cast<std::size_t>(domain) >= policies.size() || policies[domain].key.empty()) return nullptr;
+			return &policies[domain];
+		}
+
+		PolicyEval::Window AsWindow(const BoundWindow& window)
+		{
+			PolicyEval::Window out;
+			out.requireRunning = window.requireRunning;
+			out.running = QuestRunning(window.quest);
+			out.stageMatched = window.startStages.empty() || AnyStage(window.quest, window.startStages);
+			out.hasEnds = !window.ends.empty();
+			out.endMatched = AnyStage(window.endQuest, window.ends);
+			out.hasDoor = window.hasDoor;
+			out.doorLocked = window.door && window.door->IsLocked();
+			out.residenceRelease = window.residenceRelease;
+			return out;
+		}
+
+		std::vector<PolicyEval::Window> WindowsOf(const BoundDomain& policy)
+		{
+			std::vector<PolicyEval::Window> windows;
+			windows.reserve(policy.windows.size());
+			for (const auto& window : policy.windows) windows.push_back(AsWindow(window));
+			return windows;
+		}
+
+		bool PolicyDomainBlocked(RE::StaticFunctionTag*, std::int32_t domain)
+		{
+			const auto* policy = PolicyOf(domain);
+			return policy && PolicyEval::Blocked(policy->classification, WindowsOf(*policy));
+		}
+
+		bool PolicyReleased(RE::StaticFunctionTag*, std::int32_t domain)
+		{
+			const auto* policy = PolicyOf(domain);
+			if (!policy) return false;
+			bool anyEnd = false;
+			for (const auto& window : policy->windows) if (AnyStage(window.endQuest, window.ends)) anyEnd = true;
+			return PolicyEval::Released(policy->allowAfterRelease, anyEnd, policy->classification, WindowsOf(*policy));
+		}
+
+		bool PolicyQuestRecovery(RE::StaticFunctionTag*, std::int32_t domain)
+		{
+			const auto* policy = PolicyOf(domain);
+			return policy && policy->questOwned;
+		}
+
+		bool PolicyAliasOwns(RE::StaticFunctionTag*, RE::TESQuest* quest, std::int32_t aliasId)
+		{
+			auto player = RE::PlayerCharacter::GetSingleton();
+			if (!QuestRunning(quest) || !player || aliasId < 0) return false;
+			for (auto alias : quest->aliases) {
+				if (!alias || static_cast<std::int32_t>(alias->aliasID) != aliasId || alias->QType() != "Ref") continue;
+				auto ref = static_cast<RE::BGSRefAlias*>(alias)->GetReference();
+				return ref && ref->GetFormID() == player->GetFormID();
+			}
+			return false;
+		}
+
+		bool PolicyStageDone(RE::StaticFunctionTag*, RE::TESQuest* quest, std::int32_t stage)
+		{
+			return stage > 0 && stage <= 0xFFFF && StageDone(quest, static_cast<std::uint16_t>(stage));
+		}
+
+		bool PolicyQuestRunning(RE::StaticFunctionTag*, RE::TESQuest* quest)
+		{
+			return QuestRunning(quest);
+		}
+
+		std::string PolicyDomainKey(RE::StaticFunctionTag*, std::int32_t domain)
+		{
+			const auto* policy = PolicyOf(domain);
+			return policy ? policy->key : "";
+		}
+
+		std::int32_t PolicyDomainCount(RE::StaticFunctionTag*)
+		{
+			std::int32_t count = 0;
+			for (const auto& policy : policies) if (!policy.key.empty()) ++count;
+			return count;
+		}
+
+		bool IsUnsafeCell(RE::StaticFunctionTag*, RE::TESObjectCELL* cell)
+		{
+			return cell && unsafeCells.contains(cell->GetFormID());
+		}
+
+		bool IsDungeonLocation(RE::StaticFunctionTag*, RE::BGSLocation* location)
+		{
+			if (!location) return false;
+			for (const auto id : dungeonKeywords) if (location->HasKeywordID(id)) return true;
+			return false;
+		}
+
 	void DataLoaded(bool warningsAvailable)
 	{
 		auto data = RE::TESDataHandler::GetSingleton();
@@ -646,6 +797,49 @@ namespace EntryWarnings
 		if (startGates.empty()) logger::info("No start pack: initialization waits until MQ101 completes");
 		else logger::info("Start gates loaded: {}", startGates.size());
 		SkillSettings::Apply();
+		policies.assign(loaded.policies.size(), {});
+		for (const auto& row : loaded.policies) {
+			if (row.key.empty() || row.index < 0) continue;
+			auto& policy = policies[static_cast<std::size_t>(row.index)];
+			policy.key = row.key;
+			policy.classification = ClassOf(row.classification);
+			policy.questOwned = row.questOwned;
+			policy.ownerQuest = row.ownerQuest.plugin.empty() ? nullptr :
+				data->LookupForm<RE::TESQuest>(row.ownerQuest.local, row.ownerQuest.plugin.c_str());
+			policy.ownerAlias = row.ownerAlias;
+			policy.allowAfterRelease = row.allowAfterRelease;
+			for (const auto& window : row.windows) {
+				BoundWindow bound;
+				bound.requireRunning = window.requireRunning;
+				bound.residenceRelease = window.residenceRelease;
+				bound.hasDoor = !window.door.plugin.empty();
+				if (!window.quest.plugin.empty()) bound.quest = data->LookupForm<RE::TESQuest>(window.quest.local, window.quest.plugin.c_str());
+				if (!window.endQuest.plugin.empty()) bound.endQuest = data->LookupForm<RE::TESQuest>(window.endQuest.local, window.endQuest.plugin.c_str());
+				if (bound.hasDoor) bound.door = data->LookupForm<RE::TESObjectREFR>(window.door.local, window.door.plugin.c_str());
+				for (const auto stage : window.startStages) bound.startStages.push_back(static_cast<std::uint16_t>(stage));
+				for (const auto stage : window.ends) bound.ends.push_back(static_cast<std::uint16_t>(stage));
+				policy.windows.push_back(std::move(bound));
+			}
+		}
+		owners.assign(loaded.owners.size(), {});
+		for (const auto& row : loaded.owners) {
+			if (row.key.empty()) continue;
+			auto& owner = owners[static_cast<std::size_t>(row.index)];
+			owner.key = row.key;
+			owner.alias = row.alias;
+			owner.quest = data->LookupForm<RE::TESQuest>(row.quest.local, row.quest.plugin.c_str());
+		}
+		for (const auto& cell : loaded.unsafeCells) {
+			if (auto form = data->LookupForm(cell.local, cell.plugin.c_str())) unsafeCells.insert(form->GetFormID());
+		}
+		dungeonKeywords.clear();
+		for (auto keyword : data->GetFormArray<RE::BGSKeyword>()) {
+			if (!keyword) continue;
+			const auto edid = keyword->GetFormEditorID();
+			if (edid && IsDungeonEditorId(edid)) dungeonKeywords.insert(keyword->GetFormID());
+		}
+		logger::info("Realm policy loaded: {} domains, {} recovery owners, {} unsafe cells, {} dungeon keywords",
+			policies.size(), owners.size(), unsafeCells.size(), dungeonKeywords.size());
 	}
 
 	void WorldLoaded()
@@ -702,5 +896,15 @@ namespace EntryWarnings
 		vm->RegisterFunction("IsWorldFastTravelBlocked", "ESDeathNative", IsWorldFastTravelBlocked, true);
 		vm->RegisterFunction("FormAt", "ESDeathNative", FormAt, true);
 		vm->RegisterFunction("IsStartBlocked", "ESDeathNative", IsStartBlocked, true);
+		vm->RegisterFunction("PolicyDomainBlocked", "ESDeathNative", PolicyDomainBlocked);
+		vm->RegisterFunction("PolicyReleased", "ESDeathNative", PolicyReleased);
+		vm->RegisterFunction("PolicyQuestRecovery", "ESDeathNative", PolicyQuestRecovery);
+		vm->RegisterFunction("PolicyAliasOwns", "ESDeathNative", PolicyAliasOwns);
+		vm->RegisterFunction("PolicyStageDone", "ESDeathNative", PolicyStageDone);
+		vm->RegisterFunction("PolicyQuestRunning", "ESDeathNative", PolicyQuestRunning);
+		vm->RegisterFunction("PolicyDomainKey", "ESDeathNative", PolicyDomainKey);
+		vm->RegisterFunction("PolicyDomainCount", "ESDeathNative", PolicyDomainCount);
+		vm->RegisterFunction("IsUnsafeCell", "ESDeathNative", IsUnsafeCell, true);
+		vm->RegisterFunction("IsDungeonLocation", "ESDeathNative", IsDungeonLocation, true);
 	}
 }

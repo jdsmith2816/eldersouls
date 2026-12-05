@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "college",
+  "requires": [
+    "OCW_Obscure's_CollegeofWinterhold.esp"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [],
+  "recovery_owners": [
+    {
+      "key": "college-training",
+      "index": 3,
+      "quest": "OCW_Obscure's_CollegeofWinterhold.esp:AED390",
+      "alias": 1
+    }
+  ],
+  "unsafe_cells": []
+}

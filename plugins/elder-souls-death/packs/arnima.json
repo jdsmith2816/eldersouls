@@ -10,6 +10,26 @@
       "key": "beyond-reach-dagon",
       "index": 2,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "arnima.esm:1DD48B",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "arnima.esm:1DD48B",
+          "ends": [
+            60
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "arnima.esm:1BCA5B"
       ],
@@ -20,6 +40,39 @@
       "key": "beyond-reach-main",
       "index": 3,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "arnima.esm:3B67E7",
+          "start_stages": [
+            1
+          ],
+          "end_quest": "arnima.esm:3B67E7",
+          "ends": [
+            150
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "arnima.esm:0E70A9",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "arnima.esm:0E70A9",
+          "ends": [
+            55
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "arnima.esm:000D62",
         "arnima.esm:00CA74",
@@ -35,6 +88,12 @@
       "key": "beyond-reach-pockets",
       "index": 4,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "arnima.esm:0178A4",
         "arnima.esm:05E764"
@@ -124,5 +183,9 @@
       "quest": "arnima.esm:3B67E6"
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "arnima.esm:12738A"
+  ]
 }

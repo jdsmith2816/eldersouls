@@ -53,6 +53,39 @@ namespace PackLoader
 		bool endUntilCompleted{};
 	};
 
+	enum class Classification : std::uint8_t { Returnable, Locked, Conditional };
+
+	struct WindowSpec
+	{
+		FormRef quest;
+		bool requireRunning{};
+		std::vector<std::int32_t> startStages;
+		FormRef endQuest;
+		std::vector<std::int32_t> ends;
+		bool residenceRelease{};
+		FormRef door;
+	};
+
+	struct DomainPolicy
+	{
+		std::string key;
+		std::int32_t index{};
+		Classification classification{ Classification::Locked };
+		bool questOwned{};
+		FormRef ownerQuest;
+		std::int32_t ownerAlias{ -1 };
+		bool allowAfterRelease{};
+		std::vector<WindowSpec> windows;
+	};
+
+	struct RecoveryOwner
+	{
+		std::string key;
+		std::int32_t index{};
+		FormRef quest;
+		std::int32_t alias{ -1 };
+	};
+
 	struct Notice
 	{
 		bool error{};
@@ -66,6 +99,9 @@ namespace PackLoader
 		std::vector<FormRef> allowlist;
 		std::vector<Gate> gates;
 		std::vector<StartGate> startGates;
+		std::vector<DomainPolicy> policies;
+		std::vector<RecoveryOwner> owners;
+		std::vector<FormRef> unsafeCells;
 		std::vector<Notice> notices;
 	};
 
@@ -333,11 +369,58 @@ namespace PackLoader
 			return true;
 		}
 
+		inline bool optionalForm(const Json& object, std::string_view key, FormRef& out, std::string& error)
+		{
+			const auto* value = object.find(key);
+			if (!value) {
+				error = "Missing field " + std::string(key);
+				return false;
+			}
+			if (value->type == Json::Type::Null) return true;
+			if (value->type != Json::Type::String || !formRef(value->text, out)) {
+				error = "Invalid form reference";
+				return false;
+			}
+			return true;
+		}
+
+		inline bool stageList(const Json& array, std::vector<std::int32_t>& out, std::string& error)
+		{
+			if (array.type != Json::Type::Array) {
+				error = "Expected stage array";
+				return false;
+			}
+			for (const auto& item : array.array) {
+				if (item.type != Json::Type::Number || item.number < 0 || item.number > 0xFFFF) {
+					error = "Invalid stage";
+					return false;
+				}
+				out.push_back(static_cast<std::int32_t>(item.number));
+			}
+			return true;
+		}
+
+		inline bool classificationOf(const std::string& text, Classification& out)
+		{
+			if (text == "Returnable") out = Classification::Returnable;
+			else if (text == "Locked") out = Classification::Locked;
+			else if (text == "Conditional") out = Classification::Conditional;
+			else return false;
+			return true;
+		}
+
+
 		struct Domain
 		{
 			std::string key;
 			std::int32_t index{};
 			std::int32_t priority{};
+			Classification classification{ Classification::Locked };
+			bool questOwned{};
+			FormRef ownerQuest;
+			std::int32_t ownerAlias{ -1 };
+			bool allowAfterRelease{};
+			std::vector<WindowSpec> windows;
 			std::vector<FormRef> worlds;
 			std::vector<FormRef> locations;
 			std::vector<FormRef> cells;
@@ -350,6 +433,8 @@ namespace PackLoader
 			std::vector<Domain> domains;
 			std::vector<Gate> gates;
 			std::vector<StartGate> startGates;
+			std::vector<RecoveryOwner> owners;
+			std::vector<FormRef> unsafeCells;
 			std::vector<FormRef> allowlist;
 		};
 
@@ -389,6 +474,51 @@ namespace PackLoader
 				domain.key = key->text;
 				domain.index = static_cast<std::int32_t>(index->number);
 				domain.priority = static_cast<std::int32_t>(priority->number);
+				const auto* classification = require(item, "classification", Json::Type::String, error);
+				const auto* questOwned = classification ? require(item, "quest_owned", Json::Type::Bool, error) : nullptr;
+				const auto* ownerAlias = questOwned ? require(item, "owner_alias", Json::Type::Number, error) : nullptr;
+				const auto* allowRelease = ownerAlias ? require(item, "allow_after_release", Json::Type::Bool, error) : nullptr;
+				const auto* windows = allowRelease ? require(item, "windows", Json::Type::Array, error) : nullptr;
+				if (!windows || !classificationOf(classification->text, domain.classification)) {
+					if (error.empty()) error = "Invalid domain classification";
+					return false;
+				}
+				domain.questOwned = questOwned->boolean;
+				domain.ownerAlias = static_cast<std::int32_t>(ownerAlias->number);
+				domain.allowAfterRelease = allowRelease->boolean;
+				if (!optionalForm(item, "owner_quest", domain.ownerQuest, error)) return false;
+				if (domain.questOwned && domain.ownerQuest.plugin.empty()) {
+					error = "Quest-owned domain has no owner quest";
+					return false;
+				}
+				bool anyEnds = false;
+				for (const auto& windowItem : windows->array) {
+					if (windowItem.type != Json::Type::Object) {
+						error = "Invalid window";
+						return false;
+					}
+					const auto* requireRunning = require(windowItem, "require_running", Json::Type::Bool, error);
+					const auto* residence = requireRunning ? require(windowItem, "residence_release", Json::Type::Bool, error) : nullptr;
+					const auto* starts = residence ? windowItem.find("start_stages") : nullptr;
+					const auto* ends = starts ? windowItem.find("ends") : nullptr;
+					if (!ends || starts->type != Json::Type::Array || ends->type != Json::Type::Array) {
+						if (error.empty()) error = "Invalid window stages";
+						return false;
+					}
+					WindowSpec window;
+					window.requireRunning = requireRunning->boolean;
+					window.residenceRelease = residence->boolean;
+					if (!optionalForm(windowItem, "quest", window.quest, error) ||
+						!optionalForm(windowItem, "end_quest", window.endQuest, error) ||
+						!optionalForm(windowItem, "door", window.door, error) ||
+						!stageList(*starts, window.startStages, error) || !stageList(*ends, window.ends, error)) return false;
+					if (!window.ends.empty()) anyEnds = true;
+					domain.windows.push_back(std::move(window));
+				}
+				if (domain.allowAfterRelease && !anyEnds) {
+					error = "Release without an end stage";
+					return false;
+				}
 				if (!formList(*worlds, domain.worlds, error) || !formList(*locations, domain.locations, error) ||
 					!formList(*cells, domain.cells, error)) return false;
 				pack.domains.push_back(std::move(domain));
@@ -492,6 +622,38 @@ namespace PackLoader
 					pack.startGates.push_back(std::move(gate));
 				}
 			}
+			if (const auto* owners = root.find("recovery_owners")) {
+				if (owners->type != Json::Type::Array) {
+					error = "Invalid recovery_owners";
+					return false;
+				}
+				for (const auto& item : owners->array) {
+					if (item.type != Json::Type::Object) {
+						error = "Invalid recovery owner";
+						return false;
+					}
+					const auto* ownerKey = require(item, "key", Json::Type::String, error);
+					const auto* ownerIndex = ownerKey ? require(item, "index", Json::Type::Number, error) : nullptr;
+					const auto* alias = ownerIndex ? require(item, "alias", Json::Type::Number, error) : nullptr;
+					const auto* quest = alias ? require(item, "quest", Json::Type::String, error) : nullptr;
+					if (!quest) return false;
+					RecoveryOwner owner;
+					owner.key = ownerKey->text;
+					owner.index = static_cast<std::int32_t>(ownerIndex->number);
+					owner.alias = static_cast<std::int32_t>(alias->number);
+					if (owner.index < 0 || !formRef(quest->text, owner.quest)) {
+						error = "Invalid recovery owner";
+						return false;
+					}
+					pack.owners.push_back(std::move(owner));
+				}
+			}
+			if (const auto* unsafe = root.find("unsafe_cells")) {
+				if (unsafe->type != Json::Type::Array || !formList(*unsafe, pack.unsafeCells, error)) {
+					if (error.empty()) error = "Invalid unsafe_cells";
+					return false;
+				}
+			}
 			return formList(*allow, pack.allowlist, error);
 		}
 	}
@@ -538,7 +700,16 @@ namespace PackLoader
 			domains.insert(domains.end(), pack.domains.begin(), pack.domains.end());
 			tables.gates.insert(tables.gates.end(), pack.gates.begin(), pack.gates.end());
 			tables.startGates.insert(tables.startGates.end(), pack.startGates.begin(), pack.startGates.end());
+			tables.unsafeCells.insert(tables.unsafeCells.end(), pack.unsafeCells.begin(), pack.unsafeCells.end());
 			tables.allowlist.insert(tables.allowlist.end(), pack.allowlist.begin(), pack.allowlist.end());
+			for (const auto& owner : pack.owners) {
+				if (static_cast<std::size_t>(owner.index) >= tables.owners.size()) tables.owners.resize(static_cast<std::size_t>(owner.index) + 1);
+				if (!tables.owners[static_cast<std::size_t>(owner.index)].key.empty()) {
+					tables.notices.push_back({ true, "Rejected recovery owner " + owner.key + ": slot already filled" });
+					continue;
+				}
+				tables.owners[static_cast<std::size_t>(owner.index)] = owner;
+			}
 		}
 		std::ranges::sort(domains, [](const detail::Domain& left, const detail::Domain& right) {
 			if (left.priority != right.priority) return left.priority > right.priority;
@@ -550,8 +721,20 @@ namespace PackLoader
 		const auto append = [&](std::int32_t domain, FormKind kind, const std::vector<FormRef>& forms) {
 			for (const auto& form : forms) tables.forms.push_back({ domain, kind, form });
 		};
+		tables.policies.assign(tables.keys.size(), {});
 		for (const auto& domain : domains) {
 			if (domain.index >= 0) tables.keys[static_cast<std::size_t>(domain.index)] = domain.key;
+			if (domain.index >= 0) {
+				auto& policy = tables.policies[static_cast<std::size_t>(domain.index)];
+				policy.key = domain.key;
+				policy.index = domain.index;
+				policy.classification = domain.classification;
+				policy.questOwned = domain.questOwned;
+				policy.ownerQuest = domain.ownerQuest;
+				policy.ownerAlias = domain.ownerAlias;
+				policy.allowAfterRelease = domain.allowAfterRelease;
+				policy.windows = domain.windows;
+			}
 			append(domain.index, FormKind::World, domain.worlds);
 			append(domain.index, FormKind::Location, domain.locations);
 			append(domain.index, FormKind::Cell, domain.cells);

@@ -16,15 +16,18 @@ PLUGIN = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "tools/recreate/death/realm_policy.json"
 SLOTS = ROOT / "tools/recreate/death/domain_slots.json"
 PACKS = PLUGIN / "packs"
+GUARD = ROOT / "tools/recreate/death/guard_policy.json"
 VANILLA = {"Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"}
 FAMILIES = {
     "quest_pitfighter.esp": "pit-fighter",
     "quest_pitfighter_dlc01.esp": "pit-fighter",
+    "OCW_Obscure's_CollegeofWinterhold.esp": "college",
 }
 REQUIRES = {
     "core": ["Skyrim.esm"],
     "pit-fighter": ["quest_pitfighter.esp"],
     "lal": ["Alternate Start - Live Another Life.esp"],
+    "college": ["OCW_Obscure's_CollegeofWinterhold.esp"],
 }
 OPTIONAL = {"pit-fighter": ["quest_pitfighter_dlc01.esp"]}
 LAL = "Alternate Start - Live Another Life.esp"
@@ -101,7 +104,7 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
         if name not in packs:
             packs[name] = {
                 "schema": 1, "id": name, "requires": [], "optional": OPTIONAL.get(name, []),
-                "domains": [], "gates": [], "flag_allowlist": [],
+                "domains": [], "gates": [], "flag_allowlist": [], "recovery_owners": [], "unsafe_cells": [],
             }
         return packs[name]
 
@@ -111,12 +114,37 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
             "key": domain["key"],
             "index": slots[domain["key"]],
             "priority": domain["priority"],
+            "classification": domain["classification"],
+            "quest_owned": domain["quest_owned"],
+            "owner_quest": domain["owner_quest"],
+            "owner_alias": domain["owner_alias"],
+            "allow_after_release": domain["allow_after_release"],
+            "windows": [{
+                "quest": window["quest"],
+                "start_stages": list(window["start_stages"]),
+                "end_quest": window["end_quest"],
+                "ends": list(window["ends"]),
+                "residence_release": window["residence_release"],
+                "require_running": window["require_running"],
+                "door": window["door"],
+            } for window in domain["windows"]],
             "worlds": list(domain["worlds"]),
             "locations": list(domain["locations"]),
             "cells": list(domain["cells"]),
         })
         if slots[domain["key"]] != index and not SLOTS.is_file():
             raise ValueError(f"Slot fallback disagrees with list position for {domain['key']}")
+    owner_slots = json.loads(SLOTS.read_text(encoding="utf-8"))["recovery_owners"]
+    owners = {row["key"]: row for row in policy.get("recovery_owners", [])}
+    for slot, key in enumerate(owner_slots):
+        if not isinstance(key, str):
+            continue
+        owner = owners[key]
+        pack(pack_of([owner["quest"]]))["recovery_owners"].append({
+            "key": key, "index": slot, "quest": owner["quest"], "alias": owner["alias"],
+        })
+    for cell in json.loads(GUARD.read_text(encoding="utf-8"))["cells"]:
+        pack(pack_of([cell["id"]]))["unsafe_cells"].append(cell["id"])
     for world in policy["flag_allowlist"]:
         pack(pack_of([world]))["flag_allowlist"].append(world)
     for gate in gates:
@@ -129,6 +157,8 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
         document["domains"].sort(key=lambda row: row["index"])
         document["gates"].sort(key=lambda row: row["trigger"])
         document["flag_allowlist"].sort()
+        document["recovery_owners"].sort(key=lambda row: row["index"])
+        document["unsafe_cells"].sort()
     return dict(sorted(packs.items()))
 
 
@@ -139,6 +169,8 @@ def _requires(name: str, document: dict) -> list[str]:
     for gate in document["gates"]:
         plugins.update(plugin_of(form) for form in (gate["trigger"], gate["destination"], gate.get("quest")) if form)
     plugins.update(plugin_of(form) for form in document["flag_allowlist"])
+    plugins.update(plugin_of(form) for form in document.get("unsafe_cells", []))
+    plugins.update(plugin_of(owner["quest"]) for owner in document.get("recovery_owners", []))
     plugins -= VANILLA
     plugins -= set(document["optional"])
     if len(plugins) != 1:

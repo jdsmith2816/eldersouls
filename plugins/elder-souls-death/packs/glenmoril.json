@@ -10,6 +10,26 @@
       "key": "glenmoril-hubs",
       "index": 7,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Glenmoril.esm:007733",
+          "start_stages": [
+            70
+          ],
+          "end_quest": "Glenmoril.esm:007733",
+          "ends": [
+            80
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Glenmoril.esm:006F1A",
         "Glenmoril.esm:00981E"
@@ -24,6 +44,78 @@
       "key": "glenmoril-missions",
       "index": 8,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Glenmoril.esm:010323",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:010323",
+          "ends": [
+            100
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:012587",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:012587",
+          "ends": [
+            80
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:014B78",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:014B78",
+          "ends": [
+            70
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:0175E7",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:0175E7",
+          "ends": [
+            90
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Glenmoril.esm:03B8F6",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Glenmoril.esm:03B8F6",
+          "ends": [
+            140
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Glenmoril.esm:009598",
         "Glenmoril.esm:009DE8",
@@ -54,6 +146,12 @@
       "key": "glenmoril-void",
       "index": 9,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Glenmoril.esm:000D62"
       ],
@@ -77,5 +175,7 @@
       "quest": "Glenmoril.esm:007733"
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

@@ -10,6 +10,26 @@
       "key": "vigilant-act2-dream",
       "index": 28,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:038526",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "Vigilant.esm:038526",
+          "ends": [
+            70
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Vigilant.esm:035457"
       ],
@@ -22,6 +42,28 @@
       "key": "vigilant-act2-matron",
       "index": 29,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:038526",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "Vigilant.esm:038526",
+          "ends": [
+            100,
+            220,
+            9999
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [
         "Vigilant.esm:37FC01"
@@ -34,6 +76,29 @@
       "key": "vigilant-act3",
       "index": 30,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:065932",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "Vigilant.esm:065932",
+          "ends": [
+            100,
+            200,
+            999,
+            9999
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Vigilant.esm:047CFA",
         "Vigilant.esm:0619A2"
@@ -48,6 +113,12 @@
       "key": "vigilant-coldharbour",
       "index": 31,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Vigilant.esm:06D275"
       ],
@@ -150,6 +221,12 @@
       "key": "vigilant-dream-hole",
       "index": 32,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [],
       "locations": [
         "Vigilant.esm:4419CF"
@@ -162,6 +239,26 @@
       "key": "vigilant-jovanni-dream",
       "index": 33,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:009E68",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "Vigilant.esm:009E68",
+          "ends": [
+            60
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [
         "Vigilant.esm:37FBBC"
@@ -174,6 +271,12 @@
       "key": "vigilant-segment-06c8a8",
       "index": 34,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Vigilant.esm:06C8A8"
       ],
@@ -186,6 +289,12 @@
       "key": "vigilant-segment-078779",
       "index": 35,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Vigilant.esm:078779"
       ],
@@ -198,6 +307,12 @@
       "key": "vigilant-segment-0b2aee",
       "index": 36,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Vigilant.esm:0B2AEE"
       ],
@@ -208,6 +323,12 @@
       "key": "vigilant-segment-2c5db1",
       "index": 37,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Vigilant.esm:2C5DB1"
       ],
@@ -220,6 +341,12 @@
       "key": "vigilant-segment-2da92a",
       "index": 38,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Vigilant.esm:2DA92A"
       ],
@@ -232,6 +359,12 @@
       "key": "vigilant-unclassified-segment",
       "index": 39,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -242,6 +375,24 @@
       "key": "zzzchmemoryquest01",
       "index": 40,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:12C4F4",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:12C4F4",
+          "ends": [],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -252,6 +403,27 @@
       "key": "zzzchmemoryquest02",
       "index": 41,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:13712B",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:13712B",
+          "ends": [
+            30,
+            150
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -262,6 +434,25 @@
       "key": "zzzchmemoryquest03",
       "index": 42,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:13965A",
+          "start_stages": [
+            10,
+            105
+          ],
+          "end_quest": "Vigilant.esm:13965A",
+          "ends": [],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -273,6 +464,27 @@
       "key": "zzzchmemoryquest04",
       "index": 43,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:140225",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:140225",
+          "ends": [
+            70,
+            130
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -283,6 +495,27 @@
       "key": "zzzchmemoryquest05",
       "index": 44,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:05AE03",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:05AE03",
+          "ends": [
+            50,
+            130
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -293,6 +526,26 @@
       "key": "zzzchmemoryquest06",
       "index": 45,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:06A23B",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:06A23B",
+          "ends": [
+            30
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -303,6 +556,27 @@
       "key": "zzzchmemoryquest07",
       "index": 46,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:06F53C",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:06F53C",
+          "ends": [
+            70,
+            150
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Vigilant.esm:06C8A8"
       ],
@@ -313,6 +587,28 @@
       "key": "zzzchmemoryquest08",
       "index": 47,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:080E91",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:080E91",
+          "ends": [
+            90,
+            230,
+            350
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Vigilant.esm:078779"
       ],
@@ -323,6 +619,27 @@
       "key": "zzzchmemoryquest09",
       "index": 48,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2CAE30",
+          "start_stages": [
+            20,
+            100
+          ],
+          "end_quest": "Vigilant.esm:2CAE30",
+          "ends": [
+            140
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Vigilant.esm:2C5DB1",
         "Vigilant.esm:2DA92A"
@@ -334,6 +651,27 @@
       "key": "zzzchmemoryquest10",
       "index": 49,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2A532E",
+          "start_stages": [
+            20
+          ],
+          "end_quest": "Vigilant.esm:2A532E",
+          "ends": [
+            180,
+            320
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -344,6 +682,27 @@
       "key": "zzzchmemoryquest11",
       "index": 50,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2B9BAB",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:2B9BAB",
+          "ends": [
+            50,
+            340
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -354,6 +713,27 @@
       "key": "zzzchmemoryquest12",
       "index": 51,
       "priority": 100,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Vigilant.esm:2BC395",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "Vigilant.esm:2BC395",
+          "ends": [
+            50,
+            310
+          ],
+          "residence_release": true,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -606,5 +986,14 @@
   ],
   "flag_allowlist": [
     "Vigilant.esm:166857"
+  ],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "Vigilant.esm:02F172",
+    "Vigilant.esm:0F4D2F",
+    "Vigilant.esm:0F86C4",
+    "Vigilant.esm:0F9C21",
+    "Vigilant.esm:12BE8C",
+    "Vigilant.esm:4E7F2E"
   ]
 }

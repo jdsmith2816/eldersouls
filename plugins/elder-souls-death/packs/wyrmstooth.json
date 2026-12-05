@@ -9,5 +9,9 @@
   "gates": [],
   "flag_allowlist": [
     "Wyrmstooth.esp:0825E1"
+  ],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "Wyrmstooth.esp:16EDAA"
   ]
 }

@@ -33,7 +33,8 @@ def generate(output: Path) -> dict:
             forms.append({"id": identity, "type": kind})
         elif forms[indices[identity]]["type"] != kind:
             raise ValueError(f"Conflicting types for {identity}")
-        return f"(ESDeathNative.FormAt(Forms, {indices[identity]}) as {kind})"
+        plugin, local = identity.split(":")
+        return f'(Game.GetFormFromFile(0x{int(local, 16):X}, "{plugin}") as {kind})'
     def placed(identity, kind):
         plugin, local = identity.split(":")
         if plugin == "Elder Souls - Death.esp":
@@ -59,7 +60,7 @@ def generate(output: Path) -> dict:
             predicates.append(form(row["door"], "ObjectReference") + ".IsLocked()")
         return " && ".join(predicates) or "true"
 
-    lines = [f"Scriptname {POLICY_SCRIPT} extends Quest", "", "FormList Property Forms Auto",
+    lines = [f"Scriptname {POLICY_SCRIPT} extends Quest", "",
              "Bool[] suspendedOwners", "", "Event OnInit()", "    suspendedOwners = new Bool[128]", "EndEvent", "",
              "Int Function DomainCount()", f"    Return {len(domains)}", "EndFunction", ""]
     # Spatial tests run natively from the packs under plugins/elder-souls-death/packs, and pool reads go through
@@ -82,34 +83,15 @@ def generate(output: Path) -> dict:
               "        If DomainBlocked(candidates[i])", "            Return candidates[i]", "        EndIf",
               "        i += 1", "    EndWhile",
               "    Return -1", "EndFunction", ""]
-    lines += ["Bool Function DomainBlocked(Int domain)"]
-    for slot, domain in ordered:
-        if domain["classification"] == "Returnable":
-            predicate = "false"
-        elif domain["classification"] == "Locked" or not domain["windows"]:
-            predicate = "true"
-        else:
-            predicates = [window(dict(w, ends=[])) if w["residence_release"] else window(w) for w in domain["windows"]]
-            predicate = " || ".join("(" + predicate + ")" for predicate in predicates)
-        lines += [f"    If domain == {slot}", f"        Return {predicate}", "    EndIf"]
-    lines += ["    Return false", "EndFunction", "", "Bool Function ReleasedDomain(Int domain)"]
-    # Released means the window actually ended. A quest that never started (an ordinary Reach arrest never starts
-    # MS02) leaves the domain unblocked but not released, so its jail cells stay unsafe.
-    for slot, domain in ordered:
-        if domain["allow_after_release"]:
-            ended = " || ".join(stages(form(w["end_quest"], "Quest"), w["ends"]) for w in domain["windows"] if w["ends"])
-            if not ended:
-                raise ValueError(f"{domain['key']} allows release but no window has an end stage")
-            lines += [f"    If domain == {slot}", f"        Return ({ended}) && !DomainBlocked(domain)", "    EndIf"]
-    lines += ["    Return false", "EndFunction", "", "Bool Function QuestRecoveryDomain(Int domain)"]
-    for slot, domain in ordered:
-        if domain["quest_owned"]:
-            lines += [f"    If domain == {slot}", "        Return true", "    EndIf"]
-    lines += ["    Return false", "EndFunction", "", "Bool Function AliasOwnsRecovery(Quest akOwner, Int aliasID, ObjectReference player)",
-              "    If !akOwner.IsRunning()", "        Return false", "    EndIf",
-              "    ReferenceAlias candidate = akOwner.GetAlias(aliasID) as ReferenceAlias",
-              "    Return candidate && candidate.GetReference() == player", "EndFunction", "",
-              "Bool Function IsRecoverySuspended(Quest akOwner)",
+    lines += ["Bool Function DomainBlocked(Int domain)",
+              "    Return ESDeathNative.PolicyDomainBlocked(domain)", "EndFunction", "",
+              "Bool Function ReleasedDomain(Int domain)",
+              "    Return ESDeathNative.PolicyReleased(domain)", "EndFunction", "",
+              "Bool Function QuestRecoveryDomain(Int domain)",
+              "    Return ESDeathNative.PolicyQuestRecovery(domain)", "EndFunction", ""]
+    lines += ["Bool Function AliasOwnsRecovery(Quest akOwner, Int aliasID, ObjectReference player)",
+              "    Return ESDeathNative.PolicyAliasOwns(akOwner, aliasID)", "EndFunction", ""]
+    lines += ["Bool Function IsRecoverySuspended(Quest akOwner)",
               "    If !suspendedOwners", "        Return false", "    EndIf"]
     for slot, owner in owner_rows:
         lines += [f"    If akOwner == {form(owner['quest'], 'Quest')}",
@@ -169,7 +151,13 @@ def generate(output: Path) -> dict:
     for checkpoint in checkpoints:
         lines += [f"    If source == {placed(checkpoint['id'], 'ObjectReference')}",
                   f"        Return {placed(checkpoint['flame_id'], 'ObjectReference')}", "    EndIf"]
-    lines += ["    Return None", "EndFunction", ""]
+    lines += ["    Return None", "EndFunction", "", "String Function DomainKey(Int domain)"]
+    for slot, domain in ordered:
+        lines += [f"    If domain == {slot}", f"        Return \"{domain['key']}\"", "    EndIf"]
+    lines += ["    Return \"\"", "EndFunction", "", "Int Function DomainSlot(String name)"]
+    for slot, domain in ordered:
+        lines += [f"    If name == \"{domain['key']}\"", f"        Return {slot}", "    EndIf"]
+    lines += ["    Return -1", "EndFunction", ""]
     output.mkdir(parents=True, exist_ok=True)
     source = output / (POLICY_SCRIPT + ".psc")
     source.write_text("\n".join(lines), encoding="utf-8")

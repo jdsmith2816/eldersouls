@@ -3762,20 +3762,48 @@
     },
     {
       "save": "ES228_NestedDomains",
-      "from": "ES228_RestoredBed",
-      "purpose": "ES228_RestoredBed, then VIGILANT Coldharbour (Locked domain 31) entered from Pelagius's mind: domain depth 2, the College bed two levels down",
+      "from": "ES228_Coldharbour",
+      "purpose": "VIGILANT memory The Mad King entered from inside Coldharbour, not a console move from Pelagius. The parent save must already have Coldharbour at depth 1 and must be written by the same controller build that runs this fixture, because an Int stack and a String stack do not restore into each other. A setup moveto reaches the corpse in Coldharbour cell Vigilant.esm:1038CB; that move stays in Coldharbour. The nest is the game's own path: activate Vigilant.esm:106679, whose CHHasaamaCorpseScript sets Vigilant.esm:13712B stage 10, and QF_zzzCHMemoryQuest02 Fragment_0 moves the player to Vigilant.esm:13712A. The memory is Locked domain 41 (zzzchmemoryquest02) over Coldharbour. Designed depth is 2.",
       "rows": [
         "nested-domains"
+      ],
+      "messages": [
+        {
+          "prefix": "Death here is final",
+          "button": "Enter"
+        }
       ],
       "steps": [
         {
           "god": true
         },
         {
-          "moveto": "Vigilant.esm:081E4C"
+          "until": {
+            "check": {
+              "kind": "controller",
+              "function": "GetDomainDepth"
+            },
+            "equals": 1,
+            "timeout": 20
+          }
         },
         {
-          "settle": 10
+          "console": "coc zzzCHMansionMalatar"
+        },
+        {
+          "settle": 8
+        },
+        {
+          "moveto": "Vigilant.esm:106679"
+        },
+        {
+          "settle": 5
+        },
+        {
+          "console": "prid ${Vigilant.esm:106679}"
+        },
+        {
+          "console": "activate 14"
         },
         {
           "until": {
@@ -3809,23 +3837,8 @@
         },
         {
           "kind": "distance",
-          "to": "Vigilant.esm:081E4C",
+          "to": "Vigilant.esm:13712A",
           "at_most": 512
-        },
-        {
-          "kind": "papyrus",
-          "script": "ESDeathNative",
-          "function": "CanUseOwnedBed",
-          "args": [
-            "Skyrim.esm:083180"
-          ],
-          "equals": true
-        },
-        {
-          "kind": "papyrus",
-          "script": "Game",
-          "function": "IsFastTravelControlsEnabled",
-          "equals": true
         },
         {
           "kind": "papyrus",

@@ -94,7 +94,11 @@ class Session:
         return {"form": resolved["formId"]}
 
     def hex_id(self, value):
-        return self.form(value)["form"].removeprefix("0x")
+        try:
+            return self.form(value)["form"].removeprefix("0x")
+        except ValueError:
+            # GetFormFromFile misses a reference whose cell is not loaded. The load-order ID still moves the player there.
+            return self.load_order_id(value).removeprefix("0x")
 
     def load_order_id(self, value):
         """The load-order FormID of "plugin:local", from the plugin's index; works for references in unloaded cells."""
@@ -332,31 +336,41 @@ class Session:
             for command in value.get("then", []):
                 self.console(command.replace("{ref}", placed["formId"].removeprefix("0x")))
         elif kind == "moveto":
-            target = self.form(value)
+            form_id = self.hex_id(value)
+
+            def target():
+                try:
+                    return self.form(value)
+                except ValueError:
+                    return {"form": "0x" + form_id}
 
             def distance():
-                return self.papyrus("ObjectReference", "GetDistance", [target], PLAYER)
+                return self.papyrus("ObjectReference", "GetDistance", [target()], PLAYER)
 
             def arrived():
                 if "Loading Menu" in self.menus().get("openMenus", []):
                     return True
                 try:
                     return distance() < 512
-                except RuntimeError as error:
-                    if "504" not in str(error):
-                        raise
-                    return False  # a load that began after the menu check stalls the VM; the next poll sees its menu
+                except (RuntimeError, ValueError) as error:
+                    text = str(error)
+                    if "504" in text or "not found" in text or "does not resolve" in text:
+                        return False
+                    raise
             # A moveto sent while another load runs (a quest scene's own teleport) can be dropped; send it again.
             for _ in range(3):
                 self.wait_loaded()
-                self.console(f"player.moveto {target['form'].removeprefix('0x')}")
+                self.console(f"player.moveto {form_id}")
                 try:
                     self.until("moveto", arrived, 15)
                 except TimeoutError:
                     pass  # wait_loaded below still requires the loaded player
                 self.wait_loaded()
-                if distance() < 512:
-                    break
+                try:
+                    if distance() < 512:
+                        break
+                except (RuntimeError, ValueError):
+                    pass
             else:
                 raise RuntimeError(f"player.moveto {value} left the player {distance():.0f} units away")
         elif kind == "settle":

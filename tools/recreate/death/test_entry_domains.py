@@ -17,4 +17,6 @@ def test_native_door_filter_matches_realm_policy():
         actual = json.loads((PLUGIN / "packs" / f"{name}.json").read_text(encoding="utf-8"))
         assert actual["domains"] == document["domains"], name
         assert actual["flag_allowlist"] == document["flag_allowlist"], name
+        assert actual.get("recovery_owners", []) == document.get("recovery_owners", []), name
+        assert actual.get("unsafe_cells", []) == document.get("unsafe_cells", []), name
         assert actual["id"] == name

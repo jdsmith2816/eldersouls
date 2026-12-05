@@ -10,6 +10,12 @@
       "key": "boethiah-plane",
       "index": 5,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "ArtifactsOfBoethiah.esp:004FC2"
       ],
@@ -41,5 +47,7 @@
       "quest": "ArtifactsOfBoethiah.esp:003DFB"
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

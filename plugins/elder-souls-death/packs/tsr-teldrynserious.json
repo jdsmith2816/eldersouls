@@ -10,6 +10,12 @@
       "key": "teldryn-realms",
       "index": 24,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "TSR_TeldrynSerious.esp:02C6EB",
         "TSR_TeldrynSerious.esp:0D290F",
@@ -48,5 +54,7 @@
       "intercept": true
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

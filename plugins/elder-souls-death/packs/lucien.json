@@ -10,6 +10,12 @@
       "key": "lucien-oblivion",
       "index": 15,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Lucien.esp:26D315"
       ],
@@ -18,5 +24,9 @@
     }
   ],
   "gates": [],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "Lucien.esp:2A6DA6"
+  ]
 }

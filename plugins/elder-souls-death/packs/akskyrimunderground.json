@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "akskyrimunderground",
+  "requires": [
+    "AKSkyrimUnderground.esm"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "AKSkyrimUnderground.esm:319F82",
+    "AKSkyrimUnderground.esm:319F90",
+    "AKSkyrimUnderground.esm:915B7A"
+  ]
+}

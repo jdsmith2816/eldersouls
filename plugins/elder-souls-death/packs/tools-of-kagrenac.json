@@ -10,6 +10,24 @@
       "key": "kagrenac-chamber",
       "index": 13,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Tools of Kagrenac.esp:21F221",
+          "start_stages": [
+            75
+          ],
+          "end_quest": "Tools of Kagrenac.esp:21F221",
+          "ends": [],
+          "residence_release": false,
+          "require_running": false,
+          "door": "Tools of Kagrenac.esp:2144CD"
+        }
+      ],
       "worlds": [],
       "locations": [
         "Tools of Kagrenac.esp:21A11B"
@@ -22,6 +40,12 @@
       "key": "kagrenac-pass",
       "index": 14,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Tools of Kagrenac.esp:7F0C70"
       ],
@@ -30,5 +54,7 @@
     }
   ],
   "gates": [],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

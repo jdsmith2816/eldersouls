@@ -9,5 +9,7 @@
   "gates": [],
   "flag_allowlist": [
     "Forgotten DungeonsSSE.esm:4EF69F"
-  ]
+  ],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

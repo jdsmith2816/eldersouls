@@ -10,6 +10,31 @@
       "key": "lull-foundry-encounter",
       "index": 16,
       "priority": 100,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": null,
+          "start_stages": [],
+          "end_quest": null,
+          "ends": [],
+          "residence_release": false,
+          "require_running": false,
+          "door": "WheelsOfLull.esp:18AB39"
+        },
+        {
+          "quest": null,
+          "start_stages": [],
+          "end_quest": null,
+          "ends": [],
+          "residence_release": false,
+          "require_running": false,
+          "door": "WheelsOfLull.esp:18AB3E"
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -20,6 +45,26 @@
       "key": "lull-hub",
       "index": 17,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "WheelsOfLull.esp:005912",
+          "start_stages": [
+            10
+          ],
+          "end_quest": "WheelsOfLull.esp:005913",
+          "ends": [
+            10
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [
         "WheelsOfLull.esp:4EF8F8",
@@ -144,5 +189,9 @@
       "intercept": true
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": [
+    "WheelsOfLull.esp:052FA4"
+  ]
 }

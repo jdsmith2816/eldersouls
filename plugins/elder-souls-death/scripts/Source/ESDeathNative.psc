@@ -39,3 +39,13 @@ Bool Function IsEntryRequestPending(Int request) Global Native
 Function RefreshEntryWarnings() Global Native
 Bool Function IsStartBlocked() Global Native
 Function SetEntryShaderCandidate(Int candidate) Global Native
+Bool Function PolicyDomainBlocked(Int domain) Global Native
+Bool Function PolicyReleased(Int domain) Global Native
+Bool Function PolicyQuestRecovery(Int domain) Global Native
+Bool Function PolicyAliasOwns(Quest quest, Int aliasId) Global Native
+Bool Function PolicyStageDone(Quest quest, Int stage) Global Native
+Bool Function PolicyQuestRunning(Quest quest) Global Native
+String Function PolicyDomainKey(Int domain) Global Native
+Int Function PolicyDomainCount() Global Native
+Bool Function IsUnsafeCell(Cell cell) Global Native
+Bool Function IsDungeonLocation(Location location) Global Native

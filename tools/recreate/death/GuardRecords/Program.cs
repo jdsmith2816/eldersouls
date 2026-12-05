@@ -289,11 +289,13 @@ var audit = bound.Select(row => {
 }).ToArray();
 var overridden = dialogue.Overrides.Select(entry => {
     var key = Key(entry.Info);
-    if (!winners.TryGetValue(key, out var version) || !string.Equals(FragmentFile(version.Info), entry.Script, StringComparison.OrdinalIgnoreCase))
-        throw new InvalidDataException($"The winning topic info {entry.Info} no longer binds {entry.Script}");
-    var late = infoVersions[key].Where(row => loadOrder.IndexOf(row.Mod) > ownSlot).Select(row => row.Mod.ToString()).ToArray();
+    var sources = infoVersions[key].Where(row => row.Mod != own && row.Mod != vigilant.ModKey).ToArray();
+    if (sources.Length == 0 || !string.Equals(FragmentFile(sources[^1].Info), entry.Script, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidDataException($"The source topic info {entry.Info} no longer binds {entry.Script}");
+    var version = sources[^1];
+    var late = infoVersions[key].Where(row => loadOrder.IndexOf(row.Mod) > ownSlot && row.Mod != vigilant.ModKey).Select(row => row.Mod.ToString()).ToArray();
     if (late.Length > 0)
-        throw new InvalidDataException($"{string.Join(", ", late)} load after {own}. {vigilant.ModKey} is inserted immediately after {own}, so that plugin would win {entry.Info}");
+        throw new InvalidDataException($"{string.Join(", ", late)} load after {own}. Only {vigilant.ModKey} may override these infos after {own}, and it would lose {entry.Info}");
     var flags = (int)(version.Info.Flags?.Flags ?? 0);
     if (flags != entry.Flags)
         throw new InvalidDataException($"{entry.Info} has ENAM flags 0x{flags:X4}, expected 0x{entry.Flags:X4}");

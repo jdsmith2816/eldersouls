@@ -10,6 +10,12 @@
       "key": "grim-reaper-realm",
       "index": 10,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "GrimmerReaper.esp:02E13A"
       ],
@@ -28,5 +34,7 @@
       "intercept": true
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

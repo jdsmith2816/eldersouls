@@ -10,6 +10,65 @@
       "key": "unslaad",
       "index": 26,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Unslaad.esm:02299D",
+          "start_stages": [
+            30
+          ],
+          "end_quest": "Unslaad.esm:02299D",
+          "ends": [
+            50
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Unslaad.esm:02299D",
+          "start_stages": [
+            310
+          ],
+          "end_quest": "Unslaad.esm:02299D",
+          "ends": [
+            320
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Unslaad.esm:117B3F",
+          "start_stages": [
+            80
+          ],
+          "end_quest": "Unslaad.esm:117B3F",
+          "ends": [
+            110
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Unslaad.esm:117B3F",
+          "start_stages": [
+            150
+          ],
+          "end_quest": "Unslaad.esm:117B3F",
+          "ends": [
+            210
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Unslaad.esm:004E70",
         "Unslaad.esm:064266",
@@ -37,5 +96,7 @@
       "quest": "Unslaad.esm:02299D"
     }
   ],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }

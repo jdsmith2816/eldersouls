@@ -10,6 +10,12 @@
       "key": "apocrypha",
       "index": 0,
       "priority": 10,
+      "classification": "Returnable",
+      "quest_owned": true,
+      "owner_quest": "Dragonborn.esm:016E21",
+      "owner_alias": 0,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Dragonborn.esm:01C0B2"
       ],
@@ -22,6 +28,39 @@
       "key": "azuras-star",
       "index": 1,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:028AD6",
+          "start_stages": [
+            70
+          ],
+          "end_quest": "Skyrim.esm:028AD6",
+          "ends": [
+            90
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        },
+        {
+          "quest": "Skyrim.esm:028AD6",
+          "start_stages": [
+            85
+          ],
+          "end_quest": "Skyrim.esm:028AD6",
+          "ends": [
+            95
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -32,6 +71,25 @@
       "key": "cidhna-mine",
       "index": 6,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": true,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:040A5E",
+          "start_stages": [],
+          "end_quest": "Skyrim.esm:040A5E",
+          "ends": [
+            75,
+            80
+          ],
+          "residence_release": false,
+          "require_running": true,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [
         "Skyrim.esm:018C91",
@@ -43,6 +101,26 @@
       "key": "irkngthand-flood",
       "index": 11,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:021554",
+          "start_stages": [
+            45
+          ],
+          "end_quest": "Skyrim.esm:021554",
+          "ends": [
+            60
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [],
       "cells": [
@@ -53,6 +131,26 @@
       "key": "japhets-folly",
       "index": 12,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:01DBFC",
+          "start_stages": [
+            42
+          ],
+          "end_quest": "Skyrim.esm:01DBFC",
+          "ends": [
+            80
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [
         "Skyrim.esm:094B35"
       ],
@@ -68,6 +166,12 @@
       "key": "pelagius-mind",
       "index": 18,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Skyrim.esm:034240"
       ],
@@ -78,6 +182,12 @@
       "key": "skuldafn",
       "index": 21,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Skyrim.esm:0278DD"
       ],
@@ -95,6 +205,12 @@
       "key": "soul-cairn",
       "index": 22,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Dawnguard.esm:001408",
         "Dawnguard.esm:00528D"
@@ -108,6 +224,12 @@
       "key": "sovngarde",
       "index": 23,
       "priority": 10,
+      "classification": "Locked",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "Skyrim.esm:02EE41"
       ],
@@ -123,6 +245,26 @@
       "key": "thalmor-embassy",
       "index": 25,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:035D5F",
+          "start_stages": [
+            100
+          ],
+          "end_quest": "Skyrim.esm:035D5F",
+          "ends": [
+            230
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [
         "Skyrim.esm:018C92"
@@ -133,6 +275,26 @@
       "key": "vaermina-torpor",
       "index": 27,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [
+        {
+          "quest": "Skyrim.esm:0242AF",
+          "start_stages": [
+            145
+          ],
+          "end_quest": "Skyrim.esm:0242AF",
+          "ends": [
+            155
+          ],
+          "residence_release": false,
+          "require_running": false,
+          "door": null
+        }
+      ],
       "worlds": [],
       "locations": [
         "Skyrim.esm:0192B9"
@@ -340,5 +502,38 @@
     "Skyrim.esm:03A9D6",
     "Skyrim.esm:050015",
     "Skyrim.esm:069857"
+  ],
+  "recovery_owners": [
+    {
+      "key": "c03-rampage",
+      "index": 0,
+      "quest": "Skyrim.esm:0AEBFE",
+      "alias": 0
+    },
+    {
+      "key": "brawl",
+      "index": 1,
+      "quest": "Skyrim.esm:047AE6",
+      "alias": 352
+    },
+    {
+      "key": "thug-fight",
+      "index": 2,
+      "quest": "Skyrim.esm:035B5A",
+      "alias": 11
+    }
+  ],
+  "unsafe_cells": [
+    "Skyrim.esm:016203",
+    "Skyrim.esm:056E88",
+    "Skyrim.esm:0580A2",
+    "Skyrim.esm:0597D4",
+    "Skyrim.esm:05A01A",
+    "Skyrim.esm:05D010",
+    "Skyrim.esm:0961FF",
+    "Skyrim.esm:0A8B23",
+    "Skyrim.esm:0A8B24",
+    "Skyrim.esm:0EB440",
+    "Skyrim.esm:0EF324"
   ]
 }

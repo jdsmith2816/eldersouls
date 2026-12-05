@@ -10,6 +10,12 @@
       "key": "ruptured-towers",
       "index": 20,
       "priority": 10,
+      "classification": "Conditional",
+      "quest_owned": false,
+      "owner_quest": null,
+      "owner_alias": -1,
+      "allow_after_release": false,
+      "windows": [],
       "worlds": [
         "RelicsofHyruleDragonborn.esp:66688B",
         "RelicsofHyruleDragonborn.esp:66688C",
@@ -25,5 +31,7 @@
     }
   ],
   "gates": [],
-  "flag_allowlist": []
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
 }
