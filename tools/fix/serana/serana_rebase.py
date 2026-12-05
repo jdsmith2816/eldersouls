@@ -219,6 +219,7 @@ def main() -> None:
     plan = {
         "generalPatch": {"input": str(gp_input), "output": str(out / GP)},
         "sda441": str(sda441),
+        "sde": path_of(SDE),
         "stringsFolder": str(strings),
         "records": plan_records,
         "topics": topics,

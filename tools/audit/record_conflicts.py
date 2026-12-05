@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import itertools
 import json
 from pathlib import Path
@@ -168,6 +169,11 @@ def condition_groups(flat, prefix):
     return groups
 
 
+def missing_conditions(source, winner, prefix):
+    before, after = condition_groups(source, prefix), condition_groups(winner, prefix)
+    return None if before is None or after is None else json.dumps(sorted((before - after).items()))
+
+
 def loss_rows(delta, winning, source_fields):
     result, preserved = [], {}
     for field, (base, source) in delta.items():
@@ -195,9 +201,25 @@ def loss_rows(delta, winning, source_fields):
 
 def finding(kind, source, winner, lost, carried, total):
     resolutions = Counter(row["resolution"] for row in lost)
+    before, after = source["flat"], winner["flat"]
+    udr = (winner["type"] == "PlacedObject" and winner["plugin"].casefold() == "dyndolod.esm" and
+           before.get("EnableParent.Reference") == {"$form": "000014:skyrim.esm"} and
+           before.get("EnableParent.Flags") == 1 and before.get("RecordFlags", 0) & 0x800 != 0 and
+           after.get("RecordFlags", 0) & 0x800 == 0 and
+           (before.get("RecordFlags", 0) ^ after.get("RecordFlags", 0)) & ~0x18800 == 0 and
+           before.get("Placement.Position.Z") == after.get("Placement.Position.Z") == -30000 and
+           after.get("Base") == {"$form": "00003b:skyrim.esm"} and
+           (before.get("EditorID") == after.get("EditorID") or
+            str(after.get("EditorID", "")).casefold().endswith(f"&{winner['key'].split(':', 1)[0]}_dyndolod_fix")) and
+           "EnableParent.Reference" not in after and
+           not any(vmad_field(f) for f in before.keys() | after.keys()) and
+           all(f in {"Base", "RecordFlags", "EditorID"} or f.startswith("EnableParent.") for f in changes(before, after)))
     return {"kind": kind, "record": winner["key"], "type": winner["type"], "edid": winner.get("edid"),
             "source": source["plugin"], "winner": winner["plugin"], "lost": lost,
             "carried_fields": carried, "changed_fields": total,
+            "generated_udr_repair": udr,
+            "condition_losses": {f["field"]: missing_conditions(source["flat"], winner["flat"], f["field"].removesuffix(".@order"))
+                                 for f in lost if f["field"].endswith("Conditions.@order")},
             "resolution": "partial blend" if carried else "revert" if resolutions["blend"] == 0 else "blend",
             "classification": "likely defect", "evidence": [],
             "consequence": consequence(kind, winner["type"], lost),
@@ -234,10 +256,30 @@ def identity(row):
 def benign_loss(row, field):
     if row["type"] == "DialogTopic" and field["field"] == "Unknown":
         return True
+    if row["type"] == "DialogResponses" and field["field"] == "PreviousDialog":
+        return True
+    if row["type"] == "Location" and field["field"].split("[", 1)[0] in {
+            "PersistentActorReferencesAdded", "UniqueActorReferencesAdded", "LocationRefTypeReferencesAdded",
+            "WorldspaceCellsAdded", "InitiallyDisabledReferencesAdded", "EnableParentReferencesAdded"}:
+        return True
+    if row["type"] == "Worldspace" and (field["field"] == "OffsetData" or
+            field["field"].startswith("MaxHeight.") and ABSENT in (field["source"], field["winner"])):
+        return True
+    if row["type"] == "ArmorAddon" and re.fullmatch(r"FirstPersonModel\[\d+\]\.Data", field["field"]):
+        return True
+    if row["type"] == "Cell" and field["field"] == "Grid.Flags":
+        a, b = field["source"], field["winner"]
+        if isinstance(a, int) and isinstance(b, int) and a & 0xF == b & 0xF:
+            return True
+    if row["type"] == "Cell" and field["field"] == "WaterEnvironmentMap":
+        a, b = field["source"], field["winner"]
+        if isinstance(a, str) and isinstance(b, str) and a.replace("/", "\\").casefold() == b.replace("/", "\\").casefold():
+            return True
     metadata = {"Version", "Versioning", "ObjectFormat", "ExtraBindDataVersion"}
     if vmad_field(field["field"]) and field["field"].rsplit(".", 1)[-1] in metadata:
         return True
-    child = (row["type"], field["field"]) in {("Cell", "Landscape"), ("Worldspace", "TopCell")}
+    child = ((row["type"], field["field"]) in {("Cell", "Landscape"), ("Worldspace", "TopCell")} or
+             row["type"] == "Cell" and field["field"].startswith("NavigationMeshes["))
     if child and any(isinstance(value, dict) and "$record" in value for value in (field["source"], field["winner"])):
         if field["source"] == ABSENT or field["winner"] == ABSENT:
             return True
@@ -251,7 +293,64 @@ def benign_loss(row, field):
             field["source"].strip() == field["winner"].strip())
 
 
-def classify(current, original, decisions=(), history=None):
+def generated_loss(row, field):
+    name, value = field["field"], field["winner"]
+    winner = row["winner"].casefold()
+    generators = {"dyndolod.esm", "dyndolod.esp", "occlusion.esp"}
+    if row.get("generated_udr_repair"):
+        return "DynDOLOD converts an opposite-player disabled reference at Z=-30000 into an invisible XMarker, removes its enable parent and initially-disabled flag, and preserves all other fields except its generated EditorID. No script attachment is present. This matches the large-reference UDR workaround. https://dyndolod.info/DynDOLOD-Reference#19-Fix-causes-that-trigger-large-reference-bugs-in-third-party-plugins"
+    if row["type"] == "Worldspace" and name.startswith("LargeReferences[") and value == ABSENT and winner in generators | {"synthesis.esp"}:
+        return "RNAM belongs to the ESM that adds the reference; its absence in an ESP override does not delete that ESM's large references. https://dyndolod.info/Help/Large-References#Technical-Details"
+    if winner not in generators:
+        return None
+    if row["type"] == "Cell" and name.startswith(("OcclusionData", "MaxHeightData.")) and value != ABSENT:
+        return "DynDOLOD/Occlusion regenerates TVDT and height data after LOD generation. This rule does not suppress water, music, coordinates or Synthesis forwards. https://dyndolod.info/Help/Occlusion-Data"
+    if row["type"] == "PlacedObject" and name == "RecordFlags":
+        a, b = field["source"], value
+        if isinstance(a, int) and isinstance(b, int) and (a ^ b) & ~0x18000 == 0:
+            return "Only Is Full LOD/Visible When Distant flags differ in a DynDOLOD override. https://dyndolod.info/Help/Dynamic-LOD"
+    if row["type"] == "MoveableStatic" and name == "Flags" and isinstance(field["source"], int) and isinstance(value, int) and field["source"] ^ value == 4:
+        return "DynDOLOD adds the MSTT Static 0x4 flag required for large references. https://dyndolod.info/Help/Large-References"
+    return None
+
+
+def loss_cause(row, field):
+    name = field["field"]
+    if benign_loss(row, field):
+        return ("runtime-merged location additions" if row["type"] == "Location" else
+                "child-record membership" if "$record" in json.dumps([field["source"], field["winner"]]) else
+                "world layout or absent world MHDT" if row["type"] == "Worldspace" else
+                "model texture hash metadata" if row["type"] == "ArmorAddon" else
+                "unused XCLC high bits" if name == "Grid.Flags" else
+                "asset path case" if name == "WaterEnvironmentMap" else "serialization or display formatting")
+    if generated_loss(row, field):
+        return "documented generated output"
+    if name.startswith(("MaxHeight", "OcclusionData", "OffsetData")):
+        return "height/occlusion data lost by later override"
+    if row["type"] == "PlacedObject":
+        return "generated reference replacement" if row["winner"].casefold().startswith("dyndolod") else "placed reference change"
+    if row["type"] in {"DialogResponses", "DialogTopic"}:
+        return "dialogue integration"
+    if row["type"] in {"MusicType", "MusicTrack"} or name == "Music":
+        return "music integration"
+    return "other scalar or model change"
+
+
+def groups(rows):
+    grouped = defaultdict(list)
+    for row in rows:
+        for cause in {f["cause"] for f in row["lost"] if f["classification"] == "likely defect"}:
+            grouped[(row["kind"], row["type"], row["winner"], cause)].append(row)
+    return [{"kind": kind, "type": typ, "winner": winner, "cause": cause,
+             "findings": len(items), "records": len({r["record"] for r in items}),
+             "examples": [{"record": r["record"], "source": r["source"]} for r in items[:5]]}
+            for (kind, typ, winner, cause), items in sorted(grouped.items())]
+
+
+def classify(current, original, decisions=(), history=None, input_hashes=None):
+    input_hashes = {name.casefold(): value for name, value in (input_hashes or {}).items()}
+    decisions = [d for d in decisions if all(input_hashes.get(name.casefold()) == value
+                                           for name, value in d.get("inputs", {}).items())]
     historic = defaultdict(set)
     if history is None:
         for row in original:
@@ -273,6 +372,9 @@ def classify(current, original, decisions=(), history=None):
                 inherited.append(source is not None and winning is not None and
                                  source.get(field["field"], ABSENT) == field["source"] and
                                  winning.get(field["field"], ABSENT) == field["winner"])
+                signature = row.get("condition_losses", {}).get(field["field"])
+                if signature is not None and source is not None and winning is not None:
+                    inherited[-1] = signature == missing_conditions(source, winning, field["field"].removesuffix(".@order"))
             else:
                 inherited.append((field["field"], json.dumps(field["source"], sort_keys=True),
                                   json.dumps(field["winner"], sort_keys=True)) in historic[identity(row)])
@@ -281,10 +383,13 @@ def classify(current, original, decisions=(), history=None):
         row["new_fields"] = len(inherited) - sum(inherited)
         if all(inherited):
             row["classification"] = "intentional"
-            row["evidence"] = ["1.5.3 parity: the same source values are lost to the same effective values in lanes/original. This is parity evidence, not proof that the inherited behavior is desirable."]
+            row["evidence"] = ["1.5.3 parity: the same field values or the same missing condition groups occur in lanes/original. Newly carried AND gates do not make an old gate omission new. This is parity evidence, not proof that inherited behavior is desirable."]
         if all(benign_loss(row, f) for f in row["lost"]):
             row["classification"] = "benign"
-            row["evidence"] = ["Only VMAD serialization metadata, nested child-record membership, journal edge whitespace, or subtitle punctuation/case differs. Subtitle words and markup must be preserved. Nested LAND/CELL records are independently compared; a missing parent container is not a child deletion."]
+            row["evidence"] = ["Only independently loaded/merged data, serialization/display metadata, unused XCLC high bits or case-insensitive asset paths differ.",
+                               "XCLC bits 0-3 remain significant. https://en.uesp.net/wiki/Skyrim_Mod:Mod_File_Format/CELL",
+                               "Location additions and previous-INFO ordering merge/sort at runtime. Scalar location fields are not exempt. https://www.afkmods.com/index.php?/topic/3940-skyrim-classicle-tes5edit-records-that-merge-at-runtime/",
+                               "World MHDT uses cpNormalIgnoreEmpty; model texture hashes use cpIgnore. https://github.com/TES5Edit/TES5Edit/blob/dev-4.1.5/Core/wbDefinitionsCommon.pas"]
             row["consequence"] = "No gameplay change was detected in the reported fields."
         reviewed = False
         for decision in decisions:
@@ -302,12 +407,19 @@ def classify(current, original, decisions=(), history=None):
             row["evidence"] = row["evidence"] or ["The source and effective winning fields do not match 1.5.3, and no exact reviewed decision establishes intent. A patch filename alone is not intent evidence."]
         for field, was_inherited in zip(row["lost"], inherited):
             field["baseline"] = "inherited" if was_inherited else "new in Classic"
+            generated = generated_loss(row, field)
             field["classification"] = (row["classification"] if reviewed else
                                        "benign" if benign_loss(row, field) else
-                                       "intentional" if was_inherited else "likely defect")
+                                       "intentional" if was_inherited or generated else "likely defect")
+            field["cause"] = loss_cause(row, field)
+            if generated:
+                field["evidence"] = generated
+                if generated not in row["evidence"]:
+                    row["evidence"].append(generated)
         if row["classification"] == "likely defect" and not any(f["classification"] == "likely defect" for f in row["lost"]):
             row["classification"] = "intentional" if any(f["classification"] == "intentional" for f in row["lost"]) else "benign"
-            row["evidence"] = ["All non-benign lost fields match 1.5.3. The new differences are benign metadata, child membership or display formatting, not a new gameplay loss."]
+            row["evidence"] = ["All non-benign lost fields match 1.5.3 or documented generator ownership. Unrelated fields remain unsuppressed.",
+                               *dict.fromkeys(f["evidence"] for f in row["lost"] if f.get("evidence"))]
     return current
 
 
@@ -353,8 +465,8 @@ def read_jsonl(path, headers_only=False):
                 yield json.loads(line)
 
 
-def snapshot(instance, profile, work, name, reuse=False):
-    paths = sf.release(instance, profile)
+def snapshot(instance, profile, work, name, reuse=False, overlay_args=None, baseline_targets=()):
+    paths = sf.overlay_plugins(sf.release(instance, profile), overlay_args)[0]
     fingerprint = [{"plugin": p.name, "path": sf.relative(p), "sha256": sf.digest(p)} for p in paths]
     stamp = work / f"{name}-inputs.json"
     same_inputs = stamp.exists() and json.loads(stamp.read_text(encoding="utf-8")) == fingerprint
@@ -371,6 +483,10 @@ def snapshot(instance, profile, work, name, reuse=False):
     if set(headers) != {p.name.casefold() for p in paths}:
         raise ValueError(f"{name}: incomplete plugin index")
     targets = {key for key, names in chains.items() if sum(name not in VANILLA for name in names) >= 2}
+    conflict_count = len(targets)
+    targets.update(set(baseline_targets) & chains.keys())
+    selection = work / f"{name}-targets.json"
+    same_inputs = same_inputs and selection.exists() and json.loads(selection.read_text()) == sorted(targets)
     count_records = sum(len(names) for names in chains.values())
     exported = work / f"{name}.jsonl"
     if not (reuse and same_inputs and exported.exists()):
@@ -417,11 +533,12 @@ def snapshot(instance, profile, work, name, reuse=False):
     finally:
         db.close()
     after = [{"plugin": p.name, "path": sf.relative(p), "sha256": sf.digest(p)} for p in paths]
-    if after != fingerprint or sf.release(instance, profile) != paths:
+    if after != fingerprint or sf.overlay_plugins(sf.release(instance, profile), overlay_args)[0] != paths:
         raise ValueError(f"{name}: plugin files or the release profile changed during the audit; rerun on a stable snapshot")
     dump(stamp, fingerprint)
+    dump(selection, sorted(targets))
     return findings, {"instance": sf.relative(instance), "profile": profile, "plugins": fingerprint,
-                      "indexed_records": count_records, "conflict_records": len(targets), "exported_rows": exported_count,
+                      "indexed_records": count_records, "conflict_records": conflict_count, "exported_rows": exported_count,
                       "list_owned_plugins": sorted(owned), "patch_plugins": sorted(patches),
                       "excluded_child_groups": dict(excluded),
                       "missing_active_masters": sorted({m.casefold() for h in headers.values() for m in h["masters"]} - set(headers))}
@@ -449,9 +566,14 @@ def render(report):
         review = report["review_decisions"]
         lines += ["## Reviewed decisions", "", f"Exact reviewed field/value decisions: `{review['path']}`. SHA-256 `{review['sha256']}`.", "",
                   f"Replay with `python tools/audit/record_conflicts.py --reuse-export --decisions {review['path']}`.", ""]
+    lines += ["## Remaining cause groups", "", "Only likely-defect fields contribute. One finding can contain several causes. Exact records and examples are in groups.json.", "",
+              "| Kind | Type | Winner | Cause | Findings | Records |", "|---|---|---|---|---:|---:|"]
+    for group in groups(report["findings"]):
+        lines.append("| " + " | ".join(str(group[k]) for k in ("kind", "type", "winner", "cause", "findings", "records")) + " |")
+    lines += [""]
     lines += ["## Interpretation", "", "A patch filename alone never proves intentional removal. Baselines use each source plugin's declared transitive masters, not its unrelated load-order predecessor. All non-vanilla source overrides are compared, including sources absent from the winning patch's master list.", "",
               "VMAD includes typed script attachments, properties, quest alias script bindings and fragments. Scalar quest alias definitions are also covered by patch deltas and plain conflicts. CHILD groups excluded by StaleForwards remain excluded; their major child records are compared independently.", "",
-              "Condition changes are compared as AND combinations of intact OR groups, including predicate parameters, operators and values. Adding an AND gate or reordering intact groups is a carried blend, not a lost order field. A removed predicate, changed value or split OR group remains a finding.", "",
+              "Condition changes are compared as AND combinations of intact OR groups, including predicate parameters, operators and values. Adding an AND gate or reordering intact groups is a carried blend, not a lost order field. Baseline comparison also compares the missing groups, so a newly carried gate cannot turn an inherited omission into a regression. A removed predicate, changed value or split OR group remains a finding.", "",
               "The same source value and effective winning value in 1.5.3 is classified intentional by the requested parity rule. Comparison uses original effective fields, not just old findings or plugin names. Mixed findings remain likely defects. This does not certify inherited conflicts as good gameplay. Ledger mentions are review leads, not blanket suppression evidence. Exact reviewed decisions pin the record, source, winner, category and all lost field values.", "",
               "Plain conflicts require two different non-vanilla override deltas and a non-patch winner. Patch detection includes list-owned providers, plugin filenames containing patch, Synthesis, DynDOLOD and Occlusion. The JSON records the full detected sets for review.", "",
               "## Top 10", ""]
@@ -482,6 +604,8 @@ def main():
     parser.add_argument("--reuse-export", action="store_true")
     parser.add_argument("--reclassify", action="store_true", help="Reclassify the previous report and original field cache after verifying all plugin hashes")
     parser.add_argument("--decisions", type=Path, help="JSON array of exact reviewed field-loss decisions")
+    parser.add_argument("--overlay-dir", type=Path, action="append", default=[], help="Read top-level staged replacements without installing them; repeatable.")
+    parser.add_argument("--overlay", type=Path, action="append", default=[], help="Read one staged replacement without installing it; repeatable.")
     args = parser.parse_args()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -490,22 +614,27 @@ def main():
         current, original = previous["findings"], previous["original_findings"]
         current_meta, original_meta = previous["inputs"]["classic"], previous["inputs"]["original"]
         for instance, meta in ((args.current.resolve(), current_meta), (args.original.resolve(), original_meta)):
-            paths = sf.release(instance, args.profile)
+            paths = sf.overlay_plugins(sf.release(instance, args.profile), args if instance == args.current.resolve() else None)[0]
             actual = [{"plugin": p.name, "path": sf.relative(p), "sha256": sf.digest(p)} for p in paths]
             if actual != meta["plugins"] or meta["profile"] != args.profile or meta["instance"] != sf.relative(instance):
                 raise ValueError("Report inputs changed; use --reuse-export or a fresh audit instead of --reclassify")
         current.sort(key=lambda row: row["record"])
     else:
         subprocess.run(["dotnet", "build", str(sf.PROJECT), "--nologo", "--verbosity", "quiet"], check=True)
-        current, current_meta = snapshot(args.current.resolve(), args.profile, args.out, "classic", args.reuse_export)
-        original, original_meta = snapshot(args.original.resolve(), args.profile, args.out, "original", args.reuse_export)
+        current, current_meta = snapshot(args.current.resolve(), args.profile, args.out, "classic", args.reuse_export, overlay_args=args)
+        original, original_meta = snapshot(args.original.resolve(), args.profile, args.out, "original", args.reuse_export,
+                                           baseline_targets={row["record"] for row in current})
     decisions = json.loads(args.decisions.read_text(encoding="utf-8")) if args.decisions else []
     for decision in decisions:
         if decision["classification"] not in {"intentional", "benign", "likely defect"} or not decision["evidence"].strip():
             raise ValueError("Every decision requires an allowed classification and explicit evidence")
+    review_inputs = {p["plugin"]: p["sha256"] for p in current_meta["plugins"]}
+    review_inputs["@active-inputs"] = hashlib.sha256(json.dumps(
+        [(p["plugin"].casefold(), p["sha256"]) for p in current_meta["plugins"]],
+        separators=(",", ":")).encode()).hexdigest()
     history = sqlite3.connect(args.out / "original.sqlite")
     try:
-        classify(current, original, decisions, history=history)
+        classify(current, original, decisions, history=history, input_hashes=review_inputs)
     finally:
         history.close()
     ledger = tomllib.loads((ROOT / "tools/upgrade/fixes.toml").read_text(encoding="utf-8"))
@@ -521,6 +650,7 @@ def main():
               "review_decisions": {"path": sf.relative(args.decisions), "sha256": sf.digest(args.decisions)} if args.decisions else None,
               "findings": current, "original_findings": original}
     dump(args.out / "records.json", report)
+    dump(args.out / "groups.json", groups(current))
     (args.out / "records.md").write_text(render(report), encoding="utf-8")
     print(json.dumps(report["counts"], indent=2))
     return 0

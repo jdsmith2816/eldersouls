@@ -132,6 +132,20 @@ foreach (var attack in updatedRace.Attacks!)
     if (attack.AttackEvent != null && strikes.TryGetValue(attack.AttackEvent, out var angle)) attack.AttackData!.StrikeAngle = angle;
 synthesis.Races.Set(updatedRace);
 
+var priestKey = FormKey.Factory("10FC12:Skyrim.esm");
+var spectral = mods["RoM - Dragon Priest Masks Pack.esp"].MagicEffects[priestKey];
+using (var isc = SkyrimMod.CreateFromBinaryOverlay(
+    plan.Providers.Single(p => Path.GetFileName(p).Equals("Immersive Sounds - Compendium.esp", StringComparison.OrdinalIgnoreCase)),
+    SkyrimRelease.SkyrimSE))
+{
+    var priest = isc.MagicEffects[priestKey].DeepCopy();
+    priest.EditorID = spectral.EditorID;
+    priest.Description = spectral.Description?.DeepCopy();
+    priest.HitEffectArt.SetTo(spectral.HitEffectArt.FormKey);
+    priest.Keywords = spectral.Keywords is null ? null : new(spectral.Keywords);
+    general.MagicEffects.Set(priest);
+}
+
 var allKeys = new HashSet<FormKey>();
 // These engine-created forms have no serialized records in Skyrim.esm.
 allKeys.Add(new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), 0x14));
@@ -158,7 +172,7 @@ foreach (var entry in plan.Plugins)
     var changed = new List<object>();
     foreach (var record in mod.EnumerateMajorRecords())
     {
-        var owned = entry.Kind == "artifact" || (entry.Kind == "general" && record.FormKey == hammerKey) ||
+        var owned = entry.Kind == "artifact" || (entry.Kind == "general" && (record.FormKey == hammerKey || record.FormKey == priestKey)) ||
             (entry.Kind == "synthesis" && record.FormKey == raceKey);
         if (!owned)
         {

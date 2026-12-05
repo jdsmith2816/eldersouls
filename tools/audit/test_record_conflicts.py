@@ -273,6 +273,139 @@ class ConflictChains(unittest.TestCase):
         self.assertTrue(audit.list_owned(Path("mods/Elder Souls - Patches/Test.esp")))
         self.assertFalse(audit.list_owned(Path("mods/Third Party/Test Patch.esp")))
 
+    def test_navmesh_membership_is_not_a_navmesh_deletion(self):
+        chain = [row("Skyrim.esm", {}, "Cell"),
+                 row("One.esp", {"NavigationMeshes": [{"$record": "000900:One.esp"}]}, "Cell"),
+                 row("Patch.esp", {}, "Cell")]
+        current = self.run_chain(chain, owned=["patch.esp"])
+        audit.classify(current, [])
+        self.assertEqual(current[0]["classification"], "benign")
+
+    def test_grid_padding_and_path_case_do_not_hide_real_cell_changes(self):
+        chain = [row("Skyrim.esm", {}, "Cell"),
+                 row("One.esp", {"Grid": {"Flags": 0x67C80001},
+                                  "WaterEnvironmentMap": "data\\textures\\Cube.dds", "WaterHeight": 20}, "Cell"),
+                 row("Patch.esp", {"Grid": {"Flags": -541623295},
+                                    "WaterEnvironmentMap": "Data\\Textures\\cube.dds", "WaterHeight": 10}, "Cell")]
+        current = self.run_chain(chain, owned=["patch.esp"])
+        audit.classify(current, [])
+        fields = {f["field"]: f["classification"] for f in current[0]["lost"]}
+        self.assertEqual(fields["Grid.Flags"], "benign")
+        self.assertEqual(fields["WaterEnvironmentMap"], "benign")
+        self.assertEqual(fields["WaterHeight"], "likely defect")
+        chain[-1]["flat"]["Grid.Flags"] ^= 1
+        current = self.run_chain(chain, owned=["patch.esp"])
+        audit.classify(current, [])
+        self.assertEqual(next(f for f in current[0]["lost"] if f["field"] == "Grid.Flags")["classification"], "likely defect")
+
+    def test_generated_output_owns_only_documented_fields(self):
+        chain = [row("Skyrim.esm", {}, "Cell"),
+                 row("One.esp", {"OcclusionData": {"$bytes": "AA=="}, "WaterHeight": 20}, "Cell"),
+                 row("Occlusion.esp", {"OcclusionData": {"$bytes": "AQ=="}, "WaterHeight": 10}, "Cell")]
+        current = self.run_chain(chain, owned=["occlusion.esp"])
+        audit.classify(current, [])
+        fields = {f["field"]: f["classification"] for f in current[0]["lost"]}
+        self.assertEqual(fields["OcclusionData"], "intentional")
+        self.assertEqual(fields["WaterHeight"], "likely defect")
+        chain[-1]["plugin"] = "Synthesis.esp"
+        current = self.run_chain(chain, owned=["synthesis.esp"])
+        audit.classify(current, [])
+        self.assertTrue(all(f["classification"] == "likely defect" for f in current[0]["lost"]))
+
+    def test_location_additions_merge_but_parent_location_does_not(self):
+        chain = [row("Skyrim.esm", {}, "Location"),
+                 row("One.esp", {"EnableParentReferencesAdded": [{"Ref": {"$form": "000900:One.esp"}, "Actor": {"$form": "000901:One.esp"}}],
+                                  "ParentLocation": {"$form": "000902:One.esp"}}, "Location"),
+                 row("Patch.esp", {}, "Location")]
+        current = self.run_chain(chain, owned=["patch.esp"])
+        audit.classify(current, [])
+        self.assertEqual(next(f for f in current[0]["lost"] if f["field"] == "ParentLocation")["classification"], "likely defect")
+        self.assertTrue(all(f["classification"] == "benign" for f in current[0]["lost"] if f["field"].startswith("EnableParentReferencesAdded")))
+
+    def test_generated_flags_do_not_hide_enable_state_or_missing_height_data(self):
+        chain = [row("Skyrim.esm", {}, "PlacedObject"),
+                 row("One.esp", {"RecordFlags": 66560}, "PlacedObject"),
+                 row("DynDOLOD.esp", {"RecordFlags": 1024}, "PlacedObject")]
+        current = self.run_chain(chain, owned=["dyndolod.esp"])
+        audit.classify(current, [])
+        self.assertEqual(current[0]["classification"], "intentional")
+        chain[1]["flat"]["RecordFlags"] |= 0x800
+        current = self.run_chain(chain, owned=["dyndolod.esp"])
+        audit.classify(current, [])
+        self.assertEqual(current[0]["classification"], "likely defect")
+        chain = [row("Skyrim.esm", {}, "Worldspace"),
+                 row("One.esp", {"LargeReferences": [1], "MaxHeight": {"CellData": {"$bytes": "AA=="}}}, "Worldspace"),
+                 row("Synthesis.esp", {}, "Worldspace")]
+        current = self.run_chain(chain, owned=["synthesis.esp"])
+        audit.classify(current, [])
+        self.assertEqual(next(f for f in current[0]["lost"] if f["field"].startswith("LargeReferences"))["classification"], "intentional")
+        self.assertEqual(next(f for f in current[0]["lost"] if f["field"].startswith("MaxHeight"))["classification"], "benign")
+        chain = [row("Skyrim.esm", {}, "Cell"),
+                 row("One.esp", {"MaxHeightData": {"Offset": 20}}, "Cell"),
+                 row("Synthesis.esp", {}, "Cell")]
+        current = self.run_chain(chain, owned=["synthesis.esp"])
+        audit.classify(current, [])
+        self.assertEqual(current[0]["classification"], "likely defect")
+        chain = [row("Skyrim.esm", {"MaxHeight": {"Min": {"X": 0}}}, "Worldspace"),
+                 row("One.esp", {}, "Worldspace"),
+                 row("Synthesis.esp", {"MaxHeight": {"Min": {"X": 1}}}, "Worldspace")]
+        current = self.run_chain(chain, owned=["synthesis.esp"])
+        audit.classify(current, [])
+        self.assertEqual(current[0]["classification"], "benign")
+
+    def test_dyndolod_udr_marker_conversion_requires_the_complete_pattern(self):
+        source = {"Base": {"$form": "000900:Skyrim.esm"}, "RecordFlags": 2048,
+                  "EnableParent": {"Reference": {"$form": "000014:Skyrim.esm"}, "Flags": 1},
+                  "Placement": {"Position": {"X": 10, "Y": 20, "Z": -30000}}}
+        winner = {"Base": {"$form": "00003B:Skyrim.esm"}, "RecordFlags": 0, "EditorID": "skyrimesm&000800_DynDOLOD_FIX",
+                  "Placement": {"Position": {"X": 10, "Y": 20, "Z": -30000}}}
+        for change, expected in (({}, "intentional"), ({"Z": -29999}, "likely defect"), ({"X": 11}, "likely defect")):
+            current_winner = copy.deepcopy(winner)
+            current_winner["Placement"]["Position"].update(change)
+            chain = [row("Skyrim.esm", {}, "PlacedObject"), row("One.esp", source, "PlacedObject"),
+                     row("DynDOLOD.esm", current_winner, "PlacedObject")]
+            current = self.run_chain(chain, owned=["dyndolod.esm"])
+            audit.classify(current, [])
+            self.assertEqual(current[0]["classification"], expected)
+        winner["EditorID"] = "UnrelatedEdit"
+        chain = [row("Skyrim.esm", {}, "PlacedObject"), row("One.esp", source, "PlacedObject"),
+                 row("DynDOLOD.esm", winner, "PlacedObject")]
+        current = self.run_chain(chain, owned=["dyndolod.esm"])
+        audit.classify(current, [])
+        self.assertEqual(current[0]["classification"], "likely defect")
+
+    def test_carried_new_conditions_do_not_make_an_old_missing_gate_new(self):
+        def condition(number):
+            return {"Data": {"Function": number}, "Flags": 0, "CompareOperator": 0, "ComparisonValue": 1}
+        original_chain = [row("Skyrim.esm", {}), row("One.esp", {"Conditions": [condition(1), condition(2)]}),
+                          row("Patch.esp", {"Conditions": [condition(2)]})]
+        current_chain = [row("Skyrim.esm", {}), row("One.esp", {"Conditions": [condition(1), condition(2), condition(3)]}),
+                         row("Patch.esp", {"Conditions": [condition(2), condition(3)]})]
+        current = self.run_chain(current_chain, owned=["patch.esp"])
+        db = audit.sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE records (key TEXT, position INTEGER, payload TEXT)")
+            for position, item in enumerate(original_chain):
+                db.execute("INSERT INTO records VALUES (?,?,?)", (item["key"], position, audit.json.dumps(item)))
+            audit.classify(current, [], history=db)
+        finally:
+            db.close()
+        self.assertEqual(current[0]["baseline"], "inherited")
+        self.assertEqual(current[0]["classification"], "intentional")
+
+    def test_context_review_requires_matching_input_hashes(self):
+        chain = [row("Skyrim.esm", {"A": 0}), row("One.esp", {"A": 1}), row("Patch.esp", {"A": 0})]
+        decision = {"kind": "patch_delta", "record": chain[0]["key"], "source": "One.esp", "winner": "Patch.esp",
+                    "fields": {"A": {"source": 1, "winner": 0}}, "classification": "benign",
+                    "inputs": {"One.esp": "a" * 64, "@active-inputs": "c" * 64}, "evidence": "A context-dependent reviewed copy."}
+        for hashes, expected in (({}, "likely defect"),
+                                 ({"one.esp": "b" * 64, "@active-inputs": "c" * 64}, "likely defect"),
+                                 ({"one.esp": "a" * 64, "@active-inputs": "d" * 64}, "likely defect"),
+                                 ({"one.esp": "a" * 64, "@active-inputs": "c" * 64}, "benign")):
+            current = self.run_chain(chain, owned=["patch.esp"])
+            audit.classify(current, [], [decision], input_hashes=hashes)
+            self.assertEqual(current[0]["classification"], expected)
+
 
 def sub(tag, value):
     return tag.encode() + struct.pack("<H", len(value)) + value
@@ -365,11 +498,11 @@ class BinaryExporter(unittest.TestCase):
             (profile / "modlist.txt").write_text("+Elder Souls - Patches\n+One\n")
             (profile / "plugins.txt").write_text("*One.esp\n*Patch.esp\n")
             (profile / "loadorder.txt").write_text("\n".join([*audit.sf.BASE_MASTERS, "One.esp", "Patch.esp"]))
-            def glob(value):
-                return binary_record("GLOB", 0x800, [("EDID", b"AuditGlobal\0"), ("FNAM", b"f"), ("FLTV", struct.pack("<f", value))])
+            def glob(value, fid=0x800):
+                return binary_record("GLOB", fid, [("EDID", b"AuditGlobal\0"), ("FNAM", b"f"), ("FLTV", struct.pack("<f", value))])
             for master in audit.sf.BASE_MASTERS:
-                plugin(instance / "Stock Game/Data" / master, [glob(0)] if master == "Skyrim.esm" else [])
-            plugin(instance / "mods/One/One.esp", [glob(1)], ["Skyrim.esm"])
+                plugin(instance / "Stock Game/Data" / master, [glob(0), glob(0, 0x801)] if master == "Skyrim.esm" else [])
+            plugin(instance / "mods/One/One.esp", [glob(1), glob(2, 0x801)], ["Skyrim.esm"])
             plugin(instance / "mods/Elder Souls - Patches/Patch.esp", [glob(0)], ["Skyrim.esm", "One.esp"])
             findings, meta = audit.snapshot(instance, audit.sf.PROFILE, work, "fixture")
             self.assertEqual(meta["conflict_records"], 1)
@@ -381,6 +514,11 @@ class BinaryExporter(unittest.TestCase):
             again, again_meta = audit.snapshot(instance, audit.sf.PROFILE, work, "fixture", reuse=True)
             self.assertEqual(again, findings)
             self.assertEqual(again_meta, meta)
+            enriched, enriched_meta = audit.snapshot(instance, audit.sf.PROFILE, work, "fixture", reuse=True,
+                                                     baseline_targets={"000801:skyrim.esm"})
+            self.assertEqual(enriched, findings)
+            self.assertEqual(enriched_meta["exported_rows"], 5)
+            self.assertEqual(enriched_meta["conflict_records"], 1)
             (work / "original.sqlite").write_bytes((work / "fixture.sqlite").read_bytes())
             audit.dump(work / "records.json", {"inputs": {"classic": meta, "original": meta},
                                                "findings": findings, "original_findings": findings})

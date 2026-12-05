@@ -189,9 +189,9 @@ def pipeline(view, work, gp, synthesis):
     rom = steps / "rom/out"
     run(sys.executable, ROOT / "tools/fix/rom/backport.py", "--instance", view,
         "--general-patch", gp, "--synthesis", synthesis, "--out", rom, log=work / "rom.log")
-    hammer = {("dawnguard.esm", 0x11BAD)}
+    general_owned = {("dawnguard.esm", 0x11BAD), ("skyrim.esm", 0x10FC12)}
     skeleton = {("reliquary of myth.esp", 0x2D9CC8)}
-    for before, name, owned in ((gp, GP, hammer), (synthesis, SYN, skeleton)):
+    for before, name, owned in ((gp, GP, general_owned), (synthesis, SYN, skeleton)):
         output = rom / PATCHES / name
         preserve(before, output, owned)
         generated = records(output)[1]

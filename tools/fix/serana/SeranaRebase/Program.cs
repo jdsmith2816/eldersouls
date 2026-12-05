@@ -19,7 +19,7 @@ record PlanRecord(string Key, string Type, string Winner, bool WinnerIsGp, strin
 record PlanTopic(string Winner);
 record PlanDa10(string Key, string Script, List<string> Declared, string Base);
 record PlanPatch(string Input, string Output);
-record Plan(PlanPatch GeneralPatch, string Sda441, string StringsFolder, List<PlanRecord> Records, Dictionary<string, PlanTopic> Topics, PlanDa10 Da10, List<string> LoadOrder);
+record Plan(PlanPatch GeneralPatch, string Sda441, string Sde, string StringsFolder, List<PlanRecord> Records, Dictionary<string, PlanTopic> Topics, PlanDa10 Da10, List<string> LoadOrder);
 
 static class Plugins
 {
@@ -95,6 +95,24 @@ static class Rebase
             var merger = new Merger();
             if (b is null) merger.Conflicts.Add("no pre-4.4.1 base record");
             else merger.Object(rec.Key, b, a, w);
+            if (rec.Key is "00321D:Dawnguard.esm")
+            {
+                var deleted = Plugins.Info(plan.Sde, key)!.Value.Info;
+                if (!deleted.IsDeleted) throw new InvalidDataException("SDE courtyard deletion input changed");
+                w = Plugins.Copy(deleted);
+                merger.Log.Add("IsDeleted: preserve SDE's 1.5.3 courtyard deletion");
+            }
+            else if (rec.Key is "004B13:Dawnguard.esm" or "004B32:Dawnguard.esm")
+            {
+                var source = (DialogResponses)Plugins.Copy(Plugins.Info(plan.Sde, key)!.Value.Info);
+                var limit = source.Conditions.Single(c => Walk.Describe(c) == "GetStage(Quest=005044:Dawnguard.esm) LessThan 200");
+                var info = (DialogResponses)w;
+                if (!info.Conditions.Any(c => Merger.Eq(c, limit)))
+                {
+                    info.Conditions.Insert(0, limit.DeepCopy());
+                    merger.Log.Add("Conditions: preserve SDE's DLC1VQ03Hunter <200 AND gate");
+                }
+            }
             var changed = !Merger.Eq(w, Plugins.Copy(winner));
             if (w is DialogTopic topic) mergedTopics[key] = topic;
             string action = "unchanged";

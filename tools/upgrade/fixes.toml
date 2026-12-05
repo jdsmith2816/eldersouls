@@ -4198,6 +4198,38 @@ repo_paths = ["tools/fix/serana/SeranaRebase/Program.cs", "tools/fix/serana/sera
 evidence = ["tools/fix/serana/SeranaRebase/Program.cs", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "serana-sde-courtyard-and-stage-parity"
+mod = "Serana Dialogue Edit"
+nexus = { mod = 16222, file = 59083 }
+version = "f1.02 integration with SDA 4.4.1"
+affected = ["Dawnguard.esm:00321D", "Dawnguard.esm:004B13", "Dawnguard.esm:004B32"]
+problem = "The Classic General Patch rebase revives SDE's deleted courtyard line and removes its two DLC1VQ03Hunter upper-stage limits. The effective 1.5.3 records retain the deletion and both limits."
+symptom = "[INFERENCE] The deleted line can play again, and two dialogue responses can remain available after stage 200."
+fix = "Preserve the SDE deletion and prepend its two GetStage(DLC1VQ03Hunter)<200 AND conditions after rebasing. Keep every other SDA/SDE condition and OR group. Leave the four inherited AlternateVoice gate omissions and the personality-versus-relationship choice unchanged."
+apply = "Stage with python tools/fix/groupb.py. Install only during the next closed-instance window with --apply."
+classification = "parity restoration"
+status = "applied"
+recheck = "Read back the three staged INFO records after each SDA/SDE update. Confirm the tombstone and both upper-stage limits without splitting an OR group."
+repo_paths = ["tools/fix/serana/SeranaRebase/Program.cs", "tools/fix/serana/serana_rebase.py", "tools/fix/serana/test_serana_rebase.py"]
+evidence = ["tools/fix/serana/test_serana_rebase.py", "tools/fix/serana/SeranaRebase/Program.cs"]
+
+[[fix]]
+id = "rom-isc-spectral-priest-fields"
+mod = "Reliquary of Myth - Artifact Overhaul"
+nexus = { mod = 31612, file = 610458 }
+version = "Classic 3.8 mechanics backport from 4.8.3"
+affected = ["Skyrim.esm:10FC12", "Elder Souls - General Patch.esp"]
+problem = "The current Dragon Priest Masks backport adds a spectral SummonDragonPriest override absent from 1.5.3. Immersive Sounds loads later and restores the old description, hit art and keyword selection."
+symptom = "[INFERENCE] The selected spectral effect uses the old hit art and conjuration keyword, and its description omits spectral."
+fix = "Add a compatibility override to the active General Patch. Copy the ISC effect and forward only RoM's EditorID, description, hit-effect art and keywords. Preserve every ISC audio and other effect field. The optional RoM ISC patch is inactive in this list."
+apply = "Stage with python tools/fix/groupb.py. Install only during the next closed-instance window with --apply."
+classification = "runtime-upgrade breakage"
+status = "applied"
+recheck = "Compare every staged effect field against ISC, allowing only the four named RoM fields. Remove this override if the selected upstream ISC patch supplies the same blend."
+repo_paths = ["tools/fix/rom/RomBackport/Program.cs", "tools/fix/rom/test_spectral.py"]
+evidence = ["tools/fix/rom/test_spectral.py", "tools/fix/rom/RomBackport/Program.cs"]
+
+[[fix]]
 id = "sda-441-missing-alex-romance-fragment"
 mod = "Serana Dialogue Add-On"
 nexus = { mod = 32161, file = 815283 }

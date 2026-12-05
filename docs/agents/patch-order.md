@@ -31,6 +31,8 @@ Apply Classic's mod list changes (installs, mod and profile INI pins, overlays, 
 
 The Serana step keeps SDA 4.4.1's accepted features and thresholds. It repairs Bonds of Friendship's perk link, restores USSEP's starting drain02 spell on mental-model alias 3, and compiles the pinned Stage4 drain05 and stock dialogue outfit-call patches into `Elder Souls - Patches\Scripts`. The outfit fragment passes SDA's current-location and non-forced-refresh arguments. It also recreates the upstream-missing Alex-name romance fragment from its equivalent shipped response, preserving the scene call and stage-15 transition. Only PEX files ship. No new plugin is added. Group B uses the selected instance from `tools\reconstruct\paths.py` and repairs broken preserved-original junctions after a lane rename before checking their pinned hashes.
 
+The Serana pass also preserves SDE's deleted courtyard INFO `00321D` and its `DLC1VQ03Hunter < 200` limits on `004B13` and `004B32`. The RoM pass carries the selected spectral Dragon Priest effect's description, hit art and keywords through the active General Patch without replacing ISC's audio. The optional RoM ISC patch stays inactive.
+
 Run `python tools\fix\groupb.py --audit-only` to audit every active plugin's typed references and master order without rebuilding. It writes `.scratch\groupb\combined\applied-references.json` and exits nonzero if any issue exists. The staged pass records the original issues separately and refuses to apply if the replacements introduce another issue; it does not repair unrelated existing references.
 
 ## Regenerate behaviors
