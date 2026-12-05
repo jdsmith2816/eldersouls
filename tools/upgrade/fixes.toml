@@ -1194,7 +1194,7 @@ mod = "Draugr Upgrades and Improvements"
 nexus = { mod = 21775, file = 154319 }
 version = "2.2.0.0"
 affected = ["meshes/azcreatures/wisp/azwispbody.nif / textures/\bnor"]
-problem = "The original DUI azWispBody.nif has a malformed normal-map slot, textures/ plus byte 0x08 and NOR. The current upstream mesh is byte-identical. The three reachable Blighted Wisps share this mesh; their source-to-winning appearance links contain no conversion breakage unique to NPC 221775."
+problem = "The original DUI azWispBody.nif has a malformed normal-map slot, textures/ plus byte 0x08 and NOR. The current upstream mesh is byte-identical. The three reachable Blighted Wisps share this mesh; their source-to-winning appearance links contain no conversion breakage unique to NPC 221775. The vanilla Skyrim.esm witchlight.nif and Dawnguard dlcsoulcairnwisparmoraddon.nif have the same slot, byte 0x08 and NOR without the textures/ prefix."
 symptom = "All three reachable wisp bases (21756C, 221775 and 221776) render their orange core and trails in inspected lit cage-stage frames. The earlier invisible verdict is not reproduced with corrected placement and inspected frames. No purple model or missing body was observed in the corrected run."
 fix = "Keep the shared body, races and summon references unchanged. Correct the normal slot only after establishing a matching texture or an approved shader change; a missing path alone does not justify removing a visible creature."
 apply = "No wisp visibility patch or summon-reference cut. The normal-map correction remains pending a demonstrated, approved replacement."
@@ -6689,3 +6689,131 @@ status = "applied"
 recheck = "If the member hash changes, re-read the block order. Retire the patch when the shape already precedes its rigid body."
 repo_paths = ["tools/fix/venom_sac.py", "tools/fix/test_venom_sac.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/venom_sac.py", "tools/fix/test_venom_sac.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "song-of-the-green-elk-mount-texture-folder"
+mod = "Song of the Green"
+nexus = { mod = 11278, file = 118958 }
+version = "1.2"
+affected = ["meshes/018Auri/elk_mount.nif", "018Auri.esp:0D1701 Thistlefoot"]
+problem = "elk_mount.nif names two diffuse textures in the author's textures\\spinat\\actors\\elk folder: block 23 slot 0 dragonbonehelmet.dds and block 65 slot 0 gazela.dds. The mod ships both file names in textures\\018Auri, and no archive or loose file provides the spinat folder. Archive Song of the Green 1.2 sfts fix-11278-1-2-1578412852.7z SHA-256 6c7546ec56c57e659d4c1d2c211a73bd0aae01d6a0b2c46a8cc2369685e03e76, member Meshes\\018Auri\\elk_mount.nif SHA-256 d4f8f2a36f7a3b134d3ca377c56e7ebc940d3fcb9ba9013e7b04c21c44b5757b. The 1.5.3 file matches that member. The sweep recorded both paths as missing on Thistlefoot."
+symptom = "The mount's helmet and hide shapes have no diffuse texture."
+fix = "Point the two slots at textures\\018Auri\\dragonbonehelmet.dds and textures\\018Auri\\gazela.dds. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed. Sync the flat lane before the next sweep batch."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py. Retire the patch when the mesh names the shipped folder."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "ccor-emerald-cabochon-desktop-texture-paths"
+mod = "Complete Crafting Overhaul Remastered"
+nexus = { mod = 28608, file = 116883 }
+version = "2.2"
+affected = ["meshes/clutter/gemstones/emeraldcabochon.nif", "Monsters Merged.esp:001810 Dwarven Driller", "Monsters Merged.esp:0022A5 Sea Giant Bulwark"]
+problem = "emeraldcabochon.nif names slots 0, 1 and 4 of both gem shapes by an absolute path into the author's desktop folder on drive C, ending in textures\\saeri_jewelry\\ring_gems.dds, textures\\default_n.dds and textures\\armor\\circlets\\emerald_e.dds. The paths have no Data folder, so they cannot resolve. Archive Complete Crafting Overhaul Remastered-28608-2-2-1576910374.zip SHA-256 c699b2c24cfc66f258d10c776e333b0f36dd24157346a65317a33ddc158b40bc, inner Complete Crafting Overhaul_Remastered.bsa SHA-256 f64cfc679ad67d928c37928f54eff259b1e0696e2da8ba34f3a1ba6c31425bf9, member SHA-256 a176290fc959a437462d11bb849d49b046deb45913f4f28d03443d0d7aee452b. The 1.5.3 list's loose copy (SHA-256 e4eba91c4e7b9444991a788b285c8da8aeaa59fe0de738b07685cce447f16c69) rewrote the outer shape (block 9) to those three Data-relative paths and left the inner shape (block 14) on the absolute paths. 2,230 of the 14,473 swept creatures reach the mesh."
+symptom = "The emerald's inner shape has no diffuse, normal or environment texture. The sweep recorded the three desktop paths as missing on the Dwarven Driller and the Sea Giant Bulwark."
+fix = "Give both shapes the three paths 1.5.3 already used on the outer shape. The output's outer shape equals the 1.5.3 copy; only block 14 differs from it."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed. Sync the flat lane before the next sweep batch."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py. Retire the patch when both shapes name Data-relative paths."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "grim-reaper-texture-folders"
+mod = "G.R.I.M."
+nexus = { mod = 41816, file = 168615 }
+version = "1.5.1"
+affected = ["meshes/_00Reaper/reapernewarmor/000reaperfullarmor.nif", "meshes/_00Reaper/reapernewarmor/000reaperfullarmornohood.nif", "meshes/_00Reaper/reaperdeathhazard.nif", "meshes/_00Reaper/00SPFirePillar.nif"]
+problem = "Four meshes in GrimmerReaper.bsa name textures that GrimmerReaper - Textures.bsa ships under another folder. Both armor meshes name newarmor\\srags\\clothscraps_ns.dds (shipped in newarmor\\rags) and textures\\ore_ebony_e.dds (shipped in _00Reaper\\newarmor). reaperdeathhazard.nif's effect shader names Textures\\00SPSpells\\00SPAkhBurn.dds and 00SPFirePillar.nif's names effects\\gradients\\00SPGradChaosExplosion.dds; both ship in textures\\_00Reaper. Archive G.R.I.M.-41816-1-5-1-1604514601.7z SHA-256 be41ef5452bdf583673137c6d03d546445126ca34d14f8bac66b5ea5bc02967b, inner GrimmerReaper.bsa SHA-256 edc90594d894b9b6f53a1dac0f4a976a601f8eed30390b70abf95ee08d08e745. The 1.5.3 members match. 30 swept creatures reach these meshes. The armor's thegirth_ndds and thegirth_m.dds stay: G.R.I.M ships only thegirth_d.dds."
+symptom = "The reaper armor's rag normals and ebony environment masks, and two reaper effects' textures, are missing."
+fix = "Point each named string at the shipped file. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If a member hash changes, rescan with python tools/audit/asset_paths.py."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "pit-fighter-travels-creature-texture-folder"
+mod = "Faction - Pit Fighter"
+nexus = { mod = 22513, file = 85697 }
+version = "Travels Add-on 1.0"
+affected = ["meshes/tos_dlc_pitfighter/actors/guar.nif", "meshes/tos_dlc_pitfighter/actors/durzog.nif", "quest_pitfighter_dlc01.esp:058826", "quest_pitfighter_dlc01.esp:058827", "quest_pitfighter_dlc01.esp:05B00B", "quest_pitfighter_dlc01.esp:05B00D"]
+problem = "guar.nif and durzog.nif name their body textures under textures\\smm\\actors, which nothing ships. The mod ships the same stripedguar and durzog diffuse, normal and glow files in textures\\tos_dlc_pitfighter\\actors. Archive Faction - Pit Figher Travels Add-on-22513-1-0T-1553170351.7z SHA-256 6b462f1414b87ac133718cced14795aaa30615c8746bcb8fe9c47ab394e4db82, inner quest_pitfighter_dlc01.bsa SHA-256 311cb8d85b5b31691633464d32c33463eed480aff2ea9f607a6dad30faacf348. The 1.5.3 members match. durzog.nif's second shape (block 12) names smm wolfblack.dds and Wolf_n.dds; the mod ships no file of either name, so it stays."
+symptom = "The arena guar and durzogs render without their body textures."
+fix = "Point guar block 6 slots 0 and 1, and durzog block 6 slots 0 to 2, at the shipped files. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If a member hash changes, rescan with python tools/audit/asset_paths.py."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "darkend-behemoth-wing-texture-folder"
+mod = "Darkend"
+nexus = { mod = 10423, file = 44256 }
+version = "1.4"
+affected = ["meshes/actors/dragon/behemothjill.nif", "Darkend.esp:422F65"]
+problem = "behemothjill.nif block 21 names Behemothwings.dds, _n and _g in textures\\actors\\dragon. The other wing, body and feather shapes name textures\\actors\\dragon\\black, where Darkend0 - Textures.bsa ships all three files. Archive DarkenD 1.4 SSE-10423-1-4.rar SHA-256 22129c1fa91ad79c1bcf034a288bfbc61eaed6b3bfab9c44b9a33207ccdae122, member SHA-256 ea0bd62d81cc208504298839df1ccc6c1d90f2401573751eeb61ff8dbd614dab. The 1.5.3 file matches. The four _m.dds slots stay: Darkend ships no _m file."
+symptom = "One behemoth wing shape has no diffuse, normal or glow texture."
+fix = "Point block 21 slots 0 to 2 at the black folder. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "relics-of-hyrule-ocean-soul-gem-normal-folder"
+mod = "Relics of Hyrule"
+nexus = { mod = 12244, file = 193248 }
+version = "6.6.1"
+affected = ["meshes/clutter/soulgem/soulgemOcean.nif"]
+problem = "soulgemOcean.nif block 19 slot 1 names textures\\clutter\\soulgem\\SoulGemOcean_n.dds, which nothing ships. Relics of Hyrule ships soulgemOcean_n.dds in textures\\clutter\\triforce\\SoulGems. Archive Relics of Hyrule Special Edition 6.6.1 - March 2021-12244-6-6-1-1616551924.7z SHA-256 caa22eca36dd051e63c4ab62ba67d6377482d0f619accfec60dbb517fe91d218, member SHA-256 2c644e3d7ddd5eb78c8f2a0a2869b3aa6b47b835d417722edf37324ccb03e520. The 1.5.3 file matches."
+symptom = "The ocean soul gem has no normal map."
+fix = "Point the slot at the shipped normal map. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "wheels-of-lull-child-hands-specular-folder"
+mod = "The Wheels of Lull"
+nexus = { mod = 748, file = 182935 }
+version = "5.0.1"
+affected = ["meshes/actors/character/rschildrenassets/character assets/childhands.nif", "WheelsOfLull.esp:342C02"]
+problem = "childhands.nif block 6 slot 7 names textures\\actors\\character\\ranaline\\child\\Hands_1_S.dds, which nothing ships. Slots 0 to 2 name textures\\actors\\character\\rschildrenassets\\child, where WheelsOfLull - Textures.bsa ships hands_1_s.dds. Archive The Wheels of Lull SE Unwound Edition-748-5-0-1-1612039570.7z SHA-256 8a7cb12be99ae1bbc12db66ce7c792ac5fbf1f9e319da759fefa51c3f7599c58, inner 00 Main\\WheelsOfLull.bsa SHA-256 7da92df803f4fa404d3b22b16e4eb8ae67e6ace22a1cb07f10c3c6b6214f0f89. The 1.5.3 member matches."
+symptom = "The child hands have no specular map."
+fix = "Point slot 7 at the shipped file. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "metallurgy-corundum-ore-glow-folder"
+mod = "Metallurgy - Ingots Ore and Veins HD"
+nexus = { mod = 30738, file = 150954 }
+version = "1.3"
+affected = ["meshes/dungeons/mines/ore/ore_corundum.nif"]
+problem = "ore_corundum.nif block 8 slot 5 names textures\\clutter\\OreCorundum01_em.dds, which nothing ships. Its diffuse and normal slots name textures\\fadingsignal\\OreIngotsHD, where the mod ships OreCorundum01_em.dds. Archive Metallurgy - Ingots Ore and Veins HD 1K (LOOSE)-30738-1-3-1595068495.rar SHA-256 883735be89a911ff3d21bf4fa2d3ad3a9ce04c31b765320cf2f4cceb5f1d6c16, member SHA-256 1e0e9533ee2d14e6ab81d933204b1a6ca44fc04c5b20fe9382e245160efd5d92. The 1.5.3 file matches. 234 of the 14,473 swept creatures reach the mesh."
+symptom = "Corundum ore has no environment mask."
+fix = "Point slot 5 at the shipped mask. Every other byte stays unchanged."
+apply = "python tools/fix/texture_paths.py, then python tools/upgrade/apply.py --only \"Elder Souls - Texture Path Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the member hash changes, rescan with python tools/audit/asset_paths.py."
+repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "tools/audit/asset_paths.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]

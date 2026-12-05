@@ -733,6 +733,14 @@ files = { "meshes/MLQ/venomsac.nif" = "meshes/MLQ/venomsac.nif" }
 why = "Toxic 1.0's venomsac.nif stores its rigid body before the capsule shape it uses. Every vanilla rigid body follows its shape. A dropped sac crashes the cell simulation at SkyrimSE.exe+0B4A908. Swap the two blocks and their two references. Build with python tools/fix/venom_sac.py from the hash-pinned Toxic 1.0 archive. The mesh is the only change."
 
 [[mod]]
+name = "Elder Souls - Texture Path Fixes"
+source = ".scratch/asset-path-fixes/mod"
+above = "Complete Crafting Overhaul Remastered - Gem Textures & Meshes Only"
+hook = "tools/fix/texture_paths.py"
+files = { "meshes" = "meshes" }
+why = "Twelve creature-reached meshes from eight mods name textures by an author's desktop path or by a folder their mod never shipped, while the same file ships in another folder of that mod. Point those slots at the shipped files. Build with python tools/fix/texture_paths.py from the hash-pinned download archives. Only the named strings change. Placed above the highest of the eight source mods so every loose copy wins."
+
+[[mod]]
 name = "Serana Dialogue Add-On (1.6.1170)"
 nexus = { mod = 32161, file = 815283 } # 4.4.1
 replaces = ["Serana Dialogue Add-On"]
