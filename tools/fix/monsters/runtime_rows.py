@@ -95,7 +95,7 @@ MUSIC = {"Capra Demon": mm(0x00125C), "Guardian Spectres": mm(0x000F8B), "Lords 
 MUSIC_SECONDS = 10.0
 MUSIC_FADE_SECONDS = 4.0
 
-# The Rock Atronach and Rock Golem shields now use the vanilla frost atronach shield as their ground and inventory model.
+# These NonPlayable rock shields retain their inherited ground path; worn geometry comes from their armor addons.
 SHIELDS = {"Rock Atronach": mm(0x0021B5), "Rock Golem": mm(0x0021DE)}
 WISPS = (mm(0x21756C), mm(0x221775), mm(0x221776))
 GROUND_POSE = {"distance": 250, "pitchDeg": 30}
