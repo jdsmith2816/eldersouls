@@ -42,12 +42,16 @@ QUEUE_LOG = ROOT / ".scratch" / "game-queue.log"
 SYNC_LOG = ROOT / ".scratch" / "lane-sync.log"
 DEFAULT_ROLE = "classic"  # the list an instance holds when lane.toml records no `role`; the 1.5.3 list is "original"
 STALE = 15 * 60  # seconds without a heartbeat before `claim --force` may take a claim whose game is gone
-MENU_IDLE = 5 * 60  # seconds of observed main-menu state before queue flags a holder
+MENU_IDLE = 5 * 60  # seconds of observed main-menu state before queue flags a game
 CLAIM_POLL = 5.0  # seconds between `claim --wait` checks
 CLAIM_CODES = """exit codes:
   0  WHO holds the instance's game slot
-  1  bad instance, or --force found no stale claim ahead of WHO
+  1  bad instance, or --force found nothing it may take ahead of WHO
   3  queued: another agent holds the slot or is ahead of WHO, or a game runs there unclaimed"""
+YIELD_CODES = """exit codes:
+  0  keep: WHO holds the slot and need not give way
+  1  bad instance, or WHO does not hold the slot
+  3  yield: WHO holds at idle priority and a normal claim exists in any slot; release at the next batch boundary"""
 PHASES = ("mo2", "game", "devbench", "menu", "loaded")  # what `wait` sees arrive after a launch, in order
 GOALS = {
     "ready": lambda loaded, menus: True,
@@ -765,17 +769,84 @@ def game_slot(target: Path) -> str:
     return f"flat lane {target.name}" if flat.is_flat(target) else "MO2"
 
 
-def slot_busy(target: Path) -> bool:
-    """Whether a game or MO2 runs in `target`'s slot, claimed or not."""
+def slot_processes(target: Path) -> list[dict]:
+    """The games and MO2s that run in `target`'s slot, claimed or not."""
     if flat.is_flat(target):
-        return bool(instance_processes(target))
-    return any(not flat_game(process) for process in instance_processes())
+        return instance_processes(target)
+    return [process for process in instance_processes() if not flat_game(process)]
+
+
+def cli_name(target: Path) -> str:
+    """The name lane.py's commands take for an instance."""
+    return "main" if target == MAIN else target.name
+
+
+def process_instance(process: dict) -> Path | None:
+    """The MO2 instance or flat lane a running process belongs to; None when its path is unreadable or outside all."""
+    path = process.get("ExecutablePath")
+    return next((parent for parent in Path(path).parents
+                 if (parent / "ModOrganizer.ini").is_file() or flat.is_flat(parent)), None) if path else None
+
+
+def named(processes: list[dict]) -> str:
+    names = []
+    for process in processes:
+        instance = process_instance(process)
+        names.append(f"{process['Name']} PID {process['ProcessId']} in {instance.name if instance else 'an unknown folder'}")
+    return ", ".join(names)
+
+
+def process_created(pid: int) -> float | None:
+    """Process creation time, None for an exited PID, or OSError when its state cannot be read."""
+    import ctypes
+    from ctypes import wintypes
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel32.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    kernel32.GetProcessTimes.argtypes = (wintypes.HANDLE, *[ctypes.POINTER(wintypes.FILETIME)] * 4)
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    handle = kernel32.OpenProcess(0x1000 | 0x100000, False, pid)
+    if not handle:
+        error = ctypes.get_last_error()
+        if error == 87:  # ERROR_INVALID_PARAMETER: no process has this PID
+            return None
+        raise ctypes.WinError(error)
+    try:
+        state = kernel32.WaitForSingleObject(handle, 0)
+        if state == 0:
+            return None
+        if state != 258:  # WAIT_TIMEOUT: still running
+            raise ctypes.WinError(ctypes.get_last_error())
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if not kernel32.GetProcessTimes(handle, *map(ctypes.byref, times)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return ((times[0].dwHighDateTime << 32 | times[0].dwLowDateTime) - 116444736000000000) / 1e7
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def owner_exit_reason(entry: dict) -> str | None:
+    owner = entry.get("owner")
+    if owner is not None:
+        try:
+            created = process_created(owner["pid"])
+        except OSError:
+            return None
+        if created != owner["created"]:
+            return f"owner PID {owner['pid']} exited or was reused"
+    return None
+
+
+def is_idle_claim(entry: dict) -> bool:
+    return entry.get("priority") == "idle"
 
 
 @contextmanager
 def game_queue():
-    """The claim queue, a FIFO list of {who, instance, slot, held, since, heartbeat}, locked for the block and
-    written back when the block completes. A slot's holder is its `held` entry; the others wait in list order."""
+    """The claim queue, a FIFO list of {who, instance, slot, held, since, heartbeat}, with `priority` "idle" on an
+    idle claim and an optional owner {pid, created}, locked for the block and written back when the block completes.
+    A slot's holder is its `held` entry; the others wait in list order."""
     if QUEUE == SHARED_QUEUE:
         # Through the module: tests that stub lane.refuse_under_tests to reach fake games still get a private queue.
         game_guard.refuse_under_tests("lane.py's shared game queue")
@@ -794,56 +865,109 @@ def log_queue(line: str) -> None:
 
 
 def describe(entry: dict, now: float) -> str:
-    return (f"{entry['who']} on {entry['instance']}, {'holding' if entry['held'] else 'queued'} since "
+    return (f"{entry['who']} on {entry['instance']}, {'holding' if entry['held'] else 'queued'}"
+            f"{' at idle priority' if is_idle_claim(entry) else ''} since "
             f"{datetime.fromtimestamp(entry['since']):%H:%M}, heartbeat {(now - entry['heartbeat']) / 60:.0f} min ago")
 
 
-def claim(target: Path, who: str, force: str | None = None) -> tuple[bool, str]:
-    """Join `target`'s slot queue as `who`, or refresh its heartbeat there, and take the slot once nobody holds it,
-    nobody waits ahead of `who` and no game runs in it. Returns (holding, what to tell `who`). `force` is the logged
-    reason for first dropping every stale entry ahead of `who`: no heartbeat for STALE seconds and no game running."""
+def drop_abandoned(entries: list[dict], now: float, keep: dict | None = None) -> None:
+    """Release dead owners without a running slot process. Never take a running game from its holder."""
+    for entry in list(entries):
+        why = None if entry is keep else owner_exit_reason(entry)
+        target = MAIN if entry["instance"] == MAIN.name else LANES / entry["instance"]
+        if why and not (entry["held"] and slot_processes(target)):
+            entries.remove(entry)
+            line = f"{describe(entry, now)} from the {entry['slot']} slot automatically: {why}"
+            log_queue(f"released {line}")
+            print(f"Released {line}.", file=sys.stderr, flush=True)
+
+
+def claim(target: Path, who: str, force: str | None = None, priority: str | None = None,
+          owner_pid: int | None = None) -> tuple[bool, str]:
+    """Grant a claim under the queue lock only when no process or higher-priority claim blocks it.
+    Idle claims wait behind normal claims across every slot. An explicit owner_pid names a long-lived driver,
+    not the finite claim CLI. Its creation time guards PID reuse. Otherwise retain heartbeat/force semantics."""
     if not flat.is_flat(target):
         require_instance(target)
+    owner = None
+    if owner_pid is not None:
+        if owner_pid <= 0:
+            raise ValueError("--owner-pid must name a running long-lived driver.")
+        created = process_created(owner_pid)
+        if created is None:
+            raise ValueError(f"Owner PID {owner_pid} is not running.")
+        owner = {"pid": owner_pid, "created": created}
     slot, now = game_slot(target), time.time()
+    force_line = f"python tools\\dev\\lane.py claim {cli_name(target)} --who {who} --force REASON"
     with game_queue() as entries:
         mine = next((entry for entry in entries if entry["who"] == who and entry["slot"] == slot), None)
         if mine is None:
             mine = {"who": who, "instance": target.name, "slot": slot, "held": False, "since": now}
             entries.append(mine)
+            if priority != "idle":
+                for holder in entries:
+                    if holder["held"] and is_idle_claim(holder):
+                        log_queue(f"{who} queued for the {slot} slot: idle holder {holder['who']} is to yield")
         mine.update(instance=target.name, heartbeat=now)
+        if owner is not None:
+            mine["owner"] = owner
+        if priority == "idle":
+            mine["priority"] = "idle"
+        elif priority is not None:
+            mine.pop("priority", None)
+        if is_idle_claim(mine) and force is not None:
+            raise ValueError("--force does not apply to an idle claim, which never passes another claim.")
+        entries.sort(key=lambda entry: is_idle_claim(entry) and not entry["held"])
+        drop_abandoned(entries, now, mine)
+        holding = f"{who} holds the {slot} slot{' at idle priority' if is_idle_claim(mine) else ''}."
         if mine["held"]:
-            return True, f"{who} holds the {slot} slot."
+            return True, holding
+        normal = [entry for entry in entries if entry is not mine and not is_idle_claim(entry)]
+        if is_idle_claim(mine) and normal:
+            return False, (f"{who} is queued at idle priority until all normal claims release: "
+                           + "; ".join(describe(entry, now) for entry in normal) + ".")
         place = entries.index(mine)
         ahead = [entry for index, entry in enumerate(entries)
                  if entry["slot"] == slot and entry is not mine and (entry["held"] or index < place)]
-        busy = None
+        running = None
         if force is not None:
-            busy = slot_busy(target)
-            stale = [entry for entry in ahead if now - entry["heartbeat"] > STALE and not (entry["held"] and busy)]
-            if not stale:
-                raise ValueError(f"--force takes only a claim with no heartbeat for {STALE // 60} minutes whose game "
-                                 f"is gone; ahead of {who}: " + ("; ".join(describe(e, now) for e in ahead) or "nobody")
-                                 + ("; a game runs in the slot" if busy else ""))
-            for entry in stale:
+            running = slot_processes(target)
+            gone = [entry for entry in ahead
+                    if now - entry["heartbeat"] > STALE and not (entry["held"] and running)]
+            if not gone:
+                raise ValueError(f"--force takes only a claim with no heartbeat for {STALE // 60} minutes whose "
+                                 f"game is gone; ahead of {who}: "
+                                 + ("; ".join(describe(e, now) for e in ahead) or "nobody")
+                                 + ("; a game runs in the slot" if running else ""))
+            for entry in gone:
                 entries.remove(entry)
                 log_queue(f"{who} forced out {describe(entry, now)} from the {slot} slot: {force}")
-            ahead = [entry for entry in ahead if entry not in stale]
+            ahead = [entry for entry in ahead if entry not in gone]
         if ahead:
             stale = [entry["who"] for entry in ahead if now - entry["heartbeat"] > STALE]
-            return False, (f"{who} is queued for the {slot} slot behind " + "; ".join(describe(e, now) for e in ahead)
-                           + (f". No heartbeat from {', '.join(stale)} for {STALE // 60} minutes: if its game is gone, "
-                              f"`claim {target.name} --who {who} --force REASON` takes the slot." if stale else "."))
-        if slot_busy(target) if busy is None else busy:
-            return False, f"{who} is first for the {slot} slot, but an unclaimed game or MO2 runs there; waiting for it to close."
+            message = f"{who} is queued for the {slot} slot behind " + "; ".join(describe(e, now) for e in ahead) + "."
+            if stale:
+                message += (f" No heartbeat from {', '.join(stale)} for {STALE // 60} minutes: if its game is gone, "
+                            f"`{force_line}` takes the slot.")
+            for entry in ahead:
+                if entry["held"] and is_idle_claim(entry) and not is_idle_claim(mine):
+                    message += f" {entry['who']} holds at idle priority and gives way at its next batch boundary."
+            return False, message
+        if running is None:
+            running = slot_processes(target)
+        if running:
+            return False, (f"{who} is first for the {slot} slot, but an unclaimed game or MO2 runs there "
+                           f"({named(running)}); waiting for it to close.")
         mine.update(held=True, since=now)
-        return True, f"{who} holds the {slot} slot."
+        return True, holding
 
 
-def claim_wait(target: Path, who: str, force: str | None) -> None:
+def claim_wait(target: Path, who: str, force: str | None, priority: str | None = None,
+               owner_pid: int | None = None) -> None:
     """Claim until `who` holds the slot, printing each change in its place."""
     last = None
     while True:
-        holding, message = claim(target, who, force)
+        holding, message = claim(target, who, force, priority, owner_pid)
         force = None
         if message != last:
             print(message, flush=True)
@@ -864,48 +988,77 @@ def release(target: Path, who: str, only_held: bool = False) -> str | None:
     return f"{who} released the {slot} slot."
 
 
+def should_yield(target: Path, who: str) -> list[str]:
+    """Normal claimants across all slots that require this idle holder to yield at its next batch boundary.
+    Returns [] for a normal holder. Refreshes the heartbeat and raises ValueError without a held claim."""
+    slot, now = game_slot(target), time.time()
+    with game_queue() as entries:
+        mine = next((entry for entry in entries if entry["who"] == who and entry["slot"] == slot), None)
+        drop_abandoned(entries, now, mine)
+        line = [entry for entry in entries if entry["slot"] == slot]
+        mine = next((entry for entry in line if entry["who"] == who and entry["held"]), None)
+        if mine is None:
+            raise ValueError(f"{who} does not hold the {slot} slot.")
+        mine["heartbeat"] = now
+        return list(dict.fromkeys(entry["who"] for entry in entries
+                                  if entry is not mine and is_idle_claim(mine) and not is_idle_claim(entry)))
+
+
 def require_claim(target: Path, who: str) -> None:
-    """Refuse a launch while another agent holds or waits for `target`'s slot; refresh `who`'s heartbeat if it holds it."""
+    """Refuse a launch unless `who` holds `target`'s slot; refresh its heartbeat without changing its owner."""
     slot, now = game_slot(target), time.time()
     with game_queue() as entries:
         line = [entry for entry in entries if entry["slot"] == slot]
         mine = next((entry for entry in line if entry["who"] == who), None)
         if mine is not None and mine["held"]:
-            mine["heartbeat"] = now
+            mine.update(instance=target.name, heartbeat=now)
             return
     holder = next((entry for entry in line if entry["held"]), None)
-    wait_line = f"python tools\\dev\\lane.py claim {target.name} --who {who} --wait"
+    wait_line = f"python tools\\dev\\lane.py claim {cli_name(target)} --who {who} --wait"
     if holder is not None:
         raise ValueError(f"{target.name} is claimed by {holder['who']} ({describe(holder, now)}). "
                          f"Queue for it with `{wait_line}`.")
-    if line:
-        raise ValueError(f"Agents are queued for the {slot} slot ({'; '.join(describe(e, now) for e in line)}). "
-                         f"Claim it first: `{wait_line}`.")
+    raise ValueError(f"{who} does not hold the {slot} slot, and a launch needs its claim"
+                     + (f" ({'; '.join(describe(e, now) for e in line)})" if line else "")
+                     + f". Claim it first: `{wait_line}`.")
 
 
-def idle_slot(entry: dict, now: float) -> str:
-    """Observe a holder's game, retaining menu time separately from its agent heartbeat."""
-    target = MAIN if entry["instance"] == MAIN.name else LANES / entry["instance"]
-    games = [process for process in instance_processes(target)
-             if process["Name"].casefold() == "skyrimse.exe"]
-    view = None
-    if len(games) == 1:
+def observe_games(now: float, seen: dict[str, float]) -> tuple[list[dict], dict[str, float]]:
+    processes = instance_processes()
+    menus, games = {}, []
+    for process in processes:
+        lane = process_instance(process)
         try:
-            view = devbench_view(devbench_port(target))
-        except (OSError, ValueError):
-            pass
-    if view is None or view[0] or "Main Menu" not in view[1] or "Loading Menu" in view[1]:
-        entry.pop("menu_since", None)
-        entry.pop("menu_pid", None)
-        return " [game state unknown]" if games and view is None else ""
-    pid = games[0]["ProcessId"]
-    if entry.get("menu_pid") != pid:
-        entry["menu_pid"], entry["menu_since"] = pid, now
-    since = entry.setdefault("menu_since", now)
-    return " [IDLE: main menu, no loaded save for 5+ min]" if now - since > MENU_IDLE else ""
+            created = process_created(process["ProcessId"])
+        except OSError:
+            created = None
+        game = {"process": process, "lane": lane, "slot": game_slot(lane) if flat_game(process) else "MO2",
+                "age": None if created is None else now - created, "state": "menu idle not applicable", "idle": False}
+        games.append(game)
+        if process["Name"].casefold() != "skyrimse.exe":
+            continue
+        view = None
+        if lane is not None and sum(other["Name"] == process["Name"] and process_instance(other) == lane
+                                    for other in processes) == 1:
+            try:
+                view = devbench_view(devbench_port(lane))
+            except (OSError, ValueError):
+                pass
+        if view is None:
+            game["state"] = "game state unknown"
+        elif created is not None and not view[0] and "Main Menu" in view[1] and "Loading Menu" not in view[1]:
+            key = f"{process['ProcessId']}@{created}"
+            menus[key] = seen.get(key, now)
+            game.update(state=f"main menu for {(now - menus[key]) / 60:.0f} min", idle=now - menus[key] > MENU_IDLE)
+        else:
+            game["state"] = ("main menu, duration unknown" if not view[0] and "Main Menu" in view[1]
+                             and "Loading Menu" not in view[1] else "in game" if GOALS["loaded"](*view) else "loading")
+    return games, menus
 
 
 def show_queue(front: str | None) -> None:
+    """Print each slot's claims in order, then every game that runs in it with its lane, holder, age and state, and
+    a closing alert for each game that no agent answers for."""
     now = time.time()
     with game_queue() as entries:
         if front is not None:
@@ -914,18 +1067,45 @@ def show_queue(front: str | None) -> None:
                 raise ValueError(f"{front} has no place in the queue.")
             entries[:] = moved + [entry for entry in entries if entry["who"] != front]
             log_queue(f"moved {front} to the front of the queue")
-        idle = {id(entry): idle_slot(entry, now) for entry in entries if entry["held"]}
+        entries.sort(key=lambda entry: is_idle_claim(entry) and not entry["held"])
+        drop_abandoned(entries, now)
+        record = QUEUE.with_name(QUEUE.stem + "-menu.json")
+        seen = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else {}
+        games, menus = observe_games(now, seen)
+        if menus != seen:
+            record.write_text(json.dumps(menus), encoding="utf-8")
         rows = list(entries)
-    if not rows:
+    if not rows and not games:
         print("No claims.")
-    for slot in dict.fromkeys(entry["slot"] for entry in rows):
+    alerts = []
+    for slot in dict.fromkeys([entry["slot"] for entry in rows] + [game["slot"] for game in games]):
         print(f"{slot} slot:")
         line = [entry for entry in rows if entry["slot"] == slot]
-        waiting = [entry for entry in line if not entry["held"]]
+        holder = next((entry for entry in line if entry["held"]), None)
+        gone = owner_exit_reason(holder) if holder else None
+        waiting = [entry for entry in rows if not is_idle_claim(entry)]
         for entry in line:
-            stale = f" [no heartbeat for {STALE // 60}+ min]" if now - entry["heartbeat"] > STALE else ""
-            place = "holder" if entry["held"] else waiting.index(entry) + 1
-            print(f"  {place}: {describe(entry, now)}{stale}{idle.get(id(entry), '')}")
+            flags = f" [no heartbeat for {STALE // 60}+ min]" if now - entry["heartbeat"] > STALE else ""
+            if entry is holder and gone:
+                flags += f" [GONE: {gone}]"
+            if entry is holder and is_idle_claim(entry) and waiting:
+                flags += " [YIELD: a normal claim exists]"
+            place = "holder" if entry["held"] else [e for e in line if not e["held"] and is_idle_claim(e) == is_idle_claim(entry)].index(entry) + 1
+            print(f"  {'idle ' if is_idle_claim(entry) else ''}{place}: {describe(entry, now)}{flags}")
+        running = [game for game in games if game["slot"] == slot]
+        for game in running:
+            print(f"  game: {named([game['process']])}, " + ", ".join(filter(None, (
+                f"held by {holder['who']}" if holder else "UNCLAIMED",
+                "age unknown" if game["age"] is None else f"up {game['age'] / 60:.0f} min", game["state"])))
+                + (" [IDLE: main menu, no loaded save for 5+ min]" if game["idle"] else ""))
+        if running and holder is None:
+            alerts.append(f"!!! UNCLAIMED GAME in the {slot} slot: {named([game['process'] for game in running])}. "
+                          "Find its owner before taking any action; claims wait until it closes.")
+        elif running and gone:
+            alerts.append(f"!!! ABANDONED GAME in the {slot} slot: holder {holder['who']} is gone: {gone}. "
+                          "Coordinate recovery; no automatic takeover while a slot process runs.")
+    for alert in alerts:
+        print(alert)
 
 
 def latest_launch(target: Path) -> tuple[str, float] | None:
@@ -1006,11 +1186,9 @@ def session_logs(target: Path, profile: str | None = None) -> Path:
 
 def process_logs(process: dict) -> Path | None:
     """The log root of a running SkyrimSE.exe, or None when its path is unreadable."""
-    path = process.get("ExecutablePath")
-    if not path:
+    if not process.get("ExecutablePath"):
         return None
-    instance = next((parent for parent in Path(path).parents
-                     if (parent / "ModOrganizer.ini").is_file() or flat.is_flat(parent)), None)
+    instance = process_instance(process)
     return game_logs() if instance is None else session_logs(instance)
 
 
@@ -1141,9 +1319,9 @@ def main() -> None:
     start.add_argument("--wait", nargs="?", const="menu", choices=GOALS, metavar="STATE",
                        help="after launching, run `wait` for STATE (default: menu); exits with wait's codes")
     start.add_argument("--timeout", type=float, default=300, help="seconds for --wait (default: 300)")
-    start.add_argument("--who", default="unnamed agent",
-                       help=r"agent name for .scratch\ingame-status.txt and the game queue; launch refuses while another "
-                            "agent claims the slot, and --close by the holder releases it")
+    start.add_argument("--who",
+                       help=r"agent name for .scratch\ingame-status.txt and the game queue; launch refuses unless WHO "
+                            "holds the slot's claim, and --close by the holder releases it")
     start.add_argument("--doing", help="what the session tests, for the status file (default: profile and executable)")
     start.add_argument("--no-enb", action="store_true",
                        help="with --flat: park ENB's d3d11.dll for this launch; Display Tweaks keeps ENB's frame limit")
@@ -1155,19 +1333,36 @@ def main() -> None:
         "claim", help="queue for an instance's game slot (FIFO); every MO2 instance shares one slot",
         description="Join the game queue for this instance's slot, or refresh WHO's heartbeat there. WHO takes the "
                     "slot when nobody holds it, nobody is queued ahead and no game runs in it. Rerunning claim keeps "
-                    "WHO's place; `launch --close --who WHO` or `release` gives the slot up.",
+                    "WHO's place and priority; `launch --close --who WHO` or `release` gives the slot up. With "
+                    "--owner-pid, a proven driver death releases the claim unless a slot process still runs. "
+                    "Otherwise the heartbeat and explicit --force rules apply.",
         epilog=CLAIM_CODES, formatter_class=argparse.RawDescriptionHelpFormatter)
     take.add_argument("instance", help="lane name or main")
     take.add_argument("--who", required=True, help="agent name")
     take.add_argument("--wait", action="store_true", help="block until WHO holds the slot")
     take.add_argument("--force", metavar="REASON",
-                      help=f"first drop claims ahead of WHO with no heartbeat for {STALE // 60} minutes whose game "
-                           r"is gone; REASON goes to .scratch\game-queue.log")
+                      help=f"drop claims ahead of WHO with no heartbeat for {STALE // 60} minutes whose game is "
+                           r"gone; REASON goes to .scratch\game-queue.log")
+    take.add_argument("--priority", choices=("normal", "idle"),
+                      help="idle: take a slot only when no normal claim holds or waits in any slot, and give way "
+                           "when `should-yield` says so (default: keep priority; normal for a new claim)")
+    take.add_argument("--owner-pid", type=int,
+                      help="PID of a proven long-lived driver, not this finite CLI or a temporary shell; omitted: "
+                           "retain heartbeat semantics")
     give = commands.add_parser("release", help="leave the game queue for an instance's slot, holding it or not")
     give.add_argument("instance", help="lane name or main")
     give.add_argument("--who", required=True, help="agent name")
-    order = commands.add_parser("queue", help="show the game queue: each slot's holder and waiting agents in order")
+    order = commands.add_parser(
+        "queue", help="show each slot's holder and waiting agents in order, and every running game with its holder")
     order.add_argument("--front", metavar="NAME", help="first move NAME's places ahead of every waiting agent")
+    give_way = commands.add_parser(
+        "should-yield", help="ask whether WHO, holding a slot at idle priority, must give way to a normal claim",
+        description="An idle holder runs this at each batch boundary. When any normal claim holds or waits in any "
+                    "slot, print a JSON array of those agent names and exit 3: close your game and release. "
+                    "Otherwise it prints [] and exits 0. Errors go to stderr with exit 1. Refreshes WHO's heartbeat.",
+        epilog=YIELD_CODES, formatter_class=argparse.RawDescriptionHelpFormatter)
+    give_way.add_argument("instance", help="lane name or main")
+    give_way.add_argument("--who", required=True, help="agent name")
     hold = commands.add_parser(
         "wait", help="wait for the game to reach a state; fail fast when it crashes or exits",
         description="Wait until this instance's game reaches the --for state. Polls the MO2 and Skyrim processes and "
@@ -1185,17 +1380,23 @@ def main() -> None:
         except RuntimeError as error:
             parser.exit(1, f"lane: {error}\n")
     try:
-        if args.command in {"launch", "wait", "claim", "release"}:
+        if args.command in {"launch", "wait", "claim", "release", "should-yield"}:
             target = MAIN if args.instance.casefold() == "main" else lane_path(args.instance)
         if args.command == "wait":
             sys.exit(wait(target, args.goal, args.timeout, session_logs(target)))
         if args.command == "claim":
+            if args.owner_pid == os.getpid():
+                raise ValueError("--owner-pid must name the long-lived driver, not this finite claim CLI.")
             if args.wait:
-                claim_wait(target, args.who, args.force)
+                claim_wait(target, args.who, args.force, args.priority, args.owner_pid)
                 return
-            holding, message = claim(target, args.who, args.force)
+            holding, message = claim(target, args.who, args.force, args.priority, args.owner_pid)
             print(message)
             sys.exit(0 if holding else 3)
+        if args.command == "should-yield":
+            waiting = should_yield(target, args.who)
+            print(json.dumps(waiting))
+            sys.exit(3 if waiting else 0)
         if args.command == "release":
             print(release(target, args.who) or f"{args.who} has no place in the {game_slot(target)} queue.")
             return
@@ -1213,6 +1414,8 @@ def main() -> None:
                 raise ValueError(f"{target.name} is a flat lane; launch it with --flat.")
             if not args.flat and args.no_enb:
                 raise ValueError("--no-enb needs a flat lane: MO2 runs Stock Game's ENB, and release files stay as shipped.")
+            if not args.close and not args.who:
+                raise ValueError("A launch requires --who naming the slot holder.")
             if not args.close:
                 require_claim(target, args.who)
             requested = time.time()
