@@ -21,7 +21,7 @@ from paths import (DOWNLOADS, MO2, OUTPUTS, PROFILE_LOGS_PLUGIN, ROOT, SEVENZIP,
                    editor_deployment, instance_processes)
 
 PROFILE = "1. Elder Souls"
-DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)",
+DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)", "Elder Souls VM Watch (dev)",
             "Elder Souls Recreations (dev)", "FaceGen - Authoring Loaders (do not ship)")
 EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll",
                    "vmm-x64.dll", "skyrim64_test.ini", "flowchartx64.dll", "p4com64.dll")

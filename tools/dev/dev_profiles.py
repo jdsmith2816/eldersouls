@@ -6,7 +6,10 @@
   their config files stay in place (Better Stealing's is copied into the dev mod).
 
 --classic builds only "Dev - Classic": the release profile plus DevBench and the dev window,
-without the aggregate recreation mod or changes to the release mod selection.
+without the aggregate recreation mod or changes to the release mod selection. When plugins/dist
+holds a build of plugins/vm-watch, it also gets "Elder Souls VM Watch (dev)": that plugin, with
+its dumps directed to .scratch/vm-watch/dumps. The watch reads 1.6.1170 only, so the 1.5.97
+profiles never get it.
 
 All profiles also get "Elder Souls Dev Window (dev)": the list's Display Tweaks config with a
 small, unstretched, unlocked window.
@@ -34,6 +37,8 @@ RELEASE = MO2 / "profiles" / "1. Elder Souls"
 DEVBENCH = "DevBench (dev only)"
 DEV_MOD = "Elder Souls Recreations (dev)"
 WINDOW_MOD = "Elder Souls Dev Window (dev)"
+WATCH_MOD = "Elder Souls VM Watch (dev)"
+WATCH_DIST = "ElderSoulsVMWatch"
 DISPLAY_TWEAKS = "Display Tweaks - ES Config/SKSE/Plugins/SSEDisplayTweaks.ini"
 WINDOW_SETTINGS = {"BorderlessUpscale": "false", "Resolution": "1280x720", "LockCursor": "false"}
 NSF_ORIGINALS = ("MiscFix", "Better Stealing", "Gameplay Tweaks")
@@ -45,12 +50,28 @@ def build_dev_mod() -> None:
     mod = MO2 / "mods" / DEV_MOD
     shutil.rmtree(mod, ignore_errors=True)
     for plugin in (ROOT / "plugins" / "dist").iterdir():
-        shutil.copytree(plugin, mod, dirs_exist_ok=True)
+        if plugin.name != WATCH_DIST:
+            shutil.copytree(plugin, mod, dirs_exist_ok=True)
     for rel in NSF_CONFIGS:
         dst = mod / Path(*Path(rel).parts[1:])
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(MO2 / "mods" / rel, dst)
     (mod / "meta.ini").write_text(DEV_META)
+
+
+def build_watch_mod() -> bool:
+    """Rebuild the watch mod from plugins/dist; without a build, remove it. Returns whether the mod exists."""
+    mod = MO2 / "mods" / WATCH_MOD
+    shutil.rmtree(mod, ignore_errors=True)
+    dist = ROOT / "plugins" / "dist" / WATCH_DIST
+    if not (dist / "SKSE/Plugins" / f"{WATCH_DIST}.dll").is_file():
+        return False
+    shutil.copytree(dist, mod)
+    dumps = ROOT / ".scratch/vm-watch/dumps"
+    dumps.mkdir(parents=True, exist_ok=True)
+    (mod / "SKSE/Plugins" / f"{WATCH_DIST}.ini").write_text(f"[Watch]\nDumpDirectory={dumps}\n", encoding="utf-8")
+    (mod / "meta.ini").write_text(DEV_META)
+    return True
 
 
 def build_window_mod() -> None:
@@ -73,7 +94,7 @@ def install_log_plugin() -> None:
         target.write_bytes(source)
 
 
-def make_profile(name: str, recreation: bool, classic: bool = False) -> None:
+def make_profile(name: str, recreation: bool, classic: bool = False, watch: bool = False) -> None:
     dst = MO2 / "profiles" / name
     saves = dst / "saves"
     saves.mkdir(parents=True, exist_ok=True)
@@ -90,13 +111,14 @@ def make_profile(name: str, recreation: bool, classic: bool = False) -> None:
     out = []
     for line in (RELEASE / "modlist.txt").read_text(encoding="utf-8-sig").splitlines():
         mod = line[1:]
-        if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD):
+        if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD, WATCH_MOD):
             continue
         if recreation and mod in NSF_ORIGINALS:
             line = "-" + mod
         out.append(line)
     first_mod = next(i for i, l in enumerate(out) if not l.startswith("#"))
-    out[first_mod:first_mod] = ["+" + DEVBENCH, "+" + WINDOW_MOD] + (["+" + DEV_MOD] if recreation else [])
+    dev_mods = [DEVBENCH, WINDOW_MOD] + ([WATCH_MOD] if watch else []) + ([DEV_MOD] if recreation else [])
+    out[first_mod:first_mod] = ["+" + mod for mod in dev_mods]
     (dst / "modlist.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
     ini = dst / "Skyrim.ini"
     text = ini.read_text(encoding="utf-8-sig")
@@ -125,8 +147,9 @@ def main() -> None:
     build_window_mod()
     install_log_plugin()
     if classic:
-        make_profile("Dev - Classic", recreation=False, classic=True)
-        print(f"built {WINDOW_MOD} and profile Dev - Classic in {MO2}")
+        watch = build_watch_mod()
+        make_profile("Dev - Classic", recreation=False, classic=True, watch=watch)
+        print(f"built {WINDOW_MOD}{f', {WATCH_MOD}' if watch else ''} and profile Dev - Classic in {MO2}")
     else:
         make_profile("Dev - Original", recreation=False)
         make_profile("Dev - Recreation", recreation=True)

@@ -83,6 +83,46 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual((self.instance / "plugins/es_profile_logs.py").read_bytes(),
                          (Path(dev_profiles.__file__).parent / "mo2/es_profile_logs.py").read_bytes())
 
+    def test_classic_gets_the_built_watch_and_the_legacy_profiles_never_do(self):
+        dist = self.root / "plugins/dist"
+        self.put(dist / "ElderSoulsVMWatch/SKSE/Plugins/ElderSoulsVMWatch.dll", "watch build 1")
+        self.put(dist / "MiscFix/SKSE/Plugins/MiscFix.dll", "recreation")
+        self.put(self.instance / "mods/Better Stealing/NetScriptFramework/Plugins/BetterStealing.config.txt", "config")
+        watch = self.instance / "mods" / dev_profiles.WATCH_MOD
+        self.put(watch / "SKSE/Plugins/Stale.dll", "left by an older build")
+        self.put(self.release / "modlist.txt", self.modlist + "+" + dev_profiles.WATCH_MOD + "\n")
+        release_before = {p: p.read_bytes() for p in self.release.rglob("*") if p.is_file()}
+        with patch("sys.argv", ["dev_profiles.py", "--classic"]), redirect_stdout(io.StringIO()):
+            dev_profiles.main()
+            dev_profiles.main()
+        self.assertEqual((self.profile / "modlist.txt").read_text().splitlines()[1:4],
+                         ["+DevBench (dev only)", "+Elder Souls Dev Window (dev)", "+Elder Souls VM Watch (dev)"])
+        self.assertEqual((self.profile / "modlist.txt").read_text().count(dev_profiles.WATCH_MOD), 1)
+        self.assertEqual({p.relative_to(watch).as_posix() for p in watch.rglob("*") if p.is_file()},
+                         {"meta.ini", "SKSE/Plugins/ElderSoulsVMWatch.dll", "SKSE/Plugins/ElderSoulsVMWatch.ini"})
+        settings = configparser.ConfigParser()
+        settings.read(watch / "SKSE/Plugins/ElderSoulsVMWatch.ini")
+        dumps = Path(settings.get("Watch", "DumpDirectory"))
+        self.assertEqual(dumps, self.root / ".scratch/vm-watch/dumps")
+        self.assertTrue(dumps.is_dir())
+        self.assertEqual(release_before, {p: p.read_bytes() for p in self.release.rglob("*") if p.is_file()})
+
+        with patch("sys.argv", ["dev_profiles.py"]), redirect_stdout(io.StringIO()):
+            dev_profiles.main()
+        aggregate = self.instance / "mods" / dev_profiles.DEV_MOD
+        self.assertTrue((aggregate / "SKSE/Plugins/MiscFix.dll").is_file())
+        self.assertFalse((aggregate / "SKSE/Plugins/ElderSoulsVMWatch.dll").exists())
+        for name in ("Dev - Original", "Dev - Recreation"):
+            self.assertNotIn(dev_profiles.WATCH_MOD, (self.instance / "profiles" / name / "modlist.txt").read_text())
+
+    def test_classic_without_a_watch_build_removes_the_watch_mod(self):
+        watch = self.instance / "mods" / dev_profiles.WATCH_MOD
+        self.put(watch / "SKSE/Plugins/ElderSoulsVMWatch.dll", "a build that plugins/dist no longer holds")
+        with patch("sys.argv", ["dev_profiles.py", "--classic"]), redirect_stdout(io.StringIO()):
+            dev_profiles.main()
+        self.assertFalse(watch.exists())
+        self.assertNotIn(dev_profiles.WATCH_MOD, (self.profile / "modlist.txt").read_text())
+
     def test_stale_log_plugin_is_replaced(self):
         self.put(self.instance / "plugins/es_profile_logs.py", "an older build")
         with patch("sys.argv", ["dev_profiles.py", "--classic"]), redirect_stdout(io.StringIO()):
