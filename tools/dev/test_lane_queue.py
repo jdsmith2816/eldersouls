@@ -342,20 +342,19 @@ class QueueTests(unittest.TestCase):
         self.run_lane("claim", "original", "--who", "Normal")
         self.run_lane("claim", "main", "--who", "OtherIdle", "--priority", "idle")
         self.run_lane("claim", "flat", "--who", "Flat")
-        self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (3, '["Normal", "Flat"]\n'))
+        self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (3, '["Normal"]\n'))
         self.assertIn("[YIELD: a normal claim exists]", self.queue())
         self.run_lane("release", "main", "--who", "Idle")
         self.assertEqual(self.run_lane("claim", "main", "--who", "OtherIdle")[0], 3)
         self.assertEqual(self.run_lane("claim", "main", "--who", "Normal")[0], 0)
         self.assertEqual(self.run_lane("should-yield", "main", "--who", "Normal"), (0, "[]\n"))
 
-    def test_idle_admission_waits_for_normal_claims_in_other_slots(self):
+    def test_idle_claim_uses_a_slot_that_priority_work_leaves_free(self):
         self.run_lane("claim", "flat", "--who", "Flat")
-        self.assertEqual(self.run_lane("claim", "main", "--who", "Idle", "--priority", "idle")[0], 3)
-        self.run_lane("release", "flat", "--who", "Flat")
-        self.assertEqual(self.run_lane("claim", "main", "--who", "Idle")[0], 0)
-        self.assertEqual(self.run_lane("claim", "flat", "--who", "Flat")[0], 0)
-        self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (3, '["Flat"]\n'))
+        self.assertEqual(self.run_lane("claim", "main", "--who", "Idle", "--priority", "idle")[0], 0)
+        self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (0, "[]\n"))
+        self.run_lane("claim", "original", "--who", "Normal")
+        self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (3, '["Normal"]\n'))
 
     def test_dead_normal_waiter_does_not_make_idle_holder_yield(self):
         self.run_lane("claim", "main", "--who", "Idle", "--priority", "idle")
@@ -392,7 +391,7 @@ class QueueTests(unittest.TestCase):
 
         def take(who, priority):
             try:
-                target = self.main if priority == "idle" else self.root / "lanes" / "flat"
+                target = self.main if priority == "idle" else self.root / "lanes" / "original"
                 result[who] = lane.claim(target, who, priority=priority)[0]
             except BaseException as error:
                 errors.append(error)
@@ -414,7 +413,7 @@ class QueueTests(unittest.TestCase):
         self.assertFalse(low.is_alive())
         self.assertFalse(normal.is_alive())
         self.assertEqual(errors, [])
-        self.assertEqual(result, {"Idle": True, "Normal": True})
+        self.assertEqual(result, {"Idle": True, "Normal": False})
         self.assertEqual(self.run_lane("should-yield", "main", "--who", "Idle"), (3, '["Normal"]\n'))
 
 

@@ -29,9 +29,9 @@ A long-lived driver can register its own PID with `claim ... --owner-pid <driver
 
 ## Use idle game time
 
-`claim <lane> --who <agent> --priority idle` grants the slot only when no normal claim holds or waits in any slot. Admission and this check use the same queue lock. Normal claims remain independent across slots and always precede idle waiters. `queue --front` cannot promote an idle waiter past a normal claim. `--force` does not apply to idle claims.
+`claim <lane> --who <agent> --priority idle` grants the slot only when no normal claim holds or waits for that same slot. An idle claim therefore uses a slot that priority work leaves free, while the other slot runs priority work. Admission and this check use the same queue lock. Normal claims always precede idle waiters. `queue --front` cannot promote an idle waiter past a normal claim. `--force` does not apply to idle claims.
 
-Run `python tools\dev\lane.py should-yield <lane> --who <agent>` at each reload or batch boundary. Standard output is one JSON array of normal claimant names across all slots. Exit 3 means an idle holder must close its own game and release at that boundary. Exit 0 prints `[]` and means keep the claim. A normal holder always receives exit 0. Exit 1 reports a missing held claim or another input error on standard error. Cleanup notices also use standard error.
+Run `python tools\dev\lane.py should-yield <lane> --who <agent>` at each reload or batch boundary. Standard output is one JSON array of the normal claimants for your slot. Exit 3 means an idle holder must close its own game and release at that boundary. Exit 0 prints `[]` and means keep the claim. A normal holder always receives exit 0. Exit 1 reports a missing held claim or another input error on standard error. Cleanup notices also use standard error.
 
 The Python API is `should_yield(target: Path, who: str) -> list[str]`. It returns the same names and raises `ValueError` without your held claim. Both forms refresh your heartbeat. Neither form closes a game or releases your claim.
 

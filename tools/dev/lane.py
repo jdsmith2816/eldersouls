@@ -51,7 +51,7 @@ CLAIM_CODES = """exit codes:
 YIELD_CODES = """exit codes:
   0  keep: WHO holds the slot and need not give way
   1  bad instance, or WHO does not hold the slot
-  3  yield: WHO holds at idle priority and a normal claim exists in any slot; release at the next batch boundary"""
+  3  yield: WHO holds at idle priority and a normal claim waits for the same slot; release at the next batch boundary"""
 PHASES = ("mo2", "game", "devbench", "menu", "loaded")  # what `wait` sees arrive after a launch, in order
 GOALS = {
     "ready": lambda loaded, menus: True,
@@ -922,9 +922,10 @@ def claim(target: Path, who: str, force: str | None = None, priority: str | None
         holding = f"{who} holds the {slot} slot{' at idle priority' if is_idle_claim(mine) else ''}."
         if mine["held"]:
             return True, holding
-        normal = [entry for entry in entries if entry is not mine and not is_idle_claim(entry)]
+        normal = [entry for entry in entries
+                  if entry is not mine and entry["slot"] == slot and not is_idle_claim(entry)]
         if is_idle_claim(mine) and normal:
-            return False, (f"{who} is queued at idle priority until all normal claims release: "
+            return False, (f"{who} is queued at idle priority until the normal claims on the {slot} slot release: "
                            + "; ".join(describe(entry, now) for entry in normal) + ".")
         place = entries.index(mine)
         ahead = [entry for index, entry in enumerate(entries)
@@ -989,7 +990,7 @@ def release(target: Path, who: str, only_held: bool = False) -> str | None:
 
 
 def should_yield(target: Path, who: str) -> list[str]:
-    """Normal claimants across all slots that require this idle holder to yield at its next batch boundary.
+    """Normal claimants for this slot that require this idle holder to yield at its next batch boundary.
     Returns [] for a normal holder. Refreshes the heartbeat and raises ValueError without a held claim."""
     slot, now = game_slot(target), time.time()
     with game_queue() as entries:
@@ -1000,7 +1001,7 @@ def should_yield(target: Path, who: str) -> list[str]:
         if mine is None:
             raise ValueError(f"{who} does not hold the {slot} slot.")
         mine["heartbeat"] = now
-        return list(dict.fromkeys(entry["who"] for entry in entries
+        return list(dict.fromkeys(entry["who"] for entry in line
                                   if entry is not mine and is_idle_claim(mine) and not is_idle_claim(entry)))
 
 
@@ -1083,7 +1084,7 @@ def show_queue(front: str | None) -> None:
         line = [entry for entry in rows if entry["slot"] == slot]
         holder = next((entry for entry in line if entry["held"]), None)
         gone = owner_exit_reason(holder) if holder else None
-        waiting = [entry for entry in rows if not is_idle_claim(entry)]
+        waiting = [entry for entry in line if not is_idle_claim(entry)]
         for entry in line:
             flags = f" [no heartbeat for {STALE // 60}+ min]" if now - entry["heartbeat"] > STALE else ""
             if entry is holder and gone:
