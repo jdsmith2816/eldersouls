@@ -54,6 +54,23 @@ repo_paths = ["tools/upgrade/oar_config.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/upgrade/oar_config.py", "https://www.nexusmods.com/skyrimspecialedition/mods/92109", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "death-screen-ui-presentation"
+mod = "Elder Souls - Death"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned death integration. Lettering donor is PhysicsFish's You Died SE, Nexus 22463 optional file 77757, Soulsborne Replacer by butidigress."
+version = "Inherited 1.5.3 death presentation; You Died SE Soulsborne Replacer 1.0"
+affected = ["Interface/ElderSouls/DeathScreen.swf", "textures/ElderSoulsDeath/youdied.dds", "meshes/ElderSoulsDeath/DeathScreen.nif"]
+problem = "The camera-attached title sits 15.9 units in front of the camera, inside the list's near clipping distance of 25. ENB suppresses the original imagespace black. The inherited DDS is an opaque-black BC1 derivative of Nexus 22463 file 77757."
+symptom = "The title can disappear and the respawn scene can remain visible instead of a black hold."
+fix = "Build an AS2 movie with the original transparent lettering embedded, additive centered display, and a separate opaque black layer. Pin Nexus 22463 file 77757 ZIP SHA-256 4b26939635da3ad86525098a653a164b9c59fd190b6053fddb75d8671d9c0a31 and original DDS SHA-256 40422663d7f3dc7707c28940817a2742d545a0ede831b7e180997fb3d6986c12. Credit PhysicsFish and butidigress. The curator chose embedding in the built SWF, superseding the earlier external-only and pixel-publication restrictions; original art stays outside public source. The movie has no runtime texture URL or DDS dependency. Keep the unchanged DDS in the one Elder Souls - Death mod only as ordinary from-archive source material, so Wabbajack must download the Nexus archive during player installation. The normal death build reuses or fetches that ZIP plus its Nexus meta through the existing download client."
+apply = "python tools/recreate/death/build_screen.py --ffdec <ffdec.jar> --stage <death-stage/screen>, then use the death installer after closing the instance. Omit --source-archive for the final installation build so MO2/downloads contains the Nexus archive and meta. An explicit scratch ZIP is supported for offline builds. The built SWF may ship with credits. Native integration and title-only game-scene composition require the death plugin's runtime rows."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After an art or menu update, verify archive/DDS pins, README credits, the embedded bitmap's alpha and exact movie definitions, and the DDS from-archive directive that forces Nexus acquisition during Wabbajack installation. Rerun exported-AS2 and actual embedded-bitmap pixel checks. In game, show title-only over the real scene in first and third person before black rises; require full black through respawn and no stale completion callbacks."
+repo_paths = ["tools/recreate/death/build_screen.py", "tools/recreate/death/src/DeathScreen.as", "tools/recreate/death/verify_screen.cjs", "tools/recreate/death/verify_screen_preview.py", "tools/recreate/death/test_screen.py", "tools/recreate/death/SCREEN.md", "tools/recreate/death/install.py", "README.md"]
+evidence = ["tools/recreate/death/SCREEN.md", "https://www.nexusmods.com/skyrimspecialedition/mods/22463", "https://github.com/jdsmith2816/eldersouls/issues/228", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "rdo-inherited-mcm-script-packaging-gap"
 mod = "Relationship Dialogue Overhaul - MCM"
 nexus = { mod = 9951, file = 117437 }
