@@ -5495,6 +5495,22 @@ repo_paths = ["plugins/zxlice-hitstop/src/main.cpp", "tools/re/ng_abi_lint.py", 
 evidence = ["plugins/zxlice-hitstop/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "zxlice-hitstop-save-slowdown"
+mod = "zxlice hitStop"
+nexus = { mod = 42811, file = 174342 }
+version = "0.9.3.0a"
+affected = ["SKSE/Plugins/zxlice hitstop.dll / WeaponSpeedMult and LeftWeaponSpeedMult"]
+problem = "The original 1.5.97 DLL writes both weapon-speed base values through ActorValueOwner slot 7 and restores zero from a detached timer thread. It handles only DataLoaded, not saves or loads. The recreation inherited this path. CrashWatch observed the temporary 0.15 speed surviving a save and load in three combat cycles."
+symptom = "A save during hit-stop can leave the player's weapon speed slowed after loading."
+fix = "Restore each hand's captured base value before saving or loading, without overwriting a different value another mod wrote. Cancel stale timer tasks at lifecycle boundaries and do timer-driven actor writes on the game thread. On a successful load, repair old saves only when both base values exactly equal the same hitStop slowdown signature. Preserve configuration, slowdown values and durations."
+apply = "flock plugins/.build.lock plugins/build.cmd --target zxlice-hitstop. Staged under plugins/dist/zxlice hitStop/SKSE/Plugins only; not installed into MO2."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run zxlice-hitstop-test and the hitstop-save-load CrashWatch row after changing hit-stop scheduling or actor-value writes. If upstream stops saving the temporary base values, retire the legacy-signature load repair."
+repo_paths = ["plugins/zxlice-hitstop/src/main.cpp", "plugins/zxlice-hitstop/src/SpeedState.h", "plugins/zxlice-hitstop/tests/SpeedStateTest.cpp", "plugins/zxlice-hitstop/CMakeLists.txt"]
+evidence = ["plugins/zxlice-hitstop/src/main.cpp", "plugins/zxlice-hitstop/tests/SpeedStateTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "gameplay-tweaks-null-papyrus-vm"
 mod = "Gameplay Tweaks"
 nexus = { mod = 41953, file = 170314 }

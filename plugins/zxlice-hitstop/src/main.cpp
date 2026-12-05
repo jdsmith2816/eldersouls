@@ -1,8 +1,8 @@
 #include <INIReader.h>
 
-#include <algorithm>
+#include "SpeedState.h"
 
-#include <atomic>
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <cstdlib>
@@ -79,6 +79,22 @@ namespace
 		owner->SetActorValue(RE::ActorValue::kWeaponSpeedMult, a_speed);
 	}
 
+	constexpr std::array weaponSpeeds{ RE::ActorValue::kLeftWeaponSpeedMultiply, RE::ActorValue::kWeaponSpeedMult };
+
+	HitStopSpeed::Speeds ReadSpeeds(RE::ActorValueOwner* a_owner)
+	{
+		return { a_owner->GetBaseActorValue(weaponSpeeds[0]), a_owner->GetBaseActorValue(weaponSpeeds[1]) };
+	}
+
+	void RestoreSpeeds(RE::ActorValueOwner* a_owner, const HitStopSpeed::Speeds& a_current, const HitStopSpeed::Speeds& a_restored)
+	{
+		for (std::size_t hand = 0; hand < weaponSpeeds.size(); ++hand) {
+			if (a_current[hand] != a_restored[hand]) {
+				a_owner->SetActorValue(weaponSpeeds[hand], a_restored[hand]);
+			}
+		}
+	}
+
 	class HitStop final : public RE::BSTEventSink<RE::TESHitEvent>
 	{
 	public:
@@ -113,10 +129,40 @@ namespace
 			return true;
 		}
 
+		void HandleMessage(std::uint32_t a_type, bool a_loaded)
+		{
+			std::scoped_lock lock(workerMutex);
+			switch (a_type) {
+			case SKSE::MessagingInterface::kSaveGame:
+				Restore(state.Token());
+				break;
+			case SKSE::MessagingInterface::kPreLoadGame:
+				Restore(state.Token());
+				loading = true;
+				break;
+			case SKSE::MessagingInterface::kPostLoadGame:
+				Restore(state.Token());
+				if (a_loaded) {
+					if (const auto player = RE::PlayerCharacter::GetSingleton()) {
+						const auto owner = player->AsActorValueOwner();
+						const auto current = ReadSpeeds(owner);
+						RestoreSpeeds(owner, current, HitStopSpeed::RecoverSaved(current));
+					}
+				}
+				loading = false;
+				break;
+			case SKSE::MessagingInterface::kNewGame:
+				Restore(state.Token());
+				loading = false;
+				break;
+			}
+		}
+
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESHitEvent* a_event, RE::BSTEventSource<RE::TESHitEvent>*) override
 		{
 			constexpr auto next = RE::BSEventNotifyControl::kContinue;
-			if (active.load() || !a_event || !a_event->cause || !a_event->target || a_event->projectile != 0) {
+			std::scoped_lock lock(workerMutex);
+			if (loading || state.Active() || !a_event || !a_event->cause || !a_event->target || a_event->projectile != 0) {
 				return next;
 			}
 			const auto settings = GetSettings();
@@ -156,18 +202,16 @@ namespace
 			if (!actor || !a_event->target->As<RE::Actor>()) {
 				return next;
 			}
-			auto speed = power ? -0.9f : -0.85f;
+			const auto original = ReadSpeeds(actor->AsActorValueOwner());
+			auto speed = power ? HitStopSpeed::power : HitStopSpeed::normal;
 			SetSpeed(actor, speed);
 			if (actor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kWeaponSpeedMult) < 0.0f) {
 				speed += 1.0f;
 				SetSpeed(actor, speed);
 			}
-			{
-				std::scoped_lock lock(workerMutex);
-				attacker = actor;
-				powerHit = power;
-				active.store(true);
-			}
+			const auto token = state.Begin(original, speed);
+			const auto duration = std::chrono::milliseconds(power ? settings.powerTime : settings.normalTime);
+			timer = Timer{ token, std::chrono::steady_clock::now() + duration };
 			wake.notify_one();
 			return next;
 		}
@@ -197,27 +241,56 @@ namespace
 			logShake("TargetCameraShake normal", a_settings.targetNormal);
 		}
 
+		void Restore(std::uint64_t a_token)
+		{
+			if (!state.IsCurrent(a_token)) {
+				return;
+			}
+			if (const auto player = RE::PlayerCharacter::GetSingleton()) {
+				const auto owner = player->AsActorValueOwner();
+				const auto current = ReadSpeeds(owner);
+				RestoreSpeeds(owner, current, state.Finish(a_token, current));
+			} else {
+				state.Finish(a_token, {});
+			}
+			timer.reset();
+			wake.notify_one();
+		}
+
 		void Worker()
 		{
 			for (;;) {
 				std::unique_lock lock(workerMutex);
-				wake.wait(lock, [this] { return active.load(); });
-				const auto settings = GetSettings();
-				const auto duration = std::chrono::milliseconds(powerHit ? settings.powerTime : settings.normalTime);
-				const auto deadline = std::chrono::steady_clock::now() + duration;
-				std::this_thread::sleep_until(deadline);
-				SetSpeed(attacker, 0.0f);
-				active.store(false);
+				wake.wait(lock, [this] { return timer.has_value(); });
+				const auto pending = *timer;
+				if (wake.wait_until(lock, pending.deadline, [this, pending] {
+						return !timer || timer->token != pending.token;
+					})) {
+					continue;
+				}
+				timer.reset();
+				lock.unlock();
+				// Only the deadline crosses threads. Actor writes run on the game thread and reject cancelled hits.
+				SKSE::GetTaskInterface()->AddTask([this, token = pending.token] {
+					std::scoped_lock taskLock(workerMutex);
+					Restore(token);
+				});
 			}
 		}
 
 		Settings config;
 		std::mutex settingsMutex;
 		std::mutex workerMutex;
+		struct Timer
+		{
+			std::uint64_t token;
+			std::chrono::steady_clock::time_point deadline;
+		};
+
 		std::condition_variable wake;
-		std::atomic_bool active{};
-		RE::Actor* attacker{};
-		bool powerHit{};
+		std::optional<Timer> timer;
+		HitStopSpeed::State state;
+		bool loading{};
 	};
 
 	bool ReadIni(RE::StaticFunctionTag*)
@@ -233,8 +306,16 @@ namespace
 
 	void OnMessage(SKSE::MessagingInterface::Message* a_message)
 	{
-		if (a_message->type == SKSE::MessagingInterface::kDataLoaded) {
+		switch (a_message->type) {
+		case SKSE::MessagingInterface::kDataLoaded:
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESHitEvent>(&HitStop::GetSingleton());
+			break;
+		case SKSE::MessagingInterface::kSaveGame:
+		case SKSE::MessagingInterface::kPreLoadGame:
+		case SKSE::MessagingInterface::kPostLoadGame:
+		case SKSE::MessagingInterface::kNewGame:
+			HitStop::GetSingleton().HandleMessage(a_message->type, a_message->data != nullptr);
+			break;
 		}
 	}
 }
