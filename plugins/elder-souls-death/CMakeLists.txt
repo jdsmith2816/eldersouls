@@ -2,7 +2,19 @@ es_add_plugin(elder-souls-death
 	NAME "ElderSoulsDeath"
 	OUTPUT "ElderSoulsDeath"
 	VERSION 1.0.0
-	SOURCES src/main.cpp src/EntryWarnings.cpp)
+	SOURCES src/main.cpp src/EntryWarnings.cpp src/DeathPresentation.cpp)
+
+option(ES_DEATH_DIAGNOSTICS "Build the dev-only RecoverySnapshot Papyrus probe" OFF)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/scripts/Source/ESDeathNative.psc" ES_DEATH_NATIVE_SOURCE)
+if(ES_DEATH_DIAGNOSTICS)
+	target_compile_definitions(elder-souls-death PRIVATE ES_DEATH_DIAGNOSTICS)
+	string(APPEND ES_DEATH_NATIVE_SOURCE "\nString Function RecoverySnapshot() Global Native\n")
+	string(APPEND ES_DEATH_NATIVE_SOURCE "Bool Function RecoveryProbe(Bool removeRagdoll, Bool releaseCollapse) Global Native\n")
+	string(APPEND ES_DEATH_NATIVE_SOURCE "Int Function QueuePresentationProbe(Int cameraState) Global Native\n")
+	string(APPEND ES_DEATH_NATIVE_SOURCE "String Function ReadPresentationProbe(Int request) Global Native\n")
+endif()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/scripts/Source/ESDeathNative.psc"
+	CONTENT "${ES_DEATH_NATIVE_SOURCE}")
 
 # The realm domain index test runs against the generated table before every plugin build; a failure stops the build.
 add_executable(elder-souls-death-domain-test tests/DomainIndexTest.cpp)
@@ -31,7 +43,7 @@ add_custom_command(TARGET elder-souls-death-quest-test POST_BUILD
 	VERBATIM)
 add_dependencies(elder-souls-death elder-souls-death-quest-test)
 
-install(FILES scripts/Source/ESDeathNative.psc
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/scripts/Source/ESDeathNative.psc"
 	DESTINATION "ElderSoulsDeath/Scripts/Source")
 
 install(FILES ElderSoulsDeath.ini

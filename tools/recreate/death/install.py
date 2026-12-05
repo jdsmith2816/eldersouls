@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -16,11 +17,23 @@ from build_plugin import STATUE
 from verify import verify
 
 
+def replace_file(source: Path, destination: Path):
+    with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=destination.name + ".", suffix=".tmp", delete=False) as pending:
+        temporary = Path(pending.name)
+    try:
+        shutil.copyfile(source, temporary)
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
     """Return the staged artifacts with their mod-relative destinations, and the mod-relative files to retire."""
     compiled = json.loads((stage / "compiled/compile.json").read_text())
     artifacts = [(stage / "plugin/Elder Souls - Death.esp", "Elder Souls - Death.esp"),
                  (stage / "menu/eldersouls_training.swf", "interface/eldersouls_training.swf"),
+                 (stage / "screen/Interface/ElderSouls/DeathScreen.swf", "interface/ElderSouls/DeathScreen.swf"),
+                 (stage / "screen/textures/ElderSoulsDeath/youdied.dds", "textures/ElderSoulsDeath/youdied.dds"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.dll", "SKSE/Plugins/ElderSoulsDeath.dll"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.ini", "SKSE/Plugins/ElderSoulsDeath.ini")]
     # The Statue of Mara's warning plugin and its silent voice files ship in the same mod.
@@ -43,8 +56,8 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
 
 
 def install(stage: Path):
-    if instance_processes():
-        raise ValueError("Close MO2 and Skyrim before installing the Death update")
+    if instance_processes(MO2):
+        raise ValueError("Close this MO2 instance and its Skyrim before installing the Death update")
     verify(stage)
     target = MO2 / "mods/Elder Souls - Death"
     artifacts, retired = plan(stage)
@@ -63,7 +76,7 @@ def install(stage: Path):
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.suffix.casefold() != ".ini" or not destination.exists():
-            shutil.copyfile(source, destination)
+            replace_file(source, destination)
         rows.append({"path": destination.relative_to(ROOT).as_posix(),
                      "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()})
     for relative in retired:

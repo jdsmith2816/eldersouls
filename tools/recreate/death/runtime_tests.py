@@ -38,13 +38,15 @@ UNSTARTED_RETRIES = 30  # Resends of a call DevBench never started because a loa
 PASSING = {"pass", "manual", "not-applicable"}
 REPORTED = ("row", "entry", "status", "result", "bundle", "duration_seconds", "end_phase")  # What a row process prints for the batch.
 LOST = {"hang", "crash"}
+QUIT_VM_RACE = "SkyrimSE.exe+144EF1A"
+QUIT_VM_RACE_SECONDS = 8  # Both observed hits were within 3 s; the ruling says a few seconds.
 BEAM_REF = "Elder Souls - Death.esp:0EA4A2"
 # The statue rows talk to the Statue of Mara in LAL's start cell before character creation completes.
 CHARGEN = "Alternate Start - Live Another Life.esp:000DAF"
 STATUE_REF = "Alternate Start - Live Another Life.esp:1386B8"
 CELL_BED = "Alternate Start - Live Another Life.esp:0386DC"
 STATUE_WARNINGS = json.loads(Path(__file__).with_name("guard_policy.json").read_text(encoding="utf-8"))["statue_warnings"]
-READABLE_SECONDS = 5.0  # The least time a warning of 14 to 16 words may stay on screen and still be read.
+READABLE_SECONDS = 5.0  # The minimum on-screen duration accepted by the statue rows.
 ROWS = {
     "standing": "death", "fall": "death", "knockback": "death", "dispel": "death",
     "grave": "grave", "second-death": "second", "rapid-recovery": "recovery",
@@ -68,7 +70,7 @@ ROWS = {
     "lal-cidhna-death": "guard", "lal-cidhna-out-death": "death",
     "lal-forsworn-death": "guard", "lal-forsworn-out-death": "death", "lal-forsworn-return-death": "death",
     "lal-northwatch-death": "guard", "lal-northwatch-out-death": "death",
-    "statue-jail": "statue", "statue-camp": "statue", "statue-open": "statue",
+    "statue-jail": "statue", "statue-helgen": "statue", "statue-camp": "statue", "statue-open": "statue",
     "save-surfaces": "save", "save-sleep": "save", "save-sleep-interrupted": "save", "save-window": "save",
     "save-sleep-positionfix": "save", "save-scroll": "save", "save-scroll-menu-open": "save", "save-scroll-overlay": "save",
     "save-scroll-combat": "save", "save-scroll-falling": "save", "save-scroll-foreign-block": "save",
@@ -157,6 +159,44 @@ class GameLost(Exception):
     def __init__(self, verdict, probe):
         super().__init__(f"{verdict}: " + "; ".join(probe["attempts"][-1:]))
         self.verdict, self.probe = verdict, probe
+
+
+def quit_transition_vm_race(text, seconds_since_quit):
+    """A crash at the quit-transition VM return site, within a few seconds of the loader's quit."""
+    return (isinstance(text, str) and QUIT_VM_RACE in text and seconds_since_quit is not None
+            and 0 <= seconds_since_quit <= QUIT_VM_RACE_SECONDS)
+
+
+def matching_quit_race(quit_at):
+    """The crash log for this quit, or None. File mtime is the crash time Crash Logger recorded."""
+    if quit_at is None:
+        return None
+    for path in evidence.crash_logs(quit_at - 1):
+        seconds = path.stat().st_mtime - quit_at
+        if quit_transition_vm_race(path.read_text(encoding="utf-8", errors="replace"), seconds):
+            return path, seconds
+    return None
+
+
+def relaunch_after_quit_race():
+    """Close and start Dev - Classic again without giving up the MO2 claim."""
+    refuse_under_tests("closing and relaunching the game through lane.py")
+    queue = json.loads((ROOT / ".scratch/game-queue.json").read_text(encoding="utf-8"))
+    holders = [entry["who"] for entry in queue if entry.get("held") and entry.get("slot") == "MO2"]
+    if len(holders) != 1:
+        raise RuntimeError(f"Quit-race relaunch needs one MO2 holder, found {holders}")
+    holder = holders[0]
+    lane = [sys.executable, str(ROOT / "tools/dev/lane.py"), "launch", "main"]
+    commands = [lane + ["--close", "--who", holder, "--keep-claim"],
+                lane + ["--profile", "Dev - Classic", "--exe", "SKSE", "--wait", "menu",
+                        "--timeout", str(LAUNCH_SECONDS), "--who", holder,
+                        "--doing", "death runner: quit-transition VM race retry"]]
+    for command in commands:
+        process = subprocess.run(command, capture_output=True, text=True, timeout=LAUNCH_SECONDS + 300)
+        if process.returncode:
+            raise RuntimeError(f"{subprocess.list2cmdline(command)} exited {process.returncode}: "
+                               f"{process.stdout}{process.stderr}")
+
 
 
 class Row:
@@ -264,9 +304,29 @@ class Row:
         return result["openMenus"]
 
     def load(self, save, verify=True, initialized=True):
+        try:
+            self.load_save(save, verify, initialized)
+        except GameLost as error:
+            raced = matching_quit_race(getattr(self, "quit_at", None)) if error.verdict == "crash" else None
+            if raced is None:
+                raise
+            path, seconds = raced
+            record = {"crash": str(path), "seconds_after_quit": round(seconds, 3), "site": QUIT_VM_RACE,
+                      "retried": True}
+            self.quit_vm_races = [record]
+            print(f"QUIT VM RACE: {path.name} {seconds:.1f}s after QuitToMainMenu; "
+                  "relaunching and retrying the row once", flush=True)
+            (self.out / "quit-vm-race.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+            relaunch_after_quit_race()
+            self.pid = None
+            self.quit_at = None
+            self.load_save(save, verify, initialized)
+
+    def load_save(self, save, verify, initialized):
         # From the main menu (a fresh launch), Game.QuitToMainMenu never completes and the call times out.
         quit_game = self.invoke("inspect", {"kind": "state"}, "load-state").get("playerLoaded") is True
         if quit_game:
+            self.quit_at = time.time()
             self.papyrus("Game", "QuitToMainMenu")
         # The Fader Menu stays open at the main menu; only a load still under way delays the next one.
         self.until("Main menu did not open", lambda: "Main Menu" in (menus := self.menus()) and "Loading Menu" not in menus)
@@ -411,6 +471,10 @@ class Row:
                         expected = observation["equals"]
                         return type(value) is type(expected) and value == expected
                     self.until(group + " observation did not settle", ready, action.get("timeout", 30))
+                elif "bed" in action:
+                    session = Session({"messages": json.loads(DEFINITIONS.read_text(encoding="utf-8"))["messages"]},
+                                      None, self.out / "bed", self.port)
+                    session.open_bed(reference(action["bed"]))
                 elif action.get("capture") or action.get("tool") == "capture":
                     self.capture(group)
                 else:
@@ -502,12 +566,20 @@ class Row:
         self.papyrus("ObjectReference", "Activate", [PLAYER, False], self.resolve(CELL_BED))
         self.until("Character creation did not complete",
                    lambda: answered(lambda: self.papyrus("Quest", "IsCompleted", target=chargen) is True), 120)
-        self.until("Death controller did not initialize", lambda: answered(lambda: self.query("IsInitialized") is True), 60)
-        # The controller claims or defers at its 5-second polls while the player stands idle.
+        pending_quest = self.resolve(self.fixture["pending_initialization_quest"]) if "pending_initialization_quest" in self.fixture else None
+        if pending_quest:
+            self.until("The quest that delays initialization did not start",
+                       lambda: answered(lambda: self.papyrus("Quest", "IsRunning", target=pending_quest) is True), 60)
+        else:
+            self.until("Death controller did not initialize", lambda: answered(lambda: self.query("IsInitialized") is True), 60)
+        # Observe several controller polls, including the initialization gate for the vanilla start.
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
             session.answer_messages()
             time.sleep(0.5)
+            if pending_quest:
+                self.check("initialization quest still incomplete", self.papyrus("Quest", "IsCompleted", target=pending_quest), False)
+                self.check("controller waits for quest completion", self.query("IsInitialized"), False)
         if "cell" in self.fixture:
             self.check("start cell", self.papyrus("ObjectReference", "GetParentCell", target=PLAYER)["formId"].casefold(),
                        self.fixture["cell"].casefold())
@@ -535,6 +607,7 @@ class Row:
         self.check("standing", self.papyrus("Actor", "IsBleedingOut", target=PLAYER), False)
         self.check("not in killmove", self.papyrus("Actor", "IsInKillMove", target=PLAYER), False)
         self.check("standing knock state", self.papyrus("PO3_SKSEFunctions", "GetActorKnockState", [PLAYER]), 0)
+        self.check("normal camera after standing", self.invoke("camera", {"action": "get"}, "arrival-camera")["stateId"] in (0, 9), True)
         self.capture("arrival")
         return self.state("after")
 
@@ -581,7 +654,7 @@ class Row:
                 self.until("Training did not withdraw recovery", lambda: self.papyrus(CONTROLLER, "IsRecoverySuspended", [owner], QUEST) is True)
             self.check("training boundary has not accepted death", self.query("GetRespawnPhase"), 0)
             player_base = reference(self.papyrus("Actor", "GetActorBase", target=PLAYER))
-            self.check("training preserves Elder Souls essential flag", self.papyrus("ActorBase", "IsEssential", target=player_base), True)
+            self.check("training releases its base essential flag", self.papyrus("ActorBase", "IsEssential", target=player_base), False)
             before = self.state("training-boundary-before")
         if family in {"death", "grave", "second", "recovery", "ini"}:
             if family == "ini":
@@ -991,6 +1064,9 @@ def run_row(row, entry, args, loaded=None):
             fixture = dict(fixture, entry=matches[0], save=fixture.get("capture_saves", {}).get(entry, fixture["save"]))
             result["entry_catalogue_sha256"] = hashlib.sha256(ENTRY_REVIEW.read_bytes()).hexdigest()
         result.update(fixture_sha256=hashlib.sha256(raw).hexdigest(), fixture=fixture, save=fixture["save"])
+        if row == "entry-shaders":
+            raise NotApplicable("Classic ships every entry shader at 0. This row does not assert a visible effect. "
+                                "Warning rows are unchanged.")
         # Row creates its own directory so a rerun can never overwrite earlier evidence.
         output.rmdir()
         runner = Row(row, fixture, output, args.port, args.native)

@@ -36,10 +36,11 @@ namespace EntryWarnings
 		};
 #include "EntryBindings.h"
 #include "RealmDomains.h"
-		struct Destination { RE::TESObjectREFR* reference; bool prospective; bool gate{}; };
+		struct Destination { RE::NiPointer<RE::TESObjectREFR> reference; bool prospective; bool gate{}; };
 		struct LoadedGate
 		{
-			Destination destination;
+			RE::ObjectRefHandle destination;
+			bool prospective;
 			RE::TESQuest* quest;
 			std::int32_t firstStage, endStage;
 			bool intercept;
@@ -74,7 +75,8 @@ namespace EntryWarnings
 		DomainIndex domainIndex;
 		std::unordered_set<RE::FormID> flagAllowlist;
 		std::unordered_map<RE::FormID, RE::FormID> shaderOverrides;
-		std::unordered_map<RE::FormID, EntryVisual> visuals;
+		// Keep engine smart pointers out of static destruction after the game has shut down.
+		auto& visuals = *new std::unordered_map<RE::FormID, EntryVisual>;
 		std::atomic_uint64_t epoch{};
 		std::uint64_t querySequence{};
 		std::uint32_t requestSequence{};
@@ -145,7 +147,7 @@ namespace EntryWarnings
 			if (!reference) return {};
 			Destination ordinary{};
 			if (auto teleport = reference->extraList.GetByType<RE::ExtraTeleport>(); teleport && teleport->teleportData) {
-				ordinary = { teleport->teleportData->linkedDoor.get().get(), false };
+				ordinary = { teleport->teleportData->linkedDoor.get(), false };
 			}
 			auto found = gates.find(reference->GetFormID());
 			auto base = reference->GetBaseObject();
@@ -157,7 +159,7 @@ namespace EntryWarnings
 				const auto stage = gate.quest->GetCurrentStageID();
 				if (stage < gate.firstStage || stage >= gate.endStage) return ordinary;
 			}
-			return gate.destination;
+			return { gate.destination.get(), gate.prospective, true };
 		}
 
 		void AppendLocations(DomainPlace& place, RE::BGSLocation* location)
@@ -181,7 +183,7 @@ namespace EntryWarnings
 		bool MayEnterDomain(const Destination& destination)
 		{
 			if (destination.gate) return true;
-			auto place = PlaceOf(destination.reference);
+			auto place = PlaceOf(destination.reference.get());
 			if (auto cell = destination.reference->GetParentCell()) AppendLocations(place, cell->GetLocation());
 			return domainIndex.Contains(place);
 		}
@@ -369,8 +371,13 @@ namespace EntryWarnings
 							auto controller = Controller();
 							auto trigger = entry->trigger.get();
 							RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result;
-							if (!vm || !controller || !trigger || !vm->DispatchMethodCall(controller, "RequestEntryConfirmation",
-								RE::MakeFunctionArguments(trigger.get(), std::int32_t(domain), std::int32_t(request)), result)) {
+							if (!vm || !controller || !trigger) {
+								AllowEntry(request, "could not dispatch its confirmation");
+								return;
+							}
+							std::unique_ptr<RE::BSScript::IFunctionArguments> arguments{
+								RE::MakeFunctionArguments(trigger.get(), std::int32_t(domain), std::int32_t(request)) };
+							if (!vm->DispatchMethodCall(controller, "RequestEntryConfirmation", arguments.get(), result)) {
 								AllowEntry(request, "could not dispatch its confirmation");
 							}
 						}
@@ -388,8 +395,11 @@ namespace EntryWarnings
 						if (visual.effect && (visual.effect->finished || visual.effect->effectData != shader)) Stop(visual);
 						if (!visual.effect && shader) {
 							auto controller = std::make_unique<EntryShaderController>(ref->CreateRefHandle(), shader);
-							RE::ReferenceEffect* effect{};
-							controller->Start(&effect);
+							RE::BSSimpleList<RE::ReferenceEffect*> effects;
+							static_assert(sizeof(effects) == 0x10);
+							// CommonLib declares ReferenceEffect**, but AE 34761 writes a list head.
+							controller->Start(reinterpret_cast<RE::ReferenceEffect**>(&effects));
+							auto effect = effects.empty() ? nullptr : effects.front();
 							if (effect) {
 								effect->ownController = true;
 								effect->lifetime = -1.0F;
@@ -412,13 +422,15 @@ namespace EntryWarnings
 			std::uint64_t query{};
 		};
 
-		bool Query(Destination destination, RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result)
+		bool Query(const Destination& destination, RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result)
 		{
 			auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
 			auto controller = Controller();
-			return vm && controller && vm->DispatchMethodCall(controller,
-				destination.prospective ? "ScriptedEntryWarningDomain" : "EntryWarningDomain",
-				RE::MakeFunctionArguments(static_cast<RE::TESObjectREFR*>(destination.reference)), result);
+			if (!vm || !controller) return false;
+			std::unique_ptr<RE::BSScript::IFunctionArguments> arguments{
+				RE::MakeFunctionArguments(destination.reference.get()) };
+			return vm->DispatchMethodCall(controller,
+				destination.prospective ? "ScriptedEntryWarningDomain" : "EntryWarningDomain", arguments.get(), result);
 		}
 
 		bool GuardActivation(RE::TESObjectREFR* reference, RE::TESObjectREFR* activator, std::uint8_t argument,
@@ -503,20 +515,22 @@ namespace EntryWarnings
 			{
 				if (!event || !event->reference) return RE::BSEventNotifyControl::kContinue;
 				auto handle = event->reference->CreateRefHandle();
+				const auto id = event->reference->GetFormID();
 				const auto attached = event->attached;
 				const auto game = epoch.load();
-				SKSE::GetTaskInterface()->AddTask([handle, attached, game] {
+				SKSE::GetTaskInterface()->AddTask([handle, id, attached, game] {
 					if (game != epoch.load()) return;
-					auto ref = handle.get();
-					if (!ref) return;
-					const auto id = ref->GetFormID();
 					if (!attached) {
 						if (auto found = visuals.find(id); found != visuals.end()) {
 							Stop(found->second);
 							visuals.erase(found);
 						}
-					} else if (Candidate(ref.get())) {
+					} else if (auto ref = handle.get(); ref && Candidate(ref.get())) {
 						auto [found, inserted] = visuals.try_emplace(id, EntryVisual{ handle });
+						if (!inserted) {
+							Stop(found->second);
+							found->second = EntryVisual{ handle };
+						}
 						RefreshVisual(id, found->second);
 					}
 				});
@@ -538,7 +552,8 @@ namespace EntryWarnings
 			return false;
 		}
 		try {
-			originalActivate = reinterpret_cast<Activate*>(SKSE::GetTrampoline().write_call<5>(call, GuardActivation));
+			originalActivate = reinterpret_cast<Activate*>(activateAddress);
+			SKSE::GetTrampoline().write_call<5>(call, GuardActivation);
 			return true;
 		} catch (const std::exception& error) {
 			const auto bytes = reinterpret_cast<const std::uint8_t*>(call);
@@ -548,7 +563,7 @@ namespace EntryWarnings
 		}
 	}
 
-	void DataLoaded()
+	void DataLoaded(bool warningsAvailable)
 	{
 		auto data = RE::TESDataHandler::GetSingleton();
 		LoadShaderSettings();
@@ -557,7 +572,10 @@ namespace EntryWarnings
 			auto destination = data->LookupForm<RE::TESObjectREFR>(binding.destination.local, binding.destination.plugin);
 			auto quest = binding.quest.plugin ? data->LookupForm<RE::TESQuest>(binding.quest.local, binding.quest.plugin) : nullptr;
 			if (trigger && destination && (!binding.quest.plugin || quest)) gates[trigger->GetFormID()] = {
-				{ destination, binding.prospective, true }, quest, binding.firstStage, binding.endStage, binding.intercept, binding.shader };
+				destination->CreateRefHandle(), binding.prospective, quest, binding.firstStage, binding.endStage, binding.intercept, binding.shader };
+			else logger::warn("Entry binding skipped: trigger {}:{:06X}, destination {}:{:06X}, quest {}:{:06X}",
+				binding.trigger.plugin, binding.trigger.local, binding.destination.plugin, binding.destination.local,
+				binding.quest.plugin ? binding.quest.plugin : "(none)", binding.quest.local);
 		}
 		for (const auto& entry : kDomainForms) {
 			if (auto form = data->LookupForm(entry.form.local, entry.form.plugin)) domainIndex.Add(entry.domain, form->GetFormID());
@@ -566,7 +584,7 @@ namespace EntryWarnings
 		for (const auto& spec : kFlagAllowlist) {
 			if (auto form = data->LookupForm(spec.local, spec.plugin)) flagAllowlist.insert(form->GetFormID());
 		}
-		RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESCellAttachDetachEvent>(&attachSink);
+		if (warningsAvailable) RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESCellAttachDetachEvent>(&attachSink);
 		logger::info("Guarded entry bindings loaded: {}; realm domain forms: {}; flag allow-list worlds: {}",
 			gates.size(), domainIndex.Size(), flagAllowlist.size());
 	}
@@ -621,9 +639,7 @@ namespace EntryWarnings
 		vm->RegisterFunction("IsEntryRequestPending", "ESDeathNative", IsEntryRequestPending);
 		vm->RegisterFunction("RefreshEntryWarnings", "ESDeathNative", RefreshEntryWarnings);
 		vm->RegisterFunction("SetEntryShaderCandidate", "ESDeathNative", SetEntryShaderCandidate);
-		// Read-only lookups on the index built at load, form records, and a reference's cell and locations. They run on the
-		// calling Papyrus thread instead of waiting for the main thread's next frame.
-		vm->RegisterFunction("DomainsAt", "ESDeathNative", DomainsAt, true);
+		vm->RegisterFunction("DomainsAt", "ESDeathNative", DomainsAt);
 		vm->RegisterFunction("IsWorldFastTravelBlocked", "ESDeathNative", IsWorldFastTravelBlocked, true);
 		vm->RegisterFunction("FormAt", "ESDeathNative", FormAt, true);
 	}

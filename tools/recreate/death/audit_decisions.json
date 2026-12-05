@@ -7463,6 +7463,14 @@
     "fingerprint": "746fa3b103b455a1da4a6b8c5bbafb1248df1d95f93053502f48d6dea9068171",
     "evidence": "KmodFerryWindhelmScript01.Fragment_0 instruction 19: game.FastTravel(CFTO.esp:00FB1D KmodFerryWindhelmMarker). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
+  "teleports:CFTO.esp:1F5F71:9970c4c5cab6d3f6dac4c820f665b9818a21c0b8f1c2c35398653aaf757bd334": {
+    "classification": "Reviewed baseline static candidate",
+    "reason_code": "baseline-1.5.3-reviewed-dynamic-teleport",
+    "reviewer": "DeathC (restored sibling fragment review)",
+    "date": "2026-12-04",
+    "fingerprint": "9970c4c5cab6d3f6dac4c820f665b9818a21c0b8f1c2c35398653aaf757bd334",
+    "evidence": "cfto-inherited-windhelm-ferry-fragment: TIF__051F5F71.Fragment_0 instruction 19 restores the missing Windhelm ferry game.FastTravel to CFTO.esp:00FB1D. Its exact function opcode hashes match KmodFerryWindhelmScript01 on the reviewed sibling CFTO.esp:019DAD; both INFOs bind seven identical properties and the same begin/end fragments. This admits only the hash-pinned restored call, not a new travel rule or an unconditional return. Re-review when its winning PEX, binding, destination, or evidence changes."
+  },
   "teleports:CFTO.esp:019DAE:a904478e27e7647b3a5df8a9e9ca59037fadeb8d25be05d8352c21bae33f968a": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "baseline-1.5.3-reviewed-dynamic-teleport",

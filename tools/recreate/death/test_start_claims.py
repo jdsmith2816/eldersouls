@@ -1,7 +1,8 @@
 import pytest
 
-from start_claims import (CLAIM, DECIDED, DUNGEON, IMPRISONED, JAIL, JAIL_KEYWORD, STARTS, WARN_CELL, WARN_HERE, claim_outcome,
-                          disagreements, statue_warnings)
+import start_claims
+from start_claims import (CLAIM, DECIDED, DUNGEON, IMPRISONED, JAIL, JAIL_KEYWORD, MQ101, STARTS, WARN_CELL, WARN_HELGEN,
+                          WARN_HERE, claim_outcome, disagreements, statue_warnings)
 
 DUNGEON_KW, HOUSE_KW, OTHER_KW = "Skyrim.esm:0130DB", "Skyrim.esm:0FC1A3", "Skyrim.esm:0130E0"
 RECORDS = {
@@ -49,10 +50,25 @@ def row(label, outcomes, infos=("Plugin.esp:000001",)):
 
 def test_every_info_of_a_deferred_start_gets_its_warning_and_claiming_starts_get_none():
     rows = [row("Jail", [JAIL], ["NB.esp:000001", "NB.esp:000002"]), row("Bandit camp", [DUNGEON], ["LAL.esp:000003"]),
-            row("Inn", [CLAIM], ["LAL.esp:000004"]), {"label": "Helgen", "infos": ["LAL.esp:000005"], "note": "special"}]
+            row("Inn", [CLAIM], ["LAL.esp:000004"]), {"label": "Random start", "infos": ["LAL.esp:000005"], "note": "special"}]
     assert statue_warnings(rows) == [
         {"info": "NB.esp:000001", "start": "Jail", "kind": WARN_CELL}, {"info": "NB.esp:000002", "start": "Jail", "kind": WARN_CELL},
         {"info": "LAL.esp:000003", "start": "Bandit camp", "kind": WARN_HERE}]
+
+
+def test_vanilla_start_defers_until_mq101_and_gets_the_helgen_warning(monkeypatch):
+    monkeypatch.setattr(start_claims, "STARTS", [start for start in STARTS if start[1] == "Vanilla start (Helgen)"])
+    rows = start_claims.classify({"records": {start_claims.RUMORS: {"type": "QUST", "aliases": []}}, "plugins": []}, set(), set(), set())
+    assert len(rows) == 1
+    assert rows[0]["outcomes"] == [MQ101]
+    assert statue_warnings(rows) == [
+        {"info": "Alternate Start - Live Another Life.esp:00C70F", "start": "Vanilla start (Helgen)", "kind": WARN_HELGEN}]
+    assert f"| {MQ101} | {WARN_HELGEN} |" in start_claims.markdown(rows, [], {rows[0]["label"]: WARN_HELGEN})
+
+
+def test_mq101_warning_comes_from_the_outcome_not_the_start_label():
+    assert statue_warnings([row("Another label", [MQ101])]) == [
+        {"info": "Plugin.esp:000001", "start": "Another label", "kind": WARN_HELGEN}]
 
 
 def test_a_start_locked_in_a_cell_gets_the_walls_warning_even_in_a_dungeon_location():

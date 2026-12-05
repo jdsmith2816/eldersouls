@@ -2,6 +2,13 @@ Scriptname ESDeathNative Hidden
 
 Bool Function BeginDeathProtection() Global Native
 Function EndDeathProtection() Global Native
+Function SetDeathArmed(Bool armed) Global Native
+Bool Function IsDeathPending() Global Native
+Bool Function WasDeathStateDiscarded() Global Native
+Function DeliverVanillaDeath(Int expectedLoadGeneration) Global Native
+Int Function SetDeathLayer(String layer, Float alpha, Float seconds) Global Native
+Bool Function IsDeathLayerDisplayed(Int request) Global Native
+Function ClearDeathPresentation() Global Native
 Bool Function IsPlayerRagdollSettled() Global Native
 Bool Function CanUseOwnedBed(ObjectReference bed) Global Native
 ObjectReference Function LastActivatedBed(Float sleepStartTime) Global Native
@@ -10,6 +17,9 @@ Bool Function IsPlayerTransformationReverted() Global Native
 Bool Function IsPlayerTransformationActive() Global Native
 Bool Function PreparePlayerForMove(Bool force) Global Native
 Bool Function FinishPlayerArrival() Global Native
+Bool Function RequestZeroForceGetUp() Global Native
+Float Function RecoverySeconds() Global Native
+String Function SaveGateSample() Global Native
 Bool Function IsGoldOnKillEnabled() Global Native
 Bool Function IsSkillTrainingEnabled() Global Native
 Bool Function IsGraveGoldEnabled() Global Native

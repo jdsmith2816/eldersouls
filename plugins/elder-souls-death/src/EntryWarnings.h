@@ -3,7 +3,7 @@
 namespace EntryWarnings
 {
 	bool Install(std::uintptr_t pickAddress, std::uintptr_t activateAddress);
-	void DataLoaded();
+	void DataLoaded(bool warningsAvailable);
 	void WorldLoaded();
 	void Reset();
 	void Save(SKSE::SerializationInterface* serial);

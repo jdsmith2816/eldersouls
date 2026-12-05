@@ -20,11 +20,6 @@ Function Notify(ObjectReference destination) Global
 	EndIf
 EndFunction
 
-Bool Function KeepPlayerEssential() Global
-	ElderSouls_DeathScript controller = GetController()
-	Return controller != None && controller.IsInitialized()
-EndFunction
-
 Function SetRecoverySuspended(Quest akOwner, Bool suspended) Global
 	ElderSouls_DeathScript controller = GetController()
 	If controller != None && controller.IsInitialized()

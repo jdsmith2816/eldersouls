@@ -200,6 +200,7 @@
   "warning": "Death here is final. No fire will call you back.",
   "statue_warnings": {
     "cell": "Death will not release you from these walls. Until you walk free, every death is final.",
-    "here": "Death will not release you here. Until you reach safety, every death is final."
+    "here": "Death will not release you here. Until you reach safety, every death is final.",
+    "helgen": "Death will not release you until you have escaped Helgen. Until then, every death is final."
   }
 }

@@ -133,5 +133,14 @@ class CurrentFixtureTests(unittest.TestCase):
         self.assertFalse(self.current(report, "Child"))
 
 
+class BedInputTests(unittest.TestCase):
+    def test_bed_step_resolves_reference_and_uses_real_input(self):
+        from unittest.mock import Mock
+        session = FakeSession({})
+        session.open_bed = Mock()
+        session.run_step({"bed": "Skyrim.esm:083180"})
+        session.open_bed.assert_called_once_with({"form": "0x02083180"})
+
+
 if __name__ == "__main__":
     unittest.main()

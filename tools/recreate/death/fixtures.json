@@ -586,6 +586,9 @@
       ],
       "steps": [
         {
+          "console": "set gamehour to 12"
+        },
+        {
           "moveto": "Skyrim.esm:083180"
         },
         {
@@ -598,10 +601,35 @@
           }
         },
         {
-          "settle": 4
+          "settle": 10
+        },
+        {
+          "until": {
+            "check": {
+              "kind": "papyrus",
+              "script": "ObjectReference",
+              "function": "IsFurnitureInUse",
+              "self": "Tools of Kagrenac.esp:4DAB2B",
+              "args": [
+                false
+              ]
+            },
+            "equals": false,
+            "timeout": 90
+          }
         }
       ],
       "verify": [
+        {
+          "kind": "papyrus",
+          "script": "ObjectReference",
+          "function": "IsFurnitureInUse",
+          "self": "Tools of Kagrenac.esp:4DAB2B",
+          "args": [
+            false
+          ],
+          "equals": false
+        },
         {
           "kind": "papyrus",
           "script": "ESDeathNative",
@@ -3568,15 +3596,7 @@
           }
         },
         {
-          "papyrus": {
-            "script": "ObjectReference",
-            "function": "Activate",
-            "self": "Skyrim.esm:083180",
-            "args": [
-              "player",
-              false
-            ]
-          }
+          "bed": "Skyrim.esm:083180"
         },
         {
           "until": {
@@ -6359,6 +6379,7 @@
       "purpose": "LAL's start cell before any choice, saved again with Elder Souls - Statue Warning.esp installed: character creation at stage 10, the Statue of Mara loaded beside the player, and the death controller not yet initialized. The statue rows choose a start through the statue's real dialogue from here",
       "rows": [
         "statue-jail",
+        "statue-helgen",
         "statue-camp",
         "statue-open"
       ],
@@ -8953,22 +8974,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -9102,22 +9108,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -9251,22 +9242,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:079488"
-              }
-            }
+            "bed": "Skyrim.esm:079488"
           },
           {
             "wait": {
@@ -9400,22 +9376,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Tools of Kagrenac.esp:4DAB2B"
-              }
-            }
+            "bed": "Tools of Kagrenac.esp:4DAB2B"
           },
           {
             "wait": {
@@ -9546,22 +9507,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0B6E5D"
-              }
-            }
+            "bed": "Skyrim.esm:0B6E5D"
           },
           {
             "wait": {
@@ -9692,22 +9638,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -10245,22 +10176,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -10432,22 +10348,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -10581,22 +10482,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -11755,22 +11641,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -11934,22 +11805,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -12096,22 +11952,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -12250,22 +12091,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -12404,22 +12230,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -12558,22 +12369,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -12712,22 +12508,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -12866,22 +12647,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -13020,22 +12786,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -13174,22 +12925,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -13328,22 +13064,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -13482,22 +13203,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -13650,22 +13356,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -13804,22 +13495,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -13969,22 +13645,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -14134,22 +13795,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -14288,22 +13934,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -14453,22 +14084,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -14618,22 +14234,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -14772,22 +14373,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -14937,22 +14523,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -15102,22 +14673,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:0616CA"
-              }
-            }
+            "bed": "Skyrim.esm:0616CA"
           },
           {
             "wait": {
@@ -15925,22 +15481,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -16111,22 +15652,7 @@
             "timeout": 15
           },
           {
-            "tool": "papyrus",
-            "args": {
-              "action": "call",
-              "script": "ObjectReference",
-              "function": "Activate",
-              "args": [
-                {
-                  "form": "0x14"
-                },
-                false
-              ],
-              "timeoutMs": 10000,
-              "self": {
-                "form": "Skyrim.esm:083180"
-              }
-            }
+            "bed": "Skyrim.esm:083180"
           },
           {
             "wait": {
@@ -16333,6 +15859,15 @@
       "description": "Even the lowest among us can rise to greatness.",
       "warning": "cell",
       "cell": "Skyrim.esm:056E88",
+      "checkpoint_kind": -1
+    },
+    "statue-helgen": {
+      "topics": [
+        "I got caught crossing the border illegally. [Vanilla Start]"
+      ],
+      "description": "Such is the strange and twisted hand of fate.",
+      "warning": "helgen",
+      "pending_initialization_quest": "Skyrim.esm:03372B",
       "checkpoint_kind": -1
     },
     "statue-camp": {

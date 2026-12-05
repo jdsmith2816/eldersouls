@@ -33,6 +33,7 @@ ObjectReference Property InitialCheckpointRef Auto
 Message Property EntryWarning Auto
 
 Bool initialized = false
+Int deathOwnerVersion = 0
 Bool Property GraveActive = false Auto Hidden
 Int Property RespawnPhase = 0 Auto Hidden
 Int generation = 0
@@ -73,6 +74,8 @@ Bool warningLocation = false
 Form acceptedToken
 Cell acceptedCell
 Float acceptedAt
+Int capturedGold = 0
+Int recoveryAbort = 0
 Float respawnDeadline
 
 Event OnInit()
@@ -87,6 +90,16 @@ Event OnUpdate()
             Return
         EndIf
         Initialize()
+    EndIf
+    MigrateDeathOwner()
+    If recoveryAbort != 0
+        ContinueAbort()
+        Return
+    EndIf
+    If RespawnPhase == 0 && ESDeathNative.IsDeathPending()
+        BeginDeath()
+        RegisterForSingleUpdate(2.0)
+        Return
     EndIf
     If restricted && !saveRequested && !ESDeathNative.IsSavingBlocked()
         ESDeathNative.SetSavingBlocked(true)
@@ -146,7 +159,8 @@ Function Initialize()
     BeamRef.BlockActivation(true)
     RegisterForSleep()
     RegisterForMenu("CustomMenu")
-    PlayerRef.GetActorBase().SetEssential(true)
+    deathOwnerVersion = 1
+    ESDeathNative.SetDeathArmed(true)
     ApplySaveRule()
     SaveTheGame(1)
 EndFunction
@@ -616,23 +630,27 @@ Function RequestEntryConfirmation(ObjectReference akEntry, Int domain, Int reque
 EndFunction
 
 Function BeginDeath()
-    If !initialized || RespawnPhase != 0 || deathPending
+    If !initialized || RespawnPhase != 0 || deathPending || !ESDeathNative.IsDeathPending()
         Return
     EndIf
     deathPending = true
+    ESDeathNative.BeginDeathProtection()
+    Int loaded = ESDeathNative.LoadGeneration()
     Int decision = DeathDecision()
     If decision != 2
         deathPending = false
         If decision == 1
             Debug.Trace("[Elder Souls Death] Guarded defeat: vanilla death, grave unchanged")
-            PlayerRef.KillEssential()
+            ESDeathNative.DeliverVanillaDeath(loaded)
+        Else
+            Heal()
+            ESDeathNative.EndDeathProtection()
         EndIf
         Return
     EndIf
     RespawnPhase = 1
     ESDeathNative.SetSavingBlocked(true)
     deathPending = false
-    noBleedoutRecoveryBeforeDeath = PlayerRef.GetNoBleedoutRecovery()
     generation += 1
     Int token = generation
     deathX = PlayerRef.GetPositionX()
@@ -642,8 +660,7 @@ Function BeginDeath()
     If !ESDeathNative.IsGraveGoldEnabled()
         lostGold = 0
     EndIf
-    ElderSouls_Death_PlayerGold.SetValueInt(lostGold)
-    PlayerRef.SetNoBleedoutRecovery(true)
+    capturedGold = lostGold
     ESDeathNative.BeginDeathProtection()
     CaptureRef.MoveTo(PlayerRef, abMatchRotation = false)
     CaptureRef.SetPosition(deathX, deathY, deathZ)
@@ -655,8 +672,10 @@ Function BeginDeath()
         UI.CloseCustomMenu()
     EndIf
     trainingOpen = false
-    ScrollScript().CancelRead()
-    GraveActive = false
+    ElderSouls_Death_ElderScrollSaveScript scrollReader = ScrollScript()
+    If scrollReader
+        scrollReader.CancelRead()
+    EndIf
     LockControls()
     PlayerRef.StopCombatAlarm()
     CalmSpell.Cast(PlayerRef, PlayerRef)
@@ -665,17 +684,17 @@ Function BeginDeath()
     RunRespawn(token)
 EndFunction
 
-; 0: another owner handles this bleedout. 1: vanilla death. 2: respawn at the checkpoint.
+; 0: release in place for another recovery owner. 1: vanilla death. 2: respawn at the checkpoint.
 Int Function DeathDecision()
     If RealmPolicy.OwnsRecovery(PlayerRef)
         Debug.Trace("[Elder Souls Death] Quest-owned recovery, grave unchanged")
         Return 0
     EndIf
     If RealmPolicy.QuestRecoveryDomain(RealmPolicy.DomainAt(PlayerRef))
-        Debug.Trace("[Elder Souls Death] Recovery owner not ready; never force death in its domain", 1)
+        Debug.Trace("[Elder Souls Death] Recovery owner not ready; restoring health in place", 1)
         Return 0
     EndIf
-    If PlayerRef.IsDead() || !PlayerRef.IsBleedingOut()
+    If PlayerRef.IsDead() || !ESDeathNative.IsDeathPending()
         Return 0
     EndIf
     ObserveDomain()
@@ -690,7 +709,7 @@ Function RunRespawn(Int token)
     If PO3_SKSEFunctions.IsActorInWater(PlayerRef)
         protectionWait = 2.0
     EndIf
-    respawnDeadline = Utility.GetCurrentRealTime() + protectionWait
+    respawnDeadline = ESDeathNative.RecoverySeconds() + protectionWait
     If AwaitReady(7, protectionWait, token) == 0
         Return
     EndIf
@@ -703,22 +722,23 @@ Function RunRespawn(Int token)
         RespawnPhase = 2
     EndIf
     If RespawnPhase >= 3
-        BlackHold.Apply()
+        If !WaitDeathLayer("black", 1.0, 0.0, token)
+            Return
+        EndIf
     EndIf
     If RespawnPhase == 2
-        DeathScreen.Play(PlayerRef, -1.0)
-        If !WaitOwned(6.5, token)
+        If !WaitDeathLayer("youDied", 1.0, 0.267, token)
             Return
         EndIf
-        FadeOut.Apply()
-        If !WaitOwned(1.0, token)
+        If !WaitOwned(5.167, token)
             Return
         EndIf
-        FadeOut.PopTo(BlackHold)
-        If !WaitOwned(0.6, token)
+        If !WaitDeathLayer("youDied", 0.0, 2.533, token)
             Return
         EndIf
-        DeathScreen.Stop(PlayerRef)
+        If !WaitDeathLayer("black", 1.0, 1.0, token)
+            Return
+        EndIf
         RespawnPhase = 3
     EndIf
     If RespawnPhase == 3
@@ -746,7 +766,8 @@ Function RunRespawn(Int token)
         GraveActive = true
         ReconcileGrave()
         SetActive(true)
-        Int lostGold = ElderSouls_Death_PlayerGold.GetValueInt()
+        Int lostGold = capturedGold
+        ElderSouls_Death_PlayerGold.SetValueInt(lostGold)
         If lostGold > 0
             Int carried = PlayerRef.GetItemCount(Gold001)
             PlayerRef.RemoveItem(Gold001, lostGold, true)
@@ -755,7 +776,7 @@ Function RunRespawn(Int token)
         RespawnPhase = 4
     EndIf
     If RespawnPhase >= 4
-        respawnDeadline = Utility.GetCurrentRealTime() + 15.0
+        respawnDeadline = ESDeathNative.RecoverySeconds() + 45.0
     EndIf
     Int result = 1
     If RespawnPhase == 4
@@ -772,12 +793,8 @@ Function RunRespawn(Int token)
         If result > 0
             result = AwaitReady(3, 3.0, token)
         EndIf
-        ; A player still in essential bleedout counts as dead to MoveTo, which then refuses the move. Restoring health
-        ; ends the bleedout while the paralysis contribution still holds the body down.
         If result > 0
             Heal()
-            PlayerRef.SetNoBleedoutRecovery(false)
-            result = AwaitReady(8, 2.0, token)
         EndIf
         If result > 0
             result = AwaitReady(4, 2.0, token)
@@ -789,7 +806,7 @@ Function RunRespawn(Int token)
             Return
         EndIf
         Game.DisablePlayerControls(controls[0], controls[1], controls[2], controls[3], controls[4], controls[5], controls[6], controls[7])
-        MovePrepared(TeleportMarker)
+        PlayerRef.MoveTo(TeleportMarker)
         result = AwaitStanding(token)
         If result < 0
             ForceArrival(token)
@@ -807,20 +824,24 @@ Function RunRespawn(Int token)
         If result <= 0
             Return
         EndIf
-        MovePrepared(PlayerMarker)
+        PlayerRef.MoveTo(PlayerMarker)
         result = AwaitStanding(token)
         If result > 0
             result = AwaitReady(6, 3.0, token)
         EndIf
+        If result < 0
+            ForceArrival(token)
+            Return
+        EndIf
         If result == 0 || !WaitOwned(1.0, token)
             Return
         EndIf
-        FinishRespawn()
+        FinishRespawn(token)
     EndIf
 EndFunction
 
 ; Readiness checks: 0 dismounted, 1 revert requested, 2 transformation reverted, 3 ragdoll settled,
-; 4 prepared for the move, 5 standing, 6 arrived, 7 death protection engaged, 8 out of bleedout.
+; 4 prepared for the move, 5 standing, 6 arrived, 7 death protection engaged.
 Bool Function Ready(Int check)
     If check == 0
         Return !PlayerRef.IsOnMount()
@@ -833,11 +854,9 @@ Bool Function Ready(Int check)
     ElseIf check == 4
         Return ESDeathNative.PreparePlayerForMove(false)
     ElseIf check == 5
-        Return PlayerRef.Is3DLoaded() && PO3_SKSEFunctions.GetActorKnockState(PlayerRef) == 0 && !PlayerRef.IsInKillMove() && PlayerRef.GetActorValue("Paralysis") <= 0 && !PlayerRef.IsBleedingOut()
+        Return ESDeathNative.FinishPlayerArrival()
     ElseIf check == 6
         Return ESDeathNative.FinishPlayerArrival()
-    ElseIf check == 8
-        Return !PlayerRef.IsBleedingOut()
     EndIf
     Return ESDeathNative.BeginDeathProtection()
 EndFunction
@@ -857,24 +876,22 @@ String Function CheckName(Int check)
         Return "standing"
     ElseIf check == 6
         Return "arrival"
-    ElseIf check == 8
-        Return "bleedout recovery"
     EndIf
     Return "death protection"
 EndFunction
 
 ; Returns 1 when ready, 0 when a newer generation owns the respawn, -1 when the step or respawn deadline passed.
 Int Function AwaitReady(Int check, Float seconds, Int token)
-    Float deadline = Utility.GetCurrentRealTime() + seconds
+    Float deadline = ESDeathNative.RecoverySeconds() + seconds
     If deadline > respawnDeadline
         deadline = respawnDeadline
     EndIf
     While token == generation && !Ready(check)
-        If Utility.GetCurrentRealTime() >= deadline
+        If ESDeathNative.RecoverySeconds() >= deadline
             Debug.Trace("[Elder Souls Death] Respawn wait timed out: " + CheckName(check), 1)
             Return -1
         EndIf
-        If check == 5 || check == 8
+        If check == 5
             PlayerRef.RestoreActorValue("Health", 1000000.0)
         EndIf
         Utility.Wait(0.1)
@@ -889,7 +906,7 @@ Int Function AwaitStanding(Int token)
     If !WaitOwned(0.5, token)
         Return 0
     EndIf
-    Return AwaitReady(5, 3.0, token)
+    Return AwaitReady(5, 20.0, token)
 EndFunction
 
 ; 1.5.3 dispelled every spell on the player at death, so a poison or fire effect cannot hurt the respawned player.
@@ -900,29 +917,46 @@ Function Heal()
     CureSpell.Cast(PlayerRef, PlayerRef)
 EndFunction
 
-; PreparePlayerForMove removed the ragdoll from its physics world, because a ragdoll breaks MoveTo. The player cannot
-; finish getting up until it is back.
-Function MovePrepared(ObjectReference destination)
-    PlayerRef.MoveTo(destination)
-    PlayerRef.ForceAddRagdollToWorld()
-EndFunction
-
 Function ForceArrival(Int token)
     Debug.Trace("[Elder Souls Death] Respawn deadline reached; forcing arrival at the checkpoint", 1)
     Heal()
-    PlayerRef.SetNoBleedoutRecovery(false)
-    respawnDeadline = Utility.GetCurrentRealTime() + 4.5
-    AwaitReady(8, 1.0, token)
-    ESDeathNative.PreparePlayerForMove(true)
-    MovePrepared(PlayerMarker)
-    If AwaitStanding(token) == 0
-        Return
-    EndIf
-    FinishRespawn()
+    PlayerRef.MoveTo(PlayerMarker)
+    While token == generation
+        If !ESDeathNative.RequestZeroForceGetUp()
+            Utility.Wait(0.1)
+        Else
+            respawnDeadline = ESDeathNative.RecoverySeconds() + 20.0
+            If AwaitStanding(token) > 0 && ESDeathNative.FinishPlayerArrival()
+                FinishRespawn(token)
+                Return
+            EndIf
+        EndIf
+        Debug.Trace("[Elder Souls Death] Forced arrival standing gate failed; retrying zero-force get-up", 1)
+    EndWhile
 EndFunction
 
 Bool Function WaitOwned(Float duration, Int token)
     Utility.Wait(duration)
+    Return token == generation
+EndFunction
+
+Bool Function WaitDeathLayer(String layer, Float alpha, Float seconds, Int token)
+    If token != generation
+        Return false
+    EndIf
+    Int request = ESDeathNative.SetDeathLayer(layer, alpha, seconds)
+    Float deadline = ESDeathNative.RecoverySeconds() + seconds + 5.0
+    While token == generation && !ESDeathNative.IsDeathLayerDisplayed(request)
+        If ESDeathNative.RecoverySeconds() >= deadline
+            If token != generation
+                Return false
+            EndIf
+            Debug.Trace("[Elder Souls Death] Presentation did not display " + layer, 2)
+            AbortRespawn(token)
+            Return false
+        EndIf
+        Utility.Wait(0.05)
+    EndWhile
     Return token == generation
 EndFunction
 
@@ -939,14 +973,20 @@ Function LockControls()
     transitionOwned = true
 EndFunction
 
-Function FinishRespawn()
-    DeathScreen.Stop(PlayerRef)
-    PlayerRef.SetNoBleedoutRecovery(noBleedoutRecoveryBeforeDeath)
+Function FinishRespawn(Int token)
+    If !WaitDeathLayer("black", 0.0, 1.0, token)
+        Return
+    EndIf
+    CompleteRespawn(token)
+EndFunction
+
+Function CompleteRespawn(Int token)
+    If token != generation
+        Return
+    EndIf
     ESDeathNative.EndDeathProtection()
     If transitionOwned
-        FadeOut.Remove()
-        BlackHold.PopTo(FadeIn)
-        BlackHold.Remove()
+        ESDeathNative.SetDeathLayer("youDied", 0.0, 0.0)
         Game.EnablePlayerControls(controls[0], controls[1], controls[2], controls[3], controls[4], controls[5], controls[6], controls[7])
         transitionOwned = false
     EndIf
@@ -954,6 +994,43 @@ Function FinishRespawn()
     HoldSavingBlock()
     RegisterForSingleUpdate(2.0)
     Debug.Trace("[Elder Souls Death] Respawn complete")
+EndFunction
+
+Function AbortRespawn(Int token)
+    If token != generation
+        Return
+    EndIf
+    generation += 1
+    recoveryAbort = 1
+    ESDeathNative.SetDeathLayer("black", 1.0, 0.0)
+    PlayerRef.RestoreActorValue("Health", 1000000.0)
+    RegisterForSingleUpdate(0.1)
+    Debug.Trace("[Elder Souls Death] Presentation failed; recovering alive at the checkpoint before releasing controls", 2)
+EndFunction
+
+Function ContinueAbort()
+    Int token = generation
+    PlayerRef.RestoreActorValue("Health", 1000000.0)
+    If recoveryAbort == 1
+        If !ESDeathNative.RevertPlayerTransformation() || !ESDeathNative.IsPlayerTransformationReverted()
+            RegisterForSingleUpdate(0.1)
+            Return
+        EndIf
+        Heal()
+        ESDeathNative.PreparePlayerForMove(true)
+        PlayerRef.MoveTo(PlayerMarker)
+        recoveryAbort = 2
+        RegisterForSingleUpdate(0.1)
+        Return
+    EndIf
+    PlayerRef.RestoreActorValue("Health", 1000000.0)
+    If Ready(5) && Ready(6)
+        recoveryAbort = 0
+        ESDeathNative.ClearDeathPresentation()
+        CompleteRespawn(token)
+    Else
+        RegisterForSingleUpdate(0.1)
+    EndIf
 EndFunction
 
 Function RecoverAfterLoad()
@@ -965,7 +1042,10 @@ Function RecoverAfterLoad()
     trainingSession += 1
     trainingOpen = false
     sleepBed = None
-    ScrollScript().CancelRead()
+    ElderSouls_Death_ElderScrollSaveScript scrollReader = ScrollScript()
+    If scrollReader
+        scrollReader.CancelRead()
+    EndIf
     observingDomain = false
     deathPending = false
     entryPromptOpen = false
@@ -974,7 +1054,8 @@ Function RecoverAfterLoad()
     RegisterForSleep()
     RegisterForMenu("CustomMenu")
     RegisterForSingleUpdate(2.0)
-    PlayerRef.GetActorBase().SetEssential(true)
+    MigrateDeathOwner()
+    ESDeathNative.SetDeathArmed(true)
     ReconcileGrave()
     ; A save written inside SaveTheGame's open window finishes its caller's work here; that stack abandons on load.
     Bool scrollSaved = pendingSave == 2 && saveRequested
@@ -986,17 +1067,53 @@ Function RecoverAfterLoad()
     EndIf
     reopenTraining = trainingPending
     trainingPending = false
+    If ESDeathNative.WasDeathStateDiscarded() && (RespawnPhase != 0 || recoveryAbort != 0 || transitionOwned)
+        RespawnPhase = 0
+        recoveryAbort = 0
+        transitionOwned = false
+        ESDeathNative.EndDeathProtection()
+        DeathScreen.Stop(PlayerRef)
+        BlackHold.Remove()
+        FadeOut.Remove()
+        FadeIn.Remove()
+        ESDeathNative.ClearDeathPresentation()
+        Game.EnablePlayerControls()
+        HoldSavingBlock()
+        Debug.Trace("[Elder Souls Death] Discarded unsupported saved respawn without resuming its phase")
+        Return
+    EndIf
+    If recoveryAbort != 0
+        ESDeathNative.BeginDeathProtection()
+        RegisterForSingleUpdate(0.1)
+        Return
+    EndIf
     If RespawnPhase != 0
-        If RespawnPhase >= 3
-            BlackHold.Apply()
-        EndIf
-        PlayerRef.SetNoBleedoutRecovery(true)
+        ESDeathNative.SetDeathLayer("black", 1.0, 0.0)
         ESDeathNative.BeginDeathProtection()
         RunRespawn(generation)
     Else
         ESDeathNative.EndDeathProtection()
-        DeathScreen.Stop(PlayerRef)
+        ESDeathNative.SetDeathLayer("black", 0.0, 0.0)
+        ESDeathNative.SetDeathLayer("youDied", 0.0, 0.0)
     EndIf
+EndFunction
+
+Function MigrateDeathOwner()
+    If deathOwnerVersion != 0 || RealmPolicy.OwnsRecovery(PlayerRef)
+        Return
+    EndIf
+    PlayerRef.GetActorBase().SetEssential(false)
+    DeathScreen.Stop(PlayerRef)
+    BlackHold.Remove()
+    FadeOut.Remove()
+    FadeIn.Remove()
+    If RespawnPhase != 0
+        capturedGold = ElderSouls_Death_PlayerGold.GetValueInt()
+        Heal()
+        PlayerRef.SetNoBleedoutRecovery(noBleedoutRecoveryBeforeDeath)
+    EndIf
+    deathOwnerVersion = 1
+    Debug.Trace("[Elder Souls Death] Migrated legacy essential ownership")
 EndFunction
 
 Function ReconcileGrave()
@@ -1202,7 +1319,6 @@ Function SetRecoverySuspended(Quest akOwner, Bool suspended)
         Return
     EndIf
     If suspended
-        PlayerRef.GetActorBase().SetEssential(true)
         BeginDeath()
     EndIf
 EndFunction

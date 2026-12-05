@@ -6,10 +6,6 @@ Event OnPlayerLoadGame()
     Controller.RecoverAfterLoad()
 EndEvent
 
-Event OnEnterBleedout()
-    Controller.BeginDeath()
-EndEvent
-
 Event OnLocationChange(Location akOldLoc, Location akNewLoc)
     Controller.ObserveDomain()
 EndEvent

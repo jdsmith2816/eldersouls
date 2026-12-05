@@ -16,11 +16,19 @@ import make_fixtures
 import runtime_evidence
 import runtime_tests
 from runtime_evidence import LogCursor
-from runtime_tests import ROWS, GameLost, Row, RowTimeout, batch_items, reference
+from runtime_tests import ROWS, GameLost, Row, RowTimeout, batch_items, quit_transition_vm_race, reference
 
 PID = 4242
 GAME_EXE = str(Path(__file__).resolve().parents[3] / "MO2/Stock Game/SkyrimSE.exe")
 REFERENCES = {"GetCheckpointReference", "GetGraveReference", "GetCheckpointSource", "GetFormFromFile"}
+
+class QuitVmRaceTests(unittest.TestCase):
+    def test_the_quit_site_within_a_few_seconds_is_the_known_race(self):
+        text = "Unhandled exception at 0x7FF7C3C1EF1A SkyrimSE.exe+144EF1A\n"
+        self.assertTrue(quit_transition_vm_race(text, 2.5))
+        self.assertFalse(quit_transition_vm_race(text, 30))
+        self.assertFalse(quit_transition_vm_race(text, -0.1))
+        self.assertFalse(quit_transition_vm_race("Unhandled exception\n", 1))
 
 
 class FakeGame:

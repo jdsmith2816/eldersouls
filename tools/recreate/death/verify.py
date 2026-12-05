@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/fix/serana"))
 from pex import read_pex
 from esp_edit import Plugin
 from paths import MO2
+from build_screen import TEXTURE_SHA256, verify_movie
 
 
 def scripts(data, main):
@@ -141,6 +142,12 @@ def verify(stage: Path):
     menu = json.loads((stage / "menu/menu.json").read_text())
     assert hashlib.sha256((ROOT / "tools/recreate/death/src/TrainingPanel.as").read_bytes()).hexdigest() == menu["source_sha256"]
     assert hashlib.sha256((stage / "menu/eldersouls_training.swf").read_bytes()).hexdigest() == menu["output_sha256"]
+    screen_root = stage / "screen"
+    screen = json.loads((screen_root / "Interface/ElderSouls/screen-build.json").read_text())
+    movie = verify_movie(screen_root / "Interface/ElderSouls/DeathScreen.swf")
+    assert movie["sha256"] == screen["sha256"], "Death presentation movie differs from its build"
+    assert hashlib.sha256((HERE / "src/DeathScreen.as").read_bytes()).hexdigest() == screen["sourceSha256"]
+    assert hashlib.sha256((screen_root / "textures/ElderSoulsDeath/youdied.dds").read_bytes()).hexdigest() == TEXTURE_SHA256
     for row in compiled["scripts"]:
         source = ROOT / row["source"]
         assert hashlib.sha256(source.read_bytes()).hexdigest() == row["source_sha256"], source
@@ -168,8 +175,12 @@ def verify(stage: Path):
     assert ("esdeathnative", "lastactivatedbed") in controller["calls"]
     assert "getfurniturereference" not in controller["methods"], "The controller must not read the bed from the furniture reference"
     assert not {"onsit", "ongetup"} & player_alias["functions"], "The player alias must not track seating"
+    assert "onenterbleedout" not in player_alias["functions"], "Other owners' bleedout must not start a respawn"
+    assert ("esdeathnative", "isdeathpending") in controller["calls"]
+    native = read_pex((stage / "compiled/ESDeathNative.pex").read_bytes())["esdeathnative"]
+    assert not {"wasdeathfirstperson", "restoredeathcamerazoom"} & native["functions"]
     statue = verify_statue(stage, plugin)
-    paths = [item for provider in providers(MO2)
+    paths = [item for provider in providers(MO2) if provider.name.casefold() != STATUE.casefold()
              for item in ([path, stage / "plugin" / STATUE] if provider.name == NAME else [provider])]
     result = audit(paths, stage, "references")
     problems = [row for row in result["problems"] if row["Plugin"] in (NAME, STATUE)]

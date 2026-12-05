@@ -11,6 +11,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import time
@@ -252,11 +253,39 @@ class Session:
         finally:
             self.papyrus("ESDeathNative", "SetSavingBlocked", [blocked])
 
+
+    def open_bed(self, bed):
+        """Aim at an unoccupied bed and use the player's activation input."""
+        self.wait_loaded()
+        self.until("Bed is occupied", lambda: self.papyrus(
+            "ObjectReference", "IsFurnitureInUse", [False], bed) is False, 30)
+        self.until("Load fade did not close", lambda: "Fader Menu" not in self.menus().get("openMenus", []), 30)
+        position = [self.papyrus("ObjectReference", "GetPosition" + axis, target=bed) for axis in "XYZ"]
+        self.papyrus("ObjectReference", "MoveTo", [bed, 0.0, -80.0, 0.0, False], PLAYER)
+        self.papyrus("PO3_SKSEFunctions", "MoveToNearestNavmeshLocation", [PLAYER])
+        self.until("Bed 3D not loaded", lambda: self.papyrus("ObjectReference", "Is3DLoaded", target=bed), 15)
+        current = [self.papyrus("ObjectReference", "GetPosition" + axis, target=PLAYER) for axis in "XYZ"]
+        dx, dy, dz = [position[i] - current[i] for i in range(3)]
+        self.papyrus("ObjectReference", "SetAngle", [
+            math.degrees(math.atan2(100 - dz, math.hypot(dx, dy))), 0.0,
+            math.degrees(math.atan2(dx, dy)) % 360], PLAYER)
+        self.papyrus("Game", "ForceFirstPerson")
+
+        def aimed():
+            crosshair = self.papyrus("Game", "GetCurrentCrosshairRef")
+            return isinstance(crosshair, dict) and int(crosshair["formId"], 16) == int(bed["form"], 16)
+
+        self.until("Crosshair did not target the bed", aimed, 15)
+        self.call("input", {"action": "tap", "device": "keyboard", "key": "e", "durationMs": 80}, "crosshair-bed")
+        self.until("Bed did not open Sleep/Wait Menu",
+                   lambda: "Sleep/Wait Menu" in self.menus().get("openMenus", []), 15)
     # Steps --------------------------------------------------------------------------------
     def run_step(self, step):
         kind, value = next(iter(step.items()))
         if kind == "console":
             self.console(self.text(value))
+        elif kind == "bed":
+            self.open_bed(self.form(value))
         elif kind == "papyrus":
             returned = self.papyrus(value["script"], value["function"], self.form(value.get("args", [])),
                                     self.form(value["self"]) if "self" in value else None)

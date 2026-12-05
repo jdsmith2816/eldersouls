@@ -15,12 +15,12 @@ from paths import MO2, local_path
 from build_realm_policy import generate
 
 
-def compile_scripts(output: Path) -> dict:
+def compile_scripts(output: Path, native_source: Path | None = None) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     generated = output.parent / "generated-source"
     realm = generate(generated)
-    native_source = ROOT / "plugins/elder-souls-death/scripts/Source/ESDeathNative.psc"
-    subprocess.run([sys.executable, str(native_source.parents[2] / "tools/build_script_overrides.py")], check=True)
+    native_source = (native_source or ROOT / "plugins/elder-souls-death/scripts/Source/ESDeathNative.psc").resolve()
+    subprocess.run([sys.executable, str(ROOT / "plugins/elder-souls-death/tools/build_script_overrides.py")], check=True)
     manifest_path = ROOT / ".scratch/death-entry/script-overrides.json"
     manifest_bytes = manifest_path.read_bytes()
     overrides = json.loads(manifest_bytes)
@@ -64,8 +64,10 @@ def compile_scripts(output: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch/death-fix/compiled")
+    parser.add_argument("--native-source", type=Path,
+                        help="ESDeathNative.psc declaration override for a diagnostic plugin build")
     args = parser.parse_args()
-    compile_scripts(args.out.resolve())
+    compile_scripts(args.out.resolve(), args.native_source)
 
 
 if __name__ == "__main__":

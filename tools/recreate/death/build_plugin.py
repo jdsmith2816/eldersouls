@@ -32,7 +32,8 @@ CAPTURE_REF = OWN | 0xEA4A8
 STATUE = "Elder Souls - Statue Warning.esp"
 # Warning kind: (topic editor ID, topic local FormID; its one info is the next ID). Editor IDs stay within the 15
 # characters a voice file name takes from a topic.
-STATUE_TOPICS = {start_claims.WARN_CELL: ("ESDeathWarnCell", 0x800), start_claims.WARN_HERE: ("ESDeathWarnHere", 0x802)}
+STATUE_TOPICS = {start_claims.WARN_CELL: ("ESDeathWarnCell", 0x800), start_claims.WARN_HERE: ("ESDeathWarnHere", 0x802),
+                 start_claims.WARN_HELGEN: ("ESDeathHelgen", 0x804)}
 # The list's Fuz Ro D'oh setting (WordsPerSecondSilence in its INI from the MCM Configuration mod).
 WORDS_PER_SECOND = 2
 XWMA_ENCODE = GAME / "Tools/LipGen/LipGenerator/xWMAEncode.exe"

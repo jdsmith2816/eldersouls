@@ -3,10 +3,10 @@
 @@ -14 +14,2 @@
 -		OCW_TQ.Player.SetEssential(false)
 +		ESDeathEntry.SetRecoverySuspended(OCW_TQ, True)
-+		OCW_TQ.Player.SetEssential(ESDeathEntry.KeepPlayerEssential())
++		OCW_TQ.Player.SetEssential(false)
 @@ -17,2 +18,3 @@
 -		OCW_TQ.Player.SetEssential(false)
 -	Else
 +		ESDeathEntry.SetRecoverySuspended(OCW_TQ, True)
-+		OCW_TQ.Player.SetEssential(ESDeathEntry.KeepPlayerEssential())
++		OCW_TQ.Player.SetEssential(false)
 +	ElseIf !ESDeathEntry.IsRecoverySuspended(OCW_TQ)

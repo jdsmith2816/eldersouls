@@ -1,0 +1,74 @@
+"""Artifact replacement must not change a separately deployed hardlink."""
+import os
+from pathlib import Path
+import tempfile
+
+import pytest
+import install as installer
+
+from install import replace_file
+
+
+def test_replacement_keeps_deployed_hardlink_unchanged():
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        source, installed, deployed = (root / name for name in ('source', 'installed', 'deployed'))
+        source.write_bytes(b'candidate')
+        installed.write_bytes(b'release')
+        os.link(installed, deployed)
+        replace_file(source, installed)
+        assert installed.read_bytes() == b'candidate'
+        assert deployed.read_bytes() == b'release'
+        assert source.read_bytes() == b'candidate'
+        replace_file(deployed, installed)
+        assert installed.read_bytes() == b'release'
+        assert deployed.read_bytes() == b'release'
+        assert sorted(path.name for path in root.iterdir()) == ['deployed', 'installed', 'source']
+
+
+def test_failed_replacement_preserves_existing_artifact():
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        installed = root / 'installed'
+        installed.write_bytes(b'release')
+        with pytest.raises(FileNotFoundError):
+            replace_file(root / 'missing', installed)
+        assert installed.read_bytes() == b'release'
+        assert sorted(path.name for path in root.iterdir()) == ['installed']
+
+
+def test_frozen_flat_session_does_not_block_main_verification(monkeypatch, tmp_path):
+    seen = []
+
+    def processes(instance=None):
+        seen.append(instance)
+        return [] if instance == installer.MO2 else ['flat Skyrim']
+
+    class VerificationReached(Exception):
+        pass
+
+    def verify(stage):
+        raise VerificationReached
+
+    monkeypatch.setattr(installer, 'instance_processes', processes)
+    monkeypatch.setattr(installer, 'verify', verify)
+    with pytest.raises(VerificationReached):
+        installer.install(tmp_path)
+    assert seen == [installer.MO2]
+
+
+def test_running_main_session_blocks_before_verification(monkeypatch, tmp_path):
+    seen = []
+
+    def processes(instance=None):
+        seen.append(instance)
+        return ['main Skyrim']
+
+    def verify(stage):
+        pytest.fail('Verification ran while the destination instance was active')
+
+    monkeypatch.setattr(installer, 'instance_processes', processes)
+    monkeypatch.setattr(installer, 'verify', verify)
+    with pytest.raises(ValueError, match='this MO2 instance'):
+        installer.install(tmp_path)
+    assert seen == [installer.MO2]

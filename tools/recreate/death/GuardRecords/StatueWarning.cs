@@ -6,7 +6,7 @@ using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 
 // The Statue of Mara's warning for starts whose first respawn point is deferred (#228). Each deferred start's topic info
-// stops saying goodbye and continues invisibly into one of two new statue topics, whose single info shows the warning.
+// stops saying goodbye and continues invisibly into a new statue topic, whose single info shows the warning.
 static class StatueWarning
 {
     const DialogResponses.Flag Goodbye = DialogResponses.Flag.Goodbye;

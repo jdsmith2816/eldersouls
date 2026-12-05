@@ -1,8 +1,8 @@
 # Elder Souls death native bridge
 
-`ElderSoulsDeath.dll` supplies the `ESDeathNative` Papyrus globals for the bleedout-based death controller. The controller owns death acceptance, the gold ledger, the grave, presentation, realm policy, and warning persistence. The bridge owns collapse physics, paired-idle and decapitation guards, cancellable player activation, the record of the bed the player activated, and guarded-entry shaders.
+`ElderSoulsDeath.dll` intercepts the player's kill virtual before death or bleedout. The controller owns the gold ledger, grave, respawn phases, realm policy and warnings. The bridge owns kill acceptance, collapse physics, the death presentation menu, paired-idle and decapitation guards, cancellable player activation, bed activation records and guarded-entry shaders. Ordinary respawns never set essential or deferred kill and never change the camera.
 
-Tested on 1.6.1170. Later AE versions are expected to work. A feature whose Address Library ID is missing or whose engine hook bytes cannot be verified on your version is disabled with an on-screen notice; the other features keep working. The minimum runtime is 1.6.1170. Skyrim 1.5.x and VR are not supported. The tested SKSE version is 2.2.6.
+The target is runtime 1.6.1170 with SKSE 2.2.6. Skyrim 1.5.x and VR are not supported. A missing hook disables its feature and shows a notice. If death interception is unavailable, deaths reload the last save.
 
 ## Papyrus API
 
@@ -11,6 +11,13 @@ The declaration is `scripts/Source/ESDeathNative.psc`. The entry-warning interfa
 ```papyrus
 Bool Function BeginDeathProtection() Global Native
 Function EndDeathProtection() Global Native
+Function SetDeathArmed(Bool armed) Global Native
+Bool Function IsDeathPending() Global Native
+Bool Function WasDeathStateDiscarded() Global Native
+Function DeliverVanillaDeath(Int expectedLoadGeneration) Global Native
+Int Function SetDeathLayer(String layer, Float alpha, Float seconds) Global Native
+Bool Function IsDeathLayerDisplayed(Int request) Global Native
+Function ClearDeathPresentation() Global Native
 Bool Function IsPlayerRagdollSettled() Global Native
 Bool Function CanUseOwnedBed(ObjectReference bed) Global Native
 ObjectReference Function LastActivatedBed(Float sleepStartTime) Global Native
@@ -19,6 +26,9 @@ Bool Function IsPlayerTransformationReverted() Global Native
 Bool Function IsPlayerTransformationActive() Global Native
 Bool Function PreparePlayerForMove(Bool force) Global Native
 Bool Function FinishPlayerArrival() Global Native
+Bool Function RequestZeroForceGetUp() Global Native
+Float Function RecoverySeconds() Global Native
+String Function SaveGateSample() Global Native
 Bool Function IsGoldOnKillEnabled() Global Native
 Bool Function IsSkillTrainingEnabled() Global Native
 Bool Function IsGraveGoldEnabled() Global Native
@@ -42,22 +52,32 @@ Function SetEntryShaderCandidate(Int candidate) Global Native
 | Function | Contract |
 |---|---|
 | `BeginDeathProtection` | Engage protection once. Wait for any existing synchronized animation to finish, then request a complete paralysis ragdoll. Add only the temporary Paralysis contribution needed to reach 1. Return false until the loaded actor can collapse. Retry before starting the overlay. Repeated calls do not add another contribution. A missing `KillMove` global leaves killmove selection unchanged and does not block protection. |
-| `EndDeathProtection` | Remove the bridge's remaining Paralysis contribution. Restore the previous `KillMove` global on an end or abort if arrival has not already restored it. Release the actor-specific native guards. Repeated calls do nothing. |
-| `IsPlayerRagdollSettled` | Reject killmoves, synchronized animations, get-up transitions, and unloaded 3D. Sample pelvis, head, hands, and foot motion. Require at least 0.5 seconds with maximum sampled bone speed at or below 3 game units per second. A player in water or swimming counts as settled 2 seconds after the first sample, because a floating body keeps drifting. These are authored thresholds, not measured performance claims. |
+| `EndDeathProtection` | Remove the bridge's remaining Paralysis contribution. Restore the previous `KillMove` global if arrival has not already restored it. Release native guards and the owned saving block only after clearing native death ownership. Restore an originally open save bit only when another script's waiting block is absent. Repeated calls do nothing. |
+| `SetDeathArmed` | Arm after controller initialization or recovery. Every load starts disarmed. Essential and protected recovery owners, console immortal mode and already-dead players pass through unchanged. |
+| `IsDeathPending` | Report a kill owned by Elder Souls. The hook dispatches `BeginDeath`; the controller poll also reads this result in case dispatch is lost. A kill unacknowledged for 10 seconds passes through as a vanilla death. |
+| `WasDeathStateDiscarded` | Report an unsupported native death-record version in this load. Its payload is not read or migrated. The controller discards its saved respawn phase, controls ownership and presentation. Unreleased-build active-save graph recovery is not supported. |
+| `DeliverVanillaDeath` | Reject a caller from another load generation. Release native protection and call the chained original kill with the stored attacker and damage. The controller uses this for guarded places without changing the grave. |
+| `SetDeathLayer` | Request `youDied` or `black`, alpha 0 to 1, over the given seconds. Layer tokens are case-insensitive because Papyrus can preserve a different interned spelling. Native code sends canonical names to the movie. Return a request ID. The independent, noninteractive menu stays above loading screens across both moves. |
+| `IsDeathLayerDisplayed` | Return true only after the matching movie completion callback and a native PostDisplay. Replaced requests cannot complete a newer request. |
+| `ClearDeathPresentation` | Cancel the death movie only after failed-presentation recovery has confirmed standing. A queued clear cannot clear a newly owned death. |
+| `IsPlayerRagdollSettled` | Reject killmoves, synchronized animations, get-up transitions, and unloaded 3D. Sample pelvis, head, hands, and foot motion. Require at least 0.5 seconds with maximum sampled bone speed at or below 3 game units per second. A player in water or swimming counts as settled 2 seconds after the first sample, because a floating body keeps drifting. If a race switch has already reset knock state to normal, preparation replaces the obsolete beast collapse with a human get-up rather than waiting for that old ragdoll to settle. |
 | `CanUseOwnedBed` | Require `IsReferenceAvailable` and a furniture base. Read the reference's owner before considering its CELL. Accept the Player ActorBase or a faction in which the player currently has the required ownership rank. An absent ownership rank is -1, as in the engine. Unowned furniture and another NPC's bed fail. Friendship does not confer ownership. |
 | `LastActivatedBed` | Return the bed whose activation opened the Sleep menu for the sleep that started at `sleepStartTime` (game days, as `OnSleepStart` passes it), then forget it. On 1.6.1170 a bed activation opens the Sleep menu without seating the player, so the bridge records every player `TESActivateEvent`: crosshair, Papyrus and console activations alike. A record is a bed when its base is furniture and the first furniture marker of its loaded 3D is a sleep marker, the engine's own test. Any later player activation replaces it, and loading a game clears it. Return None when there is no bed record, the reference no longer exists, the player is in another cell, or the sleep started more than 2 game minutes from the activation. The Sleep menu pauses game time, so a real sleep starts within frames. It does not check ownership; call `CanUseOwnedBed` on the result. |
 | `RevertPlayerTransformation` | Request the owning vanilla transformation script's `ActuallyShiftBackIfNecessary`. Return true when no reversion is needed or the request is accepted. False is not permission to kill the player or teleport. Retry under the black hold. |
-| `IsPlayerTransformationReverted` | Require loaded 3D, the recorded normal race, the completion of the dispatched script, and the stopped transformation quest. If needed, request the quest's idempotent `Shutdown` after the reversion body returns. |
+| `IsPlayerTransformationReverted` | Require loaded 3D, the recorded normal race, and the stopped transformation quest. The player alias calls `Shutdown` from `OnRaceSwitchComplete`; USSEP's reversion body can still be in its post-SetRace wait after that ownership ends. Do not wait for that body's callback when the owner has already stopped. If the body returns while the quest still runs, request its idempotent `Shutdown`. |
 | `IsPlayerTransformationActive` | Return whether `PlayerWerewolfQuest` (`Skyrim.esm:02BA16`, which also runs werebear forms) or `DLC1PlayerVampireQuest` (`Dawnguard.esm:0071D0`) is running. Their change scripts disable fast travel for the whole transformation, so the controller does not count that disable as a death veto. Manbeast and Scion use these vanilla quests and add no transformation quest of their own. "Running" means what Papyrus `Quest.IsRunning` means: the quest is enabled, is not waiting on its start-up stage, and has no queued promote task. The bridge's transformation checks all use this rule, not CommonLibSSE-NG's `TESQuest::IsRunning`, which is true for every stopped quest. |
-| `PreparePlayerForMove` | With `force` false, require settled physics, remove every graph's ragdoll from its physics world under the animation manager lock, then release only the bridge's Paralysis contribution, and return false if the operation cannot complete. With `force` true, skip the settle test, log any ragdoll that cannot be removed, and always release the contribution. The controller forces it only after a respawn deadline. |
-| `FinishPlayerArrival` | Require loaded, standing, non-ragdoll, non-swimming state. Correct swimming get-up on land with a zero-force knockdown, then return false until recovery finishes. Repeat after arrival and before revealing the world. |
+| `PreparePlayerForMove` | With `force` false, require settled physics, then release only the bridge's Paralysis contribution. With `force` true, skip the settle test and release the contribution. A race switch ends the beast knockdown without get-up, so preparation requests a zero-force human knockdown after releasing paralysis. Its normal get-up restores the engine camera. Keep ragdoll physics during both moves. |
+| `FinishPlayerArrival` | Require the graph's `GetUpEnd`, loaded standing state, no paralysis, a normal first- or third-person camera, and no ragdoll or swimming. Correct swimming get-up on land with a zero-force knockdown, then wait for actual completion. The controller uses this same readiness contract in the hidden recovery cell and at the checkpoint. |
+| `RequestZeroForceGetUp` | Release the bridge's Paralysis contribution and request a zero-force knockdown so the engine runs its own get-up. Clear the previous `GetUpEnd` latch first. Return false until the loaded actor can take the request. Forced arrival calls this again after a failed standing gate. It does not reveal the world or end protection. |
+| `RecoverySeconds` | Return seconds since the first sample, excluding time `UI.GameIsPaused` was true. Recovery deadlines use this clock. A console, journal, or other pausing menu does not consume them. |
+| `SaveGateSample` | Return `savingActive` and `savingBlocked` from one native call on the VM's current main-thread turn. A gate fails only when that sample shows ownership active and the save bit open. A later call can observe a completed reveal. |
 | `IsGoldOnKillEnabled` | Return the startup value of `[Gold] bGoldOnKill`. The controller uses this only to gate kill rewards. |
 | `IsSkillTrainingEnabled` | Return the startup value of `[Gold] bSkillTraining`. The controller uses this only to gate the post-sleep training panel. |
 | `IsGraveGoldEnabled` | Return the startup value of `[Gold] bGraveHoldsGold`. The controller uses this only to gate death debit and the recoverable gold ledger. |
 | `IsSaveRestricted` | Return the startup value of `[Saving] bRestrictSaving`. The controller applies it at initialization and on every load. |
 | `IsSavingBlocked` | Return bit 0 (`kDisableSaving`) of the player's `byCharGenFlag`. Every engine save path refuses while it is set: the Journal, quicksave, autosaves, the console `save` and script saves. |
 | `IsWaitingBlocked` | Return bit 1 (`kDisableWaiting`). Every other script in the load order that blocks saving calls `Game.SetInChargen(true, true, ...)`, so this bit marks another script's save block. |
-| `SetSavingBlocked` | Write only bit 0. Unlike `Game.SetInChargen`, it leaves the waiting bit, so a quest's or beast form's waiting block survives. The log records each change. |
+| `SetSavingBlocked` | Write only bit 0 and refuse an unblock request while native death ownership is active. Unlike `Game.SetInChargen`, leave the waiting bit unchanged. Death acceptance sets this bit natively before returning, without waiting for the controller. Reveal, abort and load cleanup release only the native-owned saving block. |
 | `SaveCount` | Return how many saves this session wrote. SKSE runs the bridge's save callback only while the engine writes a save, so a refused save does not count. The controller confirms its requested saves with it. |
 | `LoadGeneration` | Return a value that changes on every load and new game. It starts at a random value each session, so a script stack resumed from a save can tell that a load replaced the game it was running in. |
 | `IsWorldFastTravelBlocked` | Return whether the supplied WRLD's DATA bit `0x02`, Cannot Fast Travel, is set and the world is not on the reviewed `flag_allowlist`. Return false for None. Do not inspect CELL flags or infer a block from CELL `0x04`. |
@@ -80,28 +100,28 @@ Bed ownership includes `Skyrim.esm:000DB1` PlayerFaction and `Skyrim.esm:0F2073`
 
 ## Controller ordering
 
-1. Accept the death and snapshot the ledger and position.
+1. Intercept a kill the engine would really deliver, engage protection and request collapse in that frame. Dispatch the controller.
 2. Retry `BeginDeathProtection` for up to 5 seconds (2 seconds in water), then continue with the overlay.
 3. Keep the collapse through the complete overlay. Apply the black hold before revealing another world frame.
 4. Request transformation reversion and poll its completion under the black hold.
-5. Poll `IsPlayerRagdollSettled`. Retry `PreparePlayerForMove(false)` until true.
-6. Move into the recovery cell, heal, release the controller's bleedout hold, and wait for standing.
+5. Poll `IsPlayerRagdollSettled`, then heal. The player has remained alive throughout.
+6. Retry `PreparePlayerForMove(false)` until true, move into the recovery cell without detaching the ragdoll, and wait for standing.
 7. Move to the checkpoint. Poll `FinishPlayerArrival` until true.
-8. Call `EndDeathProtection`, restore controller-owned controls and effects, then reveal the world.
+8. Fade the movie's black layer out only after standing and arrival succeed. End protection and restore controller-owned controls.
 
-Every wait in steps 4 to 7 has its own limit of 2 to 6 seconds inside a 15-second budget for the whole move. When a limit passes, the controller logs which condition timed out (`Respawn wait timed out: <condition>`), calls `PreparePlayerForMove(true)`, moves the player to the checkpoint, heals, waits up to 3.5 seconds for standing, and finishes the respawn: controls enabled, black hold released, protection ended and the `KillMove` value restored. A timeout during arrival at the checkpoint finishes in place.
+Every recovery wait has a safety cap. Standing waits on `GetUpEnd` and the native arrival checks, not a fixed hold. Its cap is 20 seconds of `RecoverySeconds` within a 45-second move budget. Time while a menu pauses the game, including the console and a focus-loss pause, does not count. A timeout logs its condition and attempts forced arrival under black. Forced arrival moves to the checkpoint, requests a zero-force knockdown, and retries that get-up after each failed standing gate. It does not reveal the world or end protection until the standing and camera contract passes. While protection is active, Journal and Tween Menu input is swallowed, so Escape and Tab do not open the system page or the tween menu. The console stays available. Input handling returns on every path that clears protection: reveal, load, cancellation, and a discarded record. There is no timed failsafe.
 
-The bridge serializes its owned contribution, protection state, previous killmove setting, and transformation identities into the SKSE co-save. Arrival completion and every abort restore the previous value and log it. A load restores it only when the co-save records that protection was active and unrestored when the game was saved; a resumed respawn then suppresses killmoves again until it finishes. An inactive save keeps the `KillMove` value it was saved with, so a player's VioLens or other menu setting survives loading and new games. Repeated begin and end calls do not stack native state. Callback generations prevent a result from an abandoned game from updating the loaded game's operation.
+The SKSE co-save stores the owned contribution, protection state, previous killmove setting, transformation identities, attacker and damage. Only native record version 3 is supported. An unsupported version is discarded without reading its payload, and KillMove returns to its startup value rather than an untrusted saved ownership value. If the controller also has an unfinished respawn, it discards that phase and its presentation/control ownership instead of resuming it. No released build wrote the earlier records, and their mid-death actor graphs are not migrated. Current supported idle saves keep their own KillMove setting. The controller's separate old base-essential cleanup still runs outside another recovery owner's session.
 
 ## Techniques studied in Cobb's mod
 
 | Cobb technique | Needed here | Reason and implementation |
 |---|---|---|
-| Native death interception | No | The controller accepts bleedout before committing its ledger. A second native death policy would duplicate that owner. |
+| Native death interception | Yes | Hook only the player's KillImpl vtable slot `0x10E` and chain its previous value. Essential and protected owners retain the engine's own recovery path. |
 | Killmove protection | Yes | Temporarily set the vanilla `KillMove` selection global to zero. Also reject explicit paired-idle requests involving the protected player. This temporarily disables ordinary NPC killmove selection too. It does not cancel a killmove already in progress. Begin waits for that animation before collapsing the player. |
-| Decapitation prevention | Yes | Guard the engine's decapitation entry for the protected player. Other actors retain the original function. |
+| Decapitation prevention | Yes | Guard the player while armed or protected. Other actors retain the original function. |
 | Complete ragdoll transition | Yes | Use the engine's paralysis knockdown, rather than stopping a synchronized animation halfway through. Hold the collapse with an owned temporary actor-value contribution. |
-| Remove ragdoll before travel | Yes | Perform the same graph-world removal used by the engine's `ForceRemoveRagdollFromWorld` operation before allowing MoveTo. |
+| Remove ragdoll before travel | No | Keep the original controller's intact-ragdoll move. Do not detach graph physics during recovery. |
 | Swimming get-up correction | Yes | Detect swimming get-up on dry land, apply a zero-force knockdown, and wait for actual standing before revealing the world. |
 | Ghost and detection cleanup | Controller-owned | Do not add a second detection override or an independent timer. The controller owns its effects and invulnerability boundaries. |
 | Cleanup after missed events or load | Yes | Save the native-owned state and use explicit readiness queries. Do not rely on one animation event or a fixed sleep to certify completion. |
@@ -115,6 +135,7 @@ Each engine hook validates its own instruction prefix or call opcode and target 
 | Actor decapitation | 36631 | 37639 | `40 53 48 83 EC 40` |
 | Special idle dispatch | 38290 | 39256 | `44 89 44 24 18` |
 | Player-input activation call | Not used | 40548 + `0x10D`, calls 19796 | `E8` and the resolved call target |
+| Player KillImpl virtual | 261916 slot `0x10E` | 208040 slot `0x10E` | Expected target 40733; chain any existing hook |
 
 Physics, ownership, graph access, VM dispatch, actor values, and shader controllers use CommonLibSSE-NG's Address Library bindings and runtime-aware base accessors. The shader controller's start operation uses SE ID 33961 and AE ID 34761. Entry activation uses AE-only relocations because the plugin does not support SE runtimes. Its `es-audit: ae-only` annotation lets `audit_ids.py` verify the actual call against the 1.6.1170 executable. No LE address or machine-code implementation is carried into the plugin.
 
@@ -124,7 +145,7 @@ The hook replaces only the activation call inside the player's picked-reference 
 
 For XTEL doors, the destination is the linked door. `src/EntryBindings.h` adds audited, single-destination portal activators and Black Book bindings. Exact prospective precursors take precedence over XTEL only during their recorded quest window. Ordinary doors retain the active-domain query, so a completed Nightcaller or embassy quest does not cause a permanent entry warning.
 
-`src/RealmDomains.h` lists, in policy priority order, every cell, worldspace and location that a realm domain tests, plus the domain keys and the WRLD-flag allow-list. It is generated from `realm_policy.json` with `python plugins/elder-souls-death/tools/build_entries.py --domains-only`, and `test_entry_domains.py` fails when it is stale. At data load the plugin builds one hash index from it (`src/DomainIndex.h`), keyed by FormID, that both the door filter and `DomainsAt` read. `DomainsAt`, `IsWorldFastTravelBlocked` and `FormAt` are registered as callable from Papyrus tasklets, so they return on the calling thread with no frame wait. The generated Papyrus therefore never calls `FormList.GetAt`, which waits for a frame per call (one live `DomainAt` call that walked the FormList took 137 seconds). A door whose destination cell, worldspace, cell location or reference location (with parents) is outside the index activates at once with no Papyrus round trip; only those doors and the audited gate bindings ask the controller. Every plugin build compiles and runs `tests/DomainIndexTest.cpp` against the generated table first, and a failure stops the build.
+`src/RealmDomains.h` lists, in policy priority order, every cell, worldspace and location that a realm domain tests, plus the domain keys and the WRLD-flag allow-list. It is generated from `realm_policy.json` with `python plugins/elder-souls-death/tools/build_entries.py --domains-only`, and `test_entry_domains.py` fails when it is stale. At data load the plugin builds one hash index from it (`src/DomainIndex.h`), keyed by FormID, that both the door filter and `DomainsAt` read. `DomainsAt` runs on the main thread because it reads a reference's current cell and locations. `IsWorldFastTravelBlocked` and `FormAt` remain callable from Papyrus tasklets because they read immutable form data. The generated Papyrus never calls `FormList.GetAt`, which waits for a frame per call. A door whose destination cell, worldspace, cell location or reference location (with parents) is outside the index activates at once with no Papyrus round trip; only those doors and the audited gate bindings ask the controller. Every plugin build compiles and runs `tests/DomainIndexTest.cpp` against the generated table first, and a failure stops the build. If the activation hook is unavailable, the realm index still loads for the controller, but the fog's attach sink and world scan stay disabled.
 
 The bridge calls methods on quest `Elder Souls - Death.esp:0DC56B`, bound as `ElderSouls_DeathScript`:
 
@@ -188,16 +209,18 @@ Prepare the pinned patches with `python plugins/elder-souls-death/tools/build_sc
 
 The bridge tracks candidate references through `TESCellAttachDetachEvent`. It starts a shader only after the current warning query returns a guarded, unwarned domain. It stops its own effect on detach, policy release, or a successful warning. Its controller excludes these cosmetic effects from save serialization. Existing quest shaders are not stopped.
 
-`[EntryShaders]` selects a vanilla effect shader per object type. `[EntryShaderOverrides]` selects a shader for one placed `plugin:local-ID`, or `0` to exclude an object that looks wrong. Restart after INI changes.
+`[EntryShaders]` selects an effect shader per object type, or `0` for none. `[EntryShaderOverrides]` selects a shader for one placed `plugin:local-ID`, or `0` to exclude an object that looks wrong. Restart after INI changes.
 
-| Type | Candidate default | Review index |
+Classic ships every type at `0`. The curator's review found the vanilla candidates not shippable: Ghost's colour comes from its gradient texture, so colour-only copies look the same, and the Ward effect is lost under portal models' own effects. The pre-entry warnings do not depend on the shaders. New entry effects belong to the first version after Classic.
+
+| Type | Review candidate | Review index |
 |---|---|---|
 | Load door | `Skyrim.esm:03B6CB GhostFXShader` | 0 |
 | Portal activator | `Skyrim.esm:01C858 WardFXShader` | 1 |
 | Black Book | `Skyrim.esm:064D67 GhostEtherealFXShader` | 2 |
 | Other reviewed precursor | `Skyrim.esm:054223 SoulTrapTargetActFXS` | 3 |
 
-These are candidates, not visually approved choices. A trigger volume without visible 3D cannot display a shader. Inventory reads still confirm even when no placed book is visible.
+`SetEntryShaderCandidate` selects among the four configured type shaders, so a review needs the candidates above set in `[EntryShaders]` first. A trigger volume without visible 3D cannot display a shader. Inventory reads still confirm even when no placed book is visible.
 
 `entry-review.json` is the machine-readable capture list. `entries[]` has `reference`, `destination`, `kind`, `domain`, `shader`, `capture`, `cell`, `initially_disabled`, and `source`. Its [capture table](entry-captures.md) gives each placed candidate its own capture ID. The table includes disabled/debug references as inventory evidence, not permission to enable them.
 
@@ -329,7 +352,7 @@ The table below is regenerated from the reviewed patch fragments. Each case also
 
 ## Settings
 
-`Data/SKSE/Plugins/ElderSoulsDeath.ini` has four independent switches:
+`Data/SKSE/Plugins/ElderSoulsDeath.ini` has independent gold, saving and death-policy switches:
 
 ```ini
 [Gold]
@@ -339,11 +362,17 @@ bGraveHoldsGold=1
 
 [Saving]
 bRestrictSaving=1
+
+[Death]
+bBlockPlayerKillmoves=1
+bQuestReloadDeaths=1
 ```
 
 All switches default to 1 when the file or key is absent. Set a switch to 0 to turn its feature off. Restart Skyrim after editing the file. Startup logs record the effective values. Turning all three gold switches off leaves respawn, YOU DIED, the beam, the objective, and guarded-zone handling active.
 
 `bRestrictSaving=1` limits saving to sleep, the Elder Scroll (Break), a lit bonfire, the start of a character and the first safe spot after a jail start. With `bRestrictSaving=0`, the Journal, quicksave, the console and the game's own autosaves work as in vanilla; sleep and bonfires still set the respawn point without saving, the Elder Scroll is taken away, and saving stays blocked only during a respawn. The controller applies the switch to every loaded save, so a save made under one setting follows the current one. Saving never changes gold, training, graves or respawn, and the gold switches never change saving.
+
+`bBlockPlayerKillmoves=1` blocks hostile paired idles targeting the armed player and player decapitation. It does not block the player's killmoves on enemies while idle. `bQuestReloadDeaths=1` lets the Breton Paladin's failed Mercy and Wisdom trials and VIGILANT stage 999 kill the player for their intended reload. Each exception requires a null attacker and its matching stage event within 10 seconds, consumed by the first matching kill. Merely remaining at a failed stage never changes later deaths. Both switches default to 1 pending the curator's policy decision.
 
 ## Build and diagnostics
 
@@ -356,6 +385,10 @@ plugins\build.cmd --target elder-souls-death
 ```
 
 Concurrent builds use `flock plugins/.build.lock`. The build installs the DLL and default INI to `plugins/dist/ElderSoulsDeath/SKSE/Plugins` and the declaration to `plugins/dist/ElderSoulsDeath/Scripts/Source/ESDeathNative.psc`. The death mod's script build compiles the declaration into its PEX.
+
+`RecoverySnapshot` is a dev-only Papyrus probe. Release builds omit its implementation and registration. To enable it, run `cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=ON` before the plugin build. Pass `--native-source plugins/dist/ElderSoulsDeath/Scripts/Source/ESDeathNative.psc` to `tools/recreate/death/compile_scripts.py` to compile the diagnostic PEX with the generated declaration. The compile manifest records that declaration's path and hash. Restore release output with `cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=OFF` and rebuild before packaging.
+
+Diagnostic builds also register `RecoveryProbe(removeRagdoll, releaseCollapse)`. It removes graph ragdolls or releases the native paralysis contribution independently, so a disposable-load probe can isolate those operations. It changes live player physics and must not be called outside an owned diagnostic session. Release builds omit it.
 
 The standard SKSE log is `ElderSoulsDeath.log`. It records protection engagement, the first of each repeated blocked paired idle, blocked decapitation, the owned Paralysis contribution, each change in sampled ragdoll and arrival state, the race before reversion and expected normal race, quest cleanup completion, swimming correction, and every entry request that fails open. Compare those lines with the controller's phase log during in-game tests. Successful compilation is not evidence that physics or presentation has passed an in-game test.
 
