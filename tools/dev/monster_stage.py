@@ -1,0 +1,175 @@
+"""Shared first-person staging for creature and dropped-model evidence."""
+from contextlib import contextmanager
+import math
+import time
+import devbench_rows as rows
+
+PLAYER = {"form": "0x14"}
+FOV = 75.0
+ASPECT = 16 / 9
+CAGE = dict(position=[-1916.990234375, 1523.8516845703125, 6976.44775390625],
+            rotation=[0.0, 0.0, 4.743215560913086],
+            marker=dict(identity="Dragonborn.esm:02A1B9", position=[-2633.919189453125, 1521.9630126953125, 6976.0]))
+
+
+class Stage:
+    def __init__(self, row, position, *, yaw=0, marker=None, marker_position=None, cage_near=0, cage_far=None):
+        self.row = row
+        self.position = [float(value) for value in position]
+        self.view_position = list(self.position)
+        self.yaw = float(yaw)
+        self.marker = marker
+        self.marker_position = marker_position
+        self.cage_near, self.cage_far = cage_near, cage_far
+        self.pitch, self.fov = 0.0, FOV
+
+    @classmethod
+    def from_fixture(cls, row, fixture):
+        return cls(row, fixture["position"], yaw=fixture["rotation"][2],
+                   marker=row.resolve(fixture["marker"]["identity"]), marker_position=fixture["marker"]["position"],
+                   cage_near=260, cage_far=960)
+
+    def call(self, script, function, target=None, *args):
+        return self.row.papyrus(script, function, args, target)
+
+    def view(self, free=False):
+        self.row.invoke("camera", {"action": "freecam", "on": False}, "fixed stage freecam off")
+        self.row.invoke("camera", {"action": "setPov", "pov": "first"}, "fixed stage first person")
+        self.call("ObjectReference", "SetPosition", PLAYER, *self.view_position)
+        self.call("ObjectReference", "SetAngle", PLAYER, 0.0, 0.0, math.degrees(self.yaw) % 360)
+        self.row.console(f"fov {self.fov:g} {self.fov:g}")
+        time.sleep(0.15)
+        camera = self.row.invoke("camera", {"action": "get"}, "fixed stage camera")
+        if camera.get("pov") != "first" or camera.get("freeCam"):
+            raise RuntimeError("The fixed stage did not enter first person with freecam off")
+        actual = [float(self.call("ObjectReference", "GetPosition" + axis, PLAYER)) for axis in "XYZ"]
+        if math.dist(actual, self.view_position) > 15:
+            raise RuntimeError(f"The player left the fixed stage: expected {self.view_position}, got {actual}")
+        if free:
+            self.row.invoke("camera", dict(action="freecam", on=True), "fixed visual freecam on")
+            self.row.invoke("camera", dict(action="drive", x=camera["camX"], y=camera["camY"], z=camera["camZ"],
+                pitch=math.radians(self.pitch), yaw=self.yaw), "fixed visual camera pose")
+            camera = self.row.invoke("camera", dict(action="get"), "fixed visual camera readback")
+            if not camera.get("freeCam") or abs(camera["camPitch"] - math.radians(self.pitch)) > 0.02:
+                raise RuntimeError("The visual camera did not reach its computed pitch")
+        return camera
+
+    def place(self, target, *, actor=False, minimum_distance=0, visual=False, pose=None):
+        self.view_position = list(self.position)
+        camera = self.view()
+        bounds = {name: float(self.call("ObjectReference", "Get" + name, target)) for name in ("Height", "Width", "Length")}
+        explicit_ground = bool(visual and not actor and max(bounds.values()) == 0 and pose and pose.get("distance", 0) > 0 and "pitchDeg" in pose)
+        if any(not math.isfinite(value) or value < 0 for value in bounds.values()) or max(bounds.values()) <= 0 and not explicit_ground:
+            raise RuntimeError("The subject has no usable model bounds")
+        half_vertical_tan = math.tan(math.radians(FOV / 2)) / ASPECT
+        height, width, depth = bounds["Height"], bounds["Width"], bounds["Length"]
+        if visual and actor:
+            width, depth = depth, width
+        eye_offset = float(camera["camZ"]) - (self.position[2] + height / 2)
+        distance = max(minimum_distance, ((0 if visual else abs(eye_offset)) + 0.6 * height) / half_vertical_tan + depth / 2,
+                       0.6 * width / math.tan(math.radians(FOV / 2)) + depth / 2)
+        if explicit_ground:
+            distance = float(pose["distance"])
+        near = 0 if visual else self.cage_near
+        subject_distance = max(distance, near + depth / 2 + 20) if self.cage_far is not None else distance
+        back = 0
+        if self.cage_far is not None:
+            far = self.cage_far - depth / 2 - 20
+            if far <= near + depth / 2 + 20:
+                raise RuntimeError("The creature's depth exceeds the cage's usable floor")
+            subject_distance = min(subject_distance, far)
+            back = max(0, distance - subject_distance)
+        direction = [math.sin(self.yaw), math.cos(self.yaw)]
+        expected = [self.position[0] + direction[0] * subject_distance,
+                    self.position[1] + direction[1] * subject_distance,
+                    self.marker_position[2] if self.marker_position is not None else self.position[2]]
+        self.view_position = [self.position[0] - direction[0] * back,
+                              self.position[1] - direction[1] * back, self.position[2]]
+        self.pitch = float(pose["pitchDeg"]) if explicit_ground else math.degrees(math.atan2(eye_offset, subject_distance + back))
+        if visual and not explicit_ground:
+            pitch = math.radians(self.pitch)
+            vertical_extent, horizontal_extent = 0.0, 0.0
+            for along in (-depth / 2, depth / 2):
+                for across in (-width / 2, width / 2):
+                    for vertical in (-height / 2, height / 2):
+                        ahead = (subject_distance + back + along) * math.cos(pitch) - (vertical - eye_offset) * math.sin(pitch)
+                        if ahead <= 0:
+                            raise RuntimeError("The subject intersects the camera plane")
+                        vertical_extent = max(vertical_extent, abs((subject_distance + back + along) * math.sin(pitch) + (vertical - eye_offset) * math.cos(pitch)) / ahead)
+                        horizontal_extent = max(horizontal_extent, abs(across) / ahead)
+            self.fov = math.degrees(2 * math.atan(1.7 * max(vertical_extent * ASPECT, horizontal_extent)))
+        else:
+            self.fov = FOV
+        camera = self.view(free=visual)
+        if self.marker is not None:
+            offsets = [value - origin for value, origin in zip(expected, self.marker_position)]
+            self.call("ObjectReference", "MoveTo", target, self.marker, *offsets, False)
+        else:
+            self.call("ObjectReference", "SetPosition", target, *expected)
+        if actor:
+            self.call("ObjectReference", "SetAngle", target, 0.0, 0.0, (math.degrees(self.yaw) + (90 if visual else 180)) % 360)
+        time.sleep(0.25)
+        actual = [float(self.call("ObjectReference", "GetPosition" + axis, target)) for axis in "XYZ"]
+        if math.dist(actual[:2], expected[:2]) > 5 or abs(actual[2] - expected[2]) > 15:
+            raise RuntimeError(f"Stage placement did not persist: expected {expected}, got {actual}")
+        return dict(player=list(self.view_position), fixture_player=list(self.position), yaw=self.yaw, pitch=self.pitch,
+                    fov=self.fov, aspect=ASPECT, bounds=bounds, distance=distance, camera_back=back,
+                    bounds_source="explicit-ground-pose" if explicit_ground else "record", expected=expected, actual=actual, camera=camera)
+
+    @contextmanager
+    def visual(self, target, *, actor=False, pose=None):
+        if actor:
+            self.call("Actor", "SetDontMove", target, True)
+            self.call("Actor", "EnableAI", target, True)
+        lights = []
+        try:
+            placement = self.place(target, actor=actor, visual=True, pose=pose)
+            direction = [math.sin(self.yaw), math.cos(self.yaw)]
+            light_base = self.row.resolve("Skyrim.esm:013234")
+            for side in (-80, 80):
+                light = rows.reference(self.call("ObjectReference", "PlaceAtMe", target, light_base, 1, False, False))
+                lights.append(light)
+                self.row.spawned.append(light)
+                position = [placement["actual"][0] - direction[0] * 80 + direction[1] * side,
+                            placement["actual"][1] - direction[1] * 80 - direction[0] * side,
+                            placement["actual"][2] + placement["bounds"]["Height"] / 2 + 40]
+                self.call("ObjectReference", "SetPosition", light, *position)
+            time.sleep(0.3)
+            yield placement
+        finally:
+            for light in lights:
+                self.call("ObjectReference", "Disable", light, False)
+                self.call("ObjectReference", "Delete", light)
+                self.row.spawned.remove(light)
+            if actor:
+                self.call("Actor", "SetDontMove", target, False)
+            self.pitch, self.fov = 0.0, FOV
+            self.view()
+
+    def capture(self, capture, label):
+        from PIL import Image, ImageStat
+        self.row.until("screen fade did not close", lambda: "Fader Menu" not in self.row.menus(), timeout=30)
+        for attempt in range(2):
+            path = capture(label if attempt == 0 else label + "-retry")
+            with Image.open(path) as image:
+                brightness = ImageStat.Stat(image.convert("L")).mean[0]
+            self.row.samples.append(dict(kind="frame-brightness", frame=str(path), mean=brightness, minimum=5.0, attempt=attempt + 1))
+            if brightness >= 5.0:
+                return path
+            if attempt == 0:
+                time.sleep(0.5)
+        raise RuntimeError(f"Rendered frame remained dark after two captures: {path}, mean={brightness:.3f}")
+
+    @contextmanager
+    def hidden_hud(self):
+        visible = self.row.gfx("get", "_root._visible", "HUD Menu")
+        if not isinstance(visible, bool):
+            raise RuntimeError("HUD visibility could not be read")
+        self.row.gfx("set", "_root._visible", "HUD Menu", value=False)
+        if self.row.gfx("get", "_root._visible", "HUD Menu") is not False:
+            self.row.gfx("set", "_root._visible", "HUD Menu", value=visible)
+            raise RuntimeError("The capture HUD did not become hidden")
+        try:
+            yield
+        finally:
+            self.row.gfx("set", "_root._visible", "HUD Menu", value=visible)

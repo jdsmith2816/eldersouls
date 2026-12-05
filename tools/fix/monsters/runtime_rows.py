@@ -21,6 +21,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools/dev"))
 import devbench_rows as rows
 import lane as lanes
+import monster_stage
 
 RUNTIME = ROOT / ".scratch/monsters-fix/runtime"
 FIXTURE = RUNTIME / "fixture.json"
@@ -96,7 +97,8 @@ MUSIC_FADE_SECONDS = 4.0
 
 # The Rock Atronach and Rock Golem shields now use the vanilla frost atronach shield as their ground and inventory model.
 SHIELDS = {"Rock Atronach": mm(0x0021B5), "Rock Golem": mm(0x0021DE)}
-GROUND_POSE = {"distance": 250, "eyeHeight": 2.0, "pitchDeg": 30}
+WISPS = (mm(0x21756C), mm(0x221775), mm(0x221776))
+GROUND_POSE = {"distance": 250, "pitchDeg": 30}
 SKYUI_ITEMS = "_root.Menu_mc.inventoryLists.itemList"
 
 # Assets no record reaches are checked by spawning the creature of the mod that owns them.
@@ -150,7 +152,7 @@ def asset_items(plan: list[dict]) -> list[str]:
     return list(items)
 
 
-ROW_NAMES = ["fixture", "necromancer", "necrophage", "czart", "seeker", "jyrik", "bogmort", *AUDIO, "music", "shield"]
+ROW_NAMES = ["fixture", "necromancer", "necrophage", "czart", "seeker", "jyrik", "bogmort", *AUDIO, "music", "shield", "wisp"]
 
 
 def fid(value) -> int:
@@ -240,6 +242,7 @@ class MonsterRow(rows.Row):
         super().__init__(name, out, port, native, ((logs / "Logs/Script/Papyrus.0.log", False),))
         self.forms, self.spawned, self.freecam = {}, [], False
         self.observations, self.carrier_descriptor = {}, None
+        self.staging = None
 
     def game_running(self) -> bool:
         return any(process["Name"].casefold() == "skyrimse.exe" for process in rows.instance_processes(self.instance))
@@ -249,7 +252,12 @@ class MonsterRow(rows.Row):
         self.capture_index += 1
         label = f"{self.capture_index:04d}-{label}"
         directory = self.out / "screenshots"
-        return rows.retain(self.invoke("capture", dict(rows.capture_args(label, directory, self.native), allowTimeScale=True), label), directory)
+        def capture(name):
+            return rows.retain(self.invoke("capture", dict(rows.capture_args(name, directory, self.native), allowTimeScale=True), name), directory)
+        if self.staging is None:
+            return capture(label)
+        with self.staging.hidden_hud():
+            return self.staging.capture(capture, label)
 
     # Forms and references
     def form(self, key: str) -> dict:
@@ -335,6 +343,12 @@ class MonsterRow(rows.Row):
             self.check("fixture cell", self.cell(), fixture["cell"])
             self.god_mode()
         self.camera_off()
+        self.staging = monster_stage.Stage(self, self.position(PLAYER))
+
+    def enter_cage(self):
+        self.enter_fixture(fresh=True)
+        self.staging = monster_stage.Stage.from_fixture(self, monster_stage.CAGE)
+        self.staging.view()
 
     def stage(self, distance: float = STAGE_DISTANCE) -> dict:
         """An XMarker on the floor `distance` units ahead of the player."""
@@ -359,6 +373,7 @@ class MonsterRow(rows.Row):
         self.console("set gamehour to 12")
         self.console(f"fw {CLEAR_WEATHER}")
         time.sleep(1.0)
+        self.staging = monster_stage.Stage(self, self.position(PLAYER))
 
     def camera_on(self):
         if not self.freecam:
@@ -371,9 +386,14 @@ class MonsterRow(rows.Row):
         self.freecam = False
 
     def frame(self, target: dict, **pose):
-        self.camera_on()
-        self.invoke("camera", {"action": "frame", "formId": target["form"], **pose}, "frame")
-        time.sleep(0.3)
+        if self.staging is None:
+            self.staging = monster_stage.Stage(self, self.position(PLAYER))
+        actor = bool(self.ref(target).get("actor"))
+        if actor:
+            self.call("Actor", "SetDontMove", target, True)
+            self.call("Actor", "EnableAI", target, True)
+        placement = self.staging.place(target, actor=actor, minimum_distance=pose.get("distance", 0))
+        self.observations.setdefault("stage_placements", []).append(dict(reference=target, placement=placement))
 
     def image(self, label: str):
         from PIL import Image
@@ -823,7 +843,7 @@ def music(row: MonsterRow):
 
 def inventory_frame(row: MonsterRow, base: dict, label: str) -> str:
     """Open the inventory with `base` selected in SkyUI's item list and capture its 3D preview."""
-    row.invoke("menu", {"action": "open", "name": "InventoryMenu"}, "open inventory")
+    row.invoke("input", {"action": "tap", "device": "keyboard", "key": "i", "durationMs": 80}, "open inventory")
     try:
         row.until("Inventory did not open", lambda: "InventoryMenu" in row.menus(), timeout=10)
         time.sleep(1.0)
@@ -840,8 +860,8 @@ def inventory_frame(row: MonsterRow, base: dict, label: str) -> str:
 
 
 def shield(row: MonsterRow):
-    """Drop each rock shield and require its ground model, then capture it selected in the inventory."""
-    row.enter_outdoors()
+    """Check ground models; playable shields also receive an inventory preview."""
+    row.enter_cage()
     results = {}
     for name, form in SHIELDS.items():
         base, label = row.form(form), name.casefold().replace(" ", "-")
@@ -853,12 +873,46 @@ def shield(row: MonsterRow):
         ground = visual(row, dropped, label + "-ground", GROUND_POSE)
         row.check(f"{name} shield visible on the ground", ground["classification"], "no visible problem")
         row.camera_off()
-        row.call("ObjectReference", "AddItem", PLAYER, base, 1, True)
-        inventory = inventory_frame(row, base, label)
-        row.call("ObjectReference", "RemoveItem", PLAYER, base, 1, True)
-        results[name] = {"ground": ground, "inventory_frame": inventory}
+        nonplayable = row.call("PO3_SKSEFunctions", "IsRecordFlagSet", None, base, 0x4)
+        if nonplayable:
+            inventory = {"status": "not-applicable", "reason": "NonPlayable ARMO flag excludes this shield from the inventory menu"}
+        else:
+            row.call("ObjectReference", "AddItem", PLAYER, base, 1, True)
+            inventory = {"status": "pass", "frame": inventory_frame(row, base, label)}
+            row.call("ObjectReference", "RemoveItem", PLAYER, base, 1, True)
+        results[name] = {"ground": ground, "nonplayable": nonplayable, "inventory": inventory}
     row.observations["shields"] = results
     row.cleanup()
+    return {"observations": row.observations}
+
+
+def wisp(row: MonsterRow):
+    """Capture each Blighted Wisp's PlaceAtMe spawn and its steady, lit cage-stage model."""
+    row.enter_cage()
+    results = row.observations["wisps"] = {}
+    for form in WISPS:
+        label = "wisp-" + form.rsplit(":", 1)[1].lower()
+        marker = row.stage()
+        result = results[form] = {"spawn_method": "ObjectReference.PlaceAtMe", "spawn_frames": []}
+        try:
+            row.console(f"sgtm {SLOW_MOTION}")
+            try:
+                started = time.monotonic()
+                target = row.place(row.form(form), marker)
+                result["reference"] = target
+                row.check(label + " has loaded 3D", try_3d(row, target), True)
+                with row.staging.visual(target, actor=True) as placement:
+                    result["placement"] = placement
+                    for index, delay in enumerate(BURST_SECONDS):
+                        time.sleep(max(0.0, started + delay - time.monotonic()))
+                        frame = row.capture(f"{label}-spawn-{index}")
+                        result["spawn_frames"].append({"path": str(frame), "seconds_after_spawn": time.monotonic() - started})
+            finally:
+                row.console("sgtm 1")
+            result["steady"] = visual(row, target, label + "-steady", {"distanceScale": 1.6})
+            row.check(label + " steady model visible", result["steady"]["classification"], "no visible problem")
+        finally:
+            row.cleanup()
     return {"observations": row.observations}
 
 
@@ -867,18 +921,19 @@ def shield(row: MonsterRow):
 
 def visual(row: MonsterRow, target: dict, label: str, pose: dict) -> dict:
     """Frame a placed reference with 3D, measure it against the same view with it disabled, and classify."""
-    row.frame(target, **pose)
-    time.sleep(1.0)
-    shown_path, shown = row.image(label)
-    nodes = row.invoke("inspect", {"kind": "nodes", "formId": target["form"], "limit": 2000}, "nodes").get("nodes", [])
-    geometry = sum(1 for node in nodes if GEOMETRY.search(str(node.get("type", ""))))
-    row.call("ObjectReference", "Disable", target, False)
-    time.sleep(0.5)
-    _, hidden = row.image(label + "-hidden")
-    row.call("ObjectReference", "Enable", target, False)
-    metrics = [frame_metrics(shown, hidden)]
-    return {"classification": classify_visual(metrics, True, geometry), "metrics": metrics, "geometry_nodes": geometry,
-            "baseline_luma": luma(hidden), "frames": [str(shown_path)], "representative": str(shown_path)}
+    actor = bool(row.ref(target).get("actor"))
+    with row.staging.visual(target, actor=actor, pose=pose) as placement:
+        time.sleep(0.3)
+        shown_path, shown = row.image(label)
+        nodes = row.invoke("inspect", {"kind": "nodes", "formId": target["form"], "limit": 2000}, "nodes").get("nodes", [])
+        geometry = sum(1 for node in nodes if GEOMETRY.search(str(node.get("type", ""))))
+        row.call("ObjectReference", "Disable", target, False)
+        time.sleep(0.5)
+        _, hidden = row.image(label + "-hidden")
+        row.call("ObjectReference", "Enable", target, False)
+        metrics = [frame_metrics(shown, hidden)]
+        return {"classification": classify_visual(metrics, True, geometry), "metrics": metrics, "geometry_nodes": geometry,
+                "placement": placement, "baseline_luma": luma(hidden), "frames": [str(shown_path)], "representative": str(shown_path)}
 
 
 def try_3d(row: MonsterRow, target: dict) -> bool:
