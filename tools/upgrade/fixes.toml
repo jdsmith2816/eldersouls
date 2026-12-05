@@ -6682,13 +6682,29 @@ version = "1.0"
 affected = ["meshes/MLQ/venomsac.nif", "Toxic.esp:000800 TOX_SpiderVenomSac", "Toxic.esp:000801 TOX_ChaurusVenomSac", "Skyrim.esm:03AD89 DeathItemFrostbiteSpider", "Skyrim.esm:03AD8A DeathItemFrostbiteSpiderGiant", "Skyrim.esm:03ADA1 DeathItemChaurus", "Dawnguard.esm:00D6F8 DLC1DeathItemChaurusHunter", "Skyrim.esm:087133 LItemIngredientsUncommon", "Skyrim.esm:09CD49 LItemApothecaryIngredienstUncommon75", "Skyrim.esm:10F9CE LItemIngredientsUndergroundUncommon", "Dragonborn.esm:02C46A DLC2LItemIngredientsUncommon", "Monsters Merged.esp:002BAB mihailthrikreenNPC"]
 problem = "venomsac.nif is a Daedra Heart copy in the Skyrim LE format. It stores its bhkRigidBody (block 3) before the bhkCapsuleShape that body uses (block 4). All 14,407 rigid bodies in the vanilla Meshes0 and Meshes1 archives follow their shape. Archive Toxic-42416-1-0-1605477611.7z SHA-256 ed048d1c8a906dec5bcc7bcf34a1b197855f4d830c24bd82a6d4226e91456515, member meshes/MLQ/venomsac.nif SHA-256 fb60e490fa872b2ded646d85e919ea36f9be4d9b6637b1e9107107443e6602e2. The 1.5.3 loose file matches that member. Both venom sac ingredients use this mesh. Toxic adds them to the frostbite spider, chaurus and chaurus hunter death lists and to four uncommon ingredient lists. 1,513 of the 14,473 swept creatures reach the mesh, including the Thri-Kreen through DLC1DeathItemChaurusHunter."
 symptom = "A dropped venom sac crashes the cell physics job: hkpContinuousSimulation null-reads the sac's rigid body shape at SkyrimSE.exe+0B4A908. Three sweep runs and two drop-alone sessions crashed this way with the original mesh. Copying the capsule radius into its zero endpoint radii, or giving the sac the Daedra Heart's convex shape in the same block order, still crashed. The same file with only the two blocks swapped settled, took a Havok push and settled again in the session whose original-mesh control crashed."
-fix = "Swap the rigid body and capsule blocks so the shape comes first, and update the body's shape reference and the collision object's body reference. Every other block, the capsule bytes and the LE format stay unchanged. No plugin, ingredient or leveled-list change."
-apply = "python tools/fix/venom_sac.py, then python tools/upgrade/apply.py --only \"Elder Souls - Venom Sac Collision\" with MO2 and Skyrim closed. Sync the flat lane before the next sweep batch."
+fix = "Put the collision blocks in child-first order: the capsule, then the rigid body, then the collision object, in the slots they already use. Update the body's shape reference and the collision object's body reference. Every other block, the capsule bytes and the LE format stay unchanged. No plugin, ingredient or leveled-list change."
+apply = "python tools/fix/collision_order.py, then python tools/upgrade/apply.py --only \"Elder Souls - Venom Sac Collision\" with MO2 and Skyrim closed. Sync the flat lane before the next sweep batch."
 classification = "pre-existing bug"
 status = "applied"
 recheck = "If the member hash changes, re-read the block order. Retire the patch when the shape already precedes its rigid body."
-repo_paths = ["tools/fix/venom_sac.py", "tools/fix/test_venom_sac.py", "tools/upgrade/manifest.toml"]
-evidence = ["tools/fix/venom_sac.py", "tools/fix/test_venom_sac.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+repo_paths = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "relics-of-hyrule-collision-child-first"
+mod = "Relics of Hyrule"
+nexus = { mod = 12244, file = 196674 }
+version = "6.6.1.0.B"
+affected = ["meshes/armor/majorasmask/Stone Mask/StoneMaskgnd.nif", "RelicsofHyruleDragonborn.esp:1F5516 StoneMaskRoH", "meshes/weapons/hylian/Gerudo/SerpentSword/Ophidian_SwordOStatue.nif", "RelicsofHyruleDragonborn.esp:503537 SandGoddessStatueSwordSerpent"]
+problem = "Two meshes store a collision block before a block it references; every vanilla collision reference points to an earlier block. StoneMaskgnd.nif (member SHA-256 4e34466f53332a219ecb7277e06d43039528e22d581e49d3c58013ee36ab2ca2) has its rigid body at 2 and collision object at 3 ahead of the list shape at 7, whose convex transform child is 8 and box is 9. Ophidian_SwordOStatue.nif (member SHA-256 23f77238859873593bf90a2bc91dd71b63f63098afab087fe606cedc8f6130b8) has its rigid body at 3 ahead of its convex shape at 15. Archive Relics of Hyrule Special Edition 6.6.1 - March 2021-12244-6-6-1-1616551924.7z SHA-256 caa22eca36dd051e63c4ab62ba67d6377482d0f619accfec60dbb517fe91d218. The 1.5.3 loose files match. The Stone Mask is the world model of armor StoneMaskRoH, worn through outfit ArmorCoupleMaskRoH. The statue is a placed STAT."
+symptom = "Dropping the Stone Mask crashes at load in bhkListShape::LinkObject (SkyrimSE.exe+0EEE90F), twice in qasmoke. Placing the original statue crashes the cell simulation at SkyrimSE.exe+0B4A908, the venom sac signature. With the child-first meshes, the mask dropped, took a push, was picked up and dropped again, and the statue was placed and pushed, in two sessions each."
+fix = "Put each collision tree in child-first order inside the slots it already uses, and rewrite the tree's references and the owning node's collision reference. No other block changes. No plugin change. Five other Relics meshes and five Darkend bottles share the order but no active plugin references them, and two G.R.I.M first-person models with it equip and render unpatched; they are not patched."
+apply = "python tools/fix/collision_order.py, then python tools/upgrade/apply.py --only \"Elder Souls - Relics of Hyrule Collision\" with MO2 and Skyrim closed. Sync the flat lane afterwards."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If either member hash changes, re-read the collision order. Retire a mesh when every collision reference already points to an earlier block."
+repo_paths = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
 id = "song-of-the-green-elk-mount-texture-folder"

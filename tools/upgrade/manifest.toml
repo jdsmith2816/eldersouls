@@ -726,11 +726,17 @@ why = "Skip empty SprigganFXSCRIPT and defaultGhostScript properties. Mihail eff
 
 [[mod]]
 name = "Elder Souls - Venom Sac Collision"
-source = ".scratch/venom-sac/mod"
+source = ".scratch/collision-order/venom-sac"
 above = "Toxic - A Venom Mod"
-hook = "tools/fix/venom_sac.py"
-files = { "meshes/MLQ/venomsac.nif" = "meshes/MLQ/venomsac.nif" }
-why = "Toxic 1.0's venomsac.nif stores its rigid body before the capsule shape it uses. Every vanilla rigid body follows its shape. A dropped sac crashes the cell simulation at SkyrimSE.exe+0B4A908. Swap the two blocks and their two references. Build with python tools/fix/venom_sac.py from the hash-pinned Toxic 1.0 archive. The mesh is the only change."
+hook = "tools/fix/collision_order.py"
+why = "Toxic 1.0's venomsac.nif stores its rigid body before the capsule shape it uses. Every vanilla collision reference points to an earlier block. A dropped sac crashes the cell simulation at SkyrimSE.exe+0B4A908. Put the collision blocks in child-first order. Build with python tools/fix/collision_order.py from the hash-pinned Toxic 1.0 archive. The mesh is the only change."
+
+[[mod]]
+name = "Elder Souls - Relics of Hyrule Collision"
+source = ".scratch/collision-order/relics-of-hyrule"
+above = "Relics of Hyrule"
+hook = "tools/fix/collision_order.py"
+why = "Relics of Hyrule 6.6.1's Stone Mask ground model and Ophidian sword statue store a rigid body or list shape before a collision block it references. Every vanilla collision reference points to an earlier block. Put the collision blocks in child-first order. Build with python tools/fix/collision_order.py from the hash-pinned 6.6.1 archive. The two meshes are the only change."
 
 [[mod]]
 name = "Elder Souls - Texture Path Fixes"
