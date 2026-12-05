@@ -21,7 +21,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
 from paths import ROOT, local_path  # noqa: E402
 
-DEFAULT_MODEL = "gemini-4-neon-xhigh"
+DEFAULT_MODEL = "gemini-4-neon-high"
 
 
 def build_prompt(question: str, files: list[Path]) -> str:
