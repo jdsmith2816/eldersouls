@@ -721,8 +721,8 @@ name = "Elder Souls - Creature Script Fixes"
 source = ".scratch/creature-fixes/mod"
 above = "Unofficial Skyrim Special Edition Patch"
 hook = "tools/fix/creature_scripts.py"
-files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts" }
-why = "Skip empty SprigganFXSCRIPT and defaultGhostScript properties. Mihail effects fill only the property they use, and the Sparkling Spectre's ghost script is missing pGhostAbilityNew, so the unguarded calls abort. Filled calls, the combat wait and KillFX stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
+files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts", "Scripts/FXSkeletonNecroScript.pex" = "Scripts", "Scripts/DLC2HMDaedraDeathScript.pex" = "Scripts" }
+why = "Skip empty SprigganFXSCRIPT, defaultGhostScript, FXSkeletonNecroScript and DLC2HMDaedraDeathScript properties. Effects and actors fill only the property they use, so the unguarded calls abort. Filled calls, the combat wait, KillFX and the authored death fades stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
 
 [[mod]]
 name = "Elder Souls - Venom Sac Collision"

@@ -1,10 +1,11 @@
-"""Compile optional-property guards for the spectre's script errors.
+"""Compile optional-property guards for creature script errors.
 
 Mihail effects reuse SprigganFXSCRIPT and fill only the property that effect uses.
 USSEP 4.2.4b's script still calls Play, Stop, PlayIdle and Cast on the rest.
 defaultGhostScript adds pGhostAbilityNew before the filled resist ability, so a
-missing first property aborts OnLoad. Both states are legitimate empty properties.
-The guards skip those calls and leave every filled call, wait and KillFX event as they are.
+missing first property aborts OnLoad. FXSkeletonNecroScript calls Play, Stop,
+the death shader and AttachAshPile on properties other effects leave empty.
+Those empty properties are legitimate.
 
 The builder reads hash-pinned inputs and writes only PEX under .scratch/creature-fixes/mod.
 It does not install. python tools/upgrade/apply.py installs the mod after this build.
@@ -31,6 +32,10 @@ SPRIGGAN_MEMBER = "scripts\\source\\sprigganfxscript.psc"
 SPRIGGAN_SHA256 = "cc76f27aee4836856d56ac822ce4c545d30389c1850ea9af57826bfd4a00bbdb"
 GHOST_SOURCE = ROOT / ".scratch/stock-1170/Data/Source/Scripts/defaultGhostScript.psc"
 GHOST_SHA256 = "33432220a4451feb564b16449c0a7e52341824b585c463e42dc5fbca27b3e0d9"
+NECRO_MEMBER = "scripts\\source\\fxskeletonnecroscript.psc"
+NECRO_SHA256 = "b4b06f58c792c8f1c7a3fea340bf9488ab7d52fa5eb950786d35c2acfaf562dc"
+DAEDRA_MEMBER = "scripts\\source\\dlc2hmdaedradeathscript.psc"
+DAEDRA_SHA256 = "e35e83756fc6f053ae9f043de35adb932b599862a398f688b2a27bf5b0f927ad"
 
 SPRIGGAN_EDITS = (
     (
@@ -107,6 +112,58 @@ GHOST_EDITS = (
         "\tEndIf\n",
     ),
 )
+NECRO_EDITS = (
+    (
+        "\t\tFXNecroSkeletonMultiEffect.play(selfRef, -1)\n"
+        "\t\tFXSkeletonNecroEyeGlowEffect.play(selfRef, -1)\n",
+        "\t\tif( FXNecroSkeletonMultiEffect != None )\n"
+        "\t\t\tFXNecroSkeletonMultiEffect.play(selfRef, -1)\n"
+        "\t\tEndIf\n"
+        "\t\tif( FXSkeletonNecroEyeGlowEffect != None )\n"
+        "\t\t\tFXSkeletonNecroEyeGlowEffect.play(selfRef, -1)\n"
+        "\t\tEndIf\n",
+    ),
+    (
+        "\t\tFXNecroSkeletonMultiEffect.Stop(selfRef)\n"
+        "\t\tFXSkeletonNecroEyeGlowEffect.Stop(selfRef)\n",
+        "\t\tif( FXNecroSkeletonMultiEffect != None )\n"
+        "\t\t\tFXNecroSkeletonMultiEffect.Stop(selfRef)\n"
+        "\t\tEndIf\n"
+        "\t\tif( FXSkeletonNecroEyeGlowEffect != None )\n"
+        "\t\t\tFXSkeletonNecroEyeGlowEffect.Stop(selfRef)\n"
+        "\t\tEndIf\n",
+    ),
+    (
+        "\t\tFXNecroSkeletonMultiEffect.stop(selfRef)\n"
+        "\t\tFXSkeletonNecroEyeGlowEffect.stop(selfRef)\n"
+        "\t\tSkeletonNecroDeathFXS.play(selfRef)\n",
+        "\t\tif( FXNecroSkeletonMultiEffect != None )\n"
+        "\t\t\tFXNecroSkeletonMultiEffect.stop(selfRef)\n"
+        "\t\tEndIf\n"
+        "\t\tif( FXSkeletonNecroEyeGlowEffect != None )\n"
+        "\t\t\tFXSkeletonNecroEyeGlowEffect.stop(selfRef)\n"
+        "\t\tEndIf\n"
+        "\t\tif( SkeletonNecroDeathFXS != None )\n"
+        "\t\t\tSkeletonNecroDeathFXS.play(selfRef)\n"
+        "\t\tEndIf\n",
+    ),
+    (
+        "\t\tselfRef.AttachAshPile(AshPileObject)\t\t\n",
+        "\t\tif( AshPileObject != None )\n"
+        "\t\t\tselfRef.AttachAshPile(AshPileObject)\n"
+        "\t\tEndIf\n",
+    ),
+)
+DAEDRA_EDITS = (
+    (
+        "\t; // add on the abilities\n"
+        "\tSELF.addSpell(DLC2AbFXHMDaedraSpell)\n",
+        "\t; // add on the abilities\n"
+        "\tif( DLC2AbFXHMDaedraSpell != None )\n"
+        "\t\tSELF.addSpell(DLC2AbFXHMDaedraSpell)\n"
+        "\tEndIf\n",
+    ),
+)
 
 
 def sha256(data: bytes) -> str:
@@ -132,6 +189,13 @@ def patch_spriggan(text: str) -> str:
 
 def patch_ghost(text: str) -> str:
     return apply_edits(text, GHOST_EDITS, "defaultGhostScript")
+
+def patch_necro(text: str) -> str:
+    return apply_edits(text, NECRO_EDITS, "FXSkeletonNecroScript")
+
+
+def patch_daedra(text: str) -> str:
+    return apply_edits(text, DAEDRA_EDITS, "DLC2HMDaedraDeathScript")
 
 
 
@@ -160,28 +224,36 @@ def compiled_object(data: bytes, name: str) -> dict:
     return row
 
 
-def load_sources() -> tuple[str, str]:
+def load_sources() -> tuple[str, str, str, str]:
     bsa_hash = sha256(USSEP_BSA.read_bytes())
     if bsa_hash != USSEP_BSA_SHA256:
         raise ValueError(f"USSEP BSA hash changed: {bsa_hash}")
     reader = BsaReader(USSEP_BSA)
     try:
         spriggan = reader.read(SPRIGGAN_MEMBER)
+        necro = reader.read(NECRO_MEMBER)
+        daedra = reader.read(DAEDRA_MEMBER)
     finally:
         reader.close()
     if sha256(spriggan) != SPRIGGAN_SHA256:
         raise ValueError("USSEP SprigganFXSCRIPT.psc hash changed")
+    if sha256(necro) != NECRO_SHA256:
+        raise ValueError("USSEP FXSkeletonNecroScript.psc hash changed")
+    if sha256(daedra) != DAEDRA_SHA256:
+        raise ValueError("USSEP DLC2HMDaedraDeathScript.psc hash changed")
     ghost = GHOST_SOURCE.read_bytes()
     if sha256(ghost) != GHOST_SHA256:
         raise ValueError("defaultGhostScript.psc hash changed")
-    return text_of(spriggan), text_of(ghost)
+    return text_of(spriggan), text_of(ghost), text_of(necro), text_of(daedra)
 
 
 def build() -> dict:
-    spriggan, ghost = load_sources()
+    spriggan, ghost, necro, daedra = load_sources()
     patched = {
         "SprigganFXSCRIPT.psc": patch_spriggan(spriggan),
         "defaultGhostScript.psc": patch_ghost(ghost),
+        "FXSkeletonNecroScript.psc": patch_necro(necro),
+        "DLC2HMDaedraDeathScript.psc": patch_daedra(daedra),
     }
     if "SprigganFXAttachEffect.Play(selfRef, -1)" not in patched["SprigganFXSCRIPT.psc"]:
         raise ValueError("Spriggan guard dropped the filled Play call")
@@ -189,6 +261,20 @@ def build() -> dict:
         raise ValueError("Spriggan guard changed the KillFX call")
     if "utility.wait(3.0)" not in patched["SprigganFXSCRIPT.psc"]:
         raise ValueError("Spriggan guard dropped the combat wait")
+    necro_text = patched["FXSkeletonNecroScript.psc"]
+    if "If selfRef == Game.GetPlayer()" not in necro_text:
+        raise ValueError("Necro guard dropped the player dispel")
+    if "selfRef.SetAlpha (0.0)" not in necro_text:
+        raise ValueError("Necro guard dropped the death fade")
+    if "FXNecroSkeletonMultiEffect.play(selfRef, -1)" not in necro_text:
+        raise ValueError("Necro guard dropped the filled Play call")
+    daedra_text = patched["DLC2HMDaedraDeathScript.psc"]
+    if "SELF.addSpell(DLC2AbFXHMDaedraSpell)" not in daedra_text:
+        raise ValueError("Daedra guard dropped the filled AddSpell")
+    if "IF(DLC2HMDaedraAshPile != none)" not in daedra_text:
+        raise ValueError("Daedra guard changed USSEP's ash pile check")
+    if "SELF.SetAlpha (0.0,True)" not in daedra_text:
+        raise ValueError("Daedra guard dropped the authored death fade")
     source_dir = OUT / "source"
     source_dir.mkdir(parents=True, exist_ok=True)
     compiled = OUT / "compiled"
@@ -209,7 +295,7 @@ def build() -> dict:
         rows.append({"script": pex.name, "sha256": sha256(destination.read_bytes()),
                      "functions": sorted(row["functions"])})
     report = {"scripts": rows, "ussep_bsa": USSEP_BSA_SHA256, "spriggan_source": SPRIGGAN_SHA256,
-              "ghost_source": GHOST_SHA256}
+              "ghost_source": GHOST_SHA256, "necro_source": NECRO_SHA256, "daedra_source": DAEDRA_SHA256}
     (OUT / "build.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 

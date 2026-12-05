@@ -6835,6 +6835,22 @@ repo_paths = ["tools/fix/texture_paths.py", "tools/fix/test_texture_paths.py", "
 evidence = ["tools/audit/asset_paths.py", "tools/fix/test_texture_paths.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "ussep-necro-skeleton-optional-visuals"
+mod = "Unofficial Skyrim Special Edition Patch"
+nexus = { mod = 266, file = 175218 }
+version = "4.2.4.0b"
+affected = ["Scripts/FXSkeletonNecroScript.pex", "MGEF Monsters Merged.esp:0022D6", "MGEF Monsters Merged.esp:0022F3", "MGEF Dawnguard.esm:008943", "MGEF RelicsofHyruleDragonborn.esp:A30F73", "MGEF Vominheim.esp:515FB7", "MGEF GrimmerReaper.esp:0CBBEA"]
+problem = "USSEP 4.2.4b FXSkeletonNecroScript plays and stops FXNecroSkeletonMultiEffect and FXSkeletonNecroEyeGlowEffect, then plays SkeletonNecroDeathFXS and attaches AshPileObject, without a None check. Winning attachments are 14. Six leave at least one of those properties empty or NULL: USSEP 1 of 4, Relics 1 of 1, Vominheim 1 of 1, G.R.I.M 1 of 3, and both Shadow Atronach effects in Monsters Merged. Glenmoril and Mysticism are filled. The Shadow Atronach effects fill the death shader and ash pile and leave both visuals empty. Source member SHA-256 b4b06f58c792c8f1c7a3fea340bf9488ab7d52fa5eb950786d35c2acfaf562dc. The 1.5.3 USSEP BSA is byte-identical, and the 1.5.3 merge already omits those two visuals."
+symptom = "Placing the Shadow Atronach logs Cannot call Play() and Cannot call Stop() on a None object from FXSkeletonNecroScript lines 20, 21, 25, 26, 30 and 31. The filled death shader and ash pile are not the logged calls."
+fix = "Skip Play, Stop, the death-shader play and AttachAshPile when that property is None. Keep the player dispel, every filled call, the two-second wait, SetAlpha and both critical stages. Do not invent visuals or an ash pile for properties the effect left empty."
+apply = "python tools/fix/creature_scripts.py, then python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "If USSEP replaces FXSkeletonNecroScript, rebase the four hunks onto the new source. Retire the override if upstream skips None properties. A creature that should show a visual or ash pile must have that property filled; this guard does not add one."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "wintersun-sacred-stag-shape-after-body"
 mod = "Wintersun - Faiths of Skyrim"
 nexus = { mod = 22506, file = 121301 }
@@ -6849,4 +6865,20 @@ status = "pending"
 recheck = "If the member hash changes, re-read the block order. Retire the patch when the capsule already precedes its rigid body."
 repo_paths = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/collision_order.py", "tools/fix/test_collision_order.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "ussep-hm-daedra-optional-spell"
+mod = "Unofficial Skyrim Special Edition Patch"
+nexus = { mod = 266, file = 175218 }
+version = "4.2.4.0b"
+affected = ["Scripts/DLC2HMDaedraDeathScript.pex", "NPC_ Monsters Merged.esp:002CE6 MIHAILMALEVAMPIRELORDbones"]
+problem = "USSEP 4.2.4b DLC2HMDaedraDeathScript.OnLoad adds DLC2AbFXHMDaedraSpell without a None check. OnDying already skips an empty death shader and ash pile, then sets alpha to 0 and ends disintegration. That death path is the authored dissolve. Winning attachments are 86. The spell is empty or NULL on 27: Relics 3 of 17 and Monsters Merged 24 of 55, including the Vampire Lord Remains. Dragonborn 8, USSEP 3 and Synthesis 3 are filled. Source member SHA-256 e35e83756fc6f053ae9f043de35adb932b599862a398f688b2a27bf5b0f927ad. The 1.5.3 USSEP BSA and that NULL property match Classic."
+symptom = "Placing the Vampire Lord Remains logs Cannot add a None spell to the actor from OnLoad line 33. After death its 3D unloads. That unload is the script's SetAlpha and disintegrate end, not a missing corpse."
+fix = "Skip AddSpell when DLC2AbFXHMDaedraSpell is None. Keep USSEP's ash-pile check, the death fade, the wait and both critical stages. Do not fill the spell. Filling it would add the Hermaeus Mora effect these records left empty."
+apply = "python tools/fix/creature_scripts.py, then python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "If USSEP replaces DLC2HMDaedraDeathScript, rebase the OnLoad hunk. Retire it if upstream skips a None spell. Do not fill DLC2AbFXHMDaedraSpell unless a record review shows the author meant that spell."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
