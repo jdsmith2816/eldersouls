@@ -470,18 +470,6 @@
       "source_key": "MM - Taurus Demon.esp:0009AB",
       "field": "ANAM",
       "reason": "Point the track at the music folder the conversion renamed without its record"
-    },
-    {
-      "label": "0021B5",
-      "source_key": "MM - Rock Atronachs.esp:005906",
-      "field": "MOD2",
-      "reason": "Use the vanilla frost atronach shield that the worn model uses"
-    },
-    {
-      "label": "0021DE",
-      "source_key": "MM - Rock Golems.esp:00AA28",
-      "field": "MOD2",
-      "reason": "Use the vanilla frost atronach shield that the worn model uses"
     }
   ]
 }

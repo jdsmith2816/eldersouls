@@ -117,15 +117,6 @@ if (!plan.AuditOnly)
     patch.Armors.Add(shield);
     Changed(shield, "MOD2", "Use the source mod's supplied inventory shield model");
     }
-    foreach (var id in new uint[] { 0x21B5, 0x21DE }.Where(Present))
-    {
-        var shield = monsters.Armors[Monster(id)].DeepCopy();
-        if (!shield.WorldModel!.Male!.Model!.File.GivenPath.Equals(@"Actors\FrostAtronach\shield.nif", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException($"Rock shield input changed: {shield.FormKey}");
-        shield.WorldModel.Male.Model.File = @"Actors\AtronachFrost\Character Assets\shield.nif";
-        patch.Armors.Add(shield);
-        Changed(shield, "MOD2", "Use the vanilla frost atronach shield that the worn model uses");
-    }
     if (Present(0x180E))
     {
     var driller = monsters.ArmorAddons[Monster(0x180E)].DeepCopy();

@@ -3045,22 +3045,6 @@ repo_paths = ["tools/fix/monsters/audio.json", "tools/fix/monsters/build.py", "t
 evidence = ["tools/upgrade/fixes.toml", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
-id = "monsters-shield-model-mm-rock-atronachs"
-mod = "MM - Rock Atronachs"
-nexus = { mod = 30493, file = 128635 }
-version = "1.1.0.0"
-affected = ["MM - Rock Atronachs.esp:005906 MOD2", "Monsters Merged.esp:0021B5 MOD2", "meshes/actors/atronachfrost/character assets/shield.nif"]
-problem = "The shield armor's ground and inventory model (MOD2) names Actors\\FrostAtronach\\shield.nif, which no archive, installed mod or vanilla provides. The unmodified Nexus plugin names the same missing path. The worn model (ARMA 0021B6) uses the vanilla Actors\\AtronachFrost\\Character Assets\\shield.nif."
-symptom = "No player-visible MOD2 defect is established. ARMO NonPlayable flag 0x4 prevents looting, inventory display and dropping in normal play. The worn ARMA model is separate and renders."
-fix = "The installed source-key and mapped-merge repoint to Actors\\AtronachFrost\\Character Assets\\shield.nif is retained pending a curator choice. That vanilla asset is a tiny single-shape stub, about 0.78 by 0.60 by 0.15 game units, not a meaningful visible shield replacement. Choose either the inherited 1.5.3 path or Armor\\Steel\\Shield.nif, which is already the female world model. No creature body, spawn reference, female model or record flag changes."
-apply = "The current python tools/fix/monsters/build.py --verify and guarded Monsters installer reproduce the installed repoint. Its source and merge bytes pass offline verification, but no visible-ground-model repair is accepted and no normal-play inventory/drop test is applicable."
-classification = "pre-existing bug"
-status = "applied"
-recheck = "Resolve the curator's MOD2 choice without changing the nonplayable flag or worn ARMA. Rescan every later merge input and active plugin, including Balance and Tweaks and Synthesis; neither currently overrides this shield. Do not treat a forced debug drop or a numeric footprint as normal-play reachability."
-repo_paths = ["tools/fix/monsters/record-fixes.json", "tools/fix/monsters/records.py", "tools/fix/monsters/Records/Program.cs", "tools/fix/monsters/install.py", "tools/fix/monsters/runtime_rows.py"]
-evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231", "https://github.com/jdsmith2816/eldersouls/issues/229"]
-
-[[fix]]
 id = "pending-audio-level-review-mm-rock-golems"
 mod = "MM - Rock Golems"
 nexus = { mod = 34388, file = 132584 }
@@ -3075,22 +3059,6 @@ status = "pending"
 recheck = "Diff source sample hashes, SNDR category and attenuation, every descriptor consumer and the winning audio providers. Re-evaluate updated samples against the same category evidence and listen in the actual mix. Do not carry an old gain adjustment onto replaced upstream audio."
 repo_paths = ["tools/upgrade/fixes.toml"]
 evidence = ["tools/upgrade/fixes.toml", "https://github.com/jdsmith2816/eldersouls/issues/231"]
-
-[[fix]]
-id = "monsters-shield-model-mm-rock-golems"
-mod = "MM - Rock Golems"
-nexus = { mod = 34388, file = 132584 }
-version = "1.0.0.0"
-affected = ["MM - Rock Golems.esp:00AA28 MOD2", "Monsters Merged.esp:0021DE MOD2", "meshes/actors/atronachfrost/character assets/shield.nif"]
-problem = "The shield armor's ground and inventory model (MOD2) names Actors\\FrostAtronach\\shield.nif, which no archive, installed mod or vanilla provides. The unmodified Nexus plugin names the same missing path. The worn model is the vanilla frost atronach shield ARMA (Skyrim.esm:044091)."
-symptom = "No player-visible MOD2 defect is established. ARMO NonPlayable flag 0x4 prevents looting, inventory display and dropping in normal play. The worn ARMA model is separate and renders."
-fix = "The installed source-key and mapped-merge repoint to Actors\\AtronachFrost\\Character Assets\\shield.nif is retained pending a curator choice. That vanilla asset is a tiny single-shape stub, about 0.78 by 0.60 by 0.15 game units, not a meaningful visible shield replacement. Choose either the inherited 1.5.3 path or Armor\\Steel\\Shield.nif, which is already the female world model. No creature body, spawn reference, female model or record flag changes."
-apply = "The current python tools/fix/monsters/build.py --verify and guarded Monsters installer reproduce the installed repoint. Its source and merge bytes pass offline verification, but no visible-ground-model repair is accepted and no normal-play inventory/drop test is applicable."
-classification = "pre-existing bug"
-status = "applied"
-recheck = "Resolve the curator's MOD2 choice without changing the nonplayable flag or worn ARMA. Rescan every later merge input and active plugin, including Balance and Tweaks and Synthesis; neither currently overrides this shield. Do not treat a forced debug drop or a numeric footprint as normal-play reachability."
-repo_paths = ["tools/fix/monsters/record-fixes.json", "tools/fix/monsters/records.py", "tools/fix/monsters/Records/Program.cs", "tools/fix/monsters/install.py", "tools/fix/monsters/runtime_rows.py"]
-evidence = ["tools/fix/monsters/README.md", "https://github.com/jdsmith2816/eldersouls/issues/231", "https://github.com/jdsmith2816/eldersouls/issues/229"]
 
 [[fix]]
 id = "pending-audio-level-review-mm-sea-giants"
@@ -6174,7 +6142,7 @@ id = "monsters-source-mm-rock-atronachs"
 mod = "MM - Rock Atronachs"
 nexus = { mod = 30493, file = 128635 }
 version = "1.1.0.0"
-affected = ["MO2/mods/MM - Rock Atronachs/optional/MM - Rock Atronachs.esp", "MM - Rock Atronachs.esp:005912 BNAM", "MM - Rock Atronachs.esp:005906 MOD2"]
+affected = ["MO2/mods/MM - Rock Atronachs/optional/MM - Rock Atronachs.esp", "MM - Rock Atronachs.esp:005912 BNAM"]
 problem = "The remerge reads MO2/mods/MM - Rock Atronachs/optional/MM - Rock Atronachs.esp; repairing only its merged copy would lose these fields on a future Clobber rebuild."
 symptom = "[INFERENCE] A later remerge would restore the source defects recorded for MM - Rock Atronachs."
 fix = "Apply the exact source-key field changes in record-fixes.json directly to this curated MM source, preserving every other subrecord. Mirror them through the cached map into the shipped merge. Related behavior entries: pending-audio-level-review-mm-rock-atronachs."
