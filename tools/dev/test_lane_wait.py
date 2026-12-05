@@ -65,6 +65,7 @@ class WaitTests(unittest.TestCase):
         stack.enter_context(patch.object(lane, "POLL", 0.02))
         stack.enter_context(patch.object(lane, "STARTUP", 0.3))
         stack.enter_context(patch.object(lane, "instance_processes", self.process_list))
+        stack.enter_context(patch.object(lane, "process_created", side_effect=lambda pid: time.time()))
 
     def use_port(self, port):
         config = self.target / lane.CONFIG
@@ -75,7 +76,9 @@ class WaitTests(unittest.TestCase):
         if target is None:
             return []  # no other game runs
         self.assertEqual(target, self.target)
-        return self.processes.pop(0) if len(self.processes) > 1 else self.processes[0]
+        rows = self.processes.pop(0) if len(self.processes) > 1 else self.processes[0]
+        return [dict(process, ExecutablePath=str(self.target / "Stock Game/SkyrimSE.exe"))
+                if process is GAME else process for process in rows]
 
     def file(self, folder, name, age):
         path = folder / name

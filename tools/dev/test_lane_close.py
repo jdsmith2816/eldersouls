@@ -61,6 +61,8 @@ class CloseTests(unittest.TestCase):
             stack.enter_context(patch.object(lane, "instance_processes", side_effect=snapshot))
             stack.enter_context(patch.object(lane, "devbench_quit", side_effect=devbench))
             stack.enter_context(patch.object(lane, "process_action", side_effect=action))
+            stack.enter_context(patch.object(lane, "latest_launch", return_value=None))
+            stack.enter_context(patch.object(lane, "process_created", return_value=100.0))
             stack.enter_context(patch.object(lane, "answer_exit_dialog", side_effect=dialog))
             stack.enter_context(patch.object(lane.subprocess, "run", side_effect=recheck))
             stack.enter_context(patch.object(lane.time, "monotonic", side_effect=lambda: next(ticks)))
@@ -218,6 +220,8 @@ class PathlessCloseTests(unittest.TestCase):
                 patch.object(lane, "close_tools"), \
                 patch.object(lane, "devbench_quit", side_effect=quit_game), \
                 patch.object(lane.subprocess, "run", side_effect=command), \
+                patch.object(lane, "latest_launch", return_value=None), \
+                patch.object(lane, "process_created", return_value=100.0), \
                 patch.object(lane, "post_close") as window, \
                 patch.object(lane, "answer_exit_dialog") as dialog, \
                 patch.object(lane.time, "sleep", side_effect=sleep), \

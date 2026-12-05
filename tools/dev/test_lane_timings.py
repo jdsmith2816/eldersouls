@@ -28,6 +28,7 @@ class TimingTests(unittest.TestCase):
         stack.enter_context(patch.object(lane, "POLL", 0.02))
         stack.enter_context(patch.object(lane, "STARTUP", 5.0))
         self.stack = stack
+        stack.enter_context(patch.object(lane, "process_created", side_effect=lambda pid: time.time()))
         (self.root / ".scratch" / "launch").mkdir(parents=True)
         self.script = self.root / ".scratch" / "launch" / f"{SESSION}.vbs"
         self.script.write_text("")
@@ -44,8 +45,13 @@ class TimingTests(unittest.TestCase):
         config = self.target / lane.CONFIG
         config.parent.mkdir(parents=True, exist_ok=True)
         config.write_text(json.dumps({"port": devbench.server_address[1]}))
-        with patch.object(lane, "instance_processes",
-                          lambda target=None: [] if target is None else polls.pop(0) if len(polls) > 1 else polls[0]), \
+
+        def processes(target=None):
+            rows = [] if target is None else polls.pop(0) if len(polls) > 1 else polls[0]
+            return [dict(process, ExecutablePath=str(self.target / "Stock Game/SkyrimSE.exe"))
+                    if process is GAME else process for process in rows]
+
+        with patch.object(lane, "instance_processes", side_effect=processes), \
                 redirect_stdout(io.StringIO()):
             return lane.wait(self.target, "menu", 2.0, self.root)
 

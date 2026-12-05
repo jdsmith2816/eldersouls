@@ -114,6 +114,23 @@ def game_folder(target: Path) -> Path:
     return target / flat.GAME if flat.is_flat(target) else instance_path(target, "gamePath", target / "Stock Game")
 
 
+def game_processes(target: Path, processes: list[dict], since: float | None) -> list[dict]:
+    """Resolve live Skyrim processes by the instance's executable and launch time, newest first."""
+    executable = (game_folder(target) / "SkyrimSE.exe").resolve()
+    if not executable.is_relative_to(target.resolve()):
+        return []
+    games = []
+    for process in processes:
+        path = process.get("ExecutablePath")
+        if (process["Name"].casefold() != "skyrimse.exe" or not path
+                or Path(path).resolve() != executable):
+            continue
+        created = process_created(process["ProcessId"])
+        if created is not None and (since is None or created >= since):
+            games.append((created, process))
+    return [process for _, process in sorted(games, key=lambda item: item[0], reverse=True)]
+
+
 def runtime(target: Path) -> str | None:
     """The game version an instance runs, such as 1.6.1170, from its SkyrimSE.exe's FileVersion string (1.5.97's
     fixed version block reads 1.0.0); None when it has none."""
@@ -362,6 +379,12 @@ def rename(old: Path, new: Path) -> None:
 def close_processes(target: Path, name: str, known: dict[int, str] | None = None) -> list[dict]:
     """Return owned processes and pathless exit candidates. Pathless rows are wait-only."""
     processes = instance_processes(target)
+    if name.casefold() == "skyrimse.exe":
+        launch = latest_launch(target)
+        games = {process["ProcessId"] for process in game_processes(target, processes, launch[1] if launch else None)}
+        processes = [process for process in processes
+                     if process["Name"].casefold() != "skyrimse.exe" or not process.get("ExecutablePath")
+                     or process["ProcessId"] in games]
     if known is None:
         known = {}
     for process in processes:
@@ -598,16 +621,21 @@ def close_instance(target: Path) -> None:
     known: dict[int, str] = {}
     close_processes(target, "SkyrimSE.exe", known)
     close_tools(target)
-    if close_processes(target, "SkyrimSE.exe", known):
-        devbench_quit(target)
-        if not wait_closed(target, "SkyrimSE.exe", 5, known):
-            process_action(target, "SkyrimSE.exe", "window")
+    launch = latest_launch(target)
+    while True:
+        if close_processes(target, "SkyrimSE.exe", known):
+            devbench_quit(target)
             if not wait_closed(target, "SkyrimSE.exe", 5, known):
-                process_action(target, "SkyrimSE.exe", "terminate")
+                process_action(target, "SkyrimSE.exe", "window")
                 if not wait_closed(target, "SkyrimSE.exe", 5, known):
-                    raise ValueError("Skyrim did not exit; leaving MO2 running.")
-    if close_processes(target, "SkyrimSE.exe", known):
-        raise ValueError("Skyrim is still running; leaving MO2 running.")
+                    process_action(target, "SkyrimSE.exe", "terminate")
+                    if not wait_closed(target, "SkyrimSE.exe", 5, known):
+                        raise ValueError("Skyrim did not exit; leaving MO2 running.")
+        if close_processes(target, "SkyrimSE.exe", known):
+            raise ValueError("Skyrim is still running; leaving MO2 running.")
+        if launch is None or time.time() >= launch[1] + STARTUP:
+            break
+        time.sleep(0.25)
     process_action(target, "ModOrganizer.exe", "close")
     deadline = time.monotonic() + 15
     while organizers := close_processes(target, "ModOrganizer.exe", known):
@@ -1393,12 +1421,14 @@ def wait(target: Path, goal: str, timeout: float, logs: Path) -> int:
     while True:
         tick = time.monotonic()
         processes = instance_processes(target)
-        games = [process for process in processes if process["Name"].casefold() == "skyrimse.exe"]
+        games = game_processes(target, processes, launch[1] if launch else None)
         crashes = [] if games else sorted(
             (log for log in crash_dir.glob("crash-*.log") if log.stat().st_mtime >= since),
             key=lambda log: log.stat().st_mtime)
         seen = seen or bool(processes)
-        if not games and (game or crashes) or not processes and (seen or tick - started >= min(timeout, STARTUP)):
+        if (time.time() >= since + STARTUP
+                and (not games and (game or crashes)
+                     or not processes and (seen or tick - started >= min(timeout, STARTUP)))):
             others = log_sharers(target, logs)
             contention = (f" Log contention: {len(others)} other SkyrimSE.exe running with the same log folder, so "
                           "the crash log, skse64.log and Papyrus.0.log may belong to another game.") if others else ""
@@ -1531,7 +1561,8 @@ def main() -> None:
     hold = commands.add_parser(
         "wait", help="wait for the game to reach a state; fail fast when it crashes or exits",
         description="Wait until this instance's game reaches the --for state. Polls the MO2 and Skyrim processes and "
-                    "DevBench every second, and returns within about two seconds of the game process ending.",
+                    "DevBench every second. Startup handoffs are allowed for 30 seconds after launch; afterward "
+                    "it returns within about two seconds of the game process ending.",
         epilog=WAIT_CODES, formatter_class=argparse.RawDescriptionHelpFormatter)
     hold.add_argument("instance", help="lane name or main")
     hold.add_argument("--for", dest="goal", choices=GOALS, default="menu",
