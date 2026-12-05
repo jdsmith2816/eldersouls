@@ -1,0 +1,52 @@
+{
+  "fixes": {
+    "activateFurniture": true,
+    "actorValuePercentage": false,
+    "enchantmentCost": false,
+    "harvestedFlags": false,
+    "hitEffectRaceCondition": true,
+    "impactEffectCrash": true,
+    "isCurrentSpell": false,
+    "killCamera": false,
+    "leftHandPowerAttacks": false,
+    "magicEffectFlags": false,
+    "modifyArmorWeightPerkEntryPoint": false,
+    "powerCooldowns": false,
+    "projectileFadeDuration": true,
+    "quickShot": false,
+    "quickShotPlaybackSpeed": 2.0,
+    "terrainDecals": true,
+    "trainingMenu": true,
+    "weaponCharge": false
+  },
+  "patches": {
+    "difficultyMultipliers": {
+      "commandedActors": false,
+      "teammates": false
+    },
+    "perkEntryPoints": {
+      "applyMultipleSpells": false,
+      "castSpells": false
+    },
+    "soulGems": {
+      "black": false,
+      "underfilled": false
+    },
+    "accumulatingMagnitude": false,
+    "alreadyCaughtPickpocketing": false,
+    "attachHitEffectArt": false,
+    "cloakHitEffects": false,
+    "equipBestAmmunition": false,
+    "improveMultipleEnchantmentEffects": false,
+    "leveledCharacters": false,
+    "lockpickingExperience": false,
+    "pausedGameHitEffects": true,
+    "poisonResistance": false,
+    "powerAttackStamina": false,
+    "reflectDamage": false,
+    "scrollExperience": false,
+    "staffExperience": false,
+    "staffExperienceIgnoreEnchantmentCost": false,
+    "steepSlopes": false
+  }
+}

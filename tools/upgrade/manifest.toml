@@ -1261,3 +1261,81 @@ enabled = true
 after = "Synthesis.esp"
 profiles = ["1. Elder Souls", "Dev - Classic"]
 why = "The override-only terrain ESL must win after its source mods and the CELL and WRLD metadata forwards in Occlusion.esp and Synthesis.esp. The builder preserves the resolved winning metadata."
+
+# Dev-profile crash-fix trial. These mods stay off in 1. Elder Souls and Dev - Classic.
+
+[[mod]]
+name = "powerofthree's Tweaks"
+nexus = { mod = 51073, file = 839485, sha256 = "05f18b22818fcbdcb96c83bb3a636bc4ac4ef2c8bb1afcecd8d0a56fa6b6ace5" }
+files = { "powerofthree's Tweaks FOMOD Installer/Required" = "", "powerofthree's Tweaks FOMOD Installer/AE1170" = "" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "1.18.0 for 1.6.1170 (FOMOD option AE1170) plus its required scripts. The 1.7 DLL is not installed. Trial profiles only."
+
+[[mod]]
+name = "Scrambled Bugs"
+nexus = { mod = 43532, file = 368378, sha256 = "8412974b83426e10925865527e7d4764ea79db0e88a3666e79c108fad9d88ebd" }
+files = { "SKSE/Plugins/ScrambledBugs.dll" = "SKSE/Plugins", "SKSE/Plugins/ScrambledBugs.pdb" = "SKSE/Plugins" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+hook = "tools/upgrade/fixset_settings.py"
+why = "Scrambled Bugs 21 AE, without either optional DLL. It reads ScrambledBugs.json beside its DLL, so the hook copies the list-owned JSON there. Trial profiles only."
+
+[[mod]]
+name = "Crash Fix Compendium"
+nexus = { mod = 198155, file = 848270, sha256 = "73820103f2e94353bd14db6303048a848aeb3d1fd2243a7db32dce3fbc432ec4" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "Crash Fix Compendium 1.9.0. TrespassPursue stays off in the list-owned custom INI. Trial profiles only."
+
+[[mod]]
+name = "Chicken Soup"
+nexus = { mod = 198862, file = 837806, sha256 = "b714b7adb05fa41d8cd1accaba73ea7e62b8138f13e9eb54f5cee06221c9051e" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "Chicken Soup 1.0.3 with its shipped defaults. Trial profiles only."
+
+[[mod]]
+name = "Animation Queue Fix"
+nexus = { mod = 82395, file = 798212, sha256 = "b2deff34aa462d5d439f56fe5ed86b32028e959ed02d361cacdc51504bab1b89" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "Animation Queue Fix 1.0.2. It has no config. Trial profiles only."
+
+[[mod]]
+name = "Animated Static Reload Fix NG"
+nexus = { mod = 69331, file = 794608, sha256 = "df671f08c221ce63382c31057c493105439cb9ee7648bfe94805c004345e1033" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "Animated Static Reload Fix NG 1.0.4. It has no config. Trial profiles only."
+
+[[mod]]
+name = "Water Collision Crash Fix NG"
+nexus = { mod = 190886, file = 822545, sha256 = "6d4be841d3c8727e4e67f2f4dcdb39150a33e2c06b800ba5e73754b5d3419896" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "Water Collision Crash Fix NG 1.1.2. It has no config. Trial profiles only."
+
+
+# LeveledList Crash Fix 2.0.1 (129136/797177) is not in the trial. Its SKSEPlugin_Version record is acceptable to SKSE 2.2.6, but SKSEPlugin_Load returns false on 1.6.1170. Nexus has no other current file for this runtime. See .scratch/fixset-trial/report.md.
+[[mod]]
+name = "GC Bug Fix"
+nexus = { mod = 189699, file = 795434, sha256 = "daa4cb1480f1c58383823a3bb06ef1cc6260a2e575a56dda2ab51e919dfec63c" }
+files = { "skse" = "SKSE" }
+above = "Engine Fixes (1.6.1170)"
+profiles = ["Dev - Classic Fixset GC"]
+why = "GC Bug Fix 1.0.1 in the separate GC arm only. ApplyFix stays 1 in the list-owned INI."
+
+[[mod]]
+name = "Elder Souls - Classic Fixset Config"
+source = "tools/upgrade/fixset/shared"
+above = "powerofthree's Tweaks"
+profiles = ["Dev - Classic Fixset", "Dev - Classic Fixset GC"]
+why = "List-owned po3 Tweaks, Scrambled Bugs and Crash Fix Compendium settings. They win over the installed archives in the trial profiles only."
+
+[[mod]]
+name = "Elder Souls - Classic Fixset GC Config"
+source = "tools/upgrade/fixset/gc"
+above = "GC Bug Fix"
+profiles = ["Dev - Classic Fixset GC"]
+why = "List-owned GC Bug Fix settings for the GC arm. ApplyFix=1 is explicit. The other trial profile does not enable this mod."
