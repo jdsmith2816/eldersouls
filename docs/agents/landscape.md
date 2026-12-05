@@ -108,6 +108,10 @@ The audit reads the active winning records of `1. Elder Souls`, validated terrai
 
 The audit writes `.scratch/clipping/report.md`, ranked JSON, top-30 screenshot rows, and approval lists named `disable-list.json` and `navcut-list.json`. Every approval defaults to false. Root offsets use robust per-base placement calibration with scale. Sparse or noisy placement profiles lower confidence. A lower-stem-only report does not validate the full-height candidates. Rerun the full audit with the current source before approving its lists.
 
+`python tools/audit/tree_review.py` writes `.scratch/clipping/review.html` from those files. The page lists the highest ranked roads, wayshrines, buildings, preferred paths, doors, floating trees, and buried trees. Checkboxes start unchecked. The page does not approve a reference. Saving its export as `approvals.json` in that folder lets `build` apply exactly those checked references. Without that file, `build` reads the `approved` flags in the two lists.
+
+`python tools/audit/tree_frames.py` prints the console camera plan and does not contact the game. `--execute --who TreeAudit` captures the top 30 rows in an already running claimed flat lane. It positions the player with console commands and does not launch a session or edit a profile.
+
 The default audit requests two real winning-model NAVCUT prototypes. `prototype-models` reruns that phase without the audit. Review the generated round-trip evidence before treating either prototype as verified. The builder preserves each source NIF's original format, including LE-format data that Skyrim SE accepts.
 
 Edit only reviewed approvals before running `build`. The builder rejects changed plugin or profile hashes. It stages disable overrides and independent boxes that use CollisionMarker STAT `00000021`, a REFR `XPRM` box primitive, and collision layer 49 in `XTRI`. It never edits navmeshes. `prototype-models` stages hash-pinned embedded hexagonal-prism NAVCUT mesh prototypes and TREE base overrides with the `Obstacle` flag, `0x02000000`. It checks render and collision round trips. Model coverage and comparison measurements stay under `.scratch`.

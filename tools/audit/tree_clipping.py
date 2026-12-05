@@ -1,7 +1,7 @@
 """Audit winning exterior trees, Dark Forests geometry and navmesh; stage reviewed patches only.
 
 Run: python tools/audit/tree_clipping.py audit
-Approve individual rows in disable-list.json or navcut-list.json, then use build.
+Approve individual rows in disable-list.json or navcut-list.json, or save the review page export as approvals.json, then use build.
 Neither command launches MO2/the game or installs/enables a plugin.
 """
 from __future__ import annotations
@@ -672,6 +672,7 @@ def write_report(out, result):
               "- `disable-list.json` has `approved: false` on every unique candidate. A curator must approve each reference before `build` writes an override.",
               "- `navcut-list.json` is independent. Approve only kept trees. Navmesh-only findings never enter the disable list.",
               "- `screenshot-rows.json` contains the top 30 camera rows. `navcut-performance-rows.json` specifies the later N=0/50/200 test.",
+              "- `review.html` is the offline curator page. Its export is `approvals.json`, which `build` applies when that file is present.",
               "- `staged/` holds uninstalled patch output. Empty approvals produce empty patches, not automatic cleanup.", "", "## Coverage gaps", "", "```json", json.dumps(result["coverage"], indent=2), "```", ""]
     (out / "report.md").write_text("\n".join(lines), encoding="utf-8")
     dump(out / "report.json", result)
@@ -842,6 +843,24 @@ def build_plan(args, state, stamp, paths, disables, navcuts, out):
     subprocess.run(["dotnet", "run", "--project", str(project), "--", str(plan_path)], check=True)
 
 
+def apply_approvals(lists, overlay):
+    if overlay is None:
+        return
+    if overlay.get("schema") != SCHEMA:
+        raise ValueError("approvals.json schema does not match the audit")
+    for selected, name in zip(lists, ("disable", "navcut")):
+        if overlay.get("inputs") != selected["inputs"]:
+            raise ValueError("approvals.json input hashes are stale; rerun audit and review again")
+        chosen = overlay.get(name, [])
+        if not isinstance(chosen, list) or any(not isinstance(item, str) for item in chosen):
+            raise ValueError(f"approvals.json {name} must be a list of reference keys")
+        known = {row["tree"] for row in selected["references"]}
+        if any(item not in known for item in chosen):
+            raise ValueError(f"approvals.json names a {name} reference that is not in the list")
+        chosen_set = set(chosen)
+        for row in selected["references"]:
+            row["approved"] = row["tree"] in chosen_set
+
 def build(args):
     out = args.out.resolve()
     paths = release(args.instance, args.profile)
@@ -856,6 +875,8 @@ def build(args):
             raise ValueError("Duplicate approved reference")
         if any(r["tree"] not in state["df_refs"] for r in selected["references"]):
             raise ValueError("Only audited Dark Forests references can be approved")
+    overlay_path = out / "approvals.json"
+    apply_approvals(lists, json.loads(overlay_path.read_text(encoding="utf-8")) if overlay_path.is_file() else None)
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
     assets = Assets(args.instance, args.profile, paths)
     for model, expected in report["asset_inputs"].items():

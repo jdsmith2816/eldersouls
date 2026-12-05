@@ -118,3 +118,80 @@ def test_review_cameras_use_distinct_trees_and_real_contact_points():
     cameras = screenshots(rows)["rows"]
     assert len(cameras) == 2
     assert cameras[0]["target"] == [100, 200, 396]
+
+
+def test_review_groups_keep_roads_wayshrines_and_buildings_separate():
+    from tree_review import clip_group, page_model, render_page
+    road = {"kind": "trunk clipping", "object_edid": "RoadStraight01", "object_model": "landscape/roads/roadstraight01.nif",
+            "object": "000010:fixture.esp", "object_provider": "Roads.esp", "tree": "0000AA:Dark_Forests_FULL.esp",
+            "tree_provider": "Dark_Forests_FULL.esp", "confidence": "high", "dark_forests": True, "score": 50, "id": "road",
+            "crossing_triangle_pairs": 12, "worldspace_name": "Tamriel", "cell": [1, 2], "location": "Whiterun"}
+    shrine = {**road, "object_edid": "WS_Wayshrine", "object_model": "clutter/wayshrine.nif", "tree": "0000BB:Dark_Forests_FULL.esp", "id": "shrine", "score": 40}
+    house = {**road, "object_edid": "WhiterunHouse", "object_model": "architecture/whiterun/house.nif", "tree": "0000CC:Dark_Forests_FULL.esp", "id": "house", "score": 30}
+    fence = {**road, "object_edid": "FarmFence", "object_model": "architecture/farmhouse/fence.nif", "tree": "0000DD:Dark_Forests_FULL.esp", "id": "fence", "score": 90}
+    rock = {**road, "object_edid": "RockCliff01", "object_model": "landscape/rocks/rockcliff01.nif", "tree": "0000EE:Dark_Forests_FULL.esp", "id": "rock", "score": 80}
+    assert clip_group(road) == "roads"
+    assert clip_group(shrine) == "wayshrines"
+    assert clip_group(house) == "buildings"
+    assert clip_group(fence) is None
+    assert clip_group(rock) is None
+    preferred = {"kind": "navmesh obstruction", "navmesh_classes": ["preferred path"], "navmesh_hits": [{}, {}],
+                 "trunk_radius_units": 16.2, "tree": "0000FF:Dark_Forests_FULL.esp", "tree_provider": "Dark_Forests_FULL.esp",
+                 "confidence": "medium", "dark_forests": True, "score": 20, "id": "path", "worldspace_name": "Tamriel", "cell": [3, 4]}
+    door = {**preferred, "navmesh_classes": ["door or portal"], "tree": "000111:Dark_Forests_FULL.esp", "id": "door", "score": 10}
+    floating = {"kind": "floating", "delta_units": 180.5, "land_height_last_changed_by": "Changed.esp", "tree": "000122:Dark_Forests_FULL.esp",
+                "tree_provider": "Dark_Forests_FULL.esp", "confidence": "high", "dark_forests": True, "score": 180, "id": "float",
+                "worldspace_name": "Tamriel", "cell": [5, 6]}
+    buried = {**floating, "kind": "buried", "delta_units": -90, "tree": "000133:Dark_Forests_FULL.esp", "id": "buried", "score": 90}
+    report = {"schema": 3, "inputs": {"schema": 3, "plugins": []}, "counts": {"findings": 7},
+              "findings": [road, shrine, house, fence, rock, preferred, door, floating, buried]}
+    page = render_page(page_model(report, []))
+    assert "Trunk clipping into roads" in page
+    assert "Trunk clipping into wayshrines" in page
+    assert "Trunk clipping into buildings" in page
+    assert "Trees on preferred paths" in page
+    assert "Trees on doors and portals" in page
+    assert "Floating trees" in page
+    assert "Buried trees" in page
+    assert "FarmFence" not in page
+    assert "RockCliff01" not in page
+    assert 'type="checkbox" checked' not in page
+    assert page.count('type="checkbox"') == 7
+    assert 'download = "approvals.json"' in page
+    assert "No frames captured yet." in page
+
+
+def test_approval_overlay_sets_only_named_references():
+    from tree_clipping import apply_approvals
+    stamp = {"schema": 3}
+    lists = [{"inputs": stamp, "references": [{"tree": "0000AA:Dark_Forests_FULL.esp", "approved": False},
+                                              {"tree": "0000BB:Dark_Forests_FULL.esp", "approved": True}]},
+             {"inputs": stamp, "references": [{"tree": "0000CC:Dark_Forests_FULL.esp", "approved": False}]}]
+    apply_approvals(lists, {"schema": 3, "inputs": stamp, "disable": ["0000AA:Dark_Forests_FULL.esp"], "navcut": []})
+    assert [row["approved"] for row in lists[0]["references"]] == [True, False]
+    assert lists[1]["references"][0]["approved"] is False
+    try:
+        apply_approvals(lists, {"schema": 3, "inputs": stamp, "disable": ["missing"], "navcut": []})
+    except ValueError as error:
+        assert "not in the list" in str(error)
+    else:
+        raise AssertionError("unknown reference was accepted")
+
+
+def test_frame_plan_positions_by_console_at_the_camera_cell():
+    from tree_frames import commands, plan_rows
+    row = {"id": "tree-clipping-01", "case": "road", "cell": [0, 0], "judge": "trunk clipping",
+           "camera": {"position": [5000, -100, 200], "yaw_degrees": -45.0, "pitch_degrees": 20.0}}
+    calls = commands(row, "Tamriel")
+    assert [tool for tool, _ in calls if tool == "input"] == []
+    assert ("console", {"command": "cow Tamriel 1 -1", "capture": True}) in calls
+    assert ("console", {"command": "player.setpos x 5000", "capture": True}) in calls
+    assert ("console", {"command": "player.setpos z 72.0", "capture": True}) in calls
+    planned = plan_rows({"rows": [row]}, [{"id": "road", "worldspace_name": "Tamriel"}])
+    assert planned[0]["edid"] == "Tamriel"
+    try:
+        plan_rows({"rows": [row]}, [{"id": "road", "worldspace_name": None}])
+    except ValueError as error:
+        assert "editor id" in str(error)
+    else:
+        raise AssertionError("missing world editor id was accepted")
