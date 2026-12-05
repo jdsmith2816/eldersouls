@@ -6882,3 +6882,20 @@ recheck = "If USSEP replaces DLC2HMDaedraDeathScript, rebase the OnLoad hunk. Re
 repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
+
+[[fix]]
+id = "diverse-dragons-aimed-disarm-null-projectile"
+mod = "Diverse Dragons Collection"
+nexus = { mod = 695, file = 36470 }
+version = "2.1.3.0"
+affected = ["DiverseDragonsCollectionSE.esp:051896 ogdd_VoiceDisarm", "DiverseDragonsCollectionSE.esp:051899 ogdd_DragonDisarmShout", "DiverseDragonsCollectionSE.esp:051895 ogdd_EncDragonZephyr01"]
+problem = "ogdd_VoiceDisarm is aimed and its only effect is Skyrim.esm:0CD089. Forceful Tongue wins that effect with self delivery and a null projectile. The same Forceful Tongue record in 1.5.3 already has that shape. Combat range lookup skips an aimed effect with no projectile, returns null, and SkyrimSE.exe+0855C4E reads [null+0xC8]. Three Zephyr placements crashed there with Dragon Disarm selected. Fourteen Zephyr bases use the shout."
+symptom = "A Zephyr dragon entering combat crashes the game. The faulting spell is Disarm and the faulting shout is Dragon Disarm."
+fix = "Override ogdd_VoiceDisarm so its effect is Skyrim.esm:016CF3. That is the effect vanilla dragon Disarm uses. The General Patch already wins it, in 1.5.3 and Classic, with an aimed projectile and ESDisarmScript. Magnitude, delivery, shout words and recovery stay as the author wrote them. Forceful Tongue's player Disarm stays unchanged."
+apply = "python tools/fix/dragon_disarm.py, then python tools/upgrade/apply.py --only \"Elder Souls - Dragon Disarm\" with MO2 and Skyrim closed. Sync the flat lane afterwards."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If ogdd_VoiceDisarm's effect id or delivery changes, rebase the override. Retire it if the winning player Disarm effect is aimed and has a projectile, or if the spell no longer uses that effect. Do not retarget the spell at 016CF3 if that effect loses its projectile."
+repo_paths = ["tools/fix/dragon_disarm.py", "tools/fix/test_dragon_disarm.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/dragon_disarm.py", "tools/fix/test_dragon_disarm.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+

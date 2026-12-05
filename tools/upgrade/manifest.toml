@@ -1247,6 +1247,23 @@ profiles = ["1. Elder Souls", "Dev - Classic"]
 why = "The three Say Once dialogue clears and the Coldharbour brazier placement. The brazier stays disabled until its placement is verified. tools/recreate/death/install.py ships the light plugin in the Elder Souls - Death mod. It loads after Elder Souls - Death.esp and masters Skyrim, Vigilant, and Elder Souls - Death."
 
 [[mod]]
+name = "Elder Souls - Dragon Disarm"
+source = ".scratch/dragon-disarm/mod"
+above = "Diverse Dragons Collection"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+hook = "tools/fix/dragon_disarm.py"
+files = { "Elder Souls - Dragon Disarm.esp" = "" }
+why = "Zephyr dragons shout an aimed Disarm whose player effect no longer has a projectile. Point that spell at the dragon Disarm effect this list already uses. Build with python tools/fix/dragon_disarm.py. The plugin overrides one effect id."
+
+[[plugin]]
+name = "Elder Souls - Dragon Disarm.esp"
+mod = "Elder Souls - Dragon Disarm"
+enabled = true
+after = "Synthesis.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "The aimed Disarm override must win after Diverse Dragons Collection and after Synthesis. It masters Skyrim and Diverse Dragons Collection and adds no new record."
+
+[[mod]]
 name = "Elder Souls - Landscape Fixes"
 source = ".scratch/landscape/mod"
 above = "Elder Souls - Patches"
