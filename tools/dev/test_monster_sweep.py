@@ -107,6 +107,15 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(row["errors"], [])
         self.assertEqual(row["skeletons"], ["meshes/actors/wolf/character assets/skeleton.nif"])
 
+    def test_null_texture_set_is_not_a_missing_record_dependency(self):
+        name = b"ElkNeck3\0"
+        raw = build.record("ARMA", 0x050D3E9C, build.sub("MO2S", struct.pack("<II", 1, len(name)) + name + struct.pack("<II", 0x28, 0)))
+        row = inv.decode_record(raw, dict(path="018Auri.esp", mod="auri"), ["Skyrim.esm", "018Auri.esp"])
+        self.assertNotIn("skyrim.esm:000028", row["links"])
+        linked = build.record("ARMA", 0x050D3E9C, build.sub("MO2S", struct.pack("<II", 1, len(name)) + name + struct.pack("<II", 0x01000802, 0)))
+        kept = inv.decode_record(linked, dict(path="018Auri.esp", mod="auri"), ["Skyrim.esm", "018Auri.esp"])
+        self.assertIn("018auri.esp:000802", kept["links"])
+
     def test_master_slot_remap_is_not_a_material_npc_change(self):
         before = build.record("NPC_", 0x01000801, build.sub("EDID", b"Boss\0") + build.sub("RNAM", struct.pack("<I", 0x12345)))
         after = build.record("NPC_", 0x02000801, build.sub("EDID", b"Boss\0") + build.sub("RNAM", struct.pack("<I", 0x01012345)))
@@ -1045,6 +1054,8 @@ class StageTests(unittest.TestCase):
         moved = next(index for index, call in enumerate(calls) if call[1] == "SetPosition" and call[2] == target)
         self.assertLess(freeze, moved)
         self.assertEqual(placement["actual"][:2], [12.0, 200.0])
+        enabled = [args[2] for args, _ in row.papyrus.call_args_list if args[1] == "EnableAI" and args[3] == target]
+        self.assertEqual(enabled[-1], (True,))
         walking = Mock()
         walking.papyrus.side_effect = papyrus
         walking.invoke.return_value = dict(pov="first", freeCam=False, camZ=64)

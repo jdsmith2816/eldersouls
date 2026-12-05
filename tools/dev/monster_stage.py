@@ -188,6 +188,8 @@ class Stage:
                     raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}; the actor was still moving")
                 if math.dist(actual[:2], expected[:2]) > 48 or abs(actual[2] - expected[2]) > 32:
                     raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}; the move did not land")
+                self.call("Actor", "EnableAI", target, True)
+                self.call("Actor", "SetDontMove", target, True)
             elif missed(actual):
                 raise HarnessFault(f"Stage placement did not persist: expected {expected}, got {actual}")
         else:
