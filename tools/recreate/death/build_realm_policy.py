@@ -63,9 +63,8 @@ def generate(output: Path) -> dict:
     lines = [f"Scriptname {POLICY_SCRIPT} extends Quest", "",
              "Bool[] suspendedOwners", "", "Event OnInit()", "    suspendedOwners = new Bool[128]", "EndEvent", "",
              "Int Function DomainCount()", f"    Return {len(domains)}", "EndFunction", ""]
-    # Spatial tests run natively from the packs under plugins/elder-souls-death/packs, and pool reads go through
-    # ESDeathNative.FormAt: both return without a frame wait, where each FormList.GetAt waits for the next frame.
-    # The forms stay in the typed pool so GuardRecords still validates every reviewed identity.
+    # Spatial tests and jail cells are native. The generator still names every reviewed form so GuardRecords
+    # can reject an unknown identity without writing those forms into the core plugin.
     for _slot, domain in ordered:
         for identity in domain["worlds"]:
             form(identity, "WorldSpace")

@@ -21,6 +21,7 @@ Bool Function RequestZeroForceGetUp() Global Native
 Float Function RecoverySeconds() Global Native
 String Function SaveGateSample() Global Native
 Bool Function IsGoldOnKillEnabled() Global Native
+Bool Function IsIgnoredKillTarget(Actor target) Global Native
 Bool Function IsSkillTrainingEnabled() Global Native
 Bool Function IsGraveGoldEnabled() Global Native
 Bool Function IsSaveRestricted() Global Native

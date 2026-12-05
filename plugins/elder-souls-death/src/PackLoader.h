@@ -102,6 +102,7 @@ namespace PackLoader
 		std::vector<DomainPolicy> policies;
 		std::vector<RecoveryOwner> owners;
 		std::vector<FormRef> unsafeCells;
+		std::vector<FormRef> ignoredTargets;
 		std::vector<Notice> notices;
 	};
 
@@ -435,6 +436,7 @@ namespace PackLoader
 			std::vector<StartGate> startGates;
 			std::vector<RecoveryOwner> owners;
 			std::vector<FormRef> unsafeCells;
+			std::vector<FormRef> ignoredTargets;
 			std::vector<FormRef> allowlist;
 		};
 
@@ -654,6 +656,12 @@ namespace PackLoader
 					return false;
 				}
 			}
+			if (const auto* ignored = root.find("ignored_targets")) {
+				if (ignored->type != Json::Type::Array || !formList(*ignored, pack.ignoredTargets, error)) {
+					if (error.empty()) error = "Invalid ignored_targets";
+					return false;
+				}
+			}
 			return formList(*allow, pack.allowlist, error);
 		}
 	}
@@ -701,6 +709,7 @@ namespace PackLoader
 			tables.gates.insert(tables.gates.end(), pack.gates.begin(), pack.gates.end());
 			tables.startGates.insert(tables.startGates.end(), pack.startGates.begin(), pack.startGates.end());
 			tables.unsafeCells.insert(tables.unsafeCells.end(), pack.unsafeCells.begin(), pack.unsafeCells.end());
+			tables.ignoredTargets.insert(tables.ignoredTargets.end(), pack.ignoredTargets.begin(), pack.ignoredTargets.end());
 			tables.allowlist.insert(tables.allowlist.end(), pack.allowlist.begin(), pack.allowlist.end());
 			for (const auto& owner : pack.owners) {
 				if (static_cast<std::size_t>(owner.index) >= tables.owners.size()) tables.owners.resize(static_cast<std::size_t>(owner.index) + 1);

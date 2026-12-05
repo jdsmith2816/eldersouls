@@ -647,6 +647,7 @@ namespace EntryWarnings
 		std::vector<BoundDomain> policies;
 		std::vector<BoundOwner> owners;
 		std::unordered_set<RE::FormID> unsafeCells;
+		std::unordered_set<RE::FormID> ignoredKills;
 		std::unordered_set<RE::FormID> dungeonKeywords;
 
 		PolicyEval::Class ClassOf(PackLoader::Classification value)
@@ -752,6 +753,15 @@ namespace EntryWarnings
 			return false;
 		}
 
+		bool IsIgnoredKillTarget(RE::StaticFunctionTag*, RE::Actor* actor)
+		{
+			if (!actor) return false;
+			if (ignoredKills.contains(actor->GetFormID())) return true;
+			if (auto* base = actor->GetBaseObject(); base && ignoredKills.contains(base->GetFormID())) return true;
+			if (auto* npc = actor->GetActorBase(); npc && ignoredKills.contains(npc->GetFormID())) return true;
+			return false;
+		}
+
 	void DataLoaded(bool warningsAvailable)
 	{
 		auto data = RE::TESDataHandler::GetSingleton();
@@ -829,8 +839,14 @@ namespace EntryWarnings
 			owner.alias = row.alias;
 			owner.quest = data->LookupForm<RE::TESQuest>(row.quest.local, row.quest.plugin.c_str());
 		}
+		ignoredKills.clear();
 		for (const auto& cell : loaded.unsafeCells) {
 			if (auto form = data->LookupForm(cell.local, cell.plugin.c_str())) unsafeCells.insert(form->GetFormID());
+		}
+		for (const auto& form : loaded.ignoredTargets) {
+			if (!data->LookupLoadedModByName(form.plugin.c_str())) continue;
+			if (auto resolved = data->LookupForm(form.local, form.plugin.c_str())) ignoredKills.insert(resolved->GetFormID());
+			else logger::warn("Ignored kill target {}:{:06X} is not loaded", form.plugin, form.local);
 		}
 		dungeonKeywords.clear();
 		for (auto keyword : data->GetFormArray<RE::BGSKeyword>()) {
@@ -838,8 +854,8 @@ namespace EntryWarnings
 			const auto edid = keyword->GetFormEditorID();
 			if (edid && IsDungeonEditorId(edid)) dungeonKeywords.insert(keyword->GetFormID());
 		}
-		logger::info("Realm policy loaded: {} domains, {} recovery owners, {} unsafe cells, {} dungeon keywords",
-			policies.size(), owners.size(), unsafeCells.size(), dungeonKeywords.size());
+		logger::info("Realm policy loaded: {} domains, {} recovery owners, {} unsafe cells, {} dungeon keywords, {} ignored kill targets",
+			policies.size(), owners.size(), unsafeCells.size(), dungeonKeywords.size(), ignoredKills.size());
 	}
 
 	void WorldLoaded()
@@ -906,5 +922,6 @@ namespace EntryWarnings
 		vm->RegisterFunction("PolicyDomainCount", "ESDeathNative", PolicyDomainCount);
 		vm->RegisterFunction("IsUnsafeCell", "ESDeathNative", IsUnsafeCell, true);
 		vm->RegisterFunction("IsDungeonLocation", "ESDeathNative", IsDungeonLocation, true);
+		vm->RegisterFunction("IsIgnoredKillTarget", "ESDeathNative", IsIgnoredKillTarget, true);
 	}
 }

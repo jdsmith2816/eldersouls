@@ -17,6 +17,7 @@ POLICY = ROOT / "tools/recreate/death/realm_policy.json"
 SLOTS = ROOT / "tools/recreate/death/domain_slots.json"
 PACKS = PLUGIN / "packs"
 GUARD = ROOT / "tools/recreate/death/guard_policy.json"
+IGNORED = ROOT / "tools/recreate/death/ignored_targets.json"
 VANILLA = {"Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"}
 FAMILIES = {
     "quest_pitfighter.esp": "pit-fighter",
@@ -145,6 +146,8 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
         })
     for cell in json.loads(GUARD.read_text(encoding="utf-8"))["cells"]:
         pack(pack_of([cell["id"]]))["unsafe_cells"].append(cell["id"])
+    for form in json.loads(IGNORED.read_text(encoding="utf-8"))["forms"]:
+        pack(pack_of([form["id"]])).setdefault("ignored_targets", []).append(form["id"])
     for world in policy["flag_allowlist"]:
         pack(pack_of([world]))["flag_allowlist"].append(world)
     for gate in gates:
@@ -159,6 +162,8 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
         document["flag_allowlist"].sort()
         document["recovery_owners"].sort(key=lambda row: row["index"])
         document["unsafe_cells"].sort()
+        if "ignored_targets" in document:
+            document["ignored_targets"] = sorted(set(document["ignored_targets"]))
     return dict(sorted(packs.items()))
 
 
@@ -170,6 +175,7 @@ def _requires(name: str, document: dict) -> list[str]:
         plugins.update(plugin_of(form) for form in (gate["trigger"], gate["destination"], gate.get("quest")) if form)
     plugins.update(plugin_of(form) for form in document["flag_allowlist"])
     plugins.update(plugin_of(form) for form in document.get("unsafe_cells", []))
+    plugins.update(plugin_of(form) for form in document.get("ignored_targets", []))
     plugins.update(plugin_of(owner["quest"]) for owner in document.get("recovery_owners", []))
     plugins -= VANILLA
     plugins -= set(document["optional"])

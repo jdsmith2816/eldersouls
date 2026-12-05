@@ -170,24 +170,10 @@ foreach (var path in plan.Providers)
 foreach (var owner in realm.Owners)
     if (owner.Alias < 0 || !ownerAliases.TryGetValue(Key(owner.Quest), out var aliases) || !aliases.Contains((uint)owner.Alias))
         throw new InvalidDataException($"Missing player recovery reference alias {owner.Quest}:{owner.Alias}");
-void Fill(uint id, Row[] rows, Type expected)
-{
-    var list = mod.FormLists[new FormKey(own, id)];
-    list.Items.Clear();
-    foreach (var row in rows)
-    {
-        var key = Key(row.Id);
-        if (!known.TryGetValue(key, out var record) || !expected.IsAssignableFrom(record.Type))
-            throw new InvalidDataException($"Invalid {expected.Name} {row.Id} ({row.Edid})");
-        if (record.Edid != row.Edid)
-            throw new InvalidDataException($"Unexpected editor ID for {row.Id}: {record.Edid}");
-        list.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(key));
-    }
-}
 // UnsafeCells tests GetParentCell(), which outdoors is a whole 4096-unit grid cell. Open-world guards belong in a realm domain.
 foreach (var row in policy.Cells.Where(row => exteriorCells.Contains(Key(row.Id))))
     throw new InvalidDataException($"UnsafeCells {row.Id} ({row.Edid}) is an exterior cell; guard it with a realm domain");
-Fill(0xEA4A6, policy.Cells, typeof(ICellGetter));
+
 var vigilant = new SkyrimMod(ModKey.FromNameAndExtension(Path.GetFileName(plan.Vigilant)), SkyrimRelease.SkyrimSE);
 vigilant.ModHeader.Flags |= SkyrimModHeader.HeaderFlag.Small;
 foreach (var checkpoint in realm.Checkpoints)
@@ -229,8 +215,6 @@ foreach (var token in realm.Tokens)
 foreach (var record in mod.EnumerateMajorRecords())
     if (requiredKeys.Contains(record.FormKey))
         known[record.FormKey] = (record.GetType(), record.EditorID);
-var realmForms = mod.FormLists[new FormKey(own, 0xEA4AB)];
-realmForms.Items.Clear();
 foreach (var row in realm.Forms)
 {
     var expected = row.Type switch {
@@ -243,16 +227,12 @@ foreach (var row in realm.Forms)
     var key = Key(row.Id);
     if (!known.TryGetValue(key, out var record) || !expected.IsAssignableFrom(record.Type))
         throw new InvalidDataException($"Invalid realm {row.Type}: {row.Id}");
-    realmForms.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(key));
 }
 string[] dungeonKinds = ["Dungeon", "Crypt", "Bandit", "AnimalDen", "Falmer", "VampireLair", "Warlock",
     "Dwarven", "Hagraven", "GiantCamp", "Forsworn", "Mine", "Cave", "Ruin", "Lair", "Hive", "Nest", "Tomb"];
 var blockedKeywords = keywords.Where(row => dungeonKinds.Any(kind => row.Value.Contains(kind, StringComparison.OrdinalIgnoreCase)))
     .OrderBy(row => row.Value, StringComparer.OrdinalIgnoreCase).ThenBy(row => row.Key.ToString()).ToArray();
-var dungeonList = mod.FormLists[new FormKey(own, 0xEA4AA)];
-dungeonList.Items.Clear();
-foreach (var row in blockedKeywords)
-    dungeonList.Items.Add(new FormLink<ISkyrimMajorRecordGetter>(row.Key));
+
 const int SayOnce = 0x0004;
 var winners = infoVersions.ToDictionary(row => row.Key, row => row.Value[^1]);
 var bound = winners.Values.Where(row => patchFiles.ContainsKey(FragmentFile(row.Info) ?? ""))
@@ -331,8 +311,9 @@ mod.BeginWrite.ToPath(plan.Output).WithNoLoadOrder()
     .Write();
 using var written = SkyrimMod.CreateFromBinaryOverlay(plan.Output, SkyrimRelease.SkyrimSE);
 using var vigilantWritten = SkyrimMod.CreateFromBinaryOverlay(plan.Vigilant, SkyrimRelease.SkyrimSE);
-var counts = new[] { 0xEA4A6U, 0xEA4AAU, 0xEA4ABU }
-    .Select(id => new { id = id.ToString("X6"), count = written.FormLists[new FormKey(own, id)].Items.Count }).ToArray();
+foreach (var id in new[] { 0xEA4A6U, 0xEA4AAU, 0xEA4ABU })
+    if (written.FormLists.ContainsKey(new FormKey(own, id)))
+        throw new InvalidDataException($"Retired form list {id:X6} is still in the core plugin");
 foreach (var group in overridden.GroupBy(row => row.Version.Topic))
 {
     if (!vigilantWritten.DialogTopics.TryGetValue(group.Key, out var topic) ||
@@ -348,7 +329,6 @@ foreach (var group in overridden.GroupBy(row => row.Version.Topic))
 }
 File.WriteAllText(plan.Report, JsonSerializer.Serialize(new {
     masters = written.ModHeader.MasterReferences.Select(master => master.Master.ToString()).ToArray(),
-    lists = counts,
     checkpoints = realm.Checkpoints,
     recoveryOwners = realm.Owners,
     dialogue = new { overrides = dialogue.Overrides, audit },

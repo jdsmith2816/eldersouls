@@ -85,11 +85,10 @@ The Python generator edits the original Death records with the repository's plug
 | `0EA4A1` | Scriptless beam activator. Object interaction is disabled. |
 | `0EA4A2` | Persistent, initially disabled beam reference in the warehouse. |
 | `0EA4A3` | Fixed safe-ground marker. |
-| `0EA4A5`, `0EA4A6` | Warned domains and fallback jail cells. The old broad location and world lists are retired. |
+| `0EA4A5` | Warned domains. Jail cells and dungeon keywords are native checks, not form lists. |
+| `0EA49E` | Kill reward quest. Ignored summon bases are `ignored_targets` in the realm packs, not a form list. |
 | `0EA4A8` | Fixed death-position capture marker. |
 | `0EA4A9` | One-time guarded-location warning. |
-| `0EA4AA` | Generated dungeon-type location keywords. |
-| `0EA4AB` | Generated typed realm form pool. |
 | `0EA4AC` | Fixed initial checkpoint source, separate from the moving respawn marker. |
 | `0EA4AD`, `0EA4AE` | Dedicated brazier activator and entry confirmation message. |
 | `Elder Souls - Death - VIGILANT.esp:000800`, `000801` | Coldharbour brazier and its initially disabled vanilla flame. The activator stays in the core plugin. |

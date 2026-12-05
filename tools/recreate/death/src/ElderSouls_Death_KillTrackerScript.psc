@@ -17,6 +17,11 @@ Event OnStoryKillActor(ObjectReference victim, ObjectReference killer, Location 
         Stop()
         Return
     EndIf
+    If ESDeathNative.IsIgnoredKillTarget(enemy)
+        Debug.Trace("[Elder Souls Death] KILL ignored victim=" + victim)
+        Stop()
+        Return
+    EndIf
     Int level = enemy.GetLevel()
     Int goldToAdd = 110 + 10 * level
     If enemy.IsInFaction(SkeeverFaction) && enemy.GetFactionRank(SkeeverFaction) >= 0

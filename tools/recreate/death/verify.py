@@ -65,6 +65,28 @@ def scripts(data, main):
     assert pos == len(data)
     return result
 
+def form_ref(plugin, fid):
+    index = fid >> 24
+    local = fid & 0xFFFFFF
+    name = plugin.masters[index] if index < len(plugin.masters) else "SELF"
+    return f"{name}:{local:06X}"
+
+
+def ignored_source_ids(path):
+    plugin = Plugin(path)
+    record = next(item for item in plugin.records() if item.raw[:4] == b"FLST" and (item.fid & 0xFFFFFF) == 0xEA4A0)
+    return {form_ref(plugin, struct.unpack_from("<I", data)[0]) for tag, data in record.subs if tag == b"LNAM"}
+
+
+def ignored_pack_ids():
+    found = set()
+    for path in (ROOT / "plugins/elder-souls-death/packs").glob("*.json"):
+        found.update(json.loads(path.read_text(encoding="utf-8")).get("ignored_targets", []))
+    expected = {row["id"] for row in json.loads((HERE / "ignored_targets.json").read_text(encoding="utf-8"))["forms"]}
+    assert found == expected, sorted(found ^ expected)
+    return found
+
+
 
 def verify(stage: Path):
     path = stage / "plugin" / NAME
@@ -88,13 +110,13 @@ def verify(stage: Path):
     assert records[beam].text(b"MODL") == r"DLC01\Effects\DLC1WayShrineLightBeam01.nif"
     assert records[prefix | 0xC8167].text(b"MODL") == r"ElderSoulsDeath\DeathMarker.nif"
     realm = json.loads((stage / "generated-source/realm-records.json").read_text())
-    def fid(identity):
-        name, local = identity.split(":")
-        index = len(plugin.masters) if name == NAME else plugin.masters.index(name)
-        return (index << 24) | int(local, 16)
-    realm_forms = [struct.unpack("<I", data)[0] for tag, data in records[prefix | 0xEA4AB].subs if tag == b"LNAM"]
-    assert realm_forms == [fid(row["id"]) for row in realm["forms"]]
-    assert len(realm_forms) == len(set(realm_forms))
+    assert prefix | 0xEA4A6 not in records and prefix | 0xEA4AA not in records and prefix | 0xEA4AB not in records
+    assert prefix | 0xEA4A0 not in records
+    monitor = records[prefix | 0xEA49F]
+    conditions = [data for tag, data in monitor.subs if tag == b"CTDA"]
+    assert len(conditions) == 1 and struct.unpack_from("<H", conditions[0], 8)[0] == 72
+    assert ignored_pack_ids() == ignored_source_ids(original_source(stage))
+    assert plugin.masters == ["Skyrim.esm"]
     assert prefix | 0xEA4A4 not in records and prefix | 0xEA4A7 not in records
     assert [data.rstrip(b"\0").decode("cp1252") for tag, data in records[prefix | 0xEA4AE].subs if tag == b"ITXT"] == ["Enter", "Turn back"]
     topic_infos = []
@@ -164,8 +186,8 @@ def verify(stage: Path):
     problems = [row for row in result["problems"] if row["Plugin"] in (NAME, VIGILANT, *STATUES)]
     assert not problems, problems
     summary = {"idempotent": True, "aliases": aliases, "objective": 10, "bindings": bindings,
-               "typed_reference_problems": problems, "realm_forms": len(realm_forms),
-               "checkpoints": placements, "dialogue_overrides": dialogue, "statue_warning": statue, "runtime_verified": False}
+               "typed_reference_problems": problems, "checkpoints": placements,
+               "dialogue_overrides": dialogue, "statue_warning": statue, "runtime_verified": False}
     (stage / "verification.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
 

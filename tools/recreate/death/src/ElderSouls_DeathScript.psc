@@ -23,10 +23,8 @@ ImageSpaceModifier Property FadeOut Auto
 ImageSpaceModifier Property FadeIn Auto
 ObjectReference Property CaptureRef Auto
 FormList Property WarnedLocations Auto
-FormList Property UnsafeCells Auto
 Keyword Property LocTypeJail Auto
 Message Property NoRespawnWarning Auto
-FormList Property DungeonKeywords Auto
 Keyword Property LocTypePlayerHouse Auto
 ElderSouls_Death_RealmPolicy Property RealmPolicy Auto
 ObjectReference Property InitialCheckpointRef Auto
@@ -197,14 +195,7 @@ Bool Function IsDungeonBed(ObjectReference bed)
     If !loc || loc.HasKeyword(LocTypePlayerHouse)
         Return false
     EndIf
-    Int i = 0
-    While i < DungeonKeywords.GetSize()
-        If loc.HasKeyword(DungeonKeywords.GetAt(i) as Keyword)
-            Return true
-        EndIf
-        i += 1
-    EndWhile
-    Return false
+    Return ESDeathNative.IsDungeonLocation(loc)
 EndFunction
 
 Event OnSleepStart(Float afSleepStartTime, Float afDesiredSleepEndTime)
@@ -353,7 +344,7 @@ Bool Function IsUnsafePlace(ObjectReference place)
     EndIf
     Bool released = RealmPolicy.ReleasedDomain(RealmPolicy.DomainAt(place))
     Location loc = place.GetCurrentLocation()
-    If !released && (UnsafeCells.HasForm(place.GetParentCell()) || (loc && loc.HasKeyword(LocTypeJail)))
+    If !released && (ESDeathNative.IsUnsafeCell(place.GetParentCell()) || (loc && loc.HasKeyword(LocTypeJail)))
         Return true
     EndIf
     Return RealmPolicy.WorldFlagBlocked(place.GetWorldSpace())

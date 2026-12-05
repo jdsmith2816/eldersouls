@@ -4991,9 +4991,8 @@
         },
         {
           "kind": "papyrus",
-          "script": "FormList",
-          "function": "HasForm",
-          "self": "Elder Souls - Death.esp:0EA4A6",
+          "script": "ESDeathNative",
+          "function": "IsUnsafeCell",
           "args": [
             "Skyrim.esm:009627"
           ],
@@ -5001,9 +5000,8 @@
         },
         {
           "kind": "papyrus",
-          "script": "FormList",
-          "function": "HasForm",
-          "self": "Elder Souls - Death.esp:0EA4A6",
+          "script": "ESDeathNative",
+          "function": "IsUnsafeCell",
           "args": [
             "Skyrim.esm:0075EA"
           ],
@@ -5011,9 +5009,8 @@
         },
         {
           "kind": "papyrus",
-          "script": "FormList",
-          "function": "HasForm",
-          "self": "Elder Souls - Death.esp:0EA4A6",
+          "script": "ESDeathNative",
+          "function": "IsUnsafeCell",
           "args": [
             "Skyrim.esm:0038F4"
           ],
@@ -5021,9 +5018,8 @@
         },
         {
           "kind": "papyrus",
-          "script": "FormList",
-          "function": "HasForm",
-          "self": "Elder Souls - Death.esp:0EA4A6",
+          "script": "ESDeathNative",
+          "function": "IsUnsafeCell",
           "args": [
             "Skyrim.esm:005D08"
           ],
@@ -5031,9 +5027,8 @@
         },
         {
           "kind": "papyrus",
-          "script": "FormList",
-          "function": "HasForm",
-          "self": "Elder Souls - Death.esp:0EA4A6",
+          "script": "ESDeathNative",
+          "function": "IsUnsafeCell",
           "args": [
             "Skyrim.esm:021594"
           ],

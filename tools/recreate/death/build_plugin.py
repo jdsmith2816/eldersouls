@@ -87,6 +87,27 @@ def new_record(kind, fid, subs, flags=0):
     record.dirty = True
     return record
 
+def drop_ignored_condition(records):
+    """The kill monitor's IsInList condition is the only reader of FormList 0EA4A0. The pack check replaces it."""
+    monitor = records[OWN | 0xEA49F]
+    subs = []
+    dropped = False
+    for tag, data in monitor.subs:
+        if tag == b"CTDA" and not dropped and len(data) >= 10 and struct.unpack_from("<H", data, 8)[0] == 372:
+            dropped = True
+            continue
+        subs.append((tag, data))
+    if not dropped:
+        raise ValueError("Kill monitor IsInList condition is already gone")
+    fixed = []
+    for tag, data in subs:
+        if tag == b"CITC":
+            data = struct.pack("<I", struct.unpack_from("<I", data)[0] - 1)
+        fixed.append((tag, data))
+    monitor.subs = fixed
+    monitor.dirty = True
+
+
 
 
 
@@ -113,16 +134,14 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
         "BlackHold": 0xF756E,
         "FadeOut": 0xF756D, "FadeIn": 0xF756F, "CaptureRef": CAPTURE_REF,
         "WarnedLocations": OWN | 0xEA4A5,
-        "UnsafeCells": OWN | 0xEA4A6,
         "LocTypeJail": 0x1CD59,
         "NoRespawnWarning": OWN | 0xEA4A9,
         "RealmPolicy": MAIN, "InitialCheckpointRef": OWN | 0xEA4AC,
-        "EntryWarning": OWN | 0xEA4AE,
-        "DungeonKeywords": OWN | 0xEA4AA, "LocTypePlayerHouse": 0xFC1A3,
+        "EntryWarning": OWN | 0xEA4AE, "LocTypePlayerHouse": 0xFC1A3,
     }, player_alias=True))
     data = main.get(b"VMAD")
     main.set(b"VMAD", data[:4] + struct.pack("<H", 2) +
-             script(POLICY_SCRIPT, {"Forms": OWN | 0xEA4AB}) + data[6:])
+             script(POLICY_SCRIPT, {}) + data[6:])
     main.set(b"FULL", ztext("Lost gold"))
     # Replace this quest's objective/alias section, keeping all preceding quest data.
     next_alias = next(i for i, (tag, _) in enumerate(main.subs) if tag in (b"QOBJ", b"ANAM"))
@@ -152,7 +171,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     # The 1.5.3 phoenix hook, its training messages, and records nothing reads: the spoof_Mode globals,
     # the unused HealAll effect, and the GoldRequired global the training panel replaced.
     retired = {OWN | local for local in (0x9063C, 0xAA0A, 0xAA0E, 0xA4A5A, 0xAA0B, 0x9A841, 0xCD266, 0x1827, 0x1D8A, 0x1D8B,
-                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B, 0xDC56C)}
+                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B, 0xDC56C, 0xEA4A0, 0xEA4A6, 0xEA4AA, 0xEA4AB)}
     retired |= {0x44C, 0x44D, 0x44E, 0x44F, 0x451, 0x452, 0x453, 0x454, 0x455, 0x457, 0x458, 0x459, 0x45A, 0x45B, 0x45C,
                 0xFEAD5, 0xFEAD6, 0xFEAD7, 0xFEAD8, 0xFEAD9, 0xFEADA}
     def remove_retired(nodes):
@@ -161,6 +180,8 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
             if isinstance(node, Group):
                 remove_retired(node.children)
     remove_retired(plugin.nodes)
+    drop_ignored_condition(records)
+
     kept = []
     skip_data = False
     for tag, data in plugin.header.subs:
@@ -193,8 +214,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
         (b"VMAD", vmad("ElderSouls_Death_CheckpointScript", {"Controller": MAIN}))])
     lists = [new_record("FLST", OWN | local, [(b"EDID", ztext(name))]) for local, name in (
         (0xEA4A5, "ElderSouls_Death_WarnedLocations"),
-        (0xEA4A6, "ElderSouls_Death_UnsafeCells"),
-        (0xEA4AA, "ElderSouls_Death_DungeonKeywords"), (0xEA4AB, "ElderSouls_Death_RealmForms"))]
+    )]
     policy = json.loads((HERE / "guard_policy.json").read_text())
     warning = new_record("MESG", OWN | 0xEA4A9, [(b"EDID", ztext("ElderSouls_Death_NoRespawnWarning")),
                          (b"DESC", ztext(policy["warning"])), (b"INAM", u32(0)),

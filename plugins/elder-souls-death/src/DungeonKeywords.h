@@ -3,8 +3,8 @@
 #include <cctype>
 #include <string_view>
 
-// GuardRecords builds FormList 0EA4AA from loaded keyword editor IDs that contain one of these
-// fragments, case-insensitive. The native set uses the same rule at data load.
+// The native set uses these editor-ID fragments, case-insensitive, at data load.
+// The old FormList 0EA4AA is not written.
 inline bool ContainsIgnoreCase(std::string_view text, std::string_view needle)
 {
 	if (needle.size() > text.size()) return false;

@@ -47,8 +47,15 @@ def fixture_saves() -> list[str]:
     return names
 
 
-def compare(row) -> dict:
+def compare(row, who: str | None = None) -> dict:
     """Call both implementations. `row` is a DevBench Row already in a loaded save."""
+    if who:
+        import sys
+        sys.path.insert(0, str(ROOT / "tools/dev"))
+        sys.path.insert(0, str(ROOT / "tools/reconstruct"))
+        from lane import require_claim
+        from paths import MO2
+        require_claim(MO2, who)
     domains, owners, stages = pack_rows()
     mismatches = []
     missing = []
