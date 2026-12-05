@@ -52,7 +52,16 @@ def parse_result(stdout: str) -> dict:
     return result
 
 
+def require_quota_only() -> None:
+    """Refuse to run unless agy is set never to fall back to paid AI credits."""
+    settings = Path.home() / ".gemini/antigravity-cli/settings.json"
+    value = json.loads(settings.read_text(encoding="utf-8")).get("useG1Credits") if settings.is_file() else None
+    if value is not False:
+        raise SystemExit(f'Set "useG1Credits": false in {settings} so calls use only the plan quota, never paid credits.')
+
+
 def ask(question: str, files: list[Path], model: str, timeout: int) -> tuple[dict, Path]:
+    require_quota_only()
     run = ROOT / ".scratch/gemini" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run.mkdir(parents=True)
     prompt = build_prompt(question, files)
