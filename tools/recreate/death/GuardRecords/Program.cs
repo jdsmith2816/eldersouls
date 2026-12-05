@@ -354,7 +354,7 @@ File.WriteAllLines(plan.Audit, [
 ]);
 
 record Row(string Id, string Edid);
-record Policy(Row[] Locations, Row[] Cells, Row[] Worldspaces, string Warning);
+record Policy(Row[] Cells, string Warning);
 record Plan(string Input, string Output, string Policy, string Realm, string[] Providers, string Report, string Dialogue,
     string PatchRoot, string PatchedSources, string Audit);
 record DialogueOverrides(DialogueOverride[] Overrides);

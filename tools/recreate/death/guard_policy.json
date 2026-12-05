@@ -1,86 +1,4 @@
 {
-  "locations": [
-    {
-      "id": "Skyrim.esm:019192",
-      "edid": "HalldirsCairnLocation"
-    },
-    {
-      "id": "Dawnguard.esm:004EE8",
-      "edid": "DLC1DimhollowCryptLocation"
-    },
-    {
-      "id": "Skyrim.esm:06CCC6",
-      "edid": "ShroudHearthBarrowLocation"
-    },
-    {
-      "id": "Skyrim.esm:0192C4",
-      "edid": "SerpentsBluffRedoubtLocation"
-    },
-    {
-      "id": "Skyrim.esm:018C92",
-      "edid": "ThalmorEmbassyLocation"
-    },
-    {
-      "id": "Dragonborn.esm:0142BB",
-      "edid": "DLC2KolbjornBarrowLocation"
-    },
-    {
-      "id": "Dragonborn.esm:0142A8",
-      "edid": "DLC2GyldenhulBarrowLocation"
-    },
-    {
-      "id": "Dawnguard.esm:003583",
-      "edid": "DLC1_AncestorsGladeLocation"
-    },
-    {
-      "id": "Skyrim.esm:019179",
-      "edid": "FolgunthurLocation"
-    },
-    {
-      "id": "Skyrim.esm:0192C2",
-      "edid": "VolskyggeLocation"
-    },
-    {
-      "id": "Skyrim.esm:02008E",
-      "edid": "EastEmpireWarehouseLocation"
-    },
-    {
-      "id": "Skyrim.esm:018EE6",
-      "edid": "AzurasStarInteriorLocation"
-    },
-    {
-      "id": "Skyrim.esm:019161",
-      "edid": "DeadMensRespiteLocation"
-    },
-    {
-      "id": "Vigilant.esm:26D3A8",
-      "edid": "zzzAoMLocAltarMolag"
-    },
-    {
-      "id": "Skyrim.esm:0192AB",
-      "edid": "SkuldafnLocation"
-    },
-    {
-      "id": "Skyrim.esm:01F30B",
-      "edid": "MarkarthAbandonedHouseLocation"
-    },
-    {
-      "id": "Skyrim.esm:0F0A18",
-      "edid": "SovngardeHallofHeroesLocation"
-    },
-    {
-      "id": "Skyrim.esm:0192B2",
-      "edid": "SovngardeLocation"
-    },
-    {
-      "id": "Dawnguard.esm:003B8F",
-      "edid": "DLC1SoulCairnLocation"
-    },
-    {
-      "id": "Dragonborn.esm:016E2B",
-      "edid": "DLC2ApocryphaLocation"
-    }
-  ],
   "cells": [
     {
       "id": "AKSkyrimUnderground.esm:319F82",
@@ -181,20 +99,6 @@
     {
       "id": "arnima.esm:12738A",
       "edid": "arnimaevermoreprison"
-    }
-  ],
-  "worldspaces": [
-    {
-      "id": "Dawnguard.esm:001408",
-      "edid": "DLC01SoulCairn"
-    },
-    {
-      "id": "Dragonborn.esm:01C0B2",
-      "edid": "DLC2ApocryphaWorld"
-    },
-    {
-      "id": "Skyrim.esm:02EE41",
-      "edid": "Sovngarde"
     }
   ],
   "warning": "Death here is final. No fire will call you back.",
