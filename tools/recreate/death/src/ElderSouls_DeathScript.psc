@@ -682,6 +682,8 @@ Function NotifyScriptedEntry(ObjectReference destination)
 EndFunction
 
 Function RequestEntryConfirmation(ObjectReference akEntry, Int domain, Int request)
+    Int loaded = ESDeathNative.LoadGeneration()
+    Int version = generation
     Form token = RealmPolicy.DomainToken(domain)
     If !akEntry || !token || RespawnPhase != 0
         ESDeathNative.CompleteEntryConfirmation(request, false)
@@ -698,7 +700,19 @@ Function RequestEntryConfirmation(ObjectReference akEntry, Int domain, Int reque
         Return
     EndIf
     entryPromptOpen = true
-    Int version = generation
+    If !ESDeathNative.ClaimEntryPrompt(request)
+        If !Replaced(loaded)
+            entryPromptOpen = false
+        EndIf
+        Return
+    EndIf
+    If Replaced(loaded) || version != generation || RespawnPhase != 0
+        ESDeathNative.CompleteEntryConfirmation(request, false)
+        If !Replaced(loaded)
+            entryPromptOpen = false
+        EndIf
+        Return
+    EndIf
     Int choice = EntryWarning.Show()
     entryPromptOpen = false
     Bool enter = choice == 0 && version == generation && RespawnPhase == 0

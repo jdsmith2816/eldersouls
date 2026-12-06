@@ -387,6 +387,7 @@ namespace
 		auto player = RE::PlayerCharacter::GetSingleton();
 		deathUnacknowledged.store(false);
 		if (!player) return false;
+		EntryWarnings::CancelPending();
 		if (!(state.flags & kActive)) {
 			savingBeforeProtection = CharGenFlagSet(CharGenFlag::kDisableSaving);
 			state = {};
@@ -1216,7 +1217,7 @@ void DeathPresentation::UpdateOwnership()
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
-	SKSE::Init(skse, { .logName = "ElderSoulsDeath", .trampoline = true, .trampolineSize = 128 });
+	SKSE::Init(skse, { .logName = "ElderSoulsDeath", .trampoline = true, .trampolineSize = 1024 });
 	if (REL::Module::get().version() < SKSE::RUNTIME_SSE_1_6_1170) return false;
 	InstallHooks();
 	LoadSettings();

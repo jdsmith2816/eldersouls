@@ -45,6 +45,7 @@ Bool Function IsReferenceAvailable(ObjectReference reference) Global Native
 Bool Function CompleteEntryConfirmation(Int request, Bool enter) Global Native
 Function ContinueEntryConfirmation(Int request) Global Native
 Bool Function IsEntryRequestPending(Int request) Global Native
+Bool Function ClaimEntryPrompt(Int request) Global Native
 Function RefreshEntryWarnings() Global Native
 Function SetEntryShaderCandidate(Int candidate) Global Native
 ```
@@ -87,12 +88,13 @@ Function SetEntryShaderCandidate(Int candidate) Global Native
 | `FormAt` | Return the plugin-defined entry at an index of a FormList that no script changes, or None out of range. The generated realm policy reads its typed form pool through it instead of `FormList.GetAt`. |
 | `IsReferenceAvailable` | Return false for None, disabled or deleted references, missing or deleted enable parents, and an enable-parent state that disables the child. Respect XESP's opposite-state flag. Do not inspect ownership or require furniture. Use this for ordinary checkpoint availability, including established rentals and earned braziers. Realm-exit restoration of a bed must additionally recheck `CanUseOwnedBed`. |
 | `CompleteEntryConfirmation` | Validate the pending request identity and game generation. Return false for stale or duplicate responses. On Enter, retain the accepted activation without replaying it. On Turn back, discard it. |
-| `ContinueEntryConfirmation` | After an accepted Enter, queue the retained activation. Ignore stale, cancelled, or unaccepted requests. The player must still be alive, in the original cell, within 128 units of the original position, and activating an enabled, existing reference. This distance is an authored stale-request limit. |
+| `ContinueEntryConfirmation` | After an accepted Enter, retain the activation until the main update can resume it with no pausing menu open. Ignore stale, cancelled, or unaccepted requests. Pick activation requires the original cell and a position within 128 units of the original position. Automatic travel requires the original world or interior cell, proximity to the current door node, and the same teleport destination. Both require a living player and an enabled, existing reference. |
 | `IsEntryRequestPending` | Return whether the request is still waiting for its warning. The controller skips a late prompt for a request that already timed out. |
+| `ClaimEntryPrompt` | Atomically claim a still-confirming request immediately before showing its warning. Return false after a timeout, cancellation, or an earlier claim. A claimed request never fails open into travel. |
 | `RefreshEntryWarnings` | Requery attached entry references against the controller's current warning policy. Stop only this bridge's shaders when a domain has been warned or released. |
 | `SetEntryShaderCandidate` | Select candidate 0 through 3 for visual review. Use -1 to restore the configured type defaults and per-reference exceptions. It does not accept entry or change warning persistence. |
 
-All calls execute through ordinary, non-tasklet Papyrus natives. The bridge dispatches quest methods asynchronously and transfers their callback results to the game task queue. No native call waits synchronously for Papyrus.
+All calls execute through ordinary, non-tasklet Papyrus natives. The bridge dispatches quest methods asynchronously and transfers their callback results to its main-update queue. No native call waits synchronously for Papyrus.
 
 The normal race comes from `CompanionsHousekeepingScript.PlayerOriginalRace` for werewolves and werebears managed by `PlayerWerewolfQuest`. For vampire lords it comes from `DLC1VampireTrackingQuest.PlayerRace`. The bridge never substitutes a default Nord race or assumes that the chargen race is the correct vampire race. The vanilla change scripts remove transformation abilities, temporary perks, equipment, factions, and visual effects. Their shutdown handlers restore beast-form UI, camera controls, crime reporting, and spell preloads. Learned transformation powers and earned perks are not cured or erased.
 
@@ -143,9 +145,15 @@ Physics, ownership, graph access, VM dispatch, actor values, and shader controll
 
 ## Entry confirmations
 
-The hook replaces only the activation call inside the player's picked-reference handler. It runs before `ActivateRef` dispatches activation scripts or default processing. A `TESActivateEvent` observer cannot provide this veto. NPC activations and calls made by scripts do not pass through this hook.
+The pick hook replaces the activation call inside the player's picked-reference handler. It runs before `ActivateRef` dispatches activation scripts or default processing. A `TESActivateEvent` observer cannot provide this veto. NPC activations and calls made by scripts do not pass through this hook.
 
 For XTEL doors, the destination is the linked door. The realm packs add audited, single-destination portal activators and Black Book bindings. Exact prospective precursors take precedence over XTEL only during their recorded quest window. Ordinary doors retain the active-domain query, so a completed Nightcaller or embassy quest does not cause a permanent entry warning.
+
+Automatic load doors use a separate hook after Skyrim's travel eligibility checks and before its fade or travel queue. The distance callback runs on a worker thread. It checks a main-thread-built cache of guarded door handles under a short lock. A hit vetoes travel and queues the attempt for the main update. A miss keeps Skyrim's original travel path. Cell attachment, detachment, and save loading maintain the cache.
+
+Automatic attempts use the same pending confirmation and destination policy as pick activation. Turn back leaves the player outside. Standing inside the distance threshold does not repeat the prompt; leave beyond it and approach again to retry. Enter re-resolves the door's current 3D and reruns Skyrim's original checks, with a one-use replay identity for that door.
+
+A save load, death protection, disabled or deleted door, changed destination, or departure from the source context discards the continuation. Exterior grid-cell changes within the same world do not discard it. Engine continuation and policy-result work run through the main-update queue, not SKSE worker tasks.
 
 `packs/*.json` lists, in slot order, every cell, worldspace and location that a realm domain tests, plus the domain keys and the WRLD-flag allow-list. A pack may also carry `start_gates`, which hold controller initialization until they clear. The slot is the index in `tools/recreate/death/domain_slots.json`, not the policy list position. `python plugins/elder-souls-death/tools/write_packs.py` writes the packs, and `test_entry_domains.py` fails when they are stale. At data load the plugin reads `Data/SKSE/Plugins/ElderSoulsDeath/*.json` in file-name order and builds one hash index (`src/DomainIndex.h`), keyed by FormID, that both the door filter and `DomainsAt` read. `DomainsAt` runs on the main thread because it reads a reference's current cell and locations. `IsWorldFastTravelBlocked` and `FormAt` remain callable from Papyrus tasklets because they read immutable form data. The generated Papyrus never calls `FormList.GetAt`, which waits for a frame per call. A door whose destination cell, worldspace, cell location or reference location (with parents) is outside the index activates at once with no Papyrus round trip; only those doors and the audited gate bindings ask the controller. Every plugin build compiles and runs `tests/DomainIndexTest.cpp` against the packs first, and a failure stops the build. If the activation hook is unavailable, the realm index still loads for the controller, but the fog's attach sink and world scan stay disabled.
 
@@ -161,15 +169,16 @@ The controller's query wraps `ElderSouls_Death_RealmPolicy.EntryWarningDomain(de
 
 Pending acceptances are independent per domain. Confirming a nested destination does not replace consent for its source domain. Arrival consumes every confirmed domain that contains the player, even when its quest window activates alongside another domain. Arrival acceptance does not expire; only same-cell replay suppression has the 10-second limit. Loading a save clears pending acceptances.
 
-A query that cannot be dispatched, returns no integer, or gets no answer within 3 seconds fails open: the activation proceeds and the log names the request. A confirmation whose box has not appeared within 3 seconds fails open the same way. An accepted request that is never continued is cleared after 3 seconds, so it cannot swallow later activations.
+A query that cannot be dispatched, returns no integer, or gets no answer within 3 seconds fails open. The activation proceeds and the log names the request. An unclaimed confirmation fails open after 3 seconds. The controller must claim the request immediately before showing its warning; if the timeout won that race, the warning does not appear. Claimed or accepted requests that stop making progress are cleared without travel. Open warnings and other pausing menus do not count toward the timeout.
 
-Save loading and a new game cancel pending native activations. Callback generations reject old policy results. The SKSE co-save also stores the highest issued request number, so a serialized old message-box stack cannot complete a newly issued request after a restart. No pending activation or native copy of the warned FormList is restored.
+Save loading, a new game, and death protection cancel pending native activations. Callback generations reject old policy results. The SKSE co-save also stores the highest issued request number, so a serialized old message-box stack cannot complete a newly issued request after a restart. No pending activation or native copy of the warned FormList is restored.
 
 ### Player-triggered precursors
 
 | Entry | Player step | Interception |
 |---|---|---|
 | Guarded load doors | Activate the source door | Native XTEL veto and exact-argument replay. |
+| Guarded automatic load doors | Walk across the source door's travel threshold | Native travel-branch veto and one-use replay through the original distance callback. |
 | Direct portal activators | Activate a portal with one audited destination | Native veto. The placed-reference list is in [entry captures](entry-captures.md). Multi-destination menus are not guessed. |
 | Azura's Star, shrine branch | Dialogue INFO `Skyrim.esm:093775` | `TIF__00093775` checks before stage 70. The unused `DA01PortalofSoulsScript` has no VMAD attachment in the release load order and is not overridden. |
 | Azura's Star, Nelacar branch | Dialogue INFO `Skyrim.esm:092E0C`, `DA01NelacarReadyBranchTopic` | `TIF__00092E0C` confirms before stage 75 disables controls and starts Nelacar's soul-trap scene. The Malyn stage-80 choices happen inside the Star and are not overridden. |

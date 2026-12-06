@@ -37,6 +37,7 @@ Bool Function IsReferenceAvailable(ObjectReference reference) Global Native
 Bool Function CompleteEntryConfirmation(Int request, Bool enter) Global Native
 Function ContinueEntryConfirmation(Int request) Global Native
 Bool Function IsEntryRequestPending(Int request) Global Native
+Bool Function ClaimEntryPrompt(Int request) Global Native
 Function RefreshEntryWarnings() Global Native
 Bool Function IsStartBlocked() Global Native
 Function SetEntryShaderCandidate(Int candidate) Global Native

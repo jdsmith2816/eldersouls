@@ -7,6 +7,7 @@
 #include "DungeonKeywords.h"
 #include "QuestRunning.h"
 #include "StageConfirms.h"
+#include "MainThreadQueue.h"
 
 #include <SimpleIni.h>
 #include <algorithm>
@@ -15,13 +16,14 @@
 #include <charconv>
 #include <chrono>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace EntryWarnings
@@ -43,18 +45,28 @@ namespace EntryWarnings
 			bool intercept;
 			ShaderKind shader;
 		};
-		enum class EntryPhase { Querying, Confirming, Accepted };
+		enum class EntryPhase { Querying, Confirming, PromptClaimed, Accepted, Resuming };
+		struct PickEntry
+		{
+			RE::TESBoundObject* object;
+			std::int32_t count;
+			std::uint8_t argument;
+			bool defaultOnly;
+		};
+		struct AutomaticEntry
+		{
+			RE::FormID playerWorld;
+			RE::ObjectRefHandle destination;
+		};
 		struct PendingEntry
 		{
 			RE::ObjectRefHandle trigger;
 			RE::FormID playerCell;
 			RE::NiPoint3 playerPosition;
-			RE::TESBoundObject* object;
-			std::int32_t count;
+			std::variant<PickEntry, AutomaticEntry> continuation;
 			std::int32_t request;
-			std::uint8_t argument;
-			bool defaultOnly;
 			std::uint64_t game;
+			std::uint64_t cancellation;
 			EntryPhase phase{ EntryPhase::Querying };
 			Clock::time_point started{ Clock::now() };
 		};
@@ -66,8 +78,27 @@ namespace EntryWarnings
 		};
 		using Activate = bool(RE::TESObjectREFR*, RE::TESObjectREFR*, std::uint8_t, RE::TESBoundObject*, std::int32_t, bool);
 		Activate* originalActivate{};
+		using DistanceCallback = void(RE::NiAVObject*, std::int32_t, bool);
+		DistanceCallback* automaticCallback{};
+		struct ReplayIdentity
+		{
+			RE::ObjectRefHandle door;
+			std::uint64_t game;
+			std::uint64_t cancellation;
+			std::int32_t request;
+		};
+		thread_local std::optional<ReplayIdentity> replay;
+		ES::MainThreadQueue<std::function<void()>> mainTasks;
+		std::atomic_uint32_t mainThread{};
 		std::optional<PendingEntry> pending;
 		std::mutex pendingLock;
+		struct AutomaticDoor
+		{
+			RE::ObjectRefHandle door;
+			std::uint64_t game;
+		};
+		std::unordered_map<RE::FormID, AutomaticDoor> automaticDoors;
+		std::mutex automaticLock;
 		std::unordered_map<RE::FormID, LoadedGate> gates;
 		DomainIndex domainIndex;
 		std::unordered_set<RE::FormID> flagAllowlist;
@@ -78,6 +109,7 @@ namespace EntryWarnings
 		std::atomic_uint64_t epoch{};
 		std::uint64_t querySequence{};
 		std::uint32_t requestSequence{};
+		std::atomic_uint64_t entryCancellation{};
 		std::array<RE::FormID, 4> shaders{ 0x3B6CB, 0x1C858, 0x64D67, 0x54223 };
 		std::int32_t shaderCandidate{ -1 };
 
@@ -140,13 +172,16 @@ namespace EntryWarnings
 				(base && gates.contains(base->GetFormID()));
 		}
 
+		Destination TeleportDestination(RE::TESObjectREFR* reference)
+		{
+			auto teleport = reference->extraList.GetByType<RE::ExtraTeleport>();
+			return teleport && teleport->teleportData ? Destination{ teleport->teleportData->linkedDoor.get(), false } : Destination{};
+		}
+
 		Destination Resolve(RE::TESObjectREFR* reference, bool activation = true)
 		{
 			if (!reference) return {};
-			Destination ordinary{};
-			if (auto teleport = reference->extraList.GetByType<RE::ExtraTeleport>(); teleport && teleport->teleportData) {
-				ordinary = { teleport->teleportData->linkedDoor.get(), false };
-			}
+			auto ordinary = TeleportDestination(reference);
 			auto found = gates.find(reference->GetFormID());
 			auto base = reference->GetBaseObject();
 			if (found == gates.end() && base) found = gates.find(base->GetFormID());
@@ -184,6 +219,20 @@ namespace EntryWarnings
 			auto place = PlaceOf(destination.reference.get());
 			if (auto cell = destination.reference->GetParentCell()) AppendLocations(place, cell->GetLocation());
 			return domainIndex.Contains(place);
+		}
+
+		void TrackAutomaticDoor(RE::TESObjectREFR* reference)
+		{
+			auto base = reference->GetBaseObject();
+			if (!base || !base->Is(RE::FormType::Door)) return;
+			auto destination = TeleportDestination(reference);
+			auto gate = gates.find(reference->GetFormID());
+			if (gate == gates.end()) gate = gates.find(base->GetFormID());
+			const bool intercept = gate != gates.end() && gate->second.intercept;
+			if (!destination.reference || (!intercept && !MayEnterDomain(destination))) return;
+			const AutomaticDoor door{ reference->CreateRefHandle(), epoch.load() };
+			std::scoped_lock lock(automaticLock);
+			automaticDoors.insert_or_assign(reference->GetFormID(), door);
 		}
 
 		// Every domain that contains the place, in the generated policy's priority order.
@@ -238,27 +287,71 @@ namespace EntryWarnings
 			RE::TESEffectShader* shader;
 		};
 
-		void Resume(PendingEntry entry)
+		struct EntryContext
 		{
+			RE::NiPointer<RE::TESObjectREFR> reference;
+			RE::PlayerCharacter* player;
+			RE::NiPointer<RE::NiAVObject> node;
+		};
+
+		std::optional<EntryContext> ContextOf(const PendingEntry& entry)
+		{
+			if (entry.game != epoch.load() || entry.cancellation != entryCancellation.load()) return std::nullopt;
 			auto reference = entry.trigger.get();
 			auto player = RE::PlayerCharacter::GetSingleton();
 			if (!reference || !player || !player->GetParentCell() || player->IsDead() ||
-				player->GetParentCell()->GetFormID() != entry.playerCell ||
-				player->GetPosition().GetDistance(entry.playerPosition) > 128.0F ||
-				reference->IsDisabled() || reference->IsDeleted()) {
-				logger::info("Discarded entry request {} after player or reference changed", entry.request);
+				reference->IsDisabled() || reference->IsDeleted()) return std::nullopt;
+			RE::NiPointer<RE::NiAVObject> node;
+			if (auto automatic = std::get_if<AutomaticEntry>(&entry.continuation)) {
+				const auto world = player->GetWorldspace();
+				const bool sameContext = automatic->playerWorld ? world && world->GetFormID() == automatic->playerWorld :
+					!world && player->GetParentCell()->GetFormID() == entry.playerCell;
+				auto destination = TeleportDestination(reference.get());
+				node.reset(reference->Get3D());
+				if (!sameContext || !node || !destination.reference ||
+					destination.reference->CreateRefHandle() != automatic->destination ||
+					player->GetPosition().GetDistance(node->world.translate) > 384.0F) return std::nullopt;
+			} else if (player->GetParentCell()->GetFormID() != entry.playerCell ||
+				player->GetPosition().GetDistance(entry.playerPosition) > 128.0F) return std::nullopt;
+			return EntryContext{ std::move(reference), player, std::move(node) };
+		}
+
+		void ReplayAutomatic(RE::ObjectRefHandle door, RE::NiAVObject* node, std::uint64_t game,
+			std::uint64_t cancellation, std::int32_t request)
+		{
+			if (game != epoch.load() || cancellation != entryCancellation.load()) return;
+			replay = ReplayIdentity{ door, game, cancellation, request };
+			struct ReplayScope { ~ReplayScope() { replay.reset(); } } replayScope;
+			if (game == epoch.load() && cancellation == entryCancellation.load()) automaticCallback(node, 1, true);
+			if (replay) logger::info("Automatic entry request {} was refused by the engine during replay", request);
+		}
+
+		void Resume(const PendingEntry& entry)
+		{
+			auto context = ContextOf(entry);
+			if (!context) {
+				logger::info("Discarded entry request {} after its source, player or destination changed", entry.request);
+				return;
+			}
+			auto reference = context->reference.get();
+			if (std::holds_alternative<AutomaticEntry>(entry.continuation)) {
+				ReplayAutomatic(entry.trigger, context->node.get(), entry.game, entry.cancellation, entry.request);
 				return;
 			}
 			logger::info("Resuming player entry request {} on {:08X}", entry.request, reference->GetFormID());
-			originalActivate(reference.get(), player, entry.argument, entry.object, entry.count, entry.defaultOnly);
+			const auto& pick = std::get<PickEntry>(entry.continuation);
+			if (entry.cancellation == entryCancellation.load()) originalActivate(reference, context->player, pick.argument, pick.object, pick.count, pick.defaultOnly);
 		}
 
 		bool CompleteEntryConfirmation(RE::StaticFunctionTag*, std::int32_t request, bool enter)
 		{
 			std::scoped_lock lock(pendingLock);
 			if (!pending || pending->request != request || pending->game != epoch.load() ||
-				pending->phase == EntryPhase::Accepted) return false;
-			if (enter) pending->phase = EntryPhase::Accepted;
+				pending->phase == EntryPhase::Accepted || pending->phase == EntryPhase::Resuming) return false;
+			if (enter) {
+				pending->phase = EntryPhase::Accepted;
+				pending->started = Clock::now();
+			}
 			else pending.reset();
 			logger::info("Entry request {} completed: enter={}", request, enter);
 			return true;
@@ -266,52 +359,61 @@ namespace EntryWarnings
 
 		void ContinueEntryConfirmation(RE::StaticFunctionTag*, std::int32_t request)
 		{
-			std::optional<PendingEntry> entry;
+			const auto game = epoch.load();
 			{
 				std::scoped_lock lock(pendingLock);
-				if (!pending || pending->request != request || pending->game != epoch.load() ||
+				if (!pending || pending->request != request || pending->game != game ||
 					pending->phase != EntryPhase::Accepted) return;
-				entry = std::exchange(pending, std::nullopt);
+				pending->phase = EntryPhase::Resuming;
+				pending->started = Clock::now();
 			}
-			SKSE::GetTaskInterface()->AddTask([entry = *entry] {
-				if (entry.game == epoch.load()) Resume(entry);
-			});
 		}
 
 		bool IsEntryRequestPending(RE::StaticFunctionTag*, std::int32_t request)
 		{
 			std::scoped_lock lock(pendingLock);
-			return pending && pending->request == request && pending->game == epoch.load() && pending->phase == EntryPhase::Confirming;
+			return pending && pending->request == request && pending->game == epoch.load() &&
+				(pending->phase == EntryPhase::Confirming || pending->phase == EntryPhase::PromptClaimed);
+		}
+
+		bool ClaimEntryPrompt(RE::StaticFunctionTag*, std::int32_t request)
+		{
+			std::scoped_lock lock(pendingLock);
+			if (!pending || pending->request != request || pending->game != epoch.load() ||
+				pending->phase != EntryPhase::Confirming) return false;
+			pending->phase = EntryPhase::PromptClaimed;
+			pending->started = Clock::now();
+			return true;
 		}
 
 		void AllowEntry(std::int32_t request, const char* reason)
 		{
+			std::scoped_lock lock(pendingLock);
+			if (!pending || pending->request != request || pending->game != epoch.load() ||
+				(pending->phase != EntryPhase::Querying && pending->phase != EntryPhase::Confirming)) return;
+			pending->phase = EntryPhase::Resuming;
+			pending->started = Clock::now();
 			logger::warn("Entry request {} {}; allowing entry", request, reason);
-			if (CompleteEntryConfirmation(nullptr, request, true)) ContinueEntryConfirmation(nullptr, request);
 		}
 
 		bool PromptShowing(const PendingEntry& entry)
 		{
 			auto ui = RE::UI::GetSingleton();
-			return entry.phase == EntryPhase::Confirming && ui && ui->IsMenuOpen(RE::MessageBoxMenu::MENU_NAME);
+			return entry.phase == EntryPhase::PromptClaimed && ui && ui->IsMenuOpen(RE::MessageBoxMenu::MENU_NAME);
 		}
 
-		bool Stale(const PendingEntry& entry)
+		bool Stale(PendingEntry& entry)
 		{
-			return Clock::now() - entry.started >= kEntryTimeout && !PromptShowing(entry);
-		}
-
-		void ExpireRequest(std::int32_t request);
-
-		void ScheduleExpiry(std::int32_t request)
-		{
-			const auto game = epoch.load();
-			std::thread([game, request] {
-				std::this_thread::sleep_for(kEntryTimeout);
-				SKSE::GetTaskInterface()->AddTask([game, request] {
-					if (game == epoch.load()) ExpireRequest(request);
-				});
-			}).detach();
+			const auto now = Clock::now();
+			if (PromptShowing(entry)) {
+				entry.started = now;
+				return false;
+			}
+			if (auto ui = RE::UI::GetSingleton(); ui && ui->GameIsPaused()) {
+				entry.started = now;
+				return false;
+			}
+			return now - entry.started >= kEntryTimeout;
 		}
 
 		void ExpireRequest(std::int32_t request)
@@ -320,14 +422,10 @@ namespace EntryWarnings
 			{
 				std::scoped_lock lock(pendingLock);
 				if (!pending || pending->request != request) return;
-				if (PromptShowing(*pending)) {
-					ScheduleExpiry(request);
-					return;
-				}
 				if (!Stale(*pending)) return;
 				phase = pending->phase;
-				if (phase == EntryPhase::Accepted) {
-					logger::warn("Entry request {} was accepted but never continued; cleared", request);
+				if (phase == EntryPhase::Accepted || phase == EntryPhase::Resuming || phase == EntryPhase::PromptClaimed) {
+					logger::warn("Entry request {} did not finish its confirmation; cleared", request);
 					pending.reset();
 					return;
 				}
@@ -344,7 +442,7 @@ namespace EntryWarnings
 			{
 				const auto domain = value.IsInt() ? value.GetSInt() : -1;
 				const bool valid = value.IsInt();
-				SKSE::GetTaskInterface()->AddTask([game = game, request = request, reference = reference, query = query, domain, valid] {
+				mainTasks.Push([game = game, request = request, reference = reference, query = query, domain, valid] {
 					if (game != epoch) return;
 					if (request) {
 						std::optional<PendingEntry> entry;
@@ -352,6 +450,11 @@ namespace EntryWarnings
 							std::scoped_lock lock(pendingLock);
 							if (!pending || pending->request != request || pending->phase != EntryPhase::Querying) return;
 							entry = pending;
+						}
+						if (std::holds_alternative<AutomaticEntry>(entry->continuation) && !ContextOf(*entry)) {
+							std::scoped_lock lock(pendingLock);
+							if (pending && pending->request == request && pending->game == game) pending.reset();
+							return;
 						}
 						if (!valid) {
 							AllowEntry(request, "received no integer from the entry policy");
@@ -364,7 +467,6 @@ namespace EntryWarnings
 								pending->phase = EntryPhase::Confirming;
 								pending->started = Clock::now();
 							}
-							ScheduleExpiry(request);
 							auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
 							auto controller = Controller();
 							auto trigger = entry->trigger.get();
@@ -431,39 +533,201 @@ namespace EntryWarnings
 				destination.prospective ? "ScriptedEntryWarningDomain" : "EntryWarningDomain", arguments.get(), result);
 		}
 
+		bool BeginEntry(RE::TESObjectREFR* reference, const Destination& destination, std::variant<PickEntry, AutomaticEntry> continuation,
+			std::uint64_t game, std::uint64_t cancellation)
+		{
+			auto player = RE::PlayerCharacter::GetSingleton();
+			std::int32_t request;
+			{
+				std::scoped_lock lock(pendingLock);
+				if (game != epoch.load() || cancellation != entryCancellation.load()) return true;
+				if (pending && !Stale(*pending)) {
+					logger::info("Entry attempt on {:08X} declined while request {} is pending", reference->GetFormID(), pending->request);
+					return true;
+				}
+				if (pending) logger::warn("Dropped stalled entry request {}", pending->request);
+				if (requestSequence == 0x7FFFFFFF) {
+					logger::error("Entry request identity exhausted; entry allowed without a warning");
+					pending.reset();
+					return false;
+				}
+				request = static_cast<std::int32_t>(++requestSequence);
+				pending = PendingEntry{ reference->CreateRefHandle(), player->GetParentCell()->GetFormID(), player->GetPosition(),
+					std::move(continuation), request, game, cancellation };
+			}
+			try {
+				logger::info("Entry request {} queued on {:08X}", request, reference->GetFormID());
+				RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result{ new DomainResult(game, request) };
+				if (Query(destination, result)) return true;
+				logger::warn("Cannot query entry policy for {:08X}; allowing entry", reference->GetFormID());
+			} catch (...) {
+				logger::error("Entry request {} policy dispatch failed; allowing entry", request);
+			}
+			std::scoped_lock lock(pendingLock);
+			if (pending && pending->request == request && pending->game == game) pending.reset();
+			return false;
+		}
+
 		bool GuardActivation(RE::TESObjectREFR* reference, RE::TESObjectREFR* activator, std::uint8_t argument,
 			RE::TESBoundObject* object, std::int32_t count, bool defaultOnly)
 		{
 			auto player = RE::PlayerCharacter::GetSingleton();
 			auto destination = Resolve(reference);
-			if (activator != player || !destination.reference || !player || !player->GetParentCell() || !MayEnterDomain(destination)) {
-				return originalActivate(reference, activator, argument, object, count, defaultOnly);
-			}
-			std::int32_t request;
-			{
-				std::scoped_lock lock(pendingLock);
-				if (pending && !Stale(*pending)) return true;
-				if (pending) logger::warn("Dropped stalled entry request {}", pending->request);
-				if (requestSequence == 0x7FFFFFFF) {
-					logger::error("Entry request identity exhausted; activation allowed without a warning");
-					pending.reset();
-					return originalActivate(reference, activator, argument, object, count, defaultOnly);
+			if (activator == player && player && player->GetParentCell() && destination.reference && MayEnterDomain(destination) &&
+				BeginEntry(reference, destination, PickEntry{ object, count, argument, defaultOnly }, epoch.load(), entryCancellation.load())) return true;
+			return originalActivate(reference, activator, argument, object, count, defaultOnly);
+		}
+
+		bool GuardAutomaticTravel(RE::TESObjectREFR* door) noexcept
+		{
+			try {
+				const auto cancellation = entryCancellation.load();
+				if (replay) {
+					if (replay->game != epoch.load() || replay->cancellation != cancellation) {
+						replay.reset();
+						return true;
+					}
+					if (replay->door != door->CreateRefHandle()) return true;
+					logger::info("Replaying automatic entry request {} once on {:08X}", replay->request, door->GetFormID());
+					replay.reset();
+					return false;
 				}
-				request = static_cast<std::int32_t>(++requestSequence);
-				pending = PendingEntry{ reference->CreateRefHandle(), player->GetParentCell()->GetFormID(), player->GetPosition(),
-					object, count, request, argument, defaultOnly, epoch.load() };
+				AutomaticDoor target;
+				{
+					std::scoped_lock lock(automaticLock);
+					auto found = automaticDoors.find(door->GetFormID());
+					if (found == automaticDoors.end() || found->second.game != epoch.load()) return false;
+					target = found->second;
+				}
+				const auto callbackThread = GetCurrentThreadId();
+				mainTasks.Push([target, cancellation, callbackThread] {
+					if (target.game != epoch.load() || cancellation != entryCancellation.load()) return;
+					auto reference = target.door.get();
+					auto player = RE::PlayerCharacter::GetSingleton();
+					if (!reference || !player || !player->GetParentCell() || player->IsDead() ||
+						reference->IsDisabled() || reference->IsDeleted()) return;
+					auto node = RE::NiPointer<RE::NiAVObject>{ reference->Get3D() };
+					const auto world = player->GetWorldspace();
+					if (!node || world != reference->GetWorldspace() ||
+						(!world && player->GetParentCell() != reference->GetParentCell()) ||
+						player->GetPosition().GetDistance(node->world.translate) > 384.0F) return;
+					auto teleport = TeleportDestination(reference.get());
+					auto destination = Resolve(reference.get());
+					if (!teleport.reference) return;
+					if (!destination.reference || !MayEnterDomain(destination)) {
+						ReplayAutomatic(target.door, node.get(), target.game, cancellation, 0);
+						return;
+					}
+					logger::info("Automatic entry attempt on {:08X}: callbackThread={}, main={}", reference->GetFormID(), callbackThread, GetCurrentThreadId());
+					if (!BeginEntry(reference.get(), destination,
+						AutomaticEntry{ world ? world->GetFormID() : 0, teleport.reference->CreateRefHandle() }, target.game, cancellation)) {
+						ReplayAutomatic(target.door, node.get(), target.game, cancellation, 0);
+					}
+				});
+				return true;
+			} catch (...) {
+				logger::error("Automatic entry queue failed; preserving original travel");
+				return false;
 			}
-			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> result{ new DomainResult(epoch, request) };
-			if (!Query(destination, result)) {
-				logger::warn("Cannot query entry policy for {:08X}; allowing entry", reference->GetFormID());
+		}
+
+		void Update() noexcept
+		{
+			try {
+				mainThread.store(GetCurrentThreadId());
+				mainTasks.Drain([](auto& task) {
+					try { task(); }
+					catch (...) { logger::error("Entry main-thread task failed"); }
+				});
+				std::int32_t request{};
+				std::optional<PendingEntry> entry;
 				{
 					std::scoped_lock lock(pendingLock);
-					pending.reset();
+					auto ui = RE::UI::GetSingleton();
+					const bool paused = ui && ui->GameIsPaused();
+					if (pending && !paused && (pending->phase == EntryPhase::Querying || pending->phase == EntryPhase::Confirming) &&
+						std::holds_alternative<AutomaticEntry>(pending->continuation) && !ContextOf(*pending)) {
+						logger::info("Discarded automatic entry request {} before its prompt after source context changed", pending->request);
+						pending.reset();
+					}
+					if (pending) {
+						request = pending->request;
+						if (pending->phase == EntryPhase::Resuming && !paused) entry = pending;
+					}
 				}
-				return originalActivate(reference, activator, argument, object, count, defaultOnly);
+				if (entry) {
+					try { Resume(*entry); }
+					catch (...) { logger::error("Entry request {} continuation failed", entry->request); }
+					std::scoped_lock lock(pendingLock);
+					if (pending && pending->request == entry->request && pending->game == entry->game) pending.reset();
+				} else if (request) ExpireRequest(request);
+			} catch (...) {
+				logger::error("Entry main-thread update failed");
 			}
-			ScheduleExpiry(request);
-			return true;
+		}
+
+		void InstallAutomaticTravel()
+		{
+			if (!REL::Module::IsAE()) return;
+			// es-audit: ae-only 17933+0x11F calls 19846
+			const auto callbackID = REL::ID(17933).id();
+			const auto handleID = REL::ID(19846).id();
+			std::uintptr_t callback{}, handle{};
+			for (const auto& mapping : REL::Offset2ID{}) {
+				if (mapping.id == callbackID) callback = REL::Module::get().base() + mapping.offset;
+				if (mapping.id == handleID) handle = REL::Module::get().base() + mapping.offset;
+			}
+			if (!callback || !handle) {
+				logger::error("Automatic entry hook disabled: Address Library mapping missing");
+				return;
+			}
+			const auto patch = callback + 0x117;
+			constexpr std::array<std::uint8_t, 18> boundary{
+				0x40, 0x84, 0xF6, 0x74, 0x66, 0x83, 0xFD, 0x01, 0x75, 0x61,
+				0x48, 0x8D, 0x54, 0x24, 0x68, 0x48, 0x8B, 0xCB };
+			constexpr std::array<std::uint8_t, 16> continuation{
+				0x48, 0x8B, 0xCB, 0xE8, 0x20, 0xBA, 0x07, 0x00, 0x48, 0x8B, 0xF0, 0x48, 0x8D, 0x4C, 0x24, 0x20 };
+			std::int32_t displacement;
+			std::memcpy(&displacement, reinterpret_cast<const void*>(patch + 9), sizeof(displacement));
+			if (std::memcmp(reinterpret_cast<const void*>(patch - 10), boundary.data(), boundary.size()) ||
+				std::memcmp(reinterpret_cast<const void*>(callback + 0x178), continuation.data(), continuation.size()) ||
+				*reinterpret_cast<const std::uint8_t*>(patch + 8) != 0xE8 || patch + 13 + displacement != handle) {
+				logger::error("Automatic entry hook disabled: travel boundary signature mismatch");
+				return;
+			}
+			class Stub : public Xbyak::CodeGenerator
+			{
+			public:
+				explicit Stub(std::uintptr_t callback)
+				{
+					Xbyak::Label skip;
+					pushfq(); push(rax); push(rcx); push(rdx); push(r8); push(r9); push(r10); push(r11); push(rbx);
+					mov(rbx, rsp); sub(rsp, 0x80); and_(rsp, static_cast<std::uint32_t>(-16));
+					for (int i = 0; i < 6; ++i) movdqu(ptr[rsp + 0x20 + 16 * i], Xbyak::Xmm(i));
+					mov(rcx, ptr[rbx]); mov(rax, reinterpret_cast<std::uintptr_t>(GuardAutomaticTravel)); call(rax);
+					test(al, al); jnz(skip, T_NEAR);
+					Restore();
+					lea(rdx, ptr[rsp + 0x68]); mov(rcx, rbx);
+					jmp(ptr[rip]); dq(callback + 0x11F);
+					L(skip);
+					Restore();
+					jmp(ptr[rip]); dq(callback + 0x178);
+					ready();
+				}
+			private:
+				void Restore()
+				{
+					for (int i = 0; i < 6; ++i) movdqu(Xbyak::Xmm(i), ptr[rsp + 0x20 + 16 * i]);
+					mov(rsp, rbx); pop(rbx); pop(r11); pop(r10); pop(r9); pop(r8); pop(rdx); pop(rcx); pop(rax); popfq();
+				}
+			} stub(callback);
+			auto& trampoline = SKSE::GetTrampoline();
+			const auto code = reinterpret_cast<std::uintptr_t>(trampoline.allocate(stub.getSize()));
+			std::memcpy(reinterpret_cast<void*>(code), stub.getCode(), stub.getSize());
+			automaticCallback = reinterpret_cast<DistanceCallback*>(callback);
+			trampoline.write_branch<5>(patch, code);
+			REL::safe_fill(patch + 5, 0x90, 3);
+			logger::info("Automatic entry travel hook installed");
 		}
 
 		void RefreshVisual(RE::FormID id, EntryVisual& visual)
@@ -486,7 +750,7 @@ namespace EntryWarnings
 		void RefreshEntryWarnings(RE::StaticFunctionTag*)
 		{
 			const auto game = epoch.load();
-			SKSE::GetTaskInterface()->AddTask([game] {
+			mainTasks.Push([game] {
 				if (game != epoch.load()) return;
 				for (auto& [id, visual] : visuals) {
 					visual.query = 0;
@@ -498,7 +762,7 @@ namespace EntryWarnings
 		void SetEntryShaderCandidate(RE::StaticFunctionTag*, std::int32_t candidate)
 		{
 			if (candidate < -1 || candidate >= static_cast<std::int32_t>(shaders.size())) return;
-			SKSE::GetTaskInterface()->AddTask([candidate] {
+			mainTasks.Push([candidate] {
 				shaderCandidate = candidate;
 				for (auto& [id, visual] : visuals) {
 					visual.query = 0;
@@ -516,14 +780,28 @@ namespace EntryWarnings
 				const auto id = event->reference->GetFormID();
 				const auto attached = event->attached;
 				const auto game = epoch.load();
-				SKSE::GetTaskInterface()->AddTask([handle, id, attached, game] {
+				const bool inlineCache = GetCurrentThreadId() == mainThread.load();
+				if (inlineCache) {
+					if (attached) {
+						if (Candidate(event->reference.get())) TrackAutomaticDoor(event->reference.get());
+					} else {
+						std::scoped_lock lock(automaticLock);
+						automaticDoors.erase(id);
+					}
+				}
+				mainTasks.Push([handle, id, attached, game, inlineCache] {
 					if (game != epoch.load()) return;
 					if (!attached) {
+						if (!inlineCache) {
+							std::scoped_lock lock(automaticLock);
+							automaticDoors.erase(id);
+						}
 						if (auto found = visuals.find(id); found != visuals.end()) {
 							Stop(found->second);
 							visuals.erase(found);
 						}
 					} else if (auto ref = handle.get(); ref && Candidate(ref.get())) {
+						if (!inlineCache) TrackAutomaticDoor(ref.get());
 						auto [found, inserted] = visuals.try_emplace(id, EntryVisual{ handle });
 						if (!inserted) {
 							Stop(found->second);
@@ -595,7 +873,13 @@ namespace EntryWarnings
 		}
 		try {
 			originalActivate = reinterpret_cast<Activate*>(activateAddress);
+			if (!ES::InstallMainUpdate(Update)) return false;
 			SKSE::GetTrampoline().write_call<5>(call, GuardActivation);
+			try {
+				InstallAutomaticTravel();
+			} catch (const std::exception& error) {
+				logger::error("Automatic entry hook installation failed: {}", error.what());
+			}
 			return true;
 		} catch (const std::exception& error) {
 			const auto bytes = reinterpret_cast<const std::uint8_t*>(call);
@@ -862,27 +1146,39 @@ namespace EntryWarnings
 
 	void WorldLoaded()
 	{
+		logger::info("Death trampoline after hooks: {} / {} bytes", SKSE::GetTrampoline().allocated_size(), SKSE::GetTrampoline().capacity());
 		const auto game = epoch.load();
-		SKSE::GetTaskInterface()->AddTask([game] {
-			if (game != epoch.load()) return;
-			auto world = RE::TES::GetSingleton();
-			if (!world) return;
+		if (auto world = RE::TES::GetSingleton()) {
 			world->ForEachReference([](RE::TESObjectREFR* reference) {
-				if (reference && reference->Is3DLoaded() && Candidate(reference)) {
-					visuals.try_emplace(reference->GetFormID(), EntryVisual{ reference->CreateRefHandle() });
+				if (reference && Candidate(reference)) {
+					TrackAutomaticDoor(reference);
+					if (reference->Is3DLoaded()) visuals.try_emplace(reference->GetFormID(), EntryVisual{ reference->CreateRefHandle() });
 				}
 				return RE::BSContainer::ForEachResult::kContinue;
 			});
+		}
+		mainTasks.Push([game] {
+			if (game != epoch.load()) return;
 			for (auto& [id, visual] : visuals) RefreshVisual(id, visual);
 		});
+	}
+
+	void CancelPending()
+	{
+		std::scoped_lock lock(pendingLock);
+		++entryCancellation;
+		pending.reset();
 	}
 
 	void Reset()
 	{
 		++epoch;
+		CancelPending();
+		replay.reset();
+		mainTasks.Discard();
 		{
-			std::scoped_lock lock(pendingLock);
-			pending.reset();
+			std::scoped_lock lock(automaticLock);
+			automaticDoors.clear();
 		}
 		for (auto& [id, visual] : visuals) Stop(visual);
 		visuals.clear();
@@ -908,6 +1204,7 @@ namespace EntryWarnings
 		vm->RegisterFunction("CompleteEntryConfirmation", "ESDeathNative", CompleteEntryConfirmation);
 		vm->RegisterFunction("ContinueEntryConfirmation", "ESDeathNative", ContinueEntryConfirmation);
 		vm->RegisterFunction("IsEntryRequestPending", "ESDeathNative", IsEntryRequestPending);
+		vm->RegisterFunction("ClaimEntryPrompt", "ESDeathNative", ClaimEntryPrompt);
 		vm->RegisterFunction("RefreshEntryWarnings", "ESDeathNative", RefreshEntryWarnings);
 		vm->RegisterFunction("SetEntryShaderCandidate", "ESDeathNative", SetEntryShaderCandidate);
 		vm->RegisterFunction("DomainsAt", "ESDeathNative", DomainsAt);
