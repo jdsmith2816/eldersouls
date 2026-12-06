@@ -7114,12 +7114,12 @@ affected = ["SKSE/Plugins/po3_SpellPerkItemDistributor.dll / distribution config
 problem = "The compatibility port searches the absolute config path for _DISTR instead of the relative Data path used by 4.4."
 symptom = "An installation folder containing _DISTR makes SPID parse unrelated INIs in Data."
 fix = "Match _DISTR only in the filename. Preserve case sensitivity, file order, form lookup, filters, level bounds and distribution timing."
-apply = "Build only the spell-perk-item-distributor CMake target, then install through tools/upgrade/apply.py --only \"Spell Perk Item Distributor (1.6.1170)\" with MO2 closed."
+apply = "Installed through tools/upgrade/apply.py --only \"Spell Perk Item Distributor (1.6.1170)\" with MO2 closed. The installed DLL matches the staged build. Dev - Classic reached the main menu with all SKSE plugins loaded and no new plugin errors. Wabbajack downloads the MIT-licensed compatibility port and its license from the published release archive through its MO2/downloads meta."
 classification = "parity restoration"
-status = "pending"
+status = "applied"
 recheck = "Run the parser and filename fixtures, ABI lint and ID audit. Compare the deterministic Lydia spell, perk and item fixture before and after."
 repo_paths = ["plugins/spell-perk-item-distributor/src/main.cpp", "plugins/spell-perk-item-distributor/src/config_path.h", "plugins/spell-perk-item-distributor/tests/parser_dump.cpp", "plugins/spell-perk-item-distributor/tests/check_distribution.py", "plugins/spell-perk-item-distributor/tests/SPIDReview_DISTR.ini"]
-evidence = ["plugins/spell-perk-item-distributor/tests/check_distribution.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+evidence = ["plugins/spell-perk-item-distributor/tests/check_distribution.py", "https://github.com/jdsmith2816/eldersouls/issues/229", "https://github.com/jdsmith2816/eldersouls/releases/download/classic-assets-2026-12-03/Spell-Perk-Item-Distributor-1-6-1170-001-d053e02c3caabe2b.7z"]
 
 [[fix]]
 id = "death-fire-grave-collision-order"
@@ -7197,12 +7197,12 @@ affected = ["SkyrimSE.exe / TESWaterNormals::waterMaterial", "SkyrimSE.exe / TES
 problem = "The engine stores plain material pointers in two registered water holders without owning references. A captured TESWaterNormals survived LOD teardown and wrote 24 bytes through a freed BSWaterShaderMaterial into a reused allocation."
 symptom = "Memory corruption can crash saving, Papyrus string processing, or physics. The sibling reflections pointer can also outlive its material."
 fix = "Each holder takes one material reference at construction and releases it through the engine material cache after its original destructor. Preserve the engine's holder registration and all water records. Refuse unsupported runtimes and changed hook sites."
-apply = "Pending release installation. Build only target water-material-fix, stage plugins/dist/ElderSoulsWaterMaterialFix, then apply the Elder Souls - Water Material Fix manifest entry with MO2 closed. Runtime proof is recorded separately for issue #229."
+apply = "Installed through tools/upgrade/apply.py --only \"Elder Souls - Water Material Fix\" with MO2 closed. The installed DLL matches the staged build. Dev - Classic reached the main menu with all SKSE plugins loaded and no new plugin errors. Wabbajack downloads the published release archive through its MO2/downloads meta."
 classification = "pre-existing bug"
-status = "pending"
+status = "applied"
 recheck = "Reaudit the material stores, constructor paths, destructor slots and cache release after any runtime update. Retire this plugin if the engine supplies equivalent ownership. Do not add Water Reflections Engine Fix to this list."
 repo_paths = ["plugins/water-material-fix/src/main.cpp", "plugins/water-material-fix/CMakeLists.txt", "tools/upgrade/manifest.toml"]
-evidence = ["plugins/water-material-fix/README.md", "https://github.com/jdsmith2816/eldersouls/issues/229", "https://github.com/grymmoires/Skyrim-Water-Reflections-Engine-Fix"]
+evidence = ["plugins/water-material-fix/README.md", "https://github.com/jdsmith2816/eldersouls/issues/229", "https://github.com/grymmoires/Skyrim-Water-Reflections-Engine-Fix", "https://github.com/jdsmith2816/eldersouls/releases/download/classic-assets-2026-12-03/Elder-Souls---Water-Material-Fix-001-b9904e2dc68b7031.7z"]
 
 [[fix]]
 id = "death-independent-entry-acceptances"
