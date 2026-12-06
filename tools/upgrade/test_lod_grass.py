@@ -29,7 +29,7 @@ class TargetedGrassTests(unittest.TestCase):
                 (output / name).write_bytes(b"new")
             (cache / "Tamrielx0000y0000.cgid").write_bytes(b"retained Tamriel")
             receipt = {"grass": grass.hashes(cache)}
-            grass.chain.save(state / "grass-prepared.json", {"profile": grass.chain.profile_hashes(profile),
+            grass.chain.save(state / "grass-prepared.json", {"profile": grass.chain.generation_inputs(profile),
                 "at": datetime.now().isoformat()})
             log = root / "NGIO-NG.log"
             log.write_text("NGIO-NG v2-3-1-0\n" + "\n".join(

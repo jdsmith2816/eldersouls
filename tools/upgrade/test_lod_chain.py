@@ -64,6 +64,34 @@ class LogTests(unittest.TestCase):
 
 
 class InputGuardTests(unittest.TestCase):
+    def test_generation_pins_ignore_only_inactive_normalization(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            profile = Path(temporary)
+            lod.write_lines(profile / "modlist.txt", ["# staged", "+low", "-disabled", "+high"])
+            lod.write_lines(profile / "plugins.txt", ["# staged", "*A.esm", "missing.esp", "*B.esp"])
+            lod.write_lines(profile / "loadorder.txt", ["Skyrim.esm", "A.esm", "missing.esp", "B.esp"])
+            expected, raw = lod.generation_inputs(profile), lod.profile_hashes(profile)
+            lod.write_lines(profile / "modlist.txt", ["# MO2", "-newly discovered", "+low", "+high"])
+            lod.write_lines(profile / "plugins.txt", ["# MO2", "*A.esm", "*B.esp"])
+            lod.write_lines(profile / "loadorder.txt", ["Skyrim.esm", "A.esm", "B.esp"])
+            self.assertEqual(lod.generation_inputs(profile), expected)
+            self.assertNotEqual(lod.profile_hashes(profile), raw)
+            lod.write_lines(profile / "modlist.txt", ["+high", "+low"])
+            self.assertNotEqual(lod.generation_inputs(profile), expected)
+            lod.write_lines(profile / "modlist.txt", ["+low", "+high"])
+            lod.write_lines(profile / "plugins.txt", ["*B.esp", "*A.esm"])
+            self.assertNotEqual(lod.generation_inputs(profile), expected)
+
+    def test_hidden_probe_failure_has_a_persistent_error_report(self):
+        def fail():
+            raise ValueError("invalid input")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            with patch.object(lod, "STATE", state), self.assertRaisesRegex(ValueError, "invalid input"):
+                lod.run_probe("terrain", fail)
+            self.assertEqual(json.loads((state / "terrain-probe-error.json").read_text())["error"], "invalid input")
+
     def test_overwrite_lod_is_listed_and_blocks_clean_and_probe(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

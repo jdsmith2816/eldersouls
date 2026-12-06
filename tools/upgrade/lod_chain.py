@@ -7,6 +7,7 @@ See docs/agents/lod-chain.md. Run clean only after the coordinator authorizes de
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from datetime import datetime
 import hashlib
 import json
@@ -61,6 +62,25 @@ def write_lines(path: Path, lines: list[str]) -> None:
 
 def profile_hashes(profile: Path) -> dict:
     return {name: digest(profile / name) for name in FILES}
+
+def generation_inputs(profile: Path) -> dict[str, list[str]]:
+    plugins = [line for line in read_lines(profile / "plugins.txt") if line.startswith("*")]
+    loaded = {line[1:].casefold() for line in plugins}
+    loaded.update(name.casefold() for name in (
+        "Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"))
+    return {"modlist.txt": [line for line in read_lines(profile / "modlist.txt") if line.startswith("+")],
+            "plugins.txt": plugins,
+            "loadorder.txt": [line for line in read_lines(profile / "loadorder.txt") if line.casefold() in loaded]}
+
+
+def run_probe(phase: str, check: Callable[[], None]) -> None:
+    try:
+        check()
+    except Exception as error:
+        save(STATE / f"{phase}-probe-error.json", {"at": datetime.now().isoformat(),
+             "type": type(error).__name__, "error": str(error)})
+        raise
+
 
 
 def input_hazards() -> dict:
@@ -246,8 +266,8 @@ def stage(phase: str, sources: dict[str, Path] | None = None) -> None:
     update_executables([{"title": "LOD input audit", "binary": sys.executable,
                          "arguments": f'"{Path(__file__).resolve()}" --state "{STATE}" probe {phase}',
                          "working_directory": str(ROOT)}], STATE / "tool-backup", False)
-    save(STATE / f"{phase}-prepared.json", {"profile": profile_hashes(profile),
-         "prepared": datetime.now().isoformat(),
+    save(STATE / f"{phase}-prepared.json", {"profile": generation_inputs(profile),
+         "raw_profile": profile_hashes(profile), "prepared": datetime.now().isoformat(),
          "terrain_resources": resource_winners(profile) if terrain else {}})
     print(f"Prepared {PROFILE} for {phase}. Run LOD input audit through MO2 before the generator.")
 
@@ -259,8 +279,8 @@ def probe(phase: str) -> None:
         raise ValueError("Run this probe through MO2 with Dev - LOD Generation selected")
     profile = MO2 / "profiles" / PROFILE
     prepared = json.loads((STATE / f"{phase}-prepared.json").read_text())
-    if prepared["profile"] != profile_hashes(profile):
-        raise ValueError("Generation profile changed after preparation")
+    if prepared["profile"] != generation_inputs(profile):
+        raise ValueError("Active generation inputs changed after preparation")
     mods = {line[1:] for line in read_lines(profile / "modlist.txt") if line.startswith("+")}
     plugins = [line[1:] for line in read_lines(profile / "plugins.txt") if line.startswith("*")]
     for name in ("Cathedral Landscapes", "Cathedral - 3D Pine Grass", "DynDOLOD Resources SE 3", "Elder Souls - Grass Cache"):
@@ -300,6 +320,7 @@ def probe(phase: str) -> None:
         if not any(p.is_file() for p in (GAME / "Data" / folder).rglob("*")):
             raise ValueError(f"Previous output not visible in VFS: {folder}")
     save(STATE / f"{phase}-probe.json", {"at": datetime.now().isoformat(), "profile": prepared["profile"],
+         "raw_profile": profile_hashes(profile),
          "plugins": plugins, "terrain_resource_sha256": actual, "hazards": hazards,
          "generation_only": dict.fromkeys(("terrain_plugin", *sorted(resource_mods)), terrain)})
     print(f"Verified {phase} inputs through MO2. Evidence: {STATE / (phase + '-probe.json')}")
@@ -352,7 +373,7 @@ def verify(phase: str, log: Path) -> None:
     expected_generation_only = dict.fromkeys(("terrain_plugin", *(r["mod"] for r in SPEC["resources"])), phase == "terrain")
     if probe_data["generation_only"] != expected_generation_only:
         raise ValueError("Generation-only input evidence does not match the tool phase")
-    if probe_data["profile"] != profile_hashes(MO2 / "profiles" / PROFILE):
+    if probe_data["profile"] != generation_inputs(MO2 / "profiles" / PROFILE):
         raise ValueError("Generation profile changed after the VFS probe")
     result = inspect_log(log.read_text(encoding="utf-8-sig", errors="replace"), phase, probe_data["plugins"])
     if datetime.fromisoformat(result["started"]) < datetime.fromisoformat(probe_data["at"]).replace(microsecond=0):
@@ -458,7 +479,7 @@ def main() -> None:
             sources[name] = Path(path).resolve()
         stage(args.phase, sources)
     elif args.command == "probe":
-        probe(args.phase)
+        run_probe(args.phase, lambda: probe(args.phase))
     elif args.command == "verify":
         verify(args.phase, args.log)
     else:

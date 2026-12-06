@@ -174,6 +174,8 @@ The verifier isolates the last session of append-only logs. It checks every acti
 
 Native generator logs do not identify the winning MO2 loose-texture provider. A Cathedral plugin load line does not prove that LODGEN textures were active. Each verified receipt includes the separate MO2 VFS probe. The terrain probe requires the ESM and both temporary texture sets, while later probes reject them. Every probe checks overwrite again. BSA packing and installed verification repeat the loose-shadow audit and reject changed review fingerprints. Preserve the probes, native logs, options captures, and diagnostic dispositions.
 
+MO2 normalizes profile files at startup. It adds newly discovered disabled mods, replaces comments, and removes missing disabled plugins. Generation receipts therefore pin the ordered enabled mods, enabled plugins, and loaded-plugin order; they also retain raw hashes for diagnosis. Any active-input change still fails. The release profile remains byte-hash pinned for the whole run. If a minimized probe exits without its success receipt, read the matching `terrain-probe-error.json`, `texgen-probe-error.json`, `dyndolod-probe-error.json`, or `grass-probe-error.json` before launching a generator.
+
 ## Replace the published LOD assets
 
 Read [Wabbajack packaging](wabbajack.md) first. Publishing generated assets does not authorize publishing the `.wabbajack` list.

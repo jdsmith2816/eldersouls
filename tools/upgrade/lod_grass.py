@@ -94,7 +94,8 @@ def stage() -> None:
         path.write_text(text, encoding=encoding, newline="")
     backup = state / "grass-enb/d3d11.dll"
     entry = chain.GAME / "d3d11.dll"
-    prepared = {"at": datetime.now().isoformat(), "profile": chain.profile_hashes(profile),
+    prepared = {"at": datetime.now().isoformat(), "profile": chain.generation_inputs(profile),
+                "raw_profile": chain.profile_hashes(profile),
                 "worlds": list(WORLDS), "ini_sha256": chain.digest(target),
                 "enb_sha256": chain.digest(entry) if entry.exists() else None}
     chain.save(state / "grass-prepared.json", prepared)
@@ -116,7 +117,7 @@ def probe() -> None:
         raise ValueError("Run the grass probe through MO2 in Dev - LOD Generation")
     prepared = json.loads((chain.STATE / "grass-prepared.json").read_text())
     profile = chain.MO2 / "profiles" / chain.PROFILE
-    if chain.profile_hashes(profile) != prepared["profile"]:
+    if chain.generation_inputs(profile) != prepared["profile"]:
         raise ValueError("Grass profile changed after staging")
     mods = {line[1:] for line in chain.read_lines(profile / "modlist.txt") if line.startswith("+")}
     if CACHE_MOD in mods or CONFIG_MOD not in mods or WINDOW_MOD not in mods:
@@ -141,7 +142,7 @@ def probe() -> None:
 def arm() -> None:
     chain.closed()
     probe_data = json.loads((chain.STATE / "grass-probe.json").read_text())
-    if chain.profile_hashes(chain.MO2 / "profiles" / chain.PROFILE) != probe_data["profile"]:
+    if chain.generation_inputs(chain.MO2 / "profiles" / chain.PROFILE) != probe_data["profile"]:
         raise ValueError("Grass profile changed after its VFS probe")
     marker = chain.GAME / "PrecacheGrass.txt"
     if marker.exists():
@@ -175,7 +176,7 @@ def install(log: Path) -> None:
     chain.closed()
     receipt = chain.run_receipt()
     prepared = json.loads((chain.STATE / "grass-prepared.json").read_text())
-    if chain.profile_hashes(chain.MO2 / "profiles" / chain.PROFILE) != prepared["profile"]:
+    if chain.generation_inputs(chain.MO2 / "profiles" / chain.PROFILE) != prepared["profile"]:
         raise ValueError("Grass profile changed during generation")
     raw = log.read_text(encoding="utf-8-sig", errors="replace")
     if "NGIO-NG v" not in raw or log.stat().st_mtime < datetime.fromisoformat(prepared["at"]).timestamp():
@@ -243,6 +244,8 @@ def main() -> None:
         if not args.log:
             parser.error("install requires --log")
         install(args.log)
+    elif args.action == "probe":
+        chain.run_probe("grass", probe)
     else:
         {"stage": stage, "probe": probe, "arm": arm, "restore": restore}[args.action]()
 
