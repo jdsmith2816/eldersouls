@@ -41,8 +41,7 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(settings["Game"], "SkyrimSpecialEdition")
             self.assertEqual(settings["NoMatchInclude"], [])
             self.assertIn("mods\\DevBench (dev only)", settings["Ignore"])
-            for name in ("Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)",
-                         "Elder Souls Menu Camera (dev)"):
+            for name in ("Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)"):
                 self.assertIn("mods\\" + name, settings["Ignore"])
             self.assertIn("mods\\Runtime\\symbols.pdb", settings["Ignore"])
             self.assertNotIn("mods\\Archived\\archived.pdb", settings["Ignore"])
@@ -68,6 +67,7 @@ class PreparationTests(unittest.TestCase):
                 "Elder Souls - Monsters Fixes", "Elder Souls - Relics of Hyrule Collision",
                 "Elder Souls - MCM Configuration (Elder Souls - UI)",
                 "Elder Souls - Texture Path Fixes", "Elder Souls - Venom Sac Collision",
+                "Elder Souls - Tree Placement",
                 "Elder Souls - Wintersun Collision",
             )
             profile = root / "profiles" / compiler.PROFILE

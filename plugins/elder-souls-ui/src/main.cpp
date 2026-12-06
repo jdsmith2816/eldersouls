@@ -26,6 +26,8 @@
 #include <array>
 #include <optional>
 
+#include "MenuDiorama.h"
+
 namespace
 {
 	struct Meter
@@ -144,10 +146,12 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
-	SKSE::Init(skse, { .logName = "ElderSoulsUI" });
-	if (REL::Module::get().version() < SKSE::RUNTIME_SSE_1_6_1170) return false;
+	SKSE::Init(skse, { .logName = "ElderSoulsUI", .trampoline = true, .trampolineSize = 56 });
+	if (REL::Module::get().version() != SKSE::RUNTIME_SSE_1_6_1170) return false;
+	if (!MenuDiorama::Install()) logger::error("Main-menu hooks disabled; HUD feeds remain available.");
 	Install();
 	SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* message) {
+		MenuDiorama::OnMessage(message->type);
 		if (message->type != SKSE::MessagingInterface::kDataLoaded) return;
 		auto settings = RE::GameSettingCollection::GetSingleton();
 		breathBase = settings->GetSetting("fActorSwimBreathBase");

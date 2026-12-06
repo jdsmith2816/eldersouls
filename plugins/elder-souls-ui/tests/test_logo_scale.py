@@ -14,7 +14,7 @@ class LogoScaleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = addrlib.Image(addrlib.AE_EXE, addrlib.AE_DB)
-        source = (ROOT / "plugins/menu-camera/src/main.cpp").read_text()
+        source = (ROOT / "plugins/elder-souls-ui/src/MenuDiorama.cpp").read_text()
         relocation = re.search(r"logoScale\{ REL::RelocationID\((\d+), (\d+)\), (0x[\dA-F]+) \}", source)
         cls.setup = cls.image.ids[int(relocation[2])]
         cls.site = cls.image.ids[int(relocation[2])] + int(relocation[3], 16)

@@ -6,6 +6,7 @@
 #include <Psapi.h>
 
 #include "Readiness.h"
+#include "MenuDiorama.h"
 
 namespace
 {
@@ -171,6 +172,10 @@ namespace
 		camera->Update(update);
 	}
 
+}
+
+namespace MenuDiorama
+{
 	bool Install()
 	{
 		if (REL::Module::get().version() != SKSE::RUNTIME_SSE_1_6_1170) {
@@ -211,18 +216,10 @@ namespace
 		g_advanceMovie = reinterpret_cast<AdvanceMovie*>(mainMenu.write_vfunc(0x05, AdvanceMainMenu));
 		REL::Relocation<std::uintptr_t> mistMenu{ RE::MistMenu::VTABLE[0] };
 		g_postDisplay = reinterpret_cast<PostDisplay*>(mistMenu.write_vfunc(0x06, DisplayMist));
-		SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* a_message) {
-			if (a_message->type == SKSE::MessagingInterface::kPreLoadGame || a_message->type == SKSE::MessagingInterface::kNewGame) {
-				const auto wasReleased = g_coverReleased.load(std::memory_order_acquire);
-				SetCoverReleased(true, "load/new-game message");
-				logger::info("Native cover load/new-game message {} at tick {}, already released {}.",
-					a_message->type, GetTickCount64(), wasReleased);
-			}
-		});
 		g_postCreate = reinterpret_cast<PostCreate*>(mainMenu.write_vfunc(0x02, CreateMainMenu));
 		CSimpleIniA ini;
 		ini.SetUnicode();
-		ini.LoadFile("Data/SKSE/Plugins/ElderSoulsMenuCamera.ini");
+		ini.LoadFile("Data/SKSE/Plugins/ElderSoulsUI.ini");
 		const auto* mode = ini.GetValue("MenuFade", "Mode", "auto");
 		g_fadeMode = MenuReadiness::ParseMode(mode);
 		logger::info("MenuFade mode is {}.", g_fadeMode == MenuReadiness::Mode::Off ? "off" :
@@ -235,11 +232,15 @@ namespace
 		logger::info("Installed four MistMenu-only FOV calls and removed its wide-aspect model scale and offset factors; reference aspect is 16:9.");
 		return true;
 	}
-}
 
-SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
-{
-	SKSE::Init(a_skse, { .logName = "ElderSoulsMenuCamera", .trampoline = true, .trampolineSize = 56 });
-	spdlog::default_logger()->flush_on(spdlog::level::info);
-	return Install();
+	void OnMessage(std::uint32_t a_type)
+	{
+		if (!g_postCreate) return;
+		if (a_type == SKSE::MessagingInterface::kPreLoadGame || a_type == SKSE::MessagingInterface::kNewGame) {
+			const auto wasReleased = g_coverReleased.load(std::memory_order_acquire);
+			SetCoverReleased(true, "load/new-game message");
+			logger::info("Native cover load/new-game message {} at tick {}, already released {}.",
+				a_type, GetTickCount64(), wasReleased);
+		}
+	}
 }
