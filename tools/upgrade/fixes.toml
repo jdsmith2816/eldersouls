@@ -7203,3 +7203,20 @@ status = "pending"
 recheck = "Reaudit the material stores, constructor paths, destructor slots and cache release after any runtime update. Retire this plugin if the engine supplies equivalent ownership. Do not add Water Reflections Engine Fix to this list."
 repo_paths = ["plugins/water-material-fix/src/main.cpp", "plugins/water-material-fix/CMakeLists.txt", "tools/upgrade/manifest.toml"]
 evidence = ["plugins/water-material-fix/README.md", "https://github.com/jdsmith2816/eldersouls/issues/229", "https://github.com/grymmoires/Skyrim-Water-Reflections-Engine-Fix"]
+
+[[fix]]
+id = "death-independent-entry-acceptances"
+mod = "Elder Souls - Death"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned guarded-entry integration."
+version = "Elder Souls Classic death controller"
+affected = ["Scripts/ElderSouls_DeathScript.pex", "Vigilant.esm:033C55", "Vigilant.esm:03B67B"]
+problem = "The scalar pending acceptance is replaced when the player confirms Matron's dream before the chamber domain activates at stage 20."
+symptom = "The real chamber doorway and dream trigger each receive consent, but stage 20 opens another death warning before the original dream transport."
+fix = "Keep one pending token, source cell and replay time per domain. Consume every confirmed containing domain on actual arrival. Preserve warnings for unconfirmed domains and the existing ten-second same-cell replay limit."
+apply = "python tools/recreate/death/compile_scripts.py, then python tools/recreate/death/install.py with the instance closed."
+classification = "polish"
+status = "applied"
+recheck = "After controller or realm-policy changes, prove the real Matron chamber doorway and dream cancellation/re-entry, New Life, and Coldharbour's Mad King memory. Require original transport, one accepted warning per entry, no arrival warning and no leftover message box."
+repo_paths = ["tools/recreate/death/src/ElderSouls_DeathScript.psc", "tools/recreate/death/test_entry_acceptances.py"]
+evidence = ["plugins/elder-souls-death/README.md", "https://github.com/jdsmith2816/eldersouls/issues/228"]

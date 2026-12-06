@@ -81,9 +81,9 @@ Bool lastSleepInterrupted = false
 Bool deathPending = false
 Bool entryPromptOpen = false
 Bool warningLocation = false
-Form acceptedToken
-Cell acceptedCell
-Float acceptedAt
+Form[] acceptedTokens
+Cell[] acceptedCells
+Float[] acceptedTimes
 Int capturedGold = 0
 Int recoveryAbort = 0
 Float respawnDeadline
@@ -529,16 +529,45 @@ EndFunction
 
 ; An accepted entry counts as warned until the player arrives, for one replay in the cell where it was accepted.
 Bool Function WarnedOrAccepted(Form token)
+    Int version = generation
     If WarnedLocations.HasForm(token)
         Return true
     EndIf
-    Return token && token == acceptedToken && PlayerRef.GetParentCell() == acceptedCell && Utility.GetCurrentRealTime() - acceptedAt < 10.0
+    If !token || !acceptedTokens
+        Return false
+    EndIf
+    Int entry = acceptedTokens.Find(token)
+    If entry < 0
+        Return false
+    EndIf
+    Cell acceptedCell = acceptedCells[entry]
+    Float acceptedAt = acceptedTimes[entry]
+    Bool replay = PlayerRef.GetParentCell() == acceptedCell && Utility.GetCurrentRealTime() - acceptedAt < 10.0
+    Return (version == generation && replay) || WarnedLocations.HasForm(token)
 EndFunction
 
 Function AcceptEntry(Form token)
-    acceptedToken = token
-    acceptedCell = PlayerRef.GetParentCell()
-    acceptedAt = Utility.GetCurrentRealTime()
+    If !token
+        Return
+    EndIf
+    Int version = generation
+    Cell sourceCell = PlayerRef.GetParentCell()
+    Float now = Utility.GetCurrentRealTime()
+    If version != generation
+        Return
+    EndIf
+    If !acceptedTokens
+        acceptedCells = new Cell[128]
+        acceptedTimes = new Float[128]
+        acceptedTokens = new Form[128]
+    EndIf
+    Int entry = acceptedTokens.Find(token)
+    If entry < 0
+        entry = acceptedTokens.Find(None)
+    EndIf
+    acceptedCells[entry] = sourceCell
+    acceptedTimes[entry] = now
+    acceptedTokens[entry] = token
 EndFunction
 
 Function WarnLocation(Location loc)
@@ -546,6 +575,7 @@ Function WarnLocation(Location loc)
         Return
     EndIf
     warningLocation = true
+    Int version = generation
     Int domain = RealmPolicy.EntryWarningDomain(PlayerRef)
     Form token = RealmPolicy.DomainToken(domain)
     If !token
@@ -554,19 +584,51 @@ Function WarnLocation(Location loc)
     If !token
         token = PlayerRef.GetParentCell()
     EndIf
-    Bool accepted = acceptedToken && (acceptedToken == token || acceptedToken == RealmPolicy.DomainToken(RealmPolicy.DomainAt(PlayerRef)))
-    If accepted
-        token = acceptedToken
-        acceptedToken = None
+    If version != generation
+        Return
     EndIf
-    If !WarnedLocations.HasForm(token) && (accepted || IsUnsafePlace(PlayerRef) || RealmPolicy.QuestRecoveryDomain(domain) || FastTravelVetoed())
+    Bool refresh = false
+    If acceptedTokens
+        Int[] domains = ESDeathNative.DomainsAt(PlayerRef)
+        Int i = 0
+        While i < domains.Length
+            Form accepted = RealmPolicy.DomainToken(domains[i])
+            If version != generation
+                Return
+            EndIf
+            Int entry = acceptedTokens.Find(accepted)
+            If accepted && entry >= 0
+                Bool alreadyWarned = WarnedLocations.HasForm(accepted)
+                If version != generation
+                    Return
+                EndIf
+                If !alreadyWarned
+                    WarnedLocations.AddForm(accepted)
+                    refresh = true
+                EndIf
+                If version != generation
+                    Return
+                EndIf
+                acceptedCells[entry] = None
+                acceptedTimes[entry] = 0.0
+                acceptedTokens[entry] = None
+                If domain < 0 && i == 0
+                    token = accepted
+                EndIf
+            EndIf
+            i += 1
+        EndWhile
+    EndIf
+    If !WarnedLocations.HasForm(token) && (IsUnsafePlace(PlayerRef) || RealmPolicy.QuestRecoveryDomain(domain) || FastTravelVetoed())
         WarnedLocations.AddForm(token)
         ESDeathNative.RefreshEntryWarnings()
-        If !accepted
-            NoRespawnWarning.Show()
-        EndIf
+        NoRespawnWarning.Show()
+    ElseIf refresh
+        ESDeathNative.RefreshEntryWarnings()
     EndIf
-    warningLocation = false
+    If version == generation
+        warningLocation = false
+    EndIf
 EndFunction
 
 Int Function EntryWarningDomain(ObjectReference destination)
@@ -1110,7 +1172,9 @@ Function RecoverAfterLoad()
     deathPending = false
     entryPromptOpen = false
     warningLocation = false
-    acceptedToken = None
+    acceptedTokens = None
+    acceptedCells = None
+    acceptedTimes = None
     RegisterForSleep()
     RegisterForMenu("CustomMenu")
     RegisterForSingleUpdate(2.0)
