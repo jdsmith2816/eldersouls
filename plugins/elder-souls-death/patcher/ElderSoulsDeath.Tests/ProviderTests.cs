@@ -91,6 +91,27 @@ public sealed class ProviderTests : IDisposable
         Assert.Equal("QuestScript", binding.Name);
         Assert.Equal(Identity.Of(quest.FormKey), binding.Record);
     }
+    [Fact] public void ScannerRetainsSourceBeneathMultipleGeneratedOverrides()
+    {
+        var source = new SkyrimMod(ModKey.FromNameAndExtension("Example.esp"), SkyrimRelease.SkyrimSE);
+        var world = source.Worldspaces.AddNew();
+        world.EditorID = "ReviewedRealm";
+        var plugins = new List<PluginInput>();
+        foreach (var name in new[] { "Example.esp", "DynDOLOD.esp", "Occlusion.esp" })
+        {
+            var mod = name == "Example.esp" ? source : new SkyrimMod(ModKey.FromNameAndExtension(name), SkyrimRelease.SkyrimSE);
+            if (mod != source) mod.Worldspaces.Add(new Worldspace(world.FormKey, SkyrimRelease.SkyrimSE) { EditorID = name[..^4] });
+            var path = Path.Combine(root, name);
+            mod.WriteToBinary(path);
+            plugins.Add(new(name, path, Identity.FileHash(path)));
+        }
+        var records = RecordScanner.Read(plugins);
+        var winner = records[Identity.Of(world.FormKey)!];
+        Assert.Equal("Occlusion.esp", winner.Winner);
+        Assert.Equal("Example.esp", winner.ReviewRecord!.Winner);
+        Assert.Equal("ReviewedRealm", winner.ReviewRecord.EditorId);
+        Assert.NotEqual(winner.RawSha256, winner.ReviewRecord.RawSha256);
+    }
     [Fact] public void ExplicitProfileMustMatchVirtualWinnerBytes()
     {
         var bytes = new byte[] { 1, 2, 3 };

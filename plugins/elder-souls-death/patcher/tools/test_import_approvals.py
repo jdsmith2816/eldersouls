@@ -22,7 +22,8 @@ class ApprovalImportTests(unittest.TestCase):
                     'scripts': {}, 'portable_fingerprints': [old_hash]}
         report = {'errors': [], 'incomplete': [], 'findings': [
             {'kind': 'worlds', 'id': identity, 'evidence': {}, 'fingerprint': new_hash}],
-            'inventory': {'record_hashes': {identity: {'winner': 'Example.esp', 'raw_sha256': new_hash}}, 'script_providers': {}}}
+            'inventory': {'record_hashes': {identity: {'winner': 'Example.esp', 'raw_sha256': new_hash,
+                'source_winner': 'Example.esp', 'source_sha256': new_hash}}, 'script_providers': {}}}
         documents = {
             'report.json': report, 'baseline.json': report, 'previous.json': {'approvals': [previous]},
             'audit_decisions.json': {review_key: policy}, 'reviewed_realms.json': {'baseline_reviews': {}, 'realms': {}},

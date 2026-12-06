@@ -2,7 +2,7 @@
 
 Check an installed Skyrim SE load order without changing its plugins, scripts, packs, or mod-manager profile. The shared C# classifier has a standalone command line and a Synthesis front end.
 
-The complete installed release profile does not pass the finding-parity gate in [PARITY.md](PARITY.md). The earlier scoped snapshot passed, but the restored LOD outputs expose approval-invalidation and fingerprint differences. This is not full unit 11 coverage. Keep the Python audits until the remaining discovery rules and host acceptance checks are complete. The checker does not generate active policy or record overrides. A static teleport or locking call does not prove that the player can reach that branch.
+The frozen complete release profile and the earlier no-LOD snapshot both pass the finding-parity gate in [PARITY.md](PARITY.md), with zero open decisions in each tool. Approval pins and fingerprint record projections skip generated LOD plugins, while runtime checks still read their actual winners. This is not full unit 11 coverage. Keep the Python audits until the remaining discovery rules and host acceptance checks are complete. The checker does not generate active policy or record overrides. A static teleport or locking call does not prove that the player can reach that branch.
 The Synthesis project builds, but host execution through MO2 is not yet verified. Keep the patcher out of a release until that run and its empty-plugin/sidecar paths are recorded.
 
 ## Build and test
@@ -11,7 +11,7 @@ Install the .NET SDK pinned by `global.json`. Restore the pinned Mutagen 0.54.4 
 
 ```powershell
 dotnet build ElderSoulsDeath.sln
-dotnet test ElderSoulsDeath.Tests
+dotnet test ElderSoulsDeath.sln
 ```
 
 The CLI and Synthesis executable need .NET 10. A runtime-only installation cannot build a Git patcher.
@@ -91,11 +91,15 @@ The tool refuses to overwrite unowned files or its outputs that you edited. Save
 
 ### Reviewed approvals
 
-`ElderSoulsDeath.Patching/Catalog/approvals.json` is checked-in policy, embedded in both front ends and included in the catalog hash. It retains the source review keys, fingerprints, classifications, reasons, and available reviewer metadata. Each approval pins its origin FormKey, winning plugin and original record hash, related records, and selected scripts. A portable finding also needs its exact approved fingerprint. A matching identity alone never approves a candidate.
+`ElderSoulsDeath.Patching/Catalog/approvals.json` is checked-in policy, embedded in both front ends and included in the catalog hash. It retains the source review keys, fingerprints, classifications, reasons, and available reviewer metadata. Each approval pins its origin FormKey, winning source plugin and record hash, related source records, and selected scripts. Source pins skip `DynDOLOD.esm`, `DynDOLOD.esp`, and `Occlusion.esp`. Regenerating those plugins does not approve a changed source record. A portable finding also needs its exact approved fingerprint. A matching identity alone never approves a candidate.
 
 Changed or missing dependencies reopen the review, even when fresh discovery does not produce that candidate. A valid approved Returnable world also covers teleports into that world, including targets whose world comes from their parent cell. An invalidated approval cannot supply that inherited return.
 
+The scanner still reads generated plugins. Door destinations, aliases, script bindings, return routes, missing or deleted forms, ownership, and input inventories use the actual runtime winners. Finding fingerprints normalize the pinned winner and record hash, but retain runtime destination and route evidence.
+
 Maintainers can reproduce the migration with `tools/import_approvals.py --help`. Supply frozen Python evidence and the unapproved portable report captured for that migration. Use `--history-only` for the complete-profile historical export, then import the scoped capture with that export as `--previous`. Subsequent imports must pass the checked-in catalog as `--previous`; unchanged source reviews retain their existing pins. The tool verifies legacy review fingerprints before migrating approvals. A prior approval whose original fingerprint cannot be reproduced remains explicitly open, not approved with replacement pins.
+
+Use `dotnet run --file tools/capture_unapproved.cs -- "<copied MO2 instance>" "<profile>" "<output>"` to capture portable candidates without approving them. `tools/normalize_approval_sources.py --help` describes the source-pin migration. It requires the original portable capture, unchanged source-plugin hashes and order, and Python's exact-legacy-review migration. It does not replace source or script pins to accept changed inputs.
 
 Discovered evidence remains in reports and inert drafts. The importer reads existing reviewed Python policy; it does not approve a newly found route or write runtime policy.
 

@@ -1,63 +1,68 @@
 # Checker parity status
 
-The complete release profile does not pass finding parity after the LOD rebuild. Python reports 91 open decisions; the checker reports 116. All compared inputs match. Every finding difference is explained below and in the checked-in evidence. No approval was refreshed to hide a changed record.
+Python and C# now agree on zero open decisions on both frozen profiles. Both `ParityComparison` runs exit `0`, and `tools/summarize_parity.py` publishes both comparisons with zero unexplained differences. This establishes finding parity on these inputs, not complete unit 11 coverage or Synthesis host acceptance.
 
-Keep the Python audits. Do not ship this patcher as a complete integration audit. The earlier scoped comparison passed, but that result does not establish parity on the restored complete profile.
+Keep the Python audits. Do not ship this patcher as a complete integration audit until the remaining discovery rules and host checks below are complete.
 
-## Complete-profile comparison
+## Before and after source normalization
 
-Both tools read the same frozen copy of `1. Elder Souls`, including `DynDOLOD.esm`, `DynDOLOD.esp`, `Occlusion.esp`, and the installed LOD archive loaders. No plugin was excluded. The capture changed no installed profile.
+| Frozen profile | Python before | Checker before | Python after | Checker after |
+|---|---:|---:|---:|---:|
+| Complete release profile | 91 | 116 | 0 | 0 |
+| Earlier no-LOD snapshot | 123 | 123 | 0 | 0 |
 
-The [complete summary](parity/complete-summary.json) records the input hashes and counts. The [complete decisions](parity/complete-decisions.json) retain every checker finding, its Python status, changed record pins, and the disposition of each earlier scoped decision. The [complete differences](parity/complete-differences.json) explain every comparison difference separately.
+The complete capture includes all 447 enabled plugins, including `DynDOLOD.esm`, `DynDOLOD.esp`, `Occlusion.esp`, and the seven LOD archive loaders. The earlier snapshot has 437 plugins and excludes the three generated plugins. Neither comparison changes the installed profile.
 
-| Compared evidence | Matches | Differences |
-|---|---:|---:|
-| Active plugin order | 1 | 0 |
-| Selected plugin bytes | 447 | 0 |
-| Installed winning packs | 21 | 0 |
-| Winning script-provider paths | 25,093 | 0 |
-| Relevant selected PEX bytes | 16,576 | 0 |
-| Original winning record hashes | 342,502 | 0 |
-| Supplied automatic-door eligibility rows | 44 | 0 |
+The earlier 27 complete-profile comparison differences and the shared open decisions came from generated winning-record evidence. The corrected comparisons have no remaining open decisions to list. The before counts are retained in each summary and in the original frozen comparisons.
 
-The checker inventories 760 additional automatic doors. Python reads a supplied 44-door candidate inventory. These additional inventory rows are not uncovered-guard findings.
+## Approval semantics and provenance
 
-| Open decisions | Python | Checker |
-|---|---:|---:|
-| Cells | 41 | 42 |
-| Scripted gate events | 46 | 46 |
-| Teleports | 2 | 4 |
-| Worlds | 2 | 24 |
-| Total | 91 | 116 |
+Each tool has one shared definition of the three generated plugins, matching the tree review gate. Approval record pins and fingerprint record projections select the winning source beneath those plugins. Real source changes, missing source records, and changed script pins still reopen reviews. Generated-only records cannot satisfy an expected source pin.
 
-Restoring the rebuilt LOD outputs does not close all 123 scoped decisions. Python closes 87 and retains 36. The checker closes 86 and retains 37. The rebuilt records are not the old reviewed snapshot. The evidence lists each original decision separately; it also records the newly reopened decisions.
+Generated plugins remain in the runtime view. Both audits still evaluate actual door destinations, aliases, script bindings, route evidence, deleted or missing forms, and ownership against runtime winners. Reports and input comparisons retain the actual winning plugin bytes and record hashes. Runtime destination and route fields are not replaced with source-only routes.
 
-There are 27 explained finding-comparison differences:
+Python previously fingerprinted raw winners for exact reviews. It also has a separate reviewed-Returnable shortcut that accepts a reviewed realm when its current inferred classification remains Returnable. That shortcut is unchanged. The checker still requires valid source pins before inheriting an approved Returnable world. These captures agree without removing that protection.
 
-- The checker reopens 22 reviewed Returnable worlds because their raw WRLD records or providers changed to `DynDOLOD.esp` or `Occlusion.esp`. Python accepts each world's existing Returnable review when the current inferred route remains Returnable. The two tools apply different approval-invalidation rules.
-- Two `basicRecallScript` calls, `MysticismMagic.esp:45536B` and `MysticismMagic.esp:4CECB4`, inherit Python's Returnable decision for `Skyrim.esm:0D45F0`. The checker cannot inherit that approval after its `Occlusion.esp` record invalidates the migrated pin.
-- Python now reproduces and accepts the original exact review for `RelicsofHyruleDragonborn.esp:0CB0D1`. The checker retains the unresolved historical migration fingerprint and its earlier `Atlas Map Markers.esp` pin for `Dragonborn.esm:0142EC`. Its current winner is `DynDOLOD.esp`, so the checker remains open.
-- Both tools report the same teleport call sites in `Dawnguard.esm:006BDA` and `Dawnguard.esm:007C25`. Both target Forgotten Vale, whose reviewed raw world record changed from `Synthesis.esp` to `Occlusion.esp`. Their versioned finding fingerprints differ, and neither portable finding has explicit migrated review lineage. `ParityComparison` correctly refuses to equate them by origin alone.
+The migration changes no review policy:
 
-The other 89 open origins match through the explicit review migration. There are no Python-only open origins. The checker has no scan errors or incomplete-input notices. Both audits exit `1` for open decisions; `compare` exits `1` for the differences above.
+- All 1,164 Python review keys are verified against their original exact fingerprints before normalization. Of these proofs, 1,139 come from the original frozen capture and 25 from the current complete capture. The migration changes 123 normalized digests and leaves no unverified keys.
+- All 1,331 C# review identities, legacy fingerprints, policies, script pins, and non-generated record pins are preserved. Exactly 131 generated-provider pins move to historically verified source records. All shared non-generated plugin bytes and relative order match the original capture.
+- The existing RelicsofHyrule `0CB0D1` review is reproduced by its exact original fingerprint in the current frozen capture. Its historical unresolved flag is removed on that proof. No portable fingerprint is added, and no new approval is created.
 
-The standard `tools/summarize_parity.py` exporter refuses this capture because exact finding parity failed. Its refusal is retained with the frozen evidence. The complete-profile JSON files document a failed gate, not a parity claim or new policy.
+Python's checked-in migration is `tools/recreate/death/audit_review_migrations.json`. C# retains the unchanged legacy review identities in `ElderSoulsDeath.Patching/Catalog/approvals.json`, with source-normalization provenance. Neither tool approves a newly discovered route.
 
-## Earlier scoped comparison
+## Compared inputs
 
-The `release-*.json` files retain the earlier comparison that excluded the three regenerating LOD plugins. Both tools then reported the same 123 open decisions, comprising 31 cells and 92 scripted gate events. All 123 depended on a record whose complete-profile winner had been `DynDOLOD.esp`.
+| Compared evidence | Complete matches | No-LOD matches | Differences |
+|---|---:|---:|---:|
+| Active plugin order | 1 | 1 | 0 |
+| Selected plugin bytes | 447 | 437 | 0 |
+| Installed winning packs | 21 | 21 | 0 |
+| Winning script-provider paths | 25,093 | 25,093 | 0 |
+| Relevant selected PEX bytes | 16,576 | 16,576 | 0 |
+| Original runtime record hashes | 342,502 | 341,258 | 0 |
+| Supplied automatic-door eligibility rows | 44 | 44 | 0 |
+| Checked-in approval migration | 1 | 1 | 0 |
 
-The checked-in `esd-approval-1` catalog still contains 1,331 migrated reviews. This acceptance run changes neither those reviews nor their record/script pins. Fingerprint versions remain distinct.
+Each checker report inventories 760 additional automatic doors. Python reads a supplied 44-door inventory. These are explained inventory extensions, not uncovered-guard findings or failed decision comparisons. Both checker scans have zero scan errors and zero incomplete-input notices.
 
-## Reproduce the scoped compact evidence
+The `complete-*.json` files contain the complete-profile evidence. The `release-*.json` files contain the corrected no-LOD comparison. Each summary includes the measured before counts and hashes of the paired comparison, Python audit, and checker report. Each decisions file has an empty `rows` array. Fingerprint versions remain distinct.
 
-First capture both audits against the same copied profile and run the standalone `compare` command from the README. Then run this command from the patcher directory:
+## Reproduce the comparisons
+
+Keep the original raw Python captures immutable. Run `tools/recreate/death/migrate_audit_reviews.py --help` from the repository root for the exact-review replay generator. It requires the original, source-only, and current frozen captures plus the compiled integration stage. Its proof directory contains the normalized approved audits and the current unapproved candidates. The generator verifies source-plugin hashes and order. It also verifies the seven additional archive loaders contain only TES4 headers before accepting them as irrelevant to source-record selection.
+
+Use the unapproved capture and source-pin migration tools described in the README to reproduce the C# migration. Then scan each copied profile with the standalone checker and compare it against the corresponding normalized Python audit and its unchanged input inventories.
+
+From this directory, publish each successful comparison:
 
 ```powershell
-python tools/summarize_parity.py --comparison "<comparison>/parity.json" --report "<checker>/Reports/ESD/report.json" --python "<scoped Python capture>" --baseline-python "<complete-profile Python capture>" --snapshot "<copied profile metadata>/snapshot.json" --out parity
+python tools/summarize_parity.py --comparison "<comparison>/parity.json" --report "<checker>/Reports/ESD/report.json" --python "<normalized Python capture>" --snapshot "<copied profile metadata>/snapshot.json" --before-comparison "<original comparison>/parity.json" --prefix complete --out parity
 ```
 
-The exporter refuses unmatched findings or unexplained excluded-provider changes. It writes the summary, every open decision, and the additional inventory rows.
+Use `--prefix release` for the no-LOD snapshot. The exporter refuses unmatched decisions, scan failures, and any unexplained input difference. It records each remaining decision and its reason rather than requiring a particular decision count.
+
+The measured checker verification is 57 passing solution tests with the pinned .NET 10.0.404 SDK, plus seven passing importer and source-migration tests. Regressions cover generated WRLD and related-record overrides, real source changes beneath generated overrides, missing source records, generated override chains, and actual runtime destination changes.
 
 ## Remaining acceptance boundaries
 
@@ -65,7 +70,17 @@ The following work is required before claiming full unit 11 parity:
 
 - Preserve the remaining legacy evidence and discovery rules beyond the migrated approvals. Newly introduced scripted gate events still need discovery matching, not only invalidation of an existing reviewed gate.
 - Port scripted gate-event matching, complete death/recovery ownership, dungeon-keyword bindings, rental and ownership-transition inventory, and the remaining correction/binding checks.
-- Resolve the complete-profile approval-invalidation and fingerprint differences above, then repeat the paired comparison without refreshing unchanged approvals.
-- Complete a Synthesis host run under MO2. Confirm an empty dedicated-group plugin, stable sidecar paths, and matching standalone/Synthesis input selections. Host completion remains unproved.
+- Complete a Synthesis host run under MO2. Confirm an empty dedicated-group plugin, stable sidecar paths, and matching standalone/Synthesis input selections.
 
-The Synthesis project builds. A successful build is not host execution proof. The installed Synthesis 0.36.6 distribution has no headless runner, and its [official release](https://github.com/Mutagen-Modding/Synthesis/releases/tag/0.36.6) lists only `Synthesis.zip`. Patcher-browser visibility remains excluded.
+The Synthesis project builds, but compilation is not host execution proof. Synthesis 0.36.6 has no headless runner. Its [official release](https://github.com/Mutagen-Modding/Synthesis/releases/tag/0.36.6) lists only `Synthesis.zip`. No MO2, Synthesis GUI, or game launch is part of this source-normalization proof. Patcher-browser visibility remains excluded.
+
+### Curator's remaining manual host run
+
+1. Outside MO2, configure the README's dedicated final `Elder Souls - Death Check` group at the committed checker revision. Keep the existing record-producing `Synthesis` group unchanged.
+2. Use Mutagen `0.54.4`, Synthesis `0.36.6`, and the SDK pinned by `global.json`. Build outside MO2.
+3. Set `Mo2Instance` to the intended instance, `Mo2Profile` to `1. Elder Souls`, and `OutputRoot` to a stable report directory outside installed input mods.
+4. Open Synthesis through MO2 with that profile and run only the dedicated final group.
+5. Retain `Reports/ESD/report.md`, `report.json`, and the exported `Elder Souls - Death Check.esp` from their separate destinations.
+6. Inspect the checker plugin in xEdit and confirm it contains only its TES4 header. Never disable the record-producing `Synthesis.esp`.
+7. Run the README's `compare` command against the host `report.json` and the normalized complete-profile Python capture. Require exit `0` and matching input inventories.
+8. Record the host output paths and comparison before accepting the checker for a release.

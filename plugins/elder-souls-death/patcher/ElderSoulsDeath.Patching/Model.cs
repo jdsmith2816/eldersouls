@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Mutagen.Bethesda.Plugins;
 
 namespace ElderSoulsDeath.Patching;
@@ -39,6 +40,8 @@ public sealed record RecordEvidence(string Id, string Type, string? EditorId, st
     public IReadOnlyList<string> LinkedReferences { get; init; } = [];
     public IReadOnlyDictionary<int, (string? Name, string? ForcedReference)> Aliases { get; init; } = new Dictionary<int, (string?, string?)>();
     public IReadOnlyList<ScriptBinding> Scripts { get; init; } = [];
+    [JsonIgnore] public RecordEvidence? SourceRecord { get; init; }
+    [JsonIgnore] public RecordEvidence? ReviewRecord => ReviewApproval.GeneratedPlugins.Contains(Winner) ? SourceRecord : this;
     public bool HasVmad { get; init; }
     public bool Deleted => (Flags & 0x20) != 0;
     public bool InitiallyDisabled => (Flags & 0x800) != 0;

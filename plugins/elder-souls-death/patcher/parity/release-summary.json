@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 4,
   "profile": "1. Elder Souls",
   "excluded_plugins": [
     "DynDOLOD.esm",
@@ -7,17 +7,19 @@
     "Occlusion.esp"
   ],
   "exclusion_reason": "Generated LOD outputs are being rebuilt. The three exclusions are approved for this read-only parity capture. No installed profile is changed.",
-  "catalog_sha256": "d07f4bf40f085507ee2eb8585a9718270f5326c5c6b4e67d6aaecc546cb2a4a2",
+  "catalog_sha256": "a37b4f83aee0a6bc5cddad9ce56e227cf91cf9b844e86ce85dc14b5ea9201e41",
   "input_sha256": "d91d7c33f4da3edc4caec3cecad0d9a20d84afe4b36afbf7a0814f0d4654744b",
   "approval_fingerprint_version": "esd-approval-1",
   "complete_unit_11_parity": false,
   "finding_parity": true,
-  "python_open_decisions": 123,
-  "portable_open_decisions": 123,
-  "open_decisions_by_kind": {
-    "cells": 31,
-    "gates": 92
-  },
+  "source_pin_exclusions": [
+    "DynDOLOD.esm",
+    "DynDOLOD.esp",
+    "Occlusion.esp"
+  ],
+  "python_open_decisions": 0,
+  "portable_open_decisions": 0,
+  "open_decisions_by_kind": {},
   "unexplained_finding_differences": 0,
   "comparison": {
     "approval_migration": {
@@ -34,16 +36,6 @@
       "compared": 760,
       "matches": 0,
       "differences": 760
-    },
-    "finding_cells": {
-      "compared": 31,
-      "matches": 31,
-      "differences": 0
-    },
-    "finding_gates": {
-      "compared": 92,
-      "matches": 92,
-      "differences": 0
     },
     "pack_bytes": {
       "compared": 21,
@@ -77,5 +69,15 @@
     }
   },
   "difference_rows": 760,
-  "explained_open_decisions": 123
+  "explained_open_decisions": 0,
+  "evidence_sha256": {
+    "comparison": "7d92cb41354793e2195f0999e8af1618e695bae557ff98328b42901d99d56b03",
+    "portable_report": "95842f6881b36e67a9913783c3226d82eea10c2128d9182428dd85f4245b34ea",
+    "python_audit": "06ae2b7e86f77ed7d048839c5dd8945848f3dfebbc468393f3b3390cbd3d5f7d"
+  },
+  "before_source_normalization": {
+    "python_open_decisions": 123,
+    "portable_open_decisions": 123,
+    "finding_parity": true
+  }
 }

@@ -12,6 +12,7 @@ public static class RecordScanner
         var records = new Dictionary<string, RecordEvidence>(StringComparer.OrdinalIgnoreCase);
         foreach (var plugin in plugins)
         {
+            var generated = ReviewApproval.GeneratedPlugins.Contains(plugin.Name);
             using var mod = SkyrimMod.CreateFromBinaryOverlay(plugin.Path, SkyrimRelease.SkyrimSE);
             var parents = new Dictionary<FormKey, (string? Cell, string? World)>();
             void Cell(ICellGetter cell, string? world)
@@ -92,7 +93,8 @@ public static class RecordScanner
                 if (record is IQuestGetter { VirtualMachineAdapter: { } questAdapter })
                     foreach (var alias in questAdapter.Aliases)
                         foreach (var script in alias.Scripts) Binding(script, alias.Property.Alias);
-                records[id] = row with { Scripts = scripts, HasVmad = attachedScripts is not null };
+                records[id] = row with { Scripts = scripts, HasVmad = attachedScripts is not null,
+                    SourceRecord = generated ? records.GetValueOrDefault(id)?.ReviewRecord : null };
             }
         }
         return records;

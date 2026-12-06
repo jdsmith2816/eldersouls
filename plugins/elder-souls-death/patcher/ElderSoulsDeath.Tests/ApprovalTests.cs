@@ -51,6 +51,62 @@ public sealed class ApprovalTests
     }
 
     [Theory]
+    [InlineData("Occlusion.esp")]
+    [InlineData("DynDOLOD.esp")]
+    [InlineData("DynDOLOD.esm")]
+    public void GeneratedWorldOverridePreservesPinnedApprovalAndFingerprint(string generated)
+    {
+        var finding = Assert.Single(Classifier.Run(Snapshot(World), Catalog()).Findings);
+        var overridden = World with { Winner = generated, RawSha256 = Changed, SourceRecord = World };
+        var report = Classifier.Run(Snapshot(overridden), Catalog(Approval(fingerprint: finding.Fingerprint)));
+        Assert.Equal(0, report.ExitCode);
+        Assert.Equal(generated, report.Inventory["record_hashes"]![World.Id]!["winner"]!.GetValue<string>());
+        Assert.Equal(World.Winner, report.Inventory["record_hashes"]![World.Id]!["source_winner"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("Occlusion.esp", false)]
+    [InlineData("DynDOLOD.esp", false)]
+    [InlineData("Occlusion.esp", true)]
+    [InlineData("DynDOLOD.esp", true)]
+    public void RelatedSourcePinStillDetectsChangesBeneathGeneratedOverride(string generated, bool changed)
+    {
+        var source = new RecordEvidence("Example.esp:000200", "REFR", "Return", "Example.esp", 0) { RawSha256 = changed ? Changed : Hash };
+        var generatedRecord = source with { Winner = generated, RawSha256 = Changed, SourceRecord = source };
+        var approval = Approval(classification: "Returnable") with { Records = new Dictionary<string, ReviewRecordPin>
+            { [World.Id] = new(World.Winner, Hash), [source.Id] = new(source.Winner, Hash) } };
+        var report = Classifier.Run(Snapshot(World, generatedRecord), Catalog(approval));
+        Assert.Equal(changed ? 1 : 0, report.ExitCode);
+        if (changed) Assert.NotNull(Assert.Single(report.Findings).Evidence["reviews"]?[0]?["changes"]?["records"]?[source.Id]);
+    }
+
+    [Fact] public void GeneratedOnlyRecordCannotSatisfySourcePin()
+    {
+        var generated = World with { Winner = "DynDOLOD.esp", RawSha256 = Hash };
+        Assert.Equal(1, Classifier.Run(Snapshot(generated), Catalog(Approval(classification: "Returnable"))).ExitCode);
+    }
+
+    [Fact] public void GeneratedDestinationStillUsesItsActualRuntimeWorld()
+    {
+        var target = new RecordEvidence("Example.esp:000200", "REFR", "Arrival", "Example.esp", 0)
+            { World = World.Id, RawSha256 = Hash };
+        var call = new CallEvidence("Teleport", "Example.esp:000300", "", "OnActivate", 0, "MoveTo",
+            new FormValue("Skyrim.esm:000014"), [new FormValue(target.Id)], Hash);
+        AuditReport Run(RecordEvidence destination)
+        {
+            var original = Snapshot(World, destination);
+            return Classifier.Run(new InputSnapshot { Source = original.Source, Plugins = [], Packs = [],
+                Records = original.Records, Scripts = original.Scripts, Calls = [call] }, Catalog());
+        }
+        var baseline = Assert.Single(Run(target).Findings, f => f.Kind == "teleports");
+        var generated = target with { Winner = "DynDOLOD.esp", RawSha256 = Changed, SourceRecord = target };
+        Assert.Equal(baseline.Fingerprint, Assert.Single(Run(generated).Findings, f => f.Kind == "teleports").Fingerprint);
+        var moved = Assert.Single(Run(generated with { World = "Other.esp:000100" }).Findings, f => f.Kind == "teleports");
+        Assert.NotEqual(baseline.Fingerprint, moved.Fingerprint);
+        Assert.Equal("Other.esp:000100", moved.Evidence["destination"]!["World"]!.GetValue<string>());
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void ChangedOrMissingRelatedRecordReopensEvenWithoutNewDiscovery(bool present)
@@ -105,7 +161,20 @@ public sealed class ApprovalTests
         var approvals = ElderSoulsDeath.Patching.Catalog.BuiltIn().Approvals;
         Assert.NotEmpty(approvals);
         Assert.All(approvals, a => Assert.True(a.Records.ContainsKey(a.Id)));
+        Assert.DoesNotContain(approvals.SelectMany(a => a.Records.Values), pin => pin.Winner is not null && ReviewApproval.GeneratedPlugins.Contains(pin.Winner));
         Assert.Contains(approvals, a => a.Id == "Dawnguard.esm:000BB5" && a.Policy["classification"]?.GetValue<string>() == "Returnable");
+    }
+
+    [Theory]
+    [InlineData("DynDOLOD.esm")]
+    [InlineData("DynDOLOD.esp")]
+    [InlineData("Occlusion.esp")]
+    public void GeneratedProviderCannotBeAddedAsASourceApprovalPin(string generated)
+    {
+        var approval = Approval() with { Records = new Dictionary<string, ReviewRecordPin> { [World.Id] = new(generated, Hash) } };
+        var document = new JsonObject { ["schema"] = 1, ["fingerprint_version"] = "esd-approval-1",
+            ["approvals"] = System.Text.Json.JsonSerializer.SerializeToNode(new[] { approval }, ReportWriter.JsonOptions) };
+        Assert.Throws<InvalidDataException>(() => ReviewApproval.Parse(document));
     }
 
     [Fact] public void UnknownApprovalVersionFailsClosed()

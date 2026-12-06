@@ -19,11 +19,30 @@ public static class Classifier
         var validReviews = reviews.Where(r => ReviewApproval.Unchanged(r.Changes)).Select(r => r.Approval).ToArray();
         var approvedFindings = validReviews.SelectMany(a => a.PortableFingerprints.Select(f => (a.Kind, a.Id, Fingerprint: f))).ToHashSet();
         void Count(string name) => coverage[name] = coverage.GetValueOrDefault(name) + 1;
+        JsonNode? ReviewEvidence(JsonNode? node, string? origin = null)
+        {
+            if (node is JsonObject obj)
+            {
+                var id = obj["Id"]?.GetValue<string>() ?? origin;
+                var source = id is null ? null : records.GetValueOrDefault(id)?.ReviewRecord;
+                var result = new JsonObject();
+                foreach (var (key, value) in obj)
+                    result[key] = key switch
+                    {
+                        "Winner" when id is not null => JsonValue.Create(source?.Winner),
+                        "RawSha256" when id is not null => JsonValue.Create(source?.RawSha256),
+                        _ => ReviewEvidence(value)
+                    };
+                return result;
+            }
+            if (node is JsonArray array) return new JsonArray(array.Select(n => ReviewEvidence(n)).ToArray());
+            return node?.DeepClone();
+        }
         void Add(string kind, string id, string reason, string action, object evidence)
         {
             var node = JsonSerializer.SerializeToNode(evidence)!;
-            var related = records.GetValueOrDefault(id);
-            var digest = Identity.Digest(new { version = "esd-portable-1", kind, id, evidence = node, record = related });
+            var related = records.GetValueOrDefault(id)?.ReviewRecord;
+            var digest = Identity.Digest(new { version = "esd-portable-1", kind, id, evidence = ReviewEvidence(node, id), record = related });
             if (approvedFindings.Contains((kind, id, digest))) { Count("explicit_decisions"); return; }
             if (!findings.Any(f => f.Kind == kind && f.Id == id && f.Fingerprint == digest)) findings.Add(new(kind, id, reason, action, node, digest));
         }
@@ -246,6 +265,7 @@ public static class Classifier
         {
             Inventory = new JsonObject
             {
+                ["review_generated_plugins"] = JsonSerializer.SerializeToNode(ReviewApproval.GeneratedPlugins.Order(StringComparer.Ordinal).ToArray()),
                 ["approval_catalog"] = JsonSerializer.SerializeToNode(new { schema = 1, fingerprint_version = "esd-approval-1",
                     sha256 = Identity.Digest(catalog.Approvals), reviews = reviews.Select(r => new { r.Approval.Kind, r.Approval.Id,
                         r.Approval.LegacyReviewKey, r.Approval.LegacyFingerprint, unchanged = ReviewApproval.Unchanged(r.Changes) }).ToArray() }, ReportWriter.JsonOptions),
@@ -253,7 +273,8 @@ public static class Classifier
                 ["script_providers"] = JsonSerializer.SerializeToNode(input.Scripts.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(p => p.Key,
                     p => p.Value.Select(a => new { a.Provider, a.Sha256, a.CodeSha256 }).ToArray()), ReportWriter.JsonOptions),
                 ["record_hashes"] = JsonSerializer.SerializeToNode(records.Values.Where(r => r.Type is "WRLD" or "CELL" or "LCTN" or "QUST" or "FURN" or "FACT" or "NPC_" or "KYWD" or "FLST" or "INFO" or "DIAL" or "STAT" or "ACTI" or "ARTO" or "EFSH" or "RFCT" || r.Target is not null || r.HasVmad)
-                    .ToDictionary(r => r.Id, r => new { r.Winner, r.RawSha256 }), ReportWriter.JsonOptions)
+                    .ToDictionary(r => r.Id, r => new { r.Winner, r.RawSha256,
+                        source_winner = r.ReviewRecord?.Winner, source_sha256 = r.ReviewRecord?.RawSha256 }), ReportWriter.JsonOptions)
             }
         };
     }

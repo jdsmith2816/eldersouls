@@ -51,10 +51,12 @@ def main():
         record = records.get(identity)
         original = original_hashes.get(identity)
         if original:
-            return {'winner': original['winner'], 'sha256': original['raw_sha256']}
+            return {'winner': original['source_winner'], 'sha256': original['source_sha256']}
         if identity.startswith('unbound:'):
             return {'winner': None, 'sha256': None}
         winner = (record or {}).get('winner') or identity.rsplit(':', 1)[0]
+        if winner.casefold() in {name.casefold() for name in report['inventory']['review_generated_plugins']}:
+            raise ValueError(f'Capture the source record beneath the generated winner: {identity}')
         if winner.casefold() not in raw_plugins:
             plugin = by_plugin[winner.casefold()]
             data = (ROOT / plugin['path']).read_bytes()
@@ -78,7 +80,8 @@ def main():
             candidates = audit_mods.audit(load(ROOT / 'tools/recreate/death/realm_policy.json'),
                 load(ROOT / 'tools/recreate/death/guard_policy.json'), load(ROOT / 'tools/recreate/death/realm_corrections.json'),
                 load(args.stage / 'generated-source/realm-records.json'), load(args.stage / 'plugin/guard-records.json'), {},
-                {'review': load(ROOT / 'plugins/elder-souls-death/entry-review.json'), 'overrides': overrides}, compiled)
+                {'review': load(ROOT / 'plugins/elder-souls-death/entry-review.json'), 'overrides': overrides}, compiled,
+                review_records={}, review_migrations={})
 
     portable = defaultdict(list)
     for finding in report['findings']:
@@ -129,7 +132,7 @@ def main():
                 if call and (not isinstance(old, dict) or any(str(call[field]).casefold() != str(old[field.lower()]).casefold()
                             for field in ('Script', 'State', 'Function', 'Instruction'))):
                     continue
-                if any(report['inventory']['record_hashes'].get(identity, {}).get('raw_sha256') != pin['sha256']
+                if any(report['inventory']['record_hashes'].get(identity, {}).get('source_sha256') != pin['sha256']
                        for identity, pin in record_pins.items() if identity == key):
                     raise ValueError(f'Portable origin differs from approved input: {key}')
                 fingerprints.append(new['fingerprint'])

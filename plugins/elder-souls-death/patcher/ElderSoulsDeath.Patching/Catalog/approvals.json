@@ -533,8 +533,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:0142F1": {
           "winner": "Monsters Merged.esp",
@@ -639,8 +639,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:016FEB": {
           "winner": "Synthesis.esp",
@@ -683,8 +683,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:0142F1": {
           "winner": "Monsters Merged.esp",
@@ -751,8 +751,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:0142F1": {
           "winner": "Monsters Merged.esp",
@@ -819,8 +819,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:01773A": {
           "winner": "Monsters Merged.esp",
@@ -917,8 +917,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:026AD5": {
           "winner": "Dragonborn.esm",
@@ -2000,8 +2000,8 @@
           "sha256": "d4f91426c01344602f72d1107d0d872b69367ce4f2f3ef7021bae6ffc608c883"
         },
         "RelicsofHyruleDragonborn.esp:0699F9": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "b7e8e45a3dc0e11079708bb595c0715b123a7fa0dbd5ee42cb1516890db4ce9b"
+          "winner": "RelicsofHyruleDragonborn.esp",
+          "sha256": "613ee2a2a61719e759a8950da518d748bc60a614f946140ba40164f2dbb64e84"
         },
         "RelicsofHyruleDragonborn.esp:069A00": {
           "winner": "RelicsofHyruleDragonborn.esp",
@@ -2061,7 +2061,6 @@
         "fingerprint": "8671b33ad589f2cf9c7097dde25c96abadbdc9b72229b6346b973d03e94449a7",
         "evidence": "RelicsofHyruleDragonborn.esp:0CB0D1 LinkBetweenWorlds retains 4 direct gate calls, 2 direct player entries and the filtered physical return route. rebind_overrides.py matches the accepted baseline evidence abee350c9193b905737cf2633af2733a06c1edd42248df4e86df1ef80da29f22 apart from selected PEX fields. The hash-pinned HyliasDenialSpell patch adds only ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before entry side effects. Its return branch and landing bindings are unchanged. This remains static evidence, not a new guarded domain or proof of an unconditional return. Do not enable the unproved fallback from this acceptance. Re-review when the override code, binding, destination or evidence changes."
       },
-      "reopened_fingerprint": "9b0dfcff590e66f1c6e84d2b088cfc3d8359d37f7ca8dd2895130b9dba3d3596",
       "records": {
         "Dragonborn.esm:0142EC": {
           "winner": "Atlas Map Markers.esp",
@@ -2651,8 +2650,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "RelicsofHyruleDragonborn.esp:0CB0D1": {
           "winner": "RelicsofHyruleDragonborn.esp",
@@ -2739,8 +2738,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "RelicsofHyruleDragonborn.esp:385DC1": {
           "winner": "RelicsofHyruleDragonborn.esp",
@@ -3766,8 +3765,8 @@
           "sha256": "8cc36067f8e35cb2ff9efb558eb49dd692366f21eafe6a01d3673cbf2776d370"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A6F4": {
           "winner": "Unofficial Skyrim Special Edition Patch.esp",
@@ -3842,8 +3841,8 @@
           "sha256": "bd8b10ab4586cf0509df9e1aa46b1e808b2cf95c86b07381caa84448a9ed2a18"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A701": {
           "winner": "Skyrim.esm",
@@ -3926,8 +3925,8 @@
           "sha256": "cc2b7b1f56f9dabb1b3842dd929cb50caf5bf8a7331c390638b83ee59acf448f"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01EC4E": {
           "winner": "MysticismMagic.esp",
@@ -4044,8 +4043,8 @@
           "sha256": "14e308ae51f0579b8831912c6a88f1160e2a920c2b43c98c80479fdef8e165b5"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A6FB": {
           "winner": "Skyrim.esm",
@@ -4128,8 +4127,8 @@
           "sha256": "f194ec1ee3d8bc8742a9495c711bb223e863ec7a24d8ac844883f1b78c973d7e"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A702": {
           "winner": "Skyrim.esm",
@@ -4208,8 +4207,8 @@
           "sha256": "749ea522f587d02b312f9abdf9936d1b8dfe7131f8ee37d7ec0516467a18ac5a"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A6F7": {
           "winner": "Skyrim.esm",
@@ -4380,8 +4379,8 @@
           "sha256": "edeca593de66d9f175f12e080cf89cde7ef77a62e1b823b68c6da9a7f39b6c5b"
         },
         "Skyrim.esm:01691F": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "895f2d000c565c3b6e90f0f3706a1caae7ea7f4bbe523f9de4776c8a256acab9"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "6d046872c6ee91abd26871225989ad4ab0b715d91f74cd117dfb64c09a7fa098"
         },
         "Skyrim.esm:016964": {
           "winner": "Skyrim.esm",
@@ -4483,8 +4482,8 @@
           "sha256": "1adfa70f2d48e9c821bc3b86ea4acb9718a8ee9b91ef9d4ade87416c1a4c4cc6"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F3E": {
           "winner": "Skyrim.esm",
@@ -4551,8 +4550,8 @@
           "sha256": "33e490fa5b75e1a3f61f75b85c81b84f89c72873190696c33cc0ba8a970fecba"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F44": {
           "winner": "Skyrim.esm",
@@ -4607,8 +4606,8 @@
           "sha256": "ff422011c64fbb67696c96dee364cd1c6a1a2775ccba967ca0c5b19517f4ccb6"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F60": {
           "winner": "Skyrim.esm",
@@ -4709,8 +4708,8 @@
           "sha256": "55ba327ae1d66ce218a92124209bdc9ba509891cd9356218afd3a412ad038306"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F41": {
           "winner": "Skyrim.esm",
@@ -4773,8 +4772,8 @@
           "sha256": "7bad373bbbcf6ed160c861861542acef3dd8c0f7cc17f4103fdb42ecf9ef051c"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F25": {
           "winner": "Skyrim.esm",
@@ -4825,8 +4824,8 @@
           "sha256": "2afa7e83b7a416b5cc37ca536ba234f88fa4521e9711d7b7d998603cc2fe45f9"
         },
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:016C1D": {
           "winner": "Skyrim.esm",
@@ -4939,8 +4938,8 @@
           "sha256": "009a2cbc0f2370cc5f7eff268fe013ebaca01be53228a1772ce5404c9c54a4ff"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:016E47": {
           "winner": "Skyrim.esm",
@@ -5027,8 +5026,8 @@
           "sha256": "a67b4d7a6b04400e00a53d6f62db31493c2345013389b3bcff922d502401ee28"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:016E3E": {
           "winner": "Skyrim.esm",
@@ -5111,8 +5110,8 @@
           "sha256": "86059ea74a1f2ea2abac282e0a265119790d8181b4f4a271543f8fef0696ddb1"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:01C389": {
           "winner": "Skyrim.esm",
@@ -5217,8 +5216,8 @@
           "sha256": "a0efc7e00e68fed16926d5325ea2bc4fa274e73fed3843a5799c6f5b397433b6"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:016E3B": {
           "winner": "Skyrim.esm",
@@ -5666,8 +5665,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:036ED6": {
           "winner": "EnhancedLightsandFX - Enhancer.esp",
@@ -5730,8 +5729,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:027EEC": {
           "winner": "Skyrim.esm",
@@ -6513,8 +6512,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:07BEF7": {
           "winner": "Soulmancer Soundtrack - NoVindDun.esp",
@@ -9402,8 +9401,8 @@
       "route": null,
       "records": {
         "arnima.esm:003882": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bf03dfd0db50df4be45fa46625dbb001bc8e8db31ca1f4284d44d2f3220bbd27"
+          "winner": "WayshrinesIFTBeyondReach.esp",
+          "sha256": "16cabb2916a627c1f040ee5815f78739a779676ac056a55a0fe1bfb0c3df08e0"
         },
         "arnima.esm:0DF96C": {
           "winner": "arnima.esm",
@@ -10104,8 +10103,8 @@
       "route": null,
       "records": {
         "Dawnguard.esm:000EA6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "51b13b799cb6ed85fd491b19916689233634bb62a260d0fc834d4c761209ccff"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "31f51128f3b340adf0e1a73f406e715f79583fea8f489f3f098054c6f7f34d44"
         },
         "Dawnguard.esm:002F5B": {
           "winner": "Dawnguard.esm",
@@ -10324,8 +10323,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:016FEB": {
           "winner": "Synthesis.esp",
@@ -10444,8 +10443,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:01773A": {
           "winner": "Monsters Merged.esp",
@@ -10500,8 +10499,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:017EBE": {
           "winner": "Synthesis.esp",
@@ -10540,8 +10539,8 @@
       "route": null,
       "records": {
         "Dragonborn.esm:0142EC": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7991e208d0bd98147cb07691f762c07a8e45422bedf0af7e146ca3eca7ffde68"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23036de07212fa93d2ef25942326f4f8779ef7844b29eb6571c827955d892b0f"
         },
         "Dragonborn.esm:026AD5": {
           "winner": "Dragonborn.esm",
@@ -10624,8 +10623,8 @@
           "sha256": "e98061f71f0ad939266016b726770e61c56c9eca2351ca2197c8fbfdfd7c6444"
         },
         "Glenmoril.esm:007415": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "19fe13df2538b1115abe3d548e6ed81cb16c008e6b2415aca06755b3a0c300fc"
+          "winner": "Glenmoril.esm",
+          "sha256": "0d44d9a59e7b22c9c7d828c7e7502d078b2586c5e4a9629596df7ee2877d5215"
         },
         "Glenmoril.esm:007733": {
           "winner": "Glenmoril.esm",
@@ -10796,8 +10795,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:007415": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "19fe13df2538b1115abe3d548e6ed81cb16c008e6b2415aca06755b3a0c300fc"
+          "winner": "Glenmoril.esm",
+          "sha256": "0d44d9a59e7b22c9c7d828c7e7502d078b2586c5e4a9629596df7ee2877d5215"
         },
         "Glenmoril.esm:0084B6": {
           "winner": "Glenmoril.esm",
@@ -10876,8 +10875,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00A013": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bc330e3bfa77cab96e2e2d9c74ba7bd7008464af677f8ec7790d9e20874ddef5"
+          "winner": "Glenmoril.esm",
+          "sha256": "3dd756685cc9ff8ad80b40c4c71934c258ecfdc060f3a926eb73162ca2b858c1"
         },
         "Glenmoril.esm:00A1E6": {
           "winner": "Glenmoril.esm",
@@ -10916,8 +10915,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:0099D2": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "944d8233e5df1a21fc5f1e1ec7178723a34c0b4677199be79937fa4164ce494e"
+          "winner": "Glenmoril.esm",
+          "sha256": "500c9d1a09a4f445a94b13f0eacf3da9252ae96a553e463713d3d9ff8398ac39"
         },
         "Glenmoril.esm:00D9C7": {
           "winner": "Glenmoril.esm",
@@ -10980,8 +10979,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00A013": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bc330e3bfa77cab96e2e2d9c74ba7bd7008464af677f8ec7790d9e20874ddef5"
+          "winner": "Glenmoril.esm",
+          "sha256": "3dd756685cc9ff8ad80b40c4c71934c258ecfdc060f3a926eb73162ca2b858c1"
         },
         "Glenmoril.esm:00D9C7": {
           "winner": "Glenmoril.esm",
@@ -11020,8 +11019,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00AA54": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "6733d65493e17ee13bcddd88248fa8765cab7d8bf876cc65f9bb2bcf2925df32"
+          "winner": "Glenmoril.esm",
+          "sha256": "80fcb434ab18cfb0246e01d6b9101e9ec72b712017e3f035b6130648882342fa"
         },
         "Glenmoril.esm:00D9C7": {
           "winner": "Glenmoril.esm",
@@ -11060,8 +11059,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00BF51": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "fd17d5fb8139ebb3665583191eb25c9ac713bd4e74abd811c8f0f5fa7dae5d8a"
+          "winner": "Glenmoril.esm",
+          "sha256": "2bd166865a23932edcff8ce8053e3e4c31269ca1c249f017728f4f036ad427f9"
         },
         "Glenmoril.esm:00D9C7": {
           "winner": "Glenmoril.esm",
@@ -11108,8 +11107,8 @@
           "sha256": "944677dd7439d15f8c1e50616fb8f2139afac721f51d44f9b474511367e7f41f"
         },
         "Glenmoril.esm:00E1F2": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e2b6bc753a155ee09b215e131b02ed024a33d113ed310ee9a07621e7e8e29f38"
+          "winner": "Glenmoril.esm",
+          "sha256": "5367eafe2aae35734fe04772b6db7deb050295e4bb39cdba6b0b41f918174c64"
         },
         "Glenmoril.esm:017733": {
           "winner": "Glenmoril.esm",
@@ -11140,8 +11139,8 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00A013": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bc330e3bfa77cab96e2e2d9c74ba7bd7008464af677f8ec7790d9e20874ddef5"
+          "winner": "Glenmoril.esm",
+          "sha256": "3dd756685cc9ff8ad80b40c4c71934c258ecfdc060f3a926eb73162ca2b858c1"
         },
         "Glenmoril.esm:00E3EC": {
           "winner": "Glenmoril.esm",
@@ -11204,8 +11203,8 @@
           "sha256": "a1b81bd6d5bd79346617e33bc607c9e54dcaf33dd799a6988774d9ee23dfea7a"
         },
         "Glenmoril.esm:01056E": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7d9100c019fe2d52d3aeb1c677035dc61e6cf9c280eed04e24adba1d34879ab6"
+          "winner": "Glenmoril.esm",
+          "sha256": "282affb9cd180cbe3b5b1bdf643ec7f3a248a21f1d5c8b325b2f6aad2a41af27"
         }
       },
       "scripts": {
@@ -11236,16 +11235,16 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00A013": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bc330e3bfa77cab96e2e2d9c74ba7bd7008464af677f8ec7790d9e20874ddef5"
+          "winner": "Glenmoril.esm",
+          "sha256": "3dd756685cc9ff8ad80b40c4c71934c258ecfdc060f3a926eb73162ca2b858c1"
         },
         "Glenmoril.esm:010323": {
           "winner": "Glenmoril.esm",
           "sha256": "1d0b8444ba033744d56b189dcfef70e61f9442761b8e78868201c370a4feaa2f"
         },
         "Glenmoril.esm:010A9C": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e870f2a059db622d96cfb327128418bcbaa3efdf25b4be28d69b128ecdc9ed7a"
+          "winner": "Glenmoril.esm",
+          "sha256": "4c7e54b9f52e40f554c96dab9677a75c4db2847b9e10520fa0fc980c91b2c716"
         },
         "Glenmoril.esm:010AA5": {
           "winner": "Glenmoril.esm",
@@ -11276,12 +11275,12 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00AA54": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "6733d65493e17ee13bcddd88248fa8765cab7d8bf876cc65f9bb2bcf2925df32"
+          "winner": "Glenmoril.esm",
+          "sha256": "80fcb434ab18cfb0246e01d6b9101e9ec72b712017e3f035b6130648882342fa"
         },
         "Glenmoril.esm:010A9C": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e870f2a059db622d96cfb327128418bcbaa3efdf25b4be28d69b128ecdc9ed7a"
+          "winner": "Glenmoril.esm",
+          "sha256": "4c7e54b9f52e40f554c96dab9677a75c4db2847b9e10520fa0fc980c91b2c716"
         },
         "Glenmoril.esm:010AA7": {
           "winner": "Glenmoril.esm",
@@ -11316,12 +11315,12 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00BF51": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "fd17d5fb8139ebb3665583191eb25c9ac713bd4e74abd811c8f0f5fa7dae5d8a"
+          "winner": "Glenmoril.esm",
+          "sha256": "2bd166865a23932edcff8ce8053e3e4c31269ca1c249f017728f4f036ad427f9"
         },
         "Glenmoril.esm:010A9C": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e870f2a059db622d96cfb327128418bcbaa3efdf25b4be28d69b128ecdc9ed7a"
+          "winner": "Glenmoril.esm",
+          "sha256": "4c7e54b9f52e40f554c96dab9677a75c4db2847b9e10520fa0fc980c91b2c716"
         },
         "Glenmoril.esm:010AA8": {
           "winner": "Glenmoril.esm",
@@ -11356,12 +11355,12 @@
       "route": null,
       "records": {
         "Glenmoril.esm:01056E": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7d9100c019fe2d52d3aeb1c677035dc61e6cf9c280eed04e24adba1d34879ab6"
+          "winner": "Glenmoril.esm",
+          "sha256": "282affb9cd180cbe3b5b1bdf643ec7f3a248a21f1d5c8b325b2f6aad2a41af27"
         },
         "Glenmoril.esm:010A9C": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e870f2a059db622d96cfb327128418bcbaa3efdf25b4be28d69b128ecdc9ed7a"
+          "winner": "Glenmoril.esm",
+          "sha256": "4c7e54b9f52e40f554c96dab9677a75c4db2847b9e10520fa0fc980c91b2c716"
         },
         "Glenmoril.esm:010AA9": {
           "winner": "Glenmoril.esm",
@@ -11396,12 +11395,12 @@
       "route": null,
       "records": {
         "Glenmoril.esm:00E1F2": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e2b6bc753a155ee09b215e131b02ed024a33d113ed310ee9a07621e7e8e29f38"
+          "winner": "Glenmoril.esm",
+          "sha256": "5367eafe2aae35734fe04772b6db7deb050295e4bb39cdba6b0b41f918174c64"
         },
         "Glenmoril.esm:010A9C": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "e870f2a059db622d96cfb327128418bcbaa3efdf25b4be28d69b128ecdc9ed7a"
+          "winner": "Glenmoril.esm",
+          "sha256": "4c7e54b9f52e40f554c96dab9677a75c4db2847b9e10520fa0fc980c91b2c716"
         },
         "Glenmoril.esm:010AAA": {
           "winner": "Glenmoril.esm",
@@ -11868,8 +11867,8 @@
           "sha256": "dd355a129de94bc964a8166bfed1e851cad86e253812bc8fec9417df6a549684"
         },
         "Skyrim.esm:01691F": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "895f2d000c565c3b6e90f0f3706a1caae7ea7f4bbe523f9de4776c8a256acab9"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "6d046872c6ee91abd26871225989ad4ab0b715d91f74cd117dfb64c09a7fa098"
         },
         "Skyrim.esm:016964": {
           "winner": "Skyrim.esm",
@@ -11904,8 +11903,8 @@
           "sha256": "2afa7e83b7a416b5cc37ca536ba234f88fa4521e9711d7b7d998603cc2fe45f9"
         },
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:016C1D": {
           "winner": "Skyrim.esm",
@@ -11944,8 +11943,8 @@
           "sha256": "2afa7e83b7a416b5cc37ca536ba234f88fa4521e9711d7b7d998603cc2fe45f9"
         },
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:016D1E": {
           "winner": "Skyrim.esm",
@@ -11992,8 +11991,8 @@
           "sha256": "a0efc7e00e68fed16926d5325ea2bc4fa274e73fed3843a5799c6f5b397433b6"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:016E3B": {
           "winner": "Skyrim.esm",
@@ -12028,8 +12027,8 @@
           "sha256": "a67b4d7a6b04400e00a53d6f62db31493c2345013389b3bcff922d502401ee28"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:016E3E": {
           "winner": "Skyrim.esm",
@@ -12132,8 +12131,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:018BE9": {
           "winner": "Synthesis.esp",
@@ -12184,8 +12183,8 @@
           "sha256": "a1fbc26bea066f9bb424ef1b2bd0f403e83ef5bc1a6f2fb7192183581303908e"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:10EE38": {
           "winner": "Skyrim.esm",
@@ -12224,8 +12223,8 @@
           "sha256": "8cc36067f8e35cb2ff9efb558eb49dd692366f21eafe6a01d3673cbf2776d370"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A6F4": {
           "winner": "Unofficial Skyrim Special Edition Patch.esp",
@@ -12260,8 +12259,8 @@
           "sha256": "749ea522f587d02b312f9abdf9936d1b8dfe7131f8ee37d7ec0516467a18ac5a"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A6F7": {
           "winner": "Skyrim.esm",
@@ -12296,8 +12295,8 @@
           "sha256": "4fc8f000e04f77eff68367775c3e892778ccc8a3e69afd03590242c847bc9607"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A6FB": {
           "winner": "Skyrim.esm",
@@ -12332,8 +12331,8 @@
           "sha256": "72afb7773519c7507ab796906f5e466e722d0036bfcac4492a22dfaa7656b08b"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A701": {
           "winner": "Skyrim.esm",
@@ -12380,8 +12379,8 @@
           "sha256": "f194ec1ee3d8bc8742a9495c711bb223e863ec7a24d8ac844883f1b78c973d7e"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01A702": {
           "winner": "Skyrim.esm",
@@ -12420,8 +12419,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01B1F1": {
           "winner": "Skyrim.esm",
@@ -12480,8 +12479,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:01B1F3": {
           "winner": "Skyrim.esm",
@@ -12604,8 +12603,8 @@
           "sha256": "749ea522f587d02b312f9abdf9936d1b8dfe7131f8ee37d7ec0516467a18ac5a"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:0252CB": {
           "winner": "Skyrim.esm",
@@ -12872,8 +12871,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:027EEC": {
           "winner": "Skyrim.esm",
@@ -12912,8 +12911,8 @@
           "sha256": "8cc36067f8e35cb2ff9efb558eb49dd692366f21eafe6a01d3673cbf2776d370"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:02CC62": {
           "winner": "Skyrim.esm",
@@ -12948,8 +12947,8 @@
           "sha256": "2afa7e83b7a416b5cc37ca536ba234f88fa4521e9711d7b7d998603cc2fe45f9"
         },
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:01F326": {
           "winner": "BetterQuestObjectives.esp",
@@ -13212,8 +13211,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:036ED6": {
           "winner": "EnhancedLightsandFX - Enhancer.esp",
@@ -13252,8 +13251,8 @@
           "sha256": "d417c88303d7b810581bde78cad4ff3f047af1e5e5b2b67a3f3f11b52f71ff00"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F25": {
           "winner": "Skyrim.esm",
@@ -13296,8 +13295,8 @@
           "sha256": "a1fbc26bea066f9bb424ef1b2bd0f403e83ef5bc1a6f2fb7192183581303908e"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F3D": {
           "winner": "Unofficial Skyrim Special Edition Patch.esp",
@@ -13348,8 +13347,8 @@
           "sha256": "d027f7e36b1a548e9f2085ef34da390c0040e686179f152244a6aa97a1546bb2"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F3E": {
           "winner": "Skyrim.esm",
@@ -13384,8 +13383,8 @@
           "sha256": "4e7ad1b2227f57e9b02cf6f6ce1fb3c9fa509f279d4b743cdf69cbba77041cbc"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F41": {
           "winner": "Skyrim.esm",
@@ -13420,8 +13419,8 @@
           "sha256": "ecc805c7b0e3bdd1b134eb149616267d0f3584c7961e3f8a3cd92c1219e43277"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F44": {
           "winner": "Skyrim.esm",
@@ -13456,8 +13455,8 @@
           "sha256": "1a1d9f22c6d8b431fb666f5ca3223d956487d270cd2374bae0ad7264d36b88b4"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:037F60": {
           "winner": "Skyrim.esm",
@@ -13488,8 +13487,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:039EE6": {
           "winner": "Skyrim.esm",
@@ -13528,8 +13527,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:03BE8B": {
           "winner": "Skyrim.esm",
@@ -13664,8 +13663,8 @@
           "sha256": "f194ec1ee3d8bc8742a9495c711bb223e863ec7a24d8ac844883f1b78c973d7e"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:041248": {
           "winner": "Skyrim.esm",
@@ -13736,8 +13735,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:037CC6": {
           "winner": "Synthesis.esp",
@@ -13820,8 +13819,8 @@
           "sha256": "f194ec1ee3d8bc8742a9495c711bb223e863ec7a24d8ac844883f1b78c973d7e"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:04816A": {
           "winner": "Skyrim.esm",
@@ -13856,8 +13855,8 @@
           "sha256": "f194ec1ee3d8bc8742a9495c711bb223e863ec7a24d8ac844883f1b78c973d7e"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:04816B": {
           "winner": "Skyrim.esm",
@@ -13892,8 +13891,8 @@
           "sha256": "cc2b7b1f56f9dabb1b3842dd929cb50caf5bf8a7331c390638b83ee59acf448f"
         },
         "Skyrim.esm:01A270": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "9ab9ef62b68b8b1d72d133157d74bb27ad0c3124bf87ccd3c728688416b53b57"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "ac89cde8185910f85d3bce5b81827100746e7b37bd43f73988c8496b0ce9b512"
         },
         "Skyrim.esm:052756": {
           "winner": "Skyrim.esm",
@@ -14044,8 +14043,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:016BE0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "a4c01f96243217b7279e1b5b3269acc8ee93258f6ee6aebcba493c865f150611"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "844db6d661f18a136fa7564b4c6de228df5497099675251afacda35eb0a817cd"
         },
         "Skyrim.esm:037CC6": {
           "winner": "Synthesis.esp",
@@ -14220,8 +14219,8 @@
           "sha256": "a1fbc26bea066f9bb424ef1b2bd0f403e83ef5bc1a6f2fb7192183581303908e"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:075B5B": {
           "winner": "Unofficial Skyrim Special Edition Patch.esp",
@@ -14260,8 +14259,8 @@
           "sha256": "30da2417b2efdfe12802a62818e31e4a9b6c8fc84b2c6eeff9b84c13f4ff3016"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:06B540": {
           "winner": "Skyrim.esm",
@@ -14300,8 +14299,8 @@
       "route": null,
       "records": {
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:0547F0": {
           "winner": "Synthesis.esp",
@@ -14344,8 +14343,8 @@
           "sha256": "d027f7e36b1a548e9f2085ef34da390c0040e686179f152244a6aa97a1546bb2"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:077065": {
           "winner": "Skyrim.esm",
@@ -14380,8 +14379,8 @@
           "sha256": "86059ea74a1f2ea2abac282e0a265119790d8181b4f4a271543f8fef0696ddb1"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:07BE92": {
           "winner": "Skyrim.esm",
@@ -14416,8 +14415,8 @@
           "sha256": "1e9eb3813db9b03290b32c306a2a41a045dd484898b621dc15b494254ff89896"
         },
         "Skyrim.esm:016E02": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "805ed0e00bc4a1bd573283c9e2383d529d6f68f95ca917f673464cf8e787db75"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "23ec48b9558ca88bd02b07089af5f400222cc4e4fcaeda5394137591166d22c5"
         },
         "Skyrim.esm:023FD4": {
           "winner": "Monsters Merged.esp",
@@ -14584,8 +14583,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:01691F": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "895f2d000c565c3b6e90f0f3706a1caae7ea7f4bbe523f9de4776c8a256acab9"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "6d046872c6ee91abd26871225989ad4ab0b715d91f74cd117dfb64c09a7fa098"
         },
         "Skyrim.esm:0954E1": {
           "winner": "Unofficial Skyrim Special Edition Patch.esp",
@@ -14788,8 +14787,8 @@
           "sha256": "dd355a129de94bc964a8166bfed1e851cad86e253812bc8fec9417df6a549684"
         },
         "Skyrim.esm:01691F": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "895f2d000c565c3b6e90f0f3706a1caae7ea7f4bbe523f9de4776c8a256acab9"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "6d046872c6ee91abd26871225989ad4ab0b715d91f74cd117dfb64c09a7fa098"
         },
         "Skyrim.esm:0D18B1": {
           "winner": "Skyrim.esm",
@@ -14824,8 +14823,8 @@
           "sha256": "dd355a129de94bc964a8166bfed1e851cad86e253812bc8fec9417df6a549684"
         },
         "Skyrim.esm:01691F": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "895f2d000c565c3b6e90f0f3706a1caae7ea7f4bbe523f9de4776c8a256acab9"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "6d046872c6ee91abd26871225989ad4ab0b715d91f74cd117dfb64c09a7fa098"
         },
         "Skyrim.esm:0D18B2": {
           "winner": "Skyrim.esm",
@@ -14900,8 +14899,8 @@
           "sha256": "d0e9194a45952989f798447ea7c69754e0adcc61523a16f9e28a1ff5feacbb05"
         },
         "Skyrim.esm:04DE20": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "8c0c9742cd44334dfe9ce51051813031bf22cf5ccbe353497c97b2bead336923"
+          "winner": "Skyrim.esm",
+          "sha256": "2eac2a0e91b7bbcc1c4402f24015a30b2d3343ba0a2afbaf42be4c49e93cd070"
         },
         "Skyrim.esm:0E2D48": {
           "winner": "Skyrim.esm",
@@ -14936,8 +14935,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:0EF79B": {
           "winner": "Skyrim.esm",
@@ -14972,8 +14971,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:0EF7AA": {
           "winner": "Skyrim.esm",
@@ -15008,8 +15007,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:0EF7B8": {
           "winner": "Skyrim.esm",
@@ -15044,8 +15043,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:0EF7B9": {
           "winner": "Skyrim.esm",
@@ -15080,8 +15079,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:0EF7BA": {
           "winner": "Skyrim.esm",
@@ -15116,8 +15115,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:02D4E0": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "33ed07a3ad285408a36d3d527251c5b799f64d5fec317de175d751989799d041"
+          "winner": "Elder Souls - General Patch.esp",
+          "sha256": "73323f81ee4d444174e97da544797dd6daa49e16eb6d3a893e1eaa9e2a524579"
         },
         "Skyrim.esm:0EF933": {
           "winner": "Skyrim.esm",
@@ -15152,8 +15151,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:0B2FD9": {
           "winner": "Skyrim.esm",
@@ -15192,8 +15191,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Skyrim.esm:037EE6": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3f1efce03b0298cb6b82a2e551303345bc01803f52f5de65b3e415dbd69dacc3"
+          "winner": "Atlas Map Markers.esp",
+          "sha256": "f95a68973daf4d63e3d25d2c89402d1d9be659bdb38d13758c1cefc3c5ad7928"
         },
         "Skyrim.esm:0B2FD9": {
           "winner": "Skyrim.esm",
@@ -15300,8 +15299,8 @@
           "sha256": "31980b9ca75d9992f7e385ae6366aef92d91496363f8abcea7c466a5280ef373"
         },
         "Tools of Kagrenac.esp:7F0C86": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "f8f0fa392e005f93d2dc12e3e2886f33aad0e136290754617cd6838ccd0e7f81"
+          "winner": "Tools of Kagrenac.esp",
+          "sha256": "6e57a60c350f66549962501a57e9aa6c6a20073a7fe6dfe39fcbf2a2891a103d"
         }
       },
       "scripts": {
@@ -15368,8 +15367,8 @@
       "route": null,
       "records": {
         "Unslaad.esm:006484": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "b9e4c087a51976a441f17d18deb181bb0881c4dd2b508d48e7aac96943e20f91"
+          "winner": "Unslaad.esm",
+          "sha256": "e60d1ee72de6522b73d757d9c834cc2d73abc71045337458e8c20f10f9893a30"
         },
         "Unslaad.esm:00845D": {
           "winner": "Unslaad.esm",
@@ -15452,8 +15451,8 @@
           "sha256": "8a1469c3c38e804243d6d4fb753c6311155b768b52e4c9c145583c7c5aafa451"
         },
         "Unslaad.esm:006484": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "b9e4c087a51976a441f17d18deb181bb0881c4dd2b508d48e7aac96943e20f91"
+          "winner": "Unslaad.esm",
+          "sha256": "e60d1ee72de6522b73d757d9c834cc2d73abc71045337458e8c20f10f9893a30"
         },
         "Unslaad.esm:020128": {
           "winner": "Unslaad.esm",
@@ -15488,12 +15487,12 @@
       "route": null,
       "records": {
         "Unslaad.esm:074401": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7e4e8a51943a400c1be857857a2eb596a581c5f813c5e6b5232687feadbe088a"
+          "winner": "Unslaad.esm",
+          "sha256": "4274dc1f0d00bf951cc333a9886d451af07db5815f26c1a913b00692531da076"
         },
         "Unslaad.esm:0B49A7": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7d5042a81288f6e1f89b602c0f7c2d29cb116578e434172b29ed08f5882124ad"
+          "winner": "Unslaad.esm",
+          "sha256": "ec520a8a8a6dbb8968ced37af01caa3ff54dc2a5abf8e20fce7dbd59ed1a608f"
         },
         "Unslaad.esm:0F1B9C": {
           "winner": "Unslaad.esm",
@@ -15540,8 +15539,8 @@
           "sha256": "4738f77e6be63d360c11dd0ab6fa2a70c7e2ca568f6ec3591c72fe0c3dba8158"
         },
         "Unslaad.esm:074401": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7e4e8a51943a400c1be857857a2eb596a581c5f813c5e6b5232687feadbe088a"
+          "winner": "Unslaad.esm",
+          "sha256": "4274dc1f0d00bf951cc333a9886d451af07db5815f26c1a913b00692531da076"
         },
         "Unslaad.esm:0F1BA9": {
           "winner": "Unslaad.esm",
@@ -15592,8 +15591,8 @@
       "route": null,
       "records": {
         "Unslaad.esm:006484": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "b9e4c087a51976a441f17d18deb181bb0881c4dd2b508d48e7aac96943e20f91"
+          "winner": "Unslaad.esm",
+          "sha256": "e60d1ee72de6522b73d757d9c834cc2d73abc71045337458e8c20f10f9893a30"
         },
         "Unslaad.esm:112A83": {
           "winner": "Unslaad.esm",
@@ -15636,12 +15635,12 @@
       "route": null,
       "records": {
         "Unslaad.esm:006484": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "b9e4c087a51976a441f17d18deb181bb0881c4dd2b508d48e7aac96943e20f91"
+          "winner": "Unslaad.esm",
+          "sha256": "e60d1ee72de6522b73d757d9c834cc2d73abc71045337458e8c20f10f9893a30"
         },
         "Unslaad.esm:0B49A7": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "7d5042a81288f6e1f89b602c0f7c2d29cb116578e434172b29ed08f5882124ad"
+          "winner": "Unslaad.esm",
+          "sha256": "ec520a8a8a6dbb8968ced37af01caa3ff54dc2a5abf8e20fce7dbd59ed1a608f"
         },
         "Unslaad.esm:117B3F": {
           "winner": "Unslaad.esm",
@@ -15832,8 +15831,8 @@
           "sha256": "7f2e173032e15eec9be8f5afc9a706a0c8043d51f4e75560132e48f3fddb9822"
         },
         "Vigilant.esm:048B3A": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "5607cce7b0d5ef79d4c0e23f447e8a8d9d840fc60b7afc883203862cbd9afa3a"
+          "winner": "Vigilant.esm",
+          "sha256": "1af894c8bf825af37af9c1dece839529e4cf46b58986aaa0546d69aef779692e"
         },
         "Vigilant.esm:04A8B9": {
           "winner": "Vigilant.esm",
@@ -15952,8 +15951,8 @@
       "route": null,
       "records": {
         "Vigilant.esm:048B3A": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "5607cce7b0d5ef79d4c0e23f447e8a8d9d840fc60b7afc883203862cbd9afa3a"
+          "winner": "Vigilant.esm",
+          "sha256": "1af894c8bf825af37af9c1dece839529e4cf46b58986aaa0546d69aef779692e"
         },
         "Vigilant.esm:04A8B9": {
           "winner": "Vigilant.esm",
@@ -15992,8 +15991,8 @@
       "route": null,
       "records": {
         "Vigilant.esm:048B3A": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "5607cce7b0d5ef79d4c0e23f447e8a8d9d840fc60b7afc883203862cbd9afa3a"
+          "winner": "Vigilant.esm",
+          "sha256": "1af894c8bf825af37af9c1dece839529e4cf46b58986aaa0546d69aef779692e"
         },
         "Vigilant.esm:04A8B9": {
           "winner": "Vigilant.esm",
@@ -16028,8 +16027,8 @@
       "route": null,
       "records": {
         "Vigilant.esm:048B3A": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "5607cce7b0d5ef79d4c0e23f447e8a8d9d840fc60b7afc883203862cbd9afa3a"
+          "winner": "Vigilant.esm",
+          "sha256": "1af894c8bf825af37af9c1dece839529e4cf46b58986aaa0546d69aef779692e"
         },
         "Vigilant.esm:04D6B6": {
           "winner": "Vigilant.esm",
@@ -16144,8 +16143,8 @@
       "route": null,
       "records": {
         "Vigilant.esm:048B3A": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "5607cce7b0d5ef79d4c0e23f447e8a8d9d840fc60b7afc883203862cbd9afa3a"
+          "winner": "Vigilant.esm",
+          "sha256": "1af894c8bf825af37af9c1dece839529e4cf46b58986aaa0546d69aef779692e"
         },
         "Vigilant.esm:04DC3F": {
           "winner": "Vigilant.esm",
@@ -16188,8 +16187,8 @@
           "sha256": "e97da51d62db3fc77e279031f9f198ed0ab5bfba6c28f61820d96064d4936b27"
         },
         "Vigilant.esm:06264B": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "3a2bb55b67efc51c2f5828da1d99fbdcbeb20d187daf1a1eca24cdc8f3dfaa1b"
+          "winner": "Vigilant.esm",
+          "sha256": "fa11ad647421aba187be7e4d41b2bd40e3a859e2968e78ee48d5c9ff3a5f80dd"
         },
         "Vigilant.esm:06486D": {
           "winner": "Vigilant.esm",
@@ -16220,8 +16219,8 @@
       "route": null,
       "records": {
         "Vigilant.esm:072985": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "66996228853cc0f520fe0649aca61cb1dd9c851169d28e6360488b921e84698d"
+          "winner": "Vigilant.esm",
+          "sha256": "f3b40714c41c57840aa7ff27cce29c0641b9f39428b065ac047d3e16d37a0370"
         },
         "Vigilant.esm:093F35": {
           "winner": "Vigilant.esm",
@@ -16256,8 +16255,8 @@
       "route": null,
       "records": {
         "Vigilant.esm:072985": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "66996228853cc0f520fe0649aca61cb1dd9c851169d28e6360488b921e84698d"
+          "winner": "Vigilant.esm",
+          "sha256": "f3b40714c41c57840aa7ff27cce29c0641b9f39428b065ac047d3e16d37a0370"
         },
         "Vigilant.esm:0B2BD6": {
           "winner": "Vigilant.esm",
@@ -16564,12 +16563,12 @@
           "sha256": "10cf6fe890d02a191144da3f131b415f0463ffeb909935c36b2cd08adb8b3689"
         },
         "arnima.esm:003882": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bf03dfd0db50df4be45fa46625dbb001bc8e8db31ca1f4284d44d2f3220bbd27"
+          "winner": "WayshrinesIFTBeyondReach.esp",
+          "sha256": "16cabb2916a627c1f040ee5815f78739a779676ac056a55a0fe1bfb0c3df08e0"
         },
         "arnima.esm:00F364": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "c87872e96831a99af947742af46f7232247f4fe40c975233acf63466e5d62400"
+          "winner": "arnima.esm",
+          "sha256": "707c88e4fd161273a1206d76554850ae0b3c44240fd796810189e493ff8383cb"
         },
         "arnima.esm:557CB5": {
           "winner": "arnima.esm",
@@ -16600,16 +16599,16 @@
       "route": null,
       "records": {
         "arnima.esm:003882": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bf03dfd0db50df4be45fa46625dbb001bc8e8db31ca1f4284d44d2f3220bbd27"
+          "winner": "WayshrinesIFTBeyondReach.esp",
+          "sha256": "16cabb2916a627c1f040ee5815f78739a779676ac056a55a0fe1bfb0c3df08e0"
         },
         "arnima.esm:0085D6": {
           "winner": "arnima.esm",
           "sha256": "502066e34e20e5bb0b4f5a8adf2f455a7c4086a52a0a406bb22ca6f7a11a5178"
         },
         "arnima.esm:00F364": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "c87872e96831a99af947742af46f7232247f4fe40c975233acf63466e5d62400"
+          "winner": "arnima.esm",
+          "sha256": "707c88e4fd161273a1206d76554850ae0b3c44240fd796810189e493ff8383cb"
         },
         "arnima.esm:557CB5": {
           "winner": "arnima.esm",
@@ -16640,8 +16639,8 @@
       "route": null,
       "records": {
         "arnima.esm:003882": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bf03dfd0db50df4be45fa46625dbb001bc8e8db31ca1f4284d44d2f3220bbd27"
+          "winner": "WayshrinesIFTBeyondReach.esp",
+          "sha256": "16cabb2916a627c1f040ee5815f78739a779676ac056a55a0fe1bfb0c3df08e0"
         },
         "arnima.esm:0DABC8": {
           "winner": "arnima.esm",
@@ -16680,8 +16679,8 @@
       "route": null,
       "records": {
         "arnima.esm:003882": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "bf03dfd0db50df4be45fa46625dbb001bc8e8db31ca1f4284d44d2f3220bbd27"
+          "winner": "WayshrinesIFTBeyondReach.esp",
+          "sha256": "16cabb2916a627c1f040ee5815f78739a779676ac056a55a0fe1bfb0c3df08e0"
         },
         "arnima.esm:0DF96C": {
           "winner": "arnima.esm",
@@ -16716,8 +16715,8 @@
       "route": null,
       "records": {
         "arnima.esm:062FD8": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "1d7db9a155ac6c9db361f0b381c912b74f1ea6da364c93b732da98bbbaffa06f"
+          "winner": "arnima.esm",
+          "sha256": "1e5480e11b2ef988760033b741eef982c5f73296d7bcf64d69a79e867ae8b98a"
         },
         "arnima.esm:10BA83": {
           "winner": "arnima.esm",
@@ -16752,8 +16751,8 @@
       "route": null,
       "records": {
         "arnima.esm:062FD8": {
-          "winner": "DynDOLOD.esp",
-          "sha256": "1d7db9a155ac6c9db361f0b381c912b74f1ea6da364c93b732da98bbbaffa06f"
+          "winner": "arnima.esm",
+          "sha256": "1e5480e11b2ef988760033b741eef982c5f73296d7bcf64d69a79e867ae8b98a"
         },
         "arnima.esm:10BA83": {
           "winner": "arnima.esm",
@@ -50507,5 +50506,15 @@
         "9ea63734f624dd794018b4bf832b39970fe9a65b5a793b23a51d0ae0d7ccf983"
       ]
     }
-  ]
+  ],
+  "source_normalization": {
+    "historical_report_sha256": "ccf40d693178f10e696e5b1dc73bb394c7b3feaf7d46d1e80f6f6513c704630f",
+    "python_migration_sha256": "392dc9d550fa56868a6465f061885c3b7838c93b17d6a6f7f89c02fe3ae66b1b",
+    "generated_plugins": [
+      "DynDOLOD.esm",
+      "DynDOLOD.esp",
+      "Occlusion.esp"
+    ],
+    "rule": "Pins and portable fingerprints use the winning source beneath generated LOD. Runtime behavior uses actual winners."
+  }
 }

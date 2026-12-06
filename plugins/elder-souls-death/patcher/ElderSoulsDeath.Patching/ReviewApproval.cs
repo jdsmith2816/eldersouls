@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -11,6 +12,8 @@ public sealed record ReviewApproval(string Kind, string Id, string LegacyReviewK
     IReadOnlyDictionary<string, ReviewScriptPin> Scripts, IReadOnlyList<string> PortableFingerprints)
 {
     public string? ReopenedFingerprint { get; init; }
+    public static readonly FrozenSet<string> GeneratedPlugins = new[] { "DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp" }
+        .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
     public static IReadOnlyList<ReviewApproval> Parse(JsonObject document)
     {
         if (document["schema"]?.GetValue<int>() != 1 || document["fingerprint_version"]?.GetValue<string>() != "esd-approval-1")
@@ -30,6 +33,8 @@ public sealed record ReviewApproval(string Kind, string Id, string LegacyReviewK
             {
                 if (!id.StartsWith("unbound:", StringComparison.Ordinal)) Identity.Parse(id);
                 if ((pin.Winner is null) != (pin.Sha256 is null)) throw new InvalidDataException("Incomplete record pin.");
+                if (pin.Winner is not null && GeneratedPlugins.Contains(pin.Winner))
+                    throw new InvalidDataException("Approval pins must name the source beneath generated LOD.");
                 if (pin.Sha256 is not null) Hash(pin.Sha256);
             }
             if (!row.Records.ContainsKey(row.Id)) throw new InvalidDataException("Review approval has no origin pin.");
@@ -50,7 +55,7 @@ public sealed record ReviewApproval(string Kind, string Id, string LegacyReviewK
         var records = new JsonObject();
         foreach (var (id, expected) in Records)
         {
-            var actual = input.Records.GetValueOrDefault(id);
+            var actual = input.Records.GetValueOrDefault(id)?.ReviewRecord;
             if (!string.Equals(actual?.Winner, expected.Winner, StringComparison.OrdinalIgnoreCase) || actual?.RawSha256 != expected.Sha256)
                 records[id] = JsonSerializer.SerializeToNode(new { expected, actual = new { winner = actual?.Winner, sha256 = actual?.RawSha256 } });
         }
