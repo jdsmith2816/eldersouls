@@ -37,7 +37,7 @@ def instance_processes(instance: Path | None = None) -> list[dict]:
     command = (
         "$ErrorActionPreference='Stop'; @("
         "Get-CimInstance Win32_Process -Filter \"Name='ModOrganizer.exe' OR Name='SkyrimSE.exe'\" | "
-        "Select-Object Name,ProcessId,ExecutablePath) | ConvertTo-Json -Compress"
+        "Select-Object Name,ProcessId,ExecutablePath,CreationDate,ParentProcessId) | ConvertTo-Json -Compress"
     )
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                             capture_output=True, text=True, check=True,

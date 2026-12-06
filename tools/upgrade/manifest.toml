@@ -245,6 +245,13 @@ pins = [
 ]
 
 [[mod]]
+name = "Elder Souls - Water Material Fix"
+source = "plugins/dist/ElderSoulsWaterMaterialFix"
+above = "Engine Fixes (1.6.1170)"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Fix the engine's unowned water material pointers. Water normals and reflections keep one cache reference until their destructors finish, preventing stale writes into reused memory and save corruption. No water record or normal rendering parameter changes."
+
+[[mod]]
 name = "Crash Logger SSE AE VR"
 nexus = { mod = 59818, file = 825684 }    # 1.27.0; 1.28.0 is quarantined on Nexus
 replaces = [".NET Script Framework"]

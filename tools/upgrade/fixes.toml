@@ -7186,3 +7186,20 @@ status = "applied"
 recheck = "A real power hit with NaN duration and infinity strength in a disposable INI passes the existing finite defaults, 0.5 and 0.5, to the camera-shake function. Shipped normal and power slowdown values and timings remain unchanged."
 repo_paths = ["plugins/zxlice-hitstop/src/main.cpp"]
 evidence = ["plugins/zxlice-hitstop/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "engine-water-material-holder-ownership"
+mod = "Elder Souls - Water Material Fix"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned native repair of the Skyrim 1.6.1170 engine. No upstream mod file is redistributed."
+version = "Skyrim SE 1.6.1170; ElderSoulsWaterMaterialFix 1.0.0"
+affected = ["SkyrimSE.exe / TESWaterNormals::waterMaterial", "SkyrimSE.exe / TESWaterReflections::waterMaterial"]
+problem = "The engine stores plain material pointers in two registered water holders without owning references. A captured TESWaterNormals survived LOD teardown and wrote 24 bytes through a freed BSWaterShaderMaterial into a reused allocation."
+symptom = "Memory corruption can crash saving, Papyrus string processing, or physics. The sibling reflections pointer can also outlive its material."
+fix = "Each holder takes one material reference at construction and releases it through the engine material cache after its original destructor. Preserve the engine's holder registration and all water records. Refuse unsupported runtimes and changed hook sites."
+apply = "Pending release installation. Build only target water-material-fix, stage plugins/dist/ElderSoulsWaterMaterialFix, then apply the Elder Souls - Water Material Fix manifest entry with MO2 closed. Runtime proof is recorded separately for issue #229."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "Reaudit the material stores, constructor paths, destructor slots and cache release after any runtime update. Retire this plugin if the engine supplies equivalent ownership. Do not add Water Reflections Engine Fix to this list."
+repo_paths = ["plugins/water-material-fix/src/main.cpp", "plugins/water-material-fix/CMakeLists.txt", "tools/upgrade/manifest.toml"]
+evidence = ["plugins/water-material-fix/README.md", "https://github.com/jdsmith2816/eldersouls/issues/229", "https://github.com/grymmoires/Skyrim-Water-Reflections-Engine-Fix"]

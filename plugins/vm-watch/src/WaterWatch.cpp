@@ -12,6 +12,7 @@
 
 #include "Scan.h"
 #include "WaterTrack.h"
+#include "WaterHookTarget.h"
 
 #include <bit>
 #include <format>
@@ -55,7 +56,8 @@ namespace vmwatch::water
 		};
 
 		Tracker&                   g_tracker = *new Tracker;  // never destroyed: the hooks outlive this DLL's statics at process exit
-		Update*                    g_update = nullptr;
+		std::array<Update*, 2>      g_update{};
+		Update*                    g_engineUpdate = nullptr;
 		Create*                    g_create = nullptr;
 		Delete*                    g_deleteMaterial = nullptr;
 		Delete*                    g_deleteNormals = nullptr;
@@ -246,7 +248,7 @@ namespace vmwatch::water
 			}
 		}
 
-		void OnUpdate(RE::TESWaterNormals* a_normals, const char* a_site)
+		void OnUpdate(RE::TESWaterNormals* a_normals, const char* a_site, Update* a_update)
 		{
 			const auto normals = reinterpret_cast<std::uintptr_t>(a_normals);
 			const auto material = reinterpret_cast<std::uintptr_t>(a_normals->waterMaterial);
@@ -265,7 +267,7 @@ namespace vmwatch::water
 			if (Stale(verdict.state)) {
 				SafeCopy(block.data(), material, block.size());
 			}
-			g_update(a_normals);
+			a_update(a_normals);
 
 			auto report = verdict;
 			bool during = false;
@@ -305,7 +307,7 @@ namespace vmwatch::water
 		template <std::size_t I>
 		void UpdateHook(RE::TESWaterNormals* a_normals)
 		{
-			OnUpdate(a_normals, kSites[I].name);
+			OnUpdate(a_normals, kSites[I].name, g_update[I]);
 		}
 
 		RE::BSShaderMaterial* CreateHook(RE::BSShaderMaterial* a_this)
@@ -430,14 +432,20 @@ namespace vmwatch::water
 		const REL::Relocation<std::uintptr_t> update{ REL::ID(32170) };
 		const REL::Relocation<std::uintptr_t> disable{ REL::ID(32214) };
 		const REL::Relocation<std::uintptr_t> reset{ REL::ID(36601), 0x56C };  // es-audit: ae-only 36601+0x56C calls 32214
-		const auto                            calls = [](std::uintptr_t a_site, std::uintptr_t a_target) {
-            return *reinterpret_cast<std::uint8_t*>(a_site) == 0xE8 && a_site + 5 + *reinterpret_cast<std::int32_t*>(a_site + 1) == a_target;
+		const auto calls = [](std::uintptr_t a_site, std::uintptr_t a_target) {
+			return es::waterhooks::CallTarget(a_site) == a_target;
 		};
-		for (const auto& site : kSites) {
-			if (!calls(site.function.address() + site.offset, update.address())) {
-				logger::error("Water watch refused: {}+{:#x} does not call TESWaterNormals::Update.", site.name, site.offset);
-				return false;
-			}
+		const auto fix = es::waterhooks::LoadedModule(L"ElderSoulsWaterMaterialFix.dll");
+		const auto createdTarget = es::waterhooks::CheckedTarget(
+			es::waterhooks::CallTarget(kSites[0].function.address() + kSites[0].offset), update.address(), fix);
+		REL::Relocation<std::uintptr_t> normals{ RE::VTABLE_TESWaterNormals[0] };
+		const REL::Relocation<std::uintptr_t> deleteNormals{ RELOCATION_ID(31449, 32254) };
+		const auto normalsDestructor = es::waterhooks::FunctionTarget(
+			*reinterpret_cast<const std::uintptr_t*>(normals.address()), deleteNormals.address(), fix);
+		if (!createdTarget || !normalsDestructor || (createdTarget == update.address()) != (normalsDestructor == deleteNormals.address()) ||
+			!calls(kSites[1].function.address() + kSites[1].offset, update.address())) {
+			logger::error("Water watch refused: an update call or normals destructor has an unrecognized target.");
+			return false;
 		}
 		if (!calls(reset.address(), disable.address())) {
 			logger::error("Water watch refused: the game's reset does not call the water system's disable where expected.");
@@ -459,7 +467,11 @@ namespace vmwatch::water
 		}
 		g_clock = reinterpret_cast<const double*>(clockRead + 8 + *reinterpret_cast<std::int32_t*>(clockRead + 4));
 		auto& trampoline = SKSE::GetTrampoline();
-		g_update = reinterpret_cast<Update*>(trampoline.write_call<5>(kSites[0].function.address() + kSites[0].offset, UpdateHook<0>));
+		g_engineUpdate = reinterpret_cast<Update*>(update.address());
+		g_update[0] = reinterpret_cast<Update*>(createdTarget);
+		g_update[1] = g_engineUpdate;
+		g_deleteNormals = reinterpret_cast<Delete*>(normalsDestructor);
+		trampoline.write_call<5>(kSites[0].function.address() + kSites[0].offset, UpdateHook<0>);
 		trampoline.write_call<5>(kSites[1].function.address() + kSites[1].offset, UpdateHook<1>);
 		g_disable = reinterpret_cast<Disable*>(trampoline.write_call<5>(reset.address(), DisableHook));
 		g_remove = reinterpret_cast<Remove*>(trampoline.write_call<5>(kRemoveSites[0].function.address() + kRemoveSites[0].offset, RemoveHook<0>));
@@ -468,8 +480,7 @@ namespace vmwatch::water
 		REL::Relocation<std::uintptr_t> material{ RE::VTABLE_BSWaterShaderMaterial[0] };
 		g_deleteMaterial = reinterpret_cast<Delete*>(material.write_vfunc(0, DeleteMaterialHook));
 		g_create = reinterpret_cast<Create*>(material.write_vfunc(1, CreateHook));
-		REL::Relocation<std::uintptr_t> normals{ RE::VTABLE_TESWaterNormals[0] };
-		g_deleteNormals = reinterpret_cast<Delete*>(normals.write_vfunc(0, DeleteNormalsHook));
+		normals.write_vfunc(0, DeleteNormalsHook);
 		REL::Relocation<std::uintptr_t> object{ RE::VTABLE_TESWaterObject[0] };
 		g_deleteObject = reinterpret_cast<Delete*>(object.write_vfunc(0, DeleteObjectHook));
 		return true;
@@ -506,10 +517,10 @@ namespace vmwatch::water
 			return R"("waterSelftest":"fail","reason":"the game created no material")";
 		}
 		buffer[offsetof(RE::TESWaterNormals, waterMaterial) / sizeof(std::uint64_t)] = reinterpret_cast<std::uint64_t>(material);
-		OnUpdate(holder, "self-test");
+		OnUpdate(holder, "self-test", g_engineUpdate);
 		const auto live = g_tracker.Peek(reinterpret_cast<std::uintptr_t>(holder)).state;
 		DeleteMaterialHook(material, 1);
-		OnUpdate(holder, "self-test");
+		OnUpdate(holder, "self-test", g_engineUpdate);
 		const auto stale = g_tracker.Peek(reinterpret_cast<std::uintptr_t>(holder));
 		g_tracker.HolderDestroyed(reinterpret_cast<std::uintptr_t>(holder));
 		g_selfTest = false;
