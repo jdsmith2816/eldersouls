@@ -8,7 +8,8 @@ public sealed class Catalog
     public required IReadOnlyList<PackInput> Packs { get; init; }
     public required IReadOnlyDictionary<string, JsonObject> Realms { get; init; }
     public required IReadOnlyDictionary<string, ScriptPin> ScriptPins { get; init; }
-    public string Sha256 => Identity.Digest(new { Packs = Packs.Select(p => p.Data), Realms, ScriptPins });
+    public IReadOnlyList<ReviewApproval> Approvals { get; init; } = [];
+    public string Sha256 => Identity.Digest(new { Packs = Packs.Select(p => p.Data), Realms, ScriptPins, Approvals });
 
     public static Catalog BuiltIn()
     {
@@ -28,6 +29,7 @@ public sealed class Catalog
         {
             Packs = packs,
             Realms = reviewed["realms"]!.AsObject().ToDictionary(p => p.Key, p => p.Value!.AsObject(), StringComparer.OrdinalIgnoreCase),
+            Approvals = ReviewApproval.Parse(Read(resources.Single(n => n.EndsWith(".approvals.json", StringComparison.Ordinal)))),
             ScriptPins = pins["scripts"]!.AsArray().Select(n => n!.AsObject()).Select(n => new ScriptPin(
                 n["name"]!.GetValue<string>(), n["upstream_sha256"]!.GetValue<string>(),
                 n["output_sha256"]!.GetValue<string>(), n["output_code_sha256"]!.GetValue<string>()))

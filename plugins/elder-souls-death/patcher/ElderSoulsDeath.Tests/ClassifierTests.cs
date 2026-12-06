@@ -143,7 +143,7 @@ public sealed class ClassifierTests
             new FormValue("Skyrim.esm:000014"), [new FormValue(target.Id)], "pin");
         Assert.Contains(Classifier.Run(Snapshot([cell, target], calls: [call]), EmptyCatalog).Findings, f => f.Kind == "cells" && f.Id == cell.Id);
     }
-    [Fact] public void ReviewedReturnableWorldCoversItsTeleportDestination()
+    [Fact] public void UnpinnedReviewedReturnableWorldDoesNotCoverItsTeleportDestination()
     {
         var world = Record("Example.esp:000100");
         var target = Record("Example.esp:000200", "REFR") with { World = world.Id };
@@ -151,7 +151,7 @@ public sealed class ClassifierTests
             Realms = new Dictionary<string, JsonObject> { [world.Id] = new() { ["classification"] = "Returnable" } } };
         var call = new CallEvidence("Teleport", "Example.esp:000300", "", "OnActivate", 0, "MoveTo",
             new FormValue("Skyrim.esm:000014"), [new FormValue(target.Id)], "pin");
-        Assert.Empty(Classifier.Run(Snapshot([world, target], calls: [call]), catalog).Findings);
+        Assert.Contains(Classifier.Run(Snapshot([world, target], calls: [call]), catalog).Findings, f => f.Kind == "teleports");
     }
     [Fact] public void CatalogContainsShippedPacksAndPins()
     {

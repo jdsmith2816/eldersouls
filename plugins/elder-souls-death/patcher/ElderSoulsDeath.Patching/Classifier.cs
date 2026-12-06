@@ -15,12 +15,16 @@ public static class Classifier
         var plugins = input.Plugins.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var records = input.Records;
         var automaticRows = new JsonArray();
+        var reviews = catalog.Approvals.Where(a => a.Applies(input)).Select(a => (Approval: a, Changes: a.Changes(input))).ToArray();
+        var validReviews = reviews.Where(r => ReviewApproval.Unchanged(r.Changes)).Select(r => r.Approval).ToArray();
+        var approvedFindings = validReviews.SelectMany(a => a.PortableFingerprints.Select(f => (a.Kind, a.Id, Fingerprint: f))).ToHashSet();
         void Count(string name) => coverage[name] = coverage.GetValueOrDefault(name) + 1;
         void Add(string kind, string id, string reason, string action, object evidence)
         {
             var node = JsonSerializer.SerializeToNode(evidence)!;
             var related = records.GetValueOrDefault(id);
             var digest = Identity.Digest(new { version = "esd-portable-1", kind, id, evidence = node, record = related });
+            if (approvedFindings.Contains((kind, id, digest))) { Count("explicit_decisions"); return; }
             if (!findings.Any(f => f.Kind == kind && f.Id == id && f.Fingerprint == digest)) findings.Add(new(kind, id, reason, action, node, digest));
         }
         var accepted = new List<PackInput>();
@@ -91,9 +95,11 @@ public static class Classifier
             return result;
         }
         var returnable = ReturnableSpaces(records);
-        foreach (var (id, review) in catalog.Realms)
-            if (review["classification"]?.GetValue<string>() == "Returnable" && review["required_domain"] is null && records.TryGetValue(id, out var live) && !live.Deleted)
-                returnable.Add(id);
+        foreach (var approval in validReviews.Where(a => a.Kind is "realm" or "worlds" or "cells"
+                     && a.Policy["classification"]?.GetValue<string>() == "Returnable" && a.Policy["required_domain"] is null))
+            returnable.Add(approval.Id);
+        var nonplayable = validReviews.Where(a => a.Kind == "realm" && a.Policy["nonplayable_or_test"]?.GetValue<bool>() == true)
+            .Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var candidateCells = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         void Candidate(string? id)
         {
@@ -135,8 +141,8 @@ public static class Classifier
                 Add(record.Type == "WRLD" ? "worlds" : "cells", record.Id, "A reviewed guarded realm has no installed domain.",
                     "Install or rebuild the integration that owns this domain.", new { required, record.RawSha256, record.DataFlags });
             else if (matched.Count != 0 || unsafeCells.Contains(record.Id)) Count("realms_policy");
-            else if (review?["nonplayable_or_test"]?.GetValue<bool>() == true || Regex.IsMatch(record.EditorId ?? "", "test|holding|fxlight|windhelmpit", RegexOptions.IgnoreCase)) Count("realms_nonplayable");
-            else if (returnable.Contains(record.Id) || review?["classification"]?.GetValue<string>() == "Returnable") Count("realms_returnable");
+            else if (nonplayable.Contains(record.Id) || Regex.IsMatch(record.EditorId ?? "", "test|holding|fxlight|windhelmpit", RegexOptions.IgnoreCase)) Count("realms_nonplayable");
+            else if (returnable.Contains(record.Id)) Count("realms_returnable");
             else if (!Owned(record.Id)) Add(record.Type == "WRLD" ? "worlds" : "cells", record.Id,
                 "No installed pack or reviewed ordinary return route covers this realm.", "Review its player entries, return branches, and recovery ownership. Do not install the draft as policy.",
                 new { record.EditorId, record.World, record.Location, record.DataFlags, record.RawSha256, return_route = returnable.Contains(record.Id) });
@@ -177,7 +183,8 @@ public static class Classifier
             var destination = identity is null ? null : records.GetValueOrDefault(identity);
             if (destination?.Deleted == true) destination = null;
             if (destination is not null && (Domains(destination.Id).Count != 0 || unsafeCells.Contains(destination.Cell ?? ""))) Count("teleports_policy");
-            else if (destination is not null && (returnable.Contains(destination.Cell ?? "") || returnable.Contains(destination.World ?? ""))) Count("teleports_returnable");
+            else if (destination is not null && (returnable.Contains(destination.Cell ?? "")
+                     || returnable.Contains(destination.World ?? records.GetValueOrDefault(destination.Cell ?? "")?.World ?? ""))) Count("teleports_returnable");
             else Add("teleports", call.Record.Length == 0 ? "unbound:" + call.Script : call.Record,
                 destination is null ? "Possible player teleport has no resolved destination." : "Player teleport has no reviewed destination policy.",
                 "Inspect the retained function, player check, caller branches, and target. Static calls do not prove a player-selectable entry.", new { call, destination });
@@ -224,12 +231,24 @@ public static class Classifier
             if (owner is not null && !records.ContainsKey(owner))
                 Add("beds", bed.Id, "The bed's effective owner is absent from winning records.", "Resolve ownership before permitting checkpoints.", new { owner, rank = bed.Owner is null ? cell?.Rank : bed.Rank, ownership_source = bed.Owner is null ? "cell" : "reference" });
         }
+        foreach (var group in reviews.Where(r => !ReviewApproval.Unchanged(r.Changes)).GroupBy(r =>
+                     (Kind: r.Approval.Kind == "realm" ? records[r.Approval.Id].Type == "WRLD" ? "worlds" : "cells" : r.Approval.Kind, r.Approval.Id)))
+        {
+            if (group.Key.Kind is "worlds" or "cells") findings.RemoveAll(f => f.Kind == group.Key.Kind && f.Id == group.Key.Id);
+            Add(group.Key.Kind, group.Key.Id, "Previously approved evidence changed. This decision is open again.",
+                "Review the changed winning records or scripts before approving a new fingerprint.",
+                new { reviews = group.Select(r => new { legacy_review_key = r.Approval.LegacyReviewKey, legacy_fingerprint = r.Approval.LegacyFingerprint,
+                    classification = Text(r.Approval.Policy, "classification"), changes = r.Changes }).ToArray() });
+        }
         return new(input.Source, catalog.Sha256, Identity.Digest(input.Inputs), coverage,
             findings.OrderBy(f => f.Kind, StringComparer.Ordinal).ThenBy(f => f.Id, StringComparer.Ordinal).ThenBy(f => f.Fingerprint, StringComparer.Ordinal).ToArray(),
             errors, input.Incomplete, input.Plugins, input.Packs, input.Inputs)
         {
             Inventory = new JsonObject
             {
+                ["approval_catalog"] = JsonSerializer.SerializeToNode(new { schema = 1, fingerprint_version = "esd-approval-1",
+                    sha256 = Identity.Digest(catalog.Approvals), reviews = reviews.Select(r => new { r.Approval.Kind, r.Approval.Id,
+                        r.Approval.LegacyReviewKey, r.Approval.LegacyFingerprint, unchanged = ReviewApproval.Unchanged(r.Changes) }).ToArray() }, ReportWriter.JsonOptions),
                 ["automatic_doors"] = automaticRows,
                 ["script_providers"] = JsonSerializer.SerializeToNode(input.Scripts.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(p => p.Key,
                     p => p.Value.Select(a => new { a.Provider, a.Sha256, a.CodeSha256 }).ToArray()), ReportWriter.JsonOptions),
