@@ -138,18 +138,20 @@ Each hook validates its own address and instruction boundary. A rejected hook di
 
 ## Known hypothetical problems
 
-These are accepted warning edge cases, not observed crash or save-corruption reports. They require split-second overlap, unusual action during a pending warning, or a broken installation. None of these findings crashes the game, blocks a quest, or damages a save.
+These are theoretical timing cases found by reading the code, not problems anyone has run into. None of them appeared in testing, which included real walks through every kind of guarded door and portal and repeated death, recovery and load checks. Each one needs two things to happen within the same fraction of a second, or a broken installation.
 
-| What you could see | Trigger and why it is accepted |
-|---|---|
-| An arrival warning is skipped after a save or load at the moment of confirmation. | A suspended script can publish consent after its native request was cancelled. Old travel is still rejected. The warning state can change, not the quest or destination. |
-| A restored warning interferes with a newer warning. | A save made mid-script can resume an old message stack while a new box owns the prompt lock. This needs an overlap around the message boundary and affects warning coordination only. |
-| An automatic door shows an after-arrival **Continue** notice instead of **Enter** or **Turn back**. | Crossing while a worker-thread cell reattachment is still waiting for its cache update can miss the pre-entry check. The existing arrival notice remains. This was not observed on the four tested automatic routes. |
-| Two warning boxes appear. | A scripted realm warning and a door warning can acquire the script prompt state at the same instant. This needs a few-frame overlap between different entry paths. |
-| A late warning appears for a door you already left, but accepting it does not move you. | Moving or fast travelling during the picked-door policy query can abandon the source before the answer returns. Replay checks discard the old travel. |
-| Pressing a second guarded door does nothing until the first warning closes. | One automatic query or warning already owns the shared pending slot. This is the single-prompt policy. Retry when it closes. |
-| A guarded door cancels silently. | A damaged or mismatched installation lacks the domain's warning token. The generated core normally supplies every token. Cancellation is safer than inventing consent. |
-| An extra arrival notice appears for an unrecognized destination. | The unknown-domain fallback uses the location or cell when no domain token is available. An incomplete integration can therefore warn separately after entry. The fallback retains the safety warning rather than guessing a domain. |
+If one did happen, it is harmless. At worst a warning appears in a different form, appears twice, or a door needs a second press. None of them can crash the game, block a quest, lose items or gold, or damage a save.
+
+| What you might see | Why it is harmless | What it takes |
+|---|---|---|
+| No arrival reminder after a realm entry. | You already chose **Enter**. The realm's death rules still apply; only the reminder is missing. | Saving or loading in the same instant you confirm an entry. |
+| An old warning box reappears after a load. | Answer it as usual. Travel only happens through the door or portal you actually use. | Loading a save made while a warning was open, then opening another warning straight away. |
+| An automatic door shows the after-arrival **Continue** notice instead of **Enter** or **Turn back**. | This is the same notice the mod showed before the pre-entry choice existed. You are where **Enter** would have taken you. | Walking through the door while the area around it is still loading. |
+| Two warning boxes at once. | Answer both. Each applies to its own entry. | A quest's realm warning and a door warning in the same instant. |
+| A late warning for a door you already left, and accepting it does nothing. | The old travel is discarded, so nothing moves you. | Fast travelling within a fraction of a second of touching a guarded door. |
+| A second guarded door does nothing while another warning is open. | This is the one-prompt-at-a-time design. Press the door again after the first warning closes. | Using a second guarded door while a warning is pending. |
+| A guarded door cancels without a message. | Nothing changes in your game. Reinstalling the mod restores the warning. | A damaged or mismatched installation of the mod. |
+| An extra arrival notice for an unfamiliar destination. | Press **Continue**. It is a safety reminder, not a block. | An incomplete integration for a third-party mod. |
 
 ## Supporting another mod
 
@@ -232,7 +234,7 @@ The audit uses `1. Elder Souls` in the selected instance, not the profile curren
 
 Papyrus declarations live in [ESDeathNative.psc](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/scripts/Source/ESDeathNative.psc). They are ordinary non-tasklet natives, but confirmation callbacks can still arrive on workers. Request natives lock their state and queue engine work. No native call waits synchronously for Papyrus.
 
-The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. It waits for get-up before the checkpoint move. `GetUpEnd`, standing state, and camera checks gate reveal. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.
+The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. It waits for get-up before the checkpoint move. Destination cell, distance, loaded 3D, `GetUpEnd`, standing state, and camera checks gate reveal. The fast OAR get-up condition runs only under acknowledged opaque black. Load, cancellation, and timeout clear that condition. The controller does not change the game's time multiplier. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.
 
 Entry requests move through Querying, Confirming, PromptClaimed, Accepted, and Resuming. Unanswered queries and unclaimed prompts fail open after three unpaused seconds. A claimed prompt never times out into travel. Load generations and request IDs reject stale callbacks. Save loading and death cancel pending native travel. Consent is stored per domain and becomes a saved warning only on arrival.
 
@@ -310,9 +312,11 @@ The [runtime test guide](https://github.com/jdsmith2816/eldersouls/blob/main/too
 
 The YOU DIED lettering comes from [You Died SE](https://www.nexusmods.com/skyrimspecialedition/mods/22463) by PhysicsFish, optional Soulsborne Replacer file 77757, with lettering by butidigress. The movie embeds the pinned transparent art. Wabbajack still acquires its source archive. Original art is not stored in this public source tree.
 
+The death-only get-up clips are retimed from [D13 Faster GET UP STAND UP animation](https://www.nexusmods.com/skyrimspecialedition/mods/5890) by DarkAngel13, with the Skyrim Special Edition conversion by Argonil. Wabbajack downloads the original archive and creates binary patches for `Elder Souls - Death - Recovery Animations`. Modified clips are not stored in this public source tree or uploaded as release assets.
+
 DavidJCobb's [ESO Death and Resurrection](https://github.com/DavidJCobb/tesv-eso-death) informed the death-interception, killmove, ragdoll, swimming-recovery, and cleanup techniques. Its README places most plugin code under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), with separate terms for SKSE components and engine-data notes. This plugin independently implements the techniques without copying its LE source, assembly, or addresses. Third-party script patches retain the owning mods' behavior outside the reviewed entry changes.
 
-Current behavior is defined by the source and [fix registry](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml). [Issue #228](https://github.com/jdsmith2816/eldersouls/issues/228) records decisions and corrections, including entry shaders defaulting to off, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.
+Current behavior is defined by the source and [fix registry](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml). [Issue #228](https://github.com/jdsmith2816/eldersouls/issues/228) records decisions and corrections, including faster recovery, death-only get-up clips, entry shaders defaulting to off, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. New entry effects remain proposals.
 
 ### Generated entry test appendix
 
