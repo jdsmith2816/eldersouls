@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond Reach | Elder Souls - Death</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3ec; --paper: #fffdf7; --text: #292f2b; --muted: #536156; --line: #cdd3c8;
+  --link: #315d49; --accent: #7a3f24; --soft: #e8ede4; --selection: #d2dfcd;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, Consolas, monospace;
+  --measure: 72ch;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.75 var(--font-body); }
+::selection { background: var(--selection); color: var(--text); }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: .06em; }
+a:hover { text-decoration-thickness: .13em; }
+a:active { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.skip { position: absolute; top: -6rem; left: 1rem; padding: .5rem 1rem; background: var(--paper); z-index: 2; }
+.skip:focus { top: 1rem; }
+.layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 3.5rem; max-width: calc(var(--measure) + 21.5rem); margin: auto; padding: 3.5rem 2rem 5rem; }
+.intro { grid-column: 2; min-width: 0; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.65; color: var(--muted); }
+.intro .source-note { margin-bottom: 0; font-size: .9rem; color: var(--muted); }
+nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-color: var(--line) var(--bg); font-size: .875rem; line-height: 1.5; padding: .25rem .5rem .5rem; margin-left: -.5rem; }
+nav p { color: var(--text); font: 1.2rem/1.4 var(--font-heading); margin: 0 0 1.25rem; }
+nav ul { list-style: none; padding-left: 0; margin: 0; }
+nav ul ul { margin: .25rem 0 .75rem .25rem; padding-left: .85rem; font-size: .95em; border-left: 1px solid var(--line); }
+nav li { margin: 0; }
+nav a { display: block; padding: .4rem 0; text-decoration: none; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+main { grid-column: 2; min-width: 0; }
+h1, h2 { font-family: var(--font-heading); font-weight: 400; text-wrap: balance; }
+h1 { font-size: 3.5rem; line-height: 1.12; letter-spacing: -.025em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.9rem; line-height: 1.3; margin: 3.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+main > h2:first-child { margin-top: 0; border-top: 0; }
+h3 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 1rem; font-weight: 650; text-wrap: balance; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol { margin: 1.15rem 0; }
+ul, ol { padding-left: 1.5rem; }
+li { margin: .65rem 0; padding-left: .15rem; }
+li::marker { color: var(--muted); }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--line); background: var(--soft); color: var(--accent); font: 1.4rem/1.55 var(--font-heading); }
+code, pre { font-family: var(--font-code); font-size: .88em; }
+code { background: var(--soft); padding: .1rem .25rem; border-radius: .15rem; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 1rem 1.2rem; overflow-x: auto; scrollbar-color: var(--line) var(--soft); line-height: 1.6; border: 1px solid var(--line); }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+.table-hint { color: var(--muted); font-size: .85rem; margin: 1rem 0 .5rem; }
+.table-hint + .table-scroll { margin-top: .5rem; }
+.narrow-hint { display: none; }
+.table-scroll { overflow-x: auto; scrollbar-color: var(--muted) var(--soft); margin: 1.5rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.65; table-layout: fixed; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { background: var(--soft); font-weight: 650; }
+th:first-child, td:first-child { width: 30%; }
+.settings-table { min-width: 38rem; }
+.settings-table th:first-child, .settings-table td:first-child { width: 33%; }
+.settings-table th:nth-child(2), .settings-table td:nth-child(2) { width: 14%; }
+tr:nth-child(even) td { background: var(--paper); }
+details { border-block: 1px solid var(--line); padding: 1rem 0; }
+summary { cursor: pointer; color: var(--link); font-weight: 600; padding: .35rem .25rem; }
+summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+details[open] > summary { margin-bottom: 1rem; }
+details table { min-width: 50rem; }
+details th:first-child, details td:first-child, details th:nth-child(2), details td:nth-child(2) { width: 22%; }
+footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .9rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171c19; --paper: #1c241e; --text: #e1e6dd; --muted: #afbeb0; --line: #3c4a3e; --link: #accfb8; --accent: #e5b48e; --soft: #252f27; --selection: #40533f; } }
+@media (max-width: 850px) { .layout { display: block; padding: 2rem 1.5rem 3rem; max-width: 76ch; } .intro { padding-bottom: 1.5rem; } h1 { font-size: 2.75rem; } nav { position: static; max-height: none; margin: 1.5rem 0 0; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); } nav p { font-size: 1.1rem; margin-bottom: .75rem; } nav ul ul { display: none; } nav > .toc > ul { columns: 2; column-gap: 1.5rem; } nav li { break-inside: avoid; padding: 0; } nav a { min-height: 2.75rem; padding: .65rem 0; } main > h2:first-child { padding-top: 2rem; } }
+@media (max-width: 700px) { .narrow-hint { display: block; } }
+@media (max-width: 540px) { .layout { padding: 1.75rem 1.25rem 3rem; } body { font-size: 1rem; } h1 { font-size: 2.5rem; } h2 { font-size: 1.75rem; } .intro > p:first-of-type { font-size: 1.125rem; } nav > .toc > ul { columns: 1; } th, td { padding: .75rem .6rem; } table { font-size: .9rem; } blockquote { padding-inline: 1rem; font-size: 1.25rem; } }
+@media print { :root { --bg: white; --paper: white; --text: black; --muted: #333; --line: #bbb; --link: black; --soft: #eee; --accent: black; } .layout { display: block; max-width: none; padding: 0; } nav, .skip { display: none; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; } .table-scroll { overflow: visible; } .settings-table, details table { min-width: 0; } }
+</style>
+</head><body>
+<a class="skip" href="#guide">Skip to the guide</a><div class="layout">
+<nav aria-label="Contents"><p>Elder Souls - Death</p><ul><li><a href="../index.html#supported-mods">Supported mods</a></li><li><a href="#realms-and-entry-routes">Realms and entry routes</a></li></ul></nav>
+<main id="guide" tabindex="-1">
+<h1 id="beyond-reach">Beyond Reach</h1>
+
+<p><a href="../index.html">Elder Souls - Death guide</a> · <a href="../packs.md">Pack field reference</a></p>
+
+<p>Pack <code>arnima</code>. Required plugins: <code>arnima.esm</code>.</p>
+
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/3008">Mod on Nexus</a></p>
+
+<p>Enter or Turn back is a choice before travel. An acknowledgement offers Continue only before travel. An after-arrival notice offers Continue after travel and cannot cancel the journey. Warnings are remembered after actual arrival. An unrecognized scripted route into an unwarned guarded realm retains the after-arrival notice.</p>
+
+<h2 id="realms-and-entry-routes">Realms and entry routes</h2>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Realm</th><th>How you enter</th><th>Warning</th></tr></thead><tbody>
+<tr><td>An arena realm</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>An arena realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>The province and towns</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>The province and towns</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>The province and towns</td><td>Scripted travel</td><td>Acknowledgement before travel</td></tr>
+<tr><td>The province and towns</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Pocket realms</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>Pocket realms</td><td>Scripted travel</td><td>Acknowledgement before travel</td></tr>
+<tr><td>Pocket realms</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+</tbody></table></div>
+
+<p>Guarded deaths reload a save without changing your previous grave. Some realms are guarded only during a quest interval.</p>
+
+<details>
+<summary>Spoilers and maintainer detail</summary>
+
+<h2 id="integration-records">Integration records</h2>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/arnima.json">Shipped pack JSON</a> defines the installed rules. <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/entry-coverage.md">Entry coverage</a> records the reviewed routes. These inventories describe coverage, not proof that every route passed a runtime test.</p>
+
+<h3 id="special-rules">Special rules</h3>
+
+<p>The main province is guarded only during the pack&#x27;s quest windows. The Hollow and Void remain locked pocket realms. A return route in the province does not make those pockets safe for outside-bed respawn.</p>
+
+<p>The two scene commitments in ARNA_TIF__04076CCC and ARNA_TIF__04142E5F show Continue only. Cancelling either scene would leave quest progression incomplete. Other reviewed choices retain Enter and Turn back.</p>
+
+<p>Quarry trigger arnima.esm:6BD4E2 uses the stage-70 confirmation for quest arnima.esm:3B67E6 before the later Dagon transport. Teleport stones confirm their script-selected destination.</p>
+
+<h3 id="beyond-reach-dagon-arena">Beyond Reach, Dagon arena</h3>
+
+<p>Domain <code>beyond-reach-dagon</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>arnima.esm:1BCA5B</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>arnima.esm:0DB439</code> to <code>arnima.esm:1DD65A</code> (E0018)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. ArnimaDestroyonactivate sets Mainquest13 stage70; quarry scene starts Dagon quest before the later forced bleedout transport.</td></tr>
+<tr><td><code>arnima.esm:6BD4E2</code> to <code>arnima.esm:1DD65A</code> (E0019)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Exact quarry walk-in trigger requested by DeathEntryCoverage. Confirm before stage 70 starts the quarry scene and Dagon arena quest; Turn back preserves quest and trigger state.</td></tr>
+<tr><td><code>QF_ArnimaDagonArenaQuest_041DD48B.Fragment_5</code> on <code>arnima.esm:1DD48B</code> to <code>arnima.esm:1DD65A</code></td><td>Enter or Turn back</td><td>pre-entry. The quarry stage70 dialogue, trigger, and activation confirm before combat setup. The Orc rescue stage55 dialogue also confirms before its arrest/unequip sequence. The later bleedout/scene arena transport is already accepted.</td></tr>
+</tbody></table></div>
+
+<h3 id="beyond-reach-main-province-and-towns">Beyond Reach main province and towns</h3>
+
+<p>Domain <code>beyond-reach-main</code>. Death reloads a save while a listed quest or locked-door window is active. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>arnima.esm:000D62</code>, <code>arnima.esm:00CA74</code>, <code>arnima.esm:024CD9</code>, <code>arnima.esm:0D9829</code>, <code>arnima.esm:1E224D</code>, <code>arnima.esm:1F3ED9</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Guard windows. Fields follow the pack reference.</th></tr></thead><tbody>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;arnima.esm:3B67E7&quot;, &quot;ends&quot;: [150], &quot;quest&quot;: &quot;arnima.esm:3B67E7&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [1]}</code></td></tr>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;arnima.esm:0E70A9&quot;, &quot;ends&quot;: [55], &quot;quest&quot;: &quot;arnima.esm:0E70A9&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [30]}</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>arnima.esm:0032F2</code> to <code>arnima.esm:02AEA2</code> (E0020)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:003304</code> to <code>arnima.esm:003313</code> (E0021)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:003C0E</code> to <code>arnima.esm:003C2B</code> (E0022)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:00479A</code> to <code>arnima.esm:0047AB</code> (E0023)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0051E3</code> to <code>arnima.esm:005449</code> (E0024)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:005454</code> to <code>arnima.esm:00960B</code> (E0025)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:005455</code> to <code>arnima.esm:00960C</code> (E0026)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:005458</code> to <code>arnima.esm:00557C</code> (E0027)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:005500</code> to <code>arnima.esm:00557D</code> (E0028)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:006DDA</code> to <code>arnima.esm:006DF1</code> (E0029)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:006DDB</code> to <code>arnima.esm:007E05</code> (E0030)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:007744</code> to <code>arnima.esm:00781A</code> (E0031)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:007820</code> to <code>arnima.esm:00791B</code> (E0032)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:00792B</code> to <code>arnima.esm:0079C0</code> (E0033)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0079D5</code> to <code>arnima.esm:007AA9</code> (E0034)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:007AB5</code> to <code>arnima.esm:007C0B</code> (E0035)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:007CBA</code> to <code>arnima.esm:007CBB</code> (E0036)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:007D44</code> to <code>arnima.esm:007D46</code> (E0037)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:007D4B</code> to <code>arnima.esm:007DA5</code> (E0038)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009533</code> to <code>arnima.esm:00957F</code> (E0039)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009583</code> to <code>arnima.esm:00960A</code> (E0040)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009739</code> to <code>arnima.esm:0098D4</code> (E0041)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009A2C</code> to <code>arnima.esm:0096F2</code> (E0042)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009A34</code> to <code>arnima.esm:009A2E</code> (E0043)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009A36</code> to <code>arnima.esm:009CE4</code> (E0044)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009CF1</code> to <code>arnima.esm:009CE5</code> (E0045)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:009FD9</code> to <code>arnima.esm:009FD5</code> (E0046)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:00A11C</code> to <code>arnima.esm:009FD6</code> (E0047)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:00A20B</code> to <code>arnima.esm:009FD4</code> (E0048)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:00A301</code> to <code>arnima.esm:00A2FE</code> (E0049)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:011497</code> to <code>arnima.esm:011491</code> (E0050)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:011D53</code> to <code>arnima.esm:011D50</code> (E0051)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:012973</code> to <code>arnima.esm:01BA06</code> (E0052)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:012B52</code> to <code>arnima.esm:01375A</code> (E0053)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:012D00</code> to <code>arnima.esm:012D02</code> (E0054)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0140BF</code> to <code>arnima.esm:0141F5</code> (E0055)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:01447F</code> to <code>arnima.esm:014EB0</code> (E0056)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:014B78</code> to <code>arnima.esm:014EB5</code> (E0057)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0150C5</code> to <code>arnima.esm:0152DC</code> (E0058)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:016024</code> to <code>arnima.esm:01608A</code> (E0059)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:016338</code> to <code>arnima.esm:014328</code> (E0060)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:016377</code> to <code>arnima.esm:0163A6</code> (E0061)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:016378</code> to <code>arnima.esm:016289</code> (E0062)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0163D1</code> to <code>arnima.esm:016287</code> (E0063)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:016B36</code> to <code>arnima.esm:00C416</code> (E0064)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:016B6D</code> to <code>arnima.esm:0186BA</code> (E0065)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0192B2</code> to <code>arnima.esm:0192BD</code> (E0066)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:019474</code> to <code>arnima.esm:01948A</code> (E0067)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:019743</code> to <code>arnima.esm:019745</code> (E0068)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0197A3</code> to <code>arnima.esm:019754</code> (E0069)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:01C5DE</code> to <code>arnima.esm:02A3EE</code> (E0070)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:01F8C5</code> to <code>arnima.esm:01F8D2</code> (E0071)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:020E33</code> to <code>arnima.esm:020E7E</code> (E0072)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Teleportarnima, Teleportarnima selects the destination and confirms before enabling its stone or starting effects.</td></tr>
+<tr><td><code>arnima.esm:021CAC</code> to <code>arnima.esm:02330F</code> (E0073)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:022407</code> to <code>arnima.esm:022404</code> (E0074)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02246D</code> to <code>arnima.esm:02246E</code> (E0075)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02247E</code> to <code>arnima.esm:022488</code> (E0076)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0228CC</code> to <code>arnima.esm:0228C5</code> (E0077)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0228CD</code> to <code>arnima.esm:01A723</code> (E0078)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:022D43</code> to <code>arnima.esm:020E7E</code> (E0079)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. teleportvalleyarnima, teleportvalleyarnima selects the destination and confirms before enabling its stone or starting effects.</td></tr>
+<tr><td><code>arnima.esm:022D47</code> to <code>arnima.esm:022D46</code> (E0080)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. teleportdividearnima, teleportdividearnima selects the destination and confirms before enabling its stone or starting effects.</td></tr>
+<tr><td><code>arnima.esm:022D48</code> to <code>arnima.esm:020E7E</code> (E0081)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. lowerlaketeleport, lowerlaketeleport selects the destination and confirms before enabling its stone or starting effects.</td></tr>
+<tr><td><code>arnima.esm:022D4A</code> to <code>arnima.esm:020E7E</code> (E0082)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. outpostteleport, outpostteleport selects the destination and confirms before enabling its stone or starting effects.</td></tr>
+<tr><td><code>arnima.esm:023768</code> to <code>arnima.esm:023A41</code> (E0083)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0264EF</code> to <code>arnima.esm:0265A1</code> (E0084)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0265AB</code> to <code>arnima.esm:0266FB</code> (E0085)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:027CE2</code> to <code>arnima.esm:027CF0</code> (E0086)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:028853</code> to <code>arnima.esm:028854</code> (E0087)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0297E5</code> to <code>arnima.esm:0297E6</code> (E0088)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0298F4</code> to <code>arnima.esm:0297E7</code> (E0089)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0298FD</code> to <code>arnima.esm:0297E8</code> (E0090)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02A3DF</code> to <code>arnima.esm:02A3E3</code> (E0091)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02BB40</code> to <code>arnima.esm:014EC2</code> (E0092)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02C789</code> to <code>arnima.esm:02CA42</code> (E0093)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02C78A</code> to <code>arnima.esm:02CA41</code> (E0094)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02C78B</code> to <code>arnima.esm:02CA40</code> (E0095)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02C78C</code> to <code>arnima.esm:02CA43</code> (E0096)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02CFCE</code> to <code>arnima.esm:014EB1</code> (E0097)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02CFF7</code> to <code>arnima.esm:014EAF</code> (E0098)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02DC79</code> to <code>arnima.esm:014EB4</code> (E0099)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02DD79</code> to <code>arnima.esm:014EB2</code> (E0100)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02DD83</code> to <code>arnima.esm:014EB3</code> (E0101)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02E024</code> to <code>arnima.esm:014EAD</code> (E0102)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:02E119</code> to <code>arnima.esm:014EAC</code> (E0103)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:031ED5</code> to <code>arnima.esm:030319</code> (E0104)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:031EE4</code> to <code>arnima.esm:032299</code> (E0105)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0321B9</code> to <code>arnima.esm:0C0D74</code> (E0106)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:033CE7</code> to <code>arnima.esm:033CE6</code> (E0107)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:036B39</code> to <code>arnima.esm:036B38</code> (E0108)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:03841B</code> to <code>arnima.esm:0384C2</code> (E0109)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:03881D</code> to <code>arnima.esm:038520</code> (E0110)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:041BAE</code> to <code>arnima.esm:041BD2</code> (E0111)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:045F11</code> to <code>arnima.esm:045F6A</code> (E0112)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:045F12</code> to <code>arnima.esm:04732F</code> (E0113)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:048722</code> to <code>arnima.esm:04472E</code> (E0114)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:04873C</code> to <code>arnima.esm:04472D</code> (E0115)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:048756</code> to <code>arnima.esm:04472C</code> (E0116)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:048770</code> to <code>arnima.esm:04878E</code> (E0117)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:048771</code> to <code>arnima.esm:04878F</code> (E0118)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0487B0</code> to <code>arnima.esm:0487BD</code> (E0119)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0487C2</code> to <code>arnima.esm:0487BE</code> (E0120)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:04E8E1</code> to <code>arnima.esm:04E8D4</code> (E0121)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:056BE3</code> to <code>arnima.esm:056BFC</code> (E0122)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:059DB4</code> to <code>arnima.esm:059DD9</code> (E0123)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:059DBC</code> to <code>arnima.esm:059DDB</code> (E0124)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:05C13A</code> to <code>arnima.esm:111B21</code> (E0125)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:05C150</code> to <code>arnima.esm:05C148</code> (E0126)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:05C16A</code> to <code>arnima.esm:05C33A</code> (E0127)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:05DFB9</code> to <code>arnima.esm:05DFBC</code> (E0128)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:05DFBE</code> to <code>arnima.esm:05DFBD</code> (E0129)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:06592F</code> to <code>arnima.esm:06BC0F</code> (E0130)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:06BC15</code> to <code>arnima.esm:06BC14</code> (E0131)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:06F97F</code> to <code>arnima.esm:06F980</code> (E0132)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0729C8</code> to <code>arnima.esm:0729CD</code> (E0133)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:079B81</code> to <code>arnima.esm:079C6D</code> (E0134)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0848D4</code> to <code>arnima.esm:0848D6</code> (E0135)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:08540C</code> to <code>arnima.esm:08E327</code> (E0136)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:085DBA</code> to <code>arnima.esm:085E2A</code> (E0137)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:085DBD</code> to <code>arnima.esm:085E2C</code> (E0138)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0939AB</code> to <code>arnima.esm:093ADE</code> (E0139)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:093ADD</code> to <code>arnima.esm:093AE0</code> (E0140)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0A9A71</code> to <code>arnima.esm:0A9A77</code> (E0141)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0BE2BE</code> to <code>arnima.esm:0BE2BD</code> (E0142)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0CE762</code> to <code>arnima.esm:0CE763</code> (E0143)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0D6563</code> to <code>arnima.esm:0D6565</code> (E0144)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0D6564</code> to <code>arnima.esm:0D6573</code> (E0145)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0D7B3C</code> to <code>arnima.esm:0D7B31</code> (E0146)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0DA8B1</code> to <code>arnima.esm:0DA8B2</code> (E0147)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0DB64C</code> to <code>arnima.esm:0DB64D</code> (E0148)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0ECCAF</code> to <code>arnima.esm:0E393A</code> (E0149)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0EFE50</code> to <code>arnima.esm:0EFE52</code> (E0150)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:10331A</code> to <code>arnima.esm:102F40</code> (E0151)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:10331C</code> to <code>arnima.esm:103320</code> (E0152)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1051E0</code> to <code>arnima.esm:10559F</code> (E0153)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1052CF</code> to <code>arnima.esm:1055A2</code> (E0154)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1053BE</code> to <code>arnima.esm:1055A3</code> (E0155)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1054AD</code> to <code>arnima.esm:1055A4</code> (E0156)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1055A7</code> to <code>arnima.esm:100FEA</code> (E0157)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1055D0</code> to <code>arnima.esm:100FE9</code> (E0158)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:105861</code> to <code>arnima.esm:0E5999</code> (E0159)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:105A3A</code> to <code>arnima.esm:0E599A</code> (E0160)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:107CA4</code> to <code>arnima.esm:107CAD</code> (E0161)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:10DBC8</code> to <code>arnima.esm:0E194A</code> (E0162)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:10FA8F</code> to <code>arnima.esm:10FB54</code> (E0163)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:118D9C</code> to <code>arnima.esm:112DDC</code> (E0164)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:12540C</code> to <code>arnima.esm:1254B0</code> (E0165)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1276F5</code> to <code>arnima.esm:1276FB</code> (E0166)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:12B54C</code> to <code>arnima.esm:12B7C1</code> (E0167)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:12D3DC</code> to <code>arnima.esm:12D392</code> (E0168)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:143176</code> to <code>arnima.esm:143229</code> (E0169)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:152BEF</code> to <code>arnima.esm:152B03</code> (E0170)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:152BFD</code> to <code>arnima.esm:152BFC</code> (E0171)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:166386</code> to <code>arnima.esm:0529C2</code> (E0172)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1780D5</code> to <code>arnima.esm:1781A1</code> (E0173)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:17FAEC</code> to <code>arnima.esm:17FA8A</code> (E0174)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:17FCEC</code> to <code>arnima.esm:17FAA0</code> (E0175)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1F1451</code> to <code>arnima.esm:036FC1</code> (E0176)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:1F147A</code> to <code>arnima.esm:036FC2</code> (E0177)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:2864F6</code> to <code>arnima.esm:28657A</code> (E0178)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:28657D</code> to <code>arnima.esm:286699</code> (E0179)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:3763A3</code> to <code>arnima.esm:3763AD</code> (E0180)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:6BD4E8</code> to <code>arnima.esm:6BD72D</code> (E0181)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:6BD732</code> to <code>arnima.esm:666F1E</code> (E0182)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:6BD96E</code> to <code>arnima.esm:666F1B</code> (E0183)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:6BD972</code> to <code>arnima.esm:666EDD</code> (E0184)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:6E0238</code> to <code>arnima.esm:6E0724</code> (E0185)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>lowerlaketeleport.OnActivate</code> on <code>arnima.esm:022D48</code> to <code>arnima.esm:020E7E</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>lowerlaketeleport.OnActivate</code> on <code>arnima.esm:022D48</code> to <code>arnima.esm:020E60</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>lowerlaketeleport.OnActivate</code> on <code>arnima.esm:022D48</code> to <code>arnima.esm:020E3F</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>lowerlaketeleport.OnActivate</code> on <code>arnima.esm:022D48</code> to <code>arnima.esm:022D46</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>outpostteleport.OnActivate</code> on <code>arnima.esm:022D4A</code> to <code>arnima.esm:020E7E</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>outpostteleport.OnActivate</code> on <code>arnima.esm:022D4A</code> to <code>arnima.esm:022D46</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>outpostteleport.OnActivate</code> on <code>arnima.esm:022D4A</code> to <code>arnima.esm:020E3F</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>outpostteleport.OnActivate</code> on <code>arnima.esm:022D4A</code> to <code>arnima.esm:020E6D</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>Teleportarnima.onACTIVATE</code> on <code>arnima.esm:020E33</code> to <code>arnima.esm:020E7E</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>Teleportarnima.onACTIVATE</code> on <code>arnima.esm:020E33</code> to <code>arnima.esm:020E60</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>Teleportarnima.onACTIVATE</code> on <code>arnima.esm:020E33</code> to <code>arnima.esm:020E3F</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>Teleportarnima.onACTIVATE</code> on <code>arnima.esm:020E33</code> to <code>arnima.esm:020E6D</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportdividearnima.OnActivate</code> on <code>arnima.esm:022D47</code> to <code>arnima.esm:022D46</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportdividearnima.OnActivate</code> on <code>arnima.esm:022D47</code> to <code>arnima.esm:020E60</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportdividearnima.OnActivate</code> on <code>arnima.esm:022D47</code> to <code>arnima.esm:020E3F</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportdividearnima.OnActivate</code> on <code>arnima.esm:022D47</code> to <code>arnima.esm:020E6D</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportvalleyarnima.OnActivate</code> on <code>arnima.esm:022D43</code> to <code>arnima.esm:020E7E</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportvalleyarnima.OnActivate</code> on <code>arnima.esm:022D43</code> to <code>arnima.esm:020E60</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportvalleyarnima.OnActivate</code> on <code>arnima.esm:022D43</code> to <code>arnima.esm:022D46</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td><code>teleportvalleyarnima.OnActivate</code> on <code>arnima.esm:022D43</code> to <code>arnima.esm:020E6D</code></td><td>Enter or Turn back</td><td>pre-entry. After the original destination menu, the selected branch confirms before enabling the stone, creating explosions, playing effects, or moving the player.</td></tr>
+<tr><td>ARNA_TIF__042D3143 stage220 and ARNA_TIF__04142E5F stage30</td><td>Acknowledgement before travel</td><td>Pre-entry. Owning dialogue confirms before starting the late MQ14 province lockdown or OrcMQ4 guarded rescue interval.</td></tr>
+</tbody></table></div>
+
+<h3 id="beyond-reach-hollow-and-void">Beyond Reach, Hollow and Void</h3>
+
+<p>Domain <code>beyond-reach-pockets</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>arnima.esm:0178A4</code>, <code>arnima.esm:05E764</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>arnima.esm:070CF1</code>, <code>arnima.esm:505C5B</code></td></tr>
+<tr><td>Cells</td><td><code>arnima.esm:098FDE</code>, <code>arnima.esm:09D2C6</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>arnima.esm:01948A</code> to <code>arnima.esm:019474</code> (E0186)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0297E6</code> to <code>arnima.esm:0297E5</code> (E0187)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0297E7</code> to <code>arnima.esm:0298F4</code> (E0188)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0297E8</code> to <code>arnima.esm:0298FD</code> (E0189)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:033CE6</code> to <code>arnima.esm:033CE7</code> (E0190)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:0F8B8E</code> to <code>arnima.esm:0F8B8F</code> (E0191)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:3476CA</code> to <code>arnima.esm:3476C9</code> (E0192)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>arnima.esm:6D7809</code> to <code>arnima.esm:6CED61</code> (E0193)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>ARNA_QF_ArnimaMainquest13_043B67E6.Fragment_10</code> on <code>arnima.esm:3B67E6</code> to <code>arnima.esm:6CED48</code></td><td>Acknowledgement before travel</td><td>pre-entry. ARNA_TIF__04076CCC shows the no-respawn notice before stage140 changes objectives, scenes, or the Void transport.</td></tr>
+<tr><td><code>ARNA_QF_ArnimaOrcMainQuest5_040E70AA.Fragment_8</code> on <code>arnima.esm:0E70AA</code> to <code>arnima.esm:0F5C41</code></td><td>Enter or Turn back</td><td>pre-entry. TIF__04092260 confirms the Void at the last clean stage65 dialogue, before the later forced stage100 transport.</td></tr>
+</tbody></table></div>
+
+<h2 id="other-pack-rules">Other pack rules</h2>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Rule</th><th>Records</th></tr></thead><tbody>
+<tr><td>Prison cells that block ordinary respawn</td><td><code>arnima.esm:12738A</code></td></tr>
+</tbody></table></div>
+
+<p>A world-flag exception removes only that flag&#x27;s respawn veto. Other realm, jail, and fast-travel guards still apply. An unsafe-cell rule does not create an entry warning. Initialization gates delay startup, not travel.</p>
+
+<h2 id="sources">Sources</h2>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/scripts/patches/ARNA_TIF__04076CCC.patch">plugins/elder-souls-death/scripts/patches/ARNA_TIF__04076CCC.patch</a></p>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/scripts/patches/ARNA_TIF__04142E5F.patch">plugins/elder-souls-death/scripts/patches/ARNA_TIF__04142E5F.patch</a></p>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/issues/228">Decisions and runtime limitations in issue #228</a>.</p>
+
+</details>
+</main></div></body></html>

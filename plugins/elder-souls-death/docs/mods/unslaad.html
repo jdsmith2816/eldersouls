@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNSLAAD | Elder Souls - Death</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3ec; --paper: #fffdf7; --text: #292f2b; --muted: #536156; --line: #cdd3c8;
+  --link: #315d49; --accent: #7a3f24; --soft: #e8ede4; --selection: #d2dfcd;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, Consolas, monospace;
+  --measure: 72ch;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.75 var(--font-body); }
+::selection { background: var(--selection); color: var(--text); }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: .06em; }
+a:hover { text-decoration-thickness: .13em; }
+a:active { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.skip { position: absolute; top: -6rem; left: 1rem; padding: .5rem 1rem; background: var(--paper); z-index: 2; }
+.skip:focus { top: 1rem; }
+.layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 3.5rem; max-width: calc(var(--measure) + 21.5rem); margin: auto; padding: 3.5rem 2rem 5rem; }
+.intro { grid-column: 2; min-width: 0; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.65; color: var(--muted); }
+.intro .source-note { margin-bottom: 0; font-size: .9rem; color: var(--muted); }
+nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-color: var(--line) var(--bg); font-size: .875rem; line-height: 1.5; padding: .25rem .5rem .5rem; margin-left: -.5rem; }
+nav p { color: var(--text); font: 1.2rem/1.4 var(--font-heading); margin: 0 0 1.25rem; }
+nav ul { list-style: none; padding-left: 0; margin: 0; }
+nav ul ul { margin: .25rem 0 .75rem .25rem; padding-left: .85rem; font-size: .95em; border-left: 1px solid var(--line); }
+nav li { margin: 0; }
+nav a { display: block; padding: .4rem 0; text-decoration: none; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+main { grid-column: 2; min-width: 0; }
+h1, h2 { font-family: var(--font-heading); font-weight: 400; text-wrap: balance; }
+h1 { font-size: 3.5rem; line-height: 1.12; letter-spacing: -.025em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.9rem; line-height: 1.3; margin: 3.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+main > h2:first-child { margin-top: 0; border-top: 0; }
+h3 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 1rem; font-weight: 650; text-wrap: balance; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol { margin: 1.15rem 0; }
+ul, ol { padding-left: 1.5rem; }
+li { margin: .65rem 0; padding-left: .15rem; }
+li::marker { color: var(--muted); }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--line); background: var(--soft); color: var(--accent); font: 1.4rem/1.55 var(--font-heading); }
+code, pre { font-family: var(--font-code); font-size: .88em; }
+code { background: var(--soft); padding: .1rem .25rem; border-radius: .15rem; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 1rem 1.2rem; overflow-x: auto; scrollbar-color: var(--line) var(--soft); line-height: 1.6; border: 1px solid var(--line); }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+.table-hint { color: var(--muted); font-size: .85rem; margin: 1rem 0 .5rem; }
+.table-hint + .table-scroll { margin-top: .5rem; }
+.narrow-hint { display: none; }
+.table-scroll { overflow-x: auto; scrollbar-color: var(--muted) var(--soft); margin: 1.5rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.65; table-layout: fixed; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { background: var(--soft); font-weight: 650; }
+th:first-child, td:first-child { width: 30%; }
+.settings-table { min-width: 38rem; }
+.settings-table th:first-child, .settings-table td:first-child { width: 33%; }
+.settings-table th:nth-child(2), .settings-table td:nth-child(2) { width: 14%; }
+tr:nth-child(even) td { background: var(--paper); }
+details { border-block: 1px solid var(--line); padding: 1rem 0; }
+summary { cursor: pointer; color: var(--link); font-weight: 600; padding: .35rem .25rem; }
+summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+details[open] > summary { margin-bottom: 1rem; }
+details table { min-width: 50rem; }
+details th:first-child, details td:first-child, details th:nth-child(2), details td:nth-child(2) { width: 22%; }
+footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .9rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171c19; --paper: #1c241e; --text: #e1e6dd; --muted: #afbeb0; --line: #3c4a3e; --link: #accfb8; --accent: #e5b48e; --soft: #252f27; --selection: #40533f; } }
+@media (max-width: 850px) { .layout { display: block; padding: 2rem 1.5rem 3rem; max-width: 76ch; } .intro { padding-bottom: 1.5rem; } h1 { font-size: 2.75rem; } nav { position: static; max-height: none; margin: 1.5rem 0 0; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); } nav p { font-size: 1.1rem; margin-bottom: .75rem; } nav ul ul { display: none; } nav > .toc > ul { columns: 2; column-gap: 1.5rem; } nav li { break-inside: avoid; padding: 0; } nav a { min-height: 2.75rem; padding: .65rem 0; } main > h2:first-child { padding-top: 2rem; } }
+@media (max-width: 700px) { .narrow-hint { display: block; } }
+@media (max-width: 540px) { .layout { padding: 1.75rem 1.25rem 3rem; } body { font-size: 1rem; } h1 { font-size: 2.5rem; } h2 { font-size: 1.75rem; } .intro > p:first-of-type { font-size: 1.125rem; } nav > .toc > ul { columns: 1; } th, td { padding: .75rem .6rem; } table { font-size: .9rem; } blockquote { padding-inline: 1rem; font-size: 1.25rem; } }
+@media print { :root { --bg: white; --paper: white; --text: black; --muted: #333; --line: #bbb; --link: black; --soft: #eee; --accent: black; } .layout { display: block; max-width: none; padding: 0; } nav, .skip { display: none; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; } .table-scroll { overflow: visible; } .settings-table, details table { min-width: 0; } }
+</style>
+</head><body>
+<a class="skip" href="#guide">Skip to the guide</a><div class="layout">
+<nav aria-label="Contents"><p>Elder Souls - Death</p><ul><li><a href="../index.html#supported-mods">Supported mods</a></li><li><a href="#realms-and-entry-routes">Realms and entry routes</a></li></ul></nav>
+<main id="guide" tabindex="-1">
+<h1 id="unslaad">UNSLAAD</h1>
+
+<p><a href="../index.html">Elder Souls - Death guide</a> · <a href="../packs.md">Pack field reference</a></p>
+
+<p>Pack <code>unslaad</code>. Required plugins: <code>Unslaad.esm</code>.</p>
+
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/11789">Mod on Nexus</a></p>
+
+<p>Enter or Turn back is a choice before travel. An acknowledgement offers Continue only before travel. An after-arrival notice offers Continue after travel and cannot cancel the journey. Warnings are remembered after actual arrival. An unrecognized scripted route into an unwarned guarded realm retains the after-arrival notice.</p>
+
+<h2 id="realms-and-entry-routes">Realms and entry routes</h2>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Realm</th><th>How you enter</th><th>Warning</th></tr></thead><tbody>
+<tr><td>Quest regions</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+</tbody></table></div>
+
+<p>Guarded deaths reload a save without changing your previous grave. Some realms are guarded only during a quest interval.</p>
+
+<details>
+<summary>Spoilers and maintainer detail</summary>
+
+<h2 id="integration-records">Integration records</h2>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/unslaad.json">Shipped pack JSON</a> defines the installed rules. <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/entry-coverage.md">Entry coverage</a> records the reviewed routes. These inventories describe coverage, not proof that every route passed a runtime test.</p>
+
+<h3 id="unslaad-main-lost-unslaad-northern-sanctuary-dragon-peak">Unslaad main, Lost Unslaad, Northern Sanctuary, Dragon Peak</h3>
+
+<p>Domain <code>unslaad</code>. Death reloads a save while a listed quest or locked-door window is active. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Unslaad.esm:004E70</code>, <code>Unslaad.esm:064266</code>, <code>Unslaad.esm:0A750C</code>, <code>Unslaad.esm:32F628</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Unslaad.esm:004E72</code>, <code>Unslaad.esm:064268</code>, <code>Unslaad.esm:0A750E</code>, <code>Unslaad.esm:32F629</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Guard windows. Fields follow the pack reference.</th></tr></thead><tbody>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;Unslaad.esm:02299D&quot;, &quot;ends&quot;: [50], &quot;quest&quot;: &quot;Unslaad.esm:02299D&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [30]}</code></td></tr>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;Unslaad.esm:02299D&quot;, &quot;ends&quot;: [320], &quot;quest&quot;: &quot;Unslaad.esm:02299D&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [310]}</code></td></tr>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;Unslaad.esm:117B3F&quot;, &quot;ends&quot;: [110], &quot;quest&quot;: &quot;Unslaad.esm:117B3F&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [80]}</code></td></tr>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;Unslaad.esm:117B3F&quot;, &quot;ends&quot;: [210], &quot;quest&quot;: &quot;Unslaad.esm:117B3F&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [150]}</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Unslaad.esm:020129</code> to <code>Unslaad.esm:020128</code> (E0305)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL; CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval.</td></tr>
+</tbody></table></div>
+
+<h2 id="sources">Sources</h2>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/issues/228">Decisions and runtime limitations in issue #228</a>.</p>
+
+</details>
+</main></div></body></html>

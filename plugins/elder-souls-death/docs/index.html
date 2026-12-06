@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Elder Souls - Death player guide and maintainer reference for Classic.">
+<meta name="description" content="Elder Souls - Death player guide, supported mods, and maintainer reference.">
 <title>Elder Souls - Death guide</title>
 <style>
 :root {
@@ -86,15 +86,17 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 <p>Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.</p>
 <p class="source-note">This guide also has a <a href="../README.md">README text reference</a>. Save this HTML file for offline reading. Supporting source links need the repository or an internet connection.</p>
 </header>
-<nav aria-label="Contents"><p>Elder Souls Classic</p><div class="toc">
+<nav aria-label="Contents"><p>Elder Souls - Death</p><div class="toc">
 <ul>
 <li><a href="#when-you-die">When you die</a></li>
 <li><a href="#guarded-realms-and-entry-warnings">Guarded realms and entry warnings</a><ul>
 <li><a href="#which-places-are-guarded">Which places are guarded</a></li>
 <li><a href="#enter-or-turn-back">Enter or Turn back</a></li>
 <li><a href="#acknowledgements-without-turn-back">Acknowledgements without Turn back</a></li>
+<li><a href="#after-arrival-notices">After-arrival notices</a></li>
 </ul>
 </li>
+<li><a href="#supported-mods">Supported mods</a></li>
 <li><a href="#training-and-saving">Training and saving</a></li>
 <li><a href="#settings">Settings</a></li>
 <li><a href="#requirements-and-compatibility">Requirements and compatibility</a></li>
@@ -128,51 +130,26 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 <p>The grave holds the gold you carried at death. Follow its compass or map marker and the <strong>Recover your lost gold</strong> objective. Activate the grave to recover the gold once. A second ordinary death moves the same grave and replaces its recoverable gold. The old amount is lost.</p>
 <p>The tombstone has a pale, soul-tinted fire and a matching 200-unit point light. There is no sky beam. The grave uses nearby navmesh. If water or a large height correction makes that position unsuitable, the mod can use your last dry, grounded position in the same area. A notification identifies that fallback.</p>
 <p>An uninterrupted sleep in an owned, rented, or qualifying faction bed sets your checkpoint. Unowned beds and dungeon beds do not qualify, unless the location is also a player home. Ownership is recorded when sleep starts, so a rental that expires during sleep does not invalidate that checkpoint.</p>
-<p>A safe character start supplies the first checkpoint. Jail, camp, dungeon, and vanilla Helgen starts defer it until you reach safety. Until a checkpoint exists, death reloads a save. The Statue of Mara warns about deferred starts. Helgen initialization waits until you escape Helgen.</p>
+<p>A new character receives a checkpoint after reaching safety. The vanilla Helgen start waits until you escape Helgen. Until a checkpoint exists, death reloads a save. See <a href="#supported-mods">Supported mods</a> for alternate-start rules.</p>
 <p>Werewolf and vampire lord deaths use their owning transformation scripts to return you to normal form under black. Learned powers and perks remain. A reversion failure does not deliberately kill you. Recovery attempts arrival in the current form instead.</p>
 <h2 id="guarded-realms-and-entry-warnings">Guarded realms and entry warnings</h2>
 <p>Some places cannot safely return you to an outside bed. In a guarded place, death uses Skyrim's ordinary death and reload without replacing your previous grave. A quest's temporary fast-travel block can also prevent respawn. The transformation quests' own fast-travel block is excluded.</p>
 <h3 id="which-places-are-guarded">Which places are guarded</h3>
-<p>The policy checks individual worlds, cells, locations, quest stages, and locked exits. A mod's entire map is not necessarily guarded at every stage.</p>
+<p>The policy checks individual worlds, cells, locations, quest stages, and locked exits. A guarded realm can be a small interior or a temporary quest interval, not an entire map.</p>
+<p>The installed <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/core.json">core pack</a> covers these places in Skyrim and its official DLC:</p>
 <div class="table-scroll" role="region" aria-label="Guarded places" tabindex="0">
 <table>
-<thead>
-<tr>
-<th>Content</th>
-<th>Guarded places or intervals</th>
-</tr>
-</thead>
+<thead><tr><th>Content</th><th>Guarded places or intervals</th></tr></thead>
 <tbody>
-<tr>
-<td>Skyrim and its expansions</td>
-<td>Azura's Star, Pelagius's mind, the Vaermina's Torpor memory, Skuldafn, Sovngarde and the Hall of Valor, the Soul Cairn and its boss pockets, Japhet's Folly during its quest, the Thalmor Embassy infiltration, Irkngthand's Mercer and flooding sequence, and Cidhna Mine before release.</td>
-</tr>
-<tr>
-<td>Beyond Reach</td>
-<td>Dagon's arena, the Hollow and Void, and quest-locked intervals in the main province and towns.</td>
-</tr>
-<tr>
-<td>VIGILANT</td>
-<td>Jo'vanni's dream, Lamae's dream and Matron's Chamber sequence, the Bruiant estate and cursed rooms, the owl dream, Coldharbour and its detached realms, and the twelve memory quests.</td>
-</tr>
-<tr>
-<td>Glenmoril</td>
-<td>Mission and dream realms, the Scuttling Void, and the locked interval in Lalanoah's realm and hunter headquarters.</td>
-</tr>
-<tr>
-<td>Other integrations</td>
-<td>Artifacts of Boethiah's plane and arena; G.R.I.M's Reaper world; the Tools of Kagrenac pass and Silent Chamber; Lucien's Oblivion Engine; Wheels of Lull's locked hub, missions, and foundry encounter; Pit Fighter and Travels arenas; Relics of Hyrule's Ruptured Towers and boss pockets; Teldryn Serious pocket worlds; and Unslaad's quest-locked regions.</td>
-</tr>
-<tr>
-<td>Jails and fallback guards</td>
-<td>Jail locations and reviewed prison cells, plus worlds with the no-fast-travel flag unless explicitly allowed.</td>
-</tr>
+<tr><td>Skyrim</td><td>Azura's Star, Pelagius's mind, Nightcaller Temple, Skuldafn, Sovngarde and the Hall of Valor, Japhet's Folly, the Thalmor Embassy, Irkngthand, and Cidhna Mine. Some guards apply only during quest intervals.</td></tr>
+<tr><td>Dawnguard</td><td>The Soul Cairn and its guarded interiors.</td></tr>
+<tr><td>Dragonborn</td><td>Apocrypha warns on Black Book entry, but the Black Book quest keeps its own death recovery.</td></tr>
+<tr><td>Other guards</td><td>Jail locations and reviewed prison cells, plus worlds with the no-fast-travel flag unless explicitly allowed.</td></tr>
 </tbody>
 </table>
 </div>
-<p>Apocrypha is a special case. Black Book entry warns, but the Black Book quest keeps its own death recovery. Brawls, the Companions rampage, and supported College training sessions also retain their own recovery where applicable.</p>
-<p>Sovngarde has no local respawn. The Coldharbour brazier exists in the generated integration, but its placement verification flags remain false. It is disabled and cannot currently earn a checkpoint.</p>
-<p>The exact conditions are in <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/realm_policy.json">realm_policy.json</a> and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/guard_policy.json">guard_policy.json</a>. The <a href="../entry-coverage.md">entry coverage table</a> distinguishes first entries, internal travel, released quest intervals, and false positives.</p>
+<p>Brawls and the Companions rampage retain their own recovery where applicable. Sovngarde has no local respawn.</p>
+<p>The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/realm_policy.json">realm policy</a> and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/guard_policy.json">guard policy</a> define the exact conditions. Mod-specific realms and exceptions appear under <a href="#supported-mods">Supported mods</a>.</p>
 <h3 id="enter-or-turn-back">Enter or Turn back</h3>
 <p>Before an unwarned guarded door or audited portal takes you through, the mod asks:</p>
 <blockquote>
@@ -183,9 +160,37 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 <p>Scripted trips warn at the player decision that starts the trip. These include dialogue, Black Book reads, potions, transport menus, and reviewed walk-in triggers. The patches stop before the original quest or travel changes, not merely before the final teleport.</p>
 <p>Warnings are remembered per domain after you actually arrive, not merely after you press <strong>Enter</strong>. A locked door or cancelled continuation does not consume the warning. Nested domains retain separate confirmations. Returning within an already warned domain does not repeat its warning.</p>
 <h3 id="acknowledgements-without-turn-back">Acknowledgements without Turn back</h3>
-<p>Forced travel still needs a notice where there is no safe cancellation point. Arrival-only notices remain for G.R.I.M's lethal Reaper transition and VIGILANT's Grand Inquisitor memory.</p>
-<p>Cidhna Mine's surrender route shows <strong>Continue</strong> before jail setup, not <strong>Turn back</strong>. The dialogue already offers resistance instead of surrender. Cancelling after surrender would lose the quest's special arrest route, so the acknowledgement lets that route finish. Two Beyond Reach scene commitments also use <strong>Continue</strong> because their scenes cannot replay safely. Accepted acknowledgements do not add another notice on arrival.</p>
-<p>Classic disables entrance effect shaders. Doors and portals do not need a glow to show their warning. The grave's fire and light are separate and remain enabled.</p>
+<p>Where turning back would strand a quest, the warning offers <strong>Continue</strong> only. This acknowledgement informs you before travel, then lets the committed quest action finish. An accepted acknowledgement does not add another notice on arrival.</p>
+<h3 id="after-arrival-notices">After-arrival notices</h3>
+<p>If a guarded journey has no earlier interception, the mod shows a <strong>Continue</strong> notice after arrival. This notice cannot undo the journey. The realm's death rules still apply. A new integration can rely on this notice until its scripted entry has a safe pre-entry warning.</p>
+<p>Entry effect shaders default to off. Doors and portals do not need a glow to show their warning. The grave's fire and light are separate and remain enabled.</p>
+<h2 id="supported-mods">Supported mods</h2>
+<p>Each page lists the shipped pack's realms, entry handling, and special rules. Packs without named realms can still supply prison guards, recovery owners, start rules, or world-flag exceptions. A pack loads only when all its required plugins are active.</p>
+<!-- BEGIN GENERATED SUPPORTED MODS -->
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Mod and integration notes</th><th>Pack scope</th></tr></thead><tbody>
+<tr><td><a href="mods/lal.html">Alternate Start - Live Another Life</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/272">Nexus</a></td><td>No named realms. Initialization gates.</td></tr>
+<tr><td><a href="mods/new-beginnings.html">Alternate Start - New Beginnings</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/4939">Nexus</a></td><td>No named realms.</td></tr>
+<tr><td><a href="mods/artifactsofboethiah.html">Artifacts - The Tournament of the Ten Bloods</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/15264">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/arnima.html">Beyond Reach</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/3008">Nexus</a></td><td>3 named realms. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/pit-fighter.html">Faction - Pit Fighter and Travels</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/22513">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/forgotten-dungeonssse.html">Forgotten Dungeons</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/449">Nexus</a></td><td>No named realms. Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/grimmerreaper.html">G.R.I.M</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/41816">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/glenmoril.html">GLENMORIL</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/32998">Nexus</a></td><td>3 named realms.</td></tr>
+<tr><td><a href="mods/hammetdungeons.html">Hammet&#x27;s Dungeon Packs</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/12186">Nexus</a></td><td>No named realms. Prison cells that block ordinary respawn; Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/vominheim.html">Land of Vominheim</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/31472">Nexus</a></td><td>No named realms. Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/lucien.html">Lucien</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/20035">Nexus</a></td><td>1 named realm. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/college.html">Obscure&#x27;s College of Winterhold</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/20514">Nexus</a></td><td>No named realms. Quest recovery owners.</td></tr>
+<tr><td><a href="mods/relicsofhyruledragonborn.html">Relics of Hyrule</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/12244">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/akskyrimunderground.html">Skyrim Underground</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/131">Nexus</a></td><td>No named realms. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/tsr-teldrynserious.html">Teldryn Serious</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/5541">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/tools-of-kagrenac.html">The Tools of Kagrenac</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/14168">Nexus</a></td><td>2 named realms.</td></tr>
+<tr><td><a href="mods/wheelsoflull.html">The Wheels of Lull</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/748">Nexus</a></td><td>2 named realms. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/unslaad.html">UNSLAAD</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/11789">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/vigilant.html">VIGILANT</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/11849">Nexus</a></td><td>24 named realms. Prison cells that block ordinary respawn; Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/wyrmstooth.html">Wyrmstooth</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/45565">Nexus</a></td><td>No named realms. Prison cells that block ordinary respawn; Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+</tbody></table></div>
+<!-- END GENERATED SUPPORTED MODS -->
 <h2 id="training-and-saving">Training and saving</h2>
 <p>After uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, review the gold total, then choose <strong>Confirm</strong> or <strong>Cancel</strong>. Each rank increases the next price. Only ranks actually gained cost gold. Cancel and Escape spend nothing.</p>
 <p>With the default save restriction, sleep saves after updating the checkpoint. Interrupted sleep does neither. The Elder Scroll (Break) saves where you stand and is consumed only after a successful save. Combat, jumping or falling, and another script's save block prevent its use and leave the scroll intact. A failed save also leaves the scroll intact and shows a notice.</p>
@@ -231,27 +236,27 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 <tr>
 <td><code>[Death] bQuestReloadDeaths</code></td>
 <td><code>1</code></td>
-<td>Preserve the Breton Paladin's failed Mercy and Wisdom trials and VIGILANT's stage-999 reload deaths. Each requires the matching recent stage event and a null attacker.</td>
+<td>Preserve supported quests' deliberate reload deaths. Each requires the matching recent stage event and a null attacker. See the per-mod notes.</td>
 </tr>
 <tr>
 <td><code>[EntryShaders] Door</code></td>
 <td><code>0</code></td>
-<td>No load-door shader in Classic.</td>
+<td>Load-door shaders default to off.</td>
 </tr>
 <tr>
 <td><code>[EntryShaders] Portal</code></td>
 <td><code>0</code></td>
-<td>No portal shader in Classic.</td>
+<td>Portal shaders default to off.</td>
 </tr>
 <tr>
 <td><code>[EntryShaders] Book</code></td>
 <td><code>0</code></td>
-<td>No Black Book shader in Classic.</td>
+<td>Black Book shaders default to off.</td>
 </tr>
 <tr>
 <td><code>[EntryShaders] Precursor</code></td>
 <td><code>0</code></td>
-<td>No other entry shader in Classic.</td>
+<td>Other entry shaders default to off.</td>
 </tr>
 <tr>
 <td><code>[EntryShaderOverrides]</code></td>
@@ -261,16 +266,16 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 </tbody>
 </table>
 </div>
-<p>The six boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. Keep the shipped zeros for Classic.</p>
+<p>The six boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. The shipped shader values are all <code>0</code>.</p>
 <p>Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.</p>
 <h2 id="requirements-and-compatibility">Requirements and compatibility</h2>
-<p>Elder Souls Classic uses Skyrim runtime <strong>1.6.1170</strong> and <strong>SKSE 2.2.8</strong>, with matching SKSE scripts and Address Library data. The plugin rejects runtimes older than 1.6.1170. Later runtimes are not tested. Skyrim 1.5.x and VR are not supported.</p>
-<p>Install the complete generated Death mod, not the DLL alone. The controller needs SKSE and Papyrus Extender declarations at compile time and their matching installed scripts at runtime. The training movie uses the list's Dear Diary resources. Optional record packs need their masters. Missing-mod packs are skipped by their <code>requires</code> rules.</p>
+<p>Elder Souls - Death requires Skyrim runtime <strong>1.6.1170</strong> and <strong>SKSE 2.2.8</strong>, with matching SKSE scripts and Address Library data. The plugin rejects runtimes older than 1.6.1170. Later runtimes are not tested. Skyrim 1.5.x and VR are not supported.</p>
+<p>Install the complete generated Death mod, not the DLL alone. The controller needs SKSE and Papyrus Extender declarations at compile time and their matching installed scripts at runtime. The training movie needs Dear Diary resources. Optional record packs need their masters. Missing-mod packs are skipped by their <code>requires</code> rules.</p>
 <p>Essential and protected recovery owners keep the engine's recovery path. Transformations from other mods must keep the corresponding vanilla transformation quest and recorded normal-race contract. The plugin does not assume a default race.</p>
 <p>Death protection temporarily suppresses the global KillMove selector, which also prevents ordinary NPC-on-NPC killmoves during recovery. It restores the prior value afterward. An idle save retains its own VioLens setting. Unsupported native death records from unreleased builds are discarded, not migrated.</p>
 <p>Each hook validates its own address and instruction boundary. A rejected hook disables its feature and logs the failure. Core hook failures produce an <strong>Elder Souls - Death:</strong> safety message after the HUD opens. If death interception is unavailable, deaths use Skyrim's normal reload. The automatic-door hook has separate validation and logging; its failure does not remove picked-door interception.</p>
 <h2 id="known-hypothetical-problems">Known hypothetical problems</h2>
-<p>These are accepted Classic warning edge cases, not observed crash or save-corruption reports. They require split-second overlap, unusual action during a pending warning, or a broken installation. None of these findings crashes the game, blocks a quest, or damages a save.</p>
+<p>These are accepted warning edge cases, not observed crash or save-corruption reports. They require split-second overlap, unusual action during a pending warning, or a broken installation. None of these findings crashes the game, blocks a quest, or damages a save.</p>
 <div class="table-scroll" role="region" aria-label="Known hypothetical problems" tabindex="0">
 <table>
 <thead>
@@ -327,13 +332,7 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 </ol>
 <p>A guarded realm is a reviewed place or quest interval where returning to an outside checkpoint would bypass a lock, escape a prison, or break a scene. Death there uses ordinary reload instead of respawn, unless an existing quest owns recovery. A new dungeon or worldspace is not automatically such a realm. Establish whether the player has a usable return route, not merely a linked door or parent world.</p>
 <p>In xEdit, WRLD DATA <code>0x02</code> means "Can't Fast Travel". It is a reason to investigate, not a complete realm detector. CELL DATA <code>0x0004</code> means "Can Travel From Here", not "locked". A disabled door, a debug room, or a one-way entrance does not prove a usable return path. The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#integrating-a-new-mod">integration review rules</a> describe these checks.</p>
-<p>Use shipped packs as examples:</p>
-<ul>
-<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/artifactsofboethiah.json">Artifacts of Boethiah</a> covers world <code>004FC2</code> and cell <code>007244</code>. Its TombPortal <code>0387F9</code> points to arrival reference <code>00DD52</code>. The gate warns during quest <code>003DFB</code> stages 30 through 39, before the later stage-40 trigger.</li>
-<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/glenmoril.json">Glenmoril</a> separates hubs, missions, and the Scuttling Void. The hub window begins when quest <code>007733</code> stage 70 is done and ends when stage 80 is done. Mission dialogue and replay chalices also need review because their scripts own the journey.</li>
-<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/arnima.json">Beyond Reach, whose plugin is <code>arnima.esm</code></a>, guards the main province only during listed quest windows, but guards its pocket realms permanently. Quarry trigger <code>6BD4E2</code> uses a stage-70 confirmation for quest <code>3B67E6</code>. Teleport stones select among destinations in their scripts.</li>
-</ul>
-<p>In xEdit, use the file-local IDs above with their owning plugins, not another profile's load-order prefix.</p>
+<p>The <a href="#supported-mods">per-mod pages</a> show the shipped policies and entry routes. Use file-local IDs with their owning plugins, not another profile's load-order prefix.</p>
 <h3 id="choose-json-rules-or-a-full-integration">Choose JSON rules or a full integration</h3>
 <p>For a JSON-only change, use the <a href="packs.md">pack field reference and minimal example</a>. You can add unsafe interior cells, ignored kill targets, world-flag exceptions, start gates, and entry bindings into existing generated domains without compiling anything. Ordinary load doors, including automatic doors, use their teleport destinations to find those domains.</p>
 <p>You can replace an existing domain's JSON policy or extend its forms, but do not add the same key in a second pack. Preserve its assigned slot and other rules. Install the JSON as <code>Data/SKSE/Plugins/ElderSoulsDeath/&lt;id&gt;.json</code> in its own mod folder above the core. Files load in filename order. All <code>requires</code> plugins must be active. Missing requirements skip the pack, and duplicate domain keys reject the later pack.</p>
@@ -418,6 +417,11 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
     python plugins/elder-souls-death/tools/build_entries.py
     python plugins/elder-souls-death/tools/build_script_overrides.py
 </code></pre>
+<p>Regenerate the Supported mods tables and per-mod pages after changing a pack or entry inventory:</p>
+<pre tabindex="0" aria-label="Documentation generator commands"><code class="language-text">    python plugins/elder-souls-death/tools/write_pack_docs.py
+    python plugins/elder-souls-death/tools/write_pack_docs.py --check
+</code></pre>
+<p>The documentation generator reads shipped packs, realm names, entry coverage, and the small <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/docs/pack-notes.json">notes file</a>. <code>--check</code> fails when a generated page or index table is stale. Every named realm needs an explicit, spoiler-free <code>public_realms</code> label. Only those labels, general entry types, and warning types appear in the public table. Source names, quest stages, FormIDs, exact transitions, and special notes stay inside the closed <strong>Spoilers and maintainer detail</strong> block.</p>
 <p><code>write_packs.py</code> regenerates policy rows. <code>build_entries.py</code> also regenerates entry bindings, inventories, and the test appendix below. Script patches live under <code>scripts/patches</code>, not as full third-party sources. Their manifests pin original sources and winning PEX files by SHA-256. The override builder verifies inputs and stages patched sources under <code>.scratch/death-entry</code>. The compiler prioritizes each selected source and rejects PEX files missing required entry calls.</p>
 <p>The installer puts the core DLL, plugin, owned scripts, vanilla guards, movies, and repaired grave mesh in <code>Elder Souls - Death</code>. Each integration gets <code>Elder Souls - Death - &lt;pack-id&gt;</code> with its JSON, patched PEX, and applicable records or voices. A PSC ships only when the original mod or Creation Kit shipped its source. PEX-only source exports remain private build inputs. The installer stages the same folders under <code>.scratch/death-fix/mods</code> and enables matching packs above the core.</p>
 <h3 id="build-only-the-death-target">Build only the death target</h3>
@@ -428,7 +432,7 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 </code></pre>
 <p>Do not use <code>plugins/build.cmd</code>. Its install step processes all plugins. If another native build is running, serialize access with the repository's <code>plugins/.build.lock</code>.</p>
 <p>The scoped install writes <code>plugins/dist/ElderSoulsDeath</code>, including the DLL, default INI, and generated native declaration. Diagnostic builds add mutable development probes and must not ship.</p>
-<p>For the generated scripts, records, and movies, configure <code>steam_game</code> in <code>tools/local.toml</code> and provide the required pinned input archives. Follow the <a href="../../../tools/recreate/death/README.md#build-and-install">death build and install guide</a>. The normal sequence is:</p>
+<p>For the generated scripts, records, and movies, configure <code>steam_game</code> in <code>tools/local.toml</code> and provide the required pinned input archives. Follow the <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#build-and-install">death build and install guide</a>. The normal sequence is:</p>
 <pre tabindex="0" aria-label="Generated asset build commands"><code class="language-text">    python tools/recreate/death/compile_scripts.py
     python tools/recreate/death/build_plugin.py
     python tools/recreate/death/build_menu.py --ffdec &lt;ffdec.jar&gt; --export .scratch/death-fix/menu-export
@@ -446,14 +450,14 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 </ol>
 <p>The native log is <code>ElderSoulsDeath.log</code>. Compare its hook failures, recovery states, and fail-open entries with the controller's <code>[Elder Souls Death]</code> Papyrus lines. Static verification does not prove rendering, physics, or event timing.</p>
 <p>Tests live in <code>plugins/elder-souls-death/tests</code>, <code>plugins/elder-souls-death/tools/test_write_packs.py</code>, and <code>tools/recreate/death/test_*.py</code>. The death target runs its native domain, bed, quest, start-gate, and policy tests as build dependencies. The compiled-PEX regressions include <code>test_entry_acceptances.py</code> and <code>test_entry_prompt_claim.py</code>. <code>verify.py</code> checks records, bindings, source hashes, model paths, and repeatable regeneration.</p>
-<p>The <a href="../../../tools/recreate/death/README.md#runtime-evidence">runtime test guide</a> covers fixtures, one-row commands, retained logs, and screenshots. The <a href="../entry-captures.md">capture list</a> and <a href="../entry-scripted.md">scripted entry inventory</a> are test plans, not proof that every route passed. The <a href="../../../tools/recreate/death/README.md#integrating-a-new-mod">new-mod integration guide</a> explains the audit and policy review.</p>
+<p>The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#runtime-evidence">runtime test guide</a> covers fixtures, one-row commands, retained logs, and screenshots. The <a href="../entry-captures.md">capture list</a> and <a href="../entry-scripted.md">scripted entry inventory</a> are test plans, not proof that every route passed. The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#integrating-a-new-mod">new-mod integration guide</a> explains the audit and policy review.</p>
 <h3 id="credits-and-evidence">Credits and evidence</h3>
 <p>The YOU DIED lettering comes from <a href="https://www.nexusmods.com/skyrimspecialedition/mods/22463">You Died SE</a> by PhysicsFish, optional Soulsborne Replacer file 77757, with lettering by butidigress. The movie embeds the pinned transparent art. Wabbajack still acquires its source archive. Original art is not stored in this public source tree.</p>
 <p>DavidJCobb's <a href="https://github.com/DavidJCobb/tesv-eso-death">ESO Death and Resurrection</a> informed the death-interception, killmove, ragdoll, swimming-recovery, and cleanup techniques. Its README places most plugin code under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, with separate terms for SKSE components and engine-data notes. This plugin independently implements the techniques without copying its LE source, assembly, or addresses. Third-party script patches retain the owning mods' behavior outside the reviewed entry changes.</p>
-<p>Current behavior is defined by the source and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml">fix registry</a>. <a href="https://github.com/jdsmith2816/eldersouls/issues/228">Issue #228</a> records decisions and corrections, including disabled Classic entry shaders, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.</p>
+<p>Current behavior is defined by the source and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml">fix registry</a>. <a href="https://github.com/jdsmith2816/eldersouls/issues/228">Issue #228</a> records decisions and corrections, including entry shaders defaulting to off, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.</p>
 <h3 id="generated-entry-test-appendix">Generated entry test appendix</h3>
 <details>
-<summary>Expand the generated owning-script and precursor test cases</summary>
+<summary>Spoilers and maintainer detail</summary>
 <p class="table-hint">Scroll horizontally to read all columns.</p>
 <div class="table-scroll" role="region" aria-label="Generated entry test cases. Scroll horizontally on narrow screens." tabindex="0">
 <!-- BEGIN GENERATED ENTRY TESTS -->

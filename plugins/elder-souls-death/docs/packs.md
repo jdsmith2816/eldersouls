@@ -2,6 +2,14 @@
 
 A pack adds data to the installed Death system. It does not add executable script behavior. See [Supporting another mod](../README.md#supporting-another-mod) for the review and test procedure.
 
+For the shipped integrations and their entry behavior, see [Supported mods](../README.md#supported-mods). Those pages are generated from the pack data and entry inventories.
+
+The field reference includes source record IDs and quest-stage examples.
+
+<details>
+<summary>Spoilers and maintainer detail</summary>
+
+
 ## What JSON can change
 
 Without recompiling the DLL or any scripts, you can add start gates, ignored kill targets, unsafe interior cells, world-flag exceptions, and entry bindings into an existing generated domain. You can also replace an existing domain's JSON policy or extend its spatial forms. A second pack with the same domain key is rejected. To replace a shipped policy, supply a replacement of its existing JSON filename, preserve its other rules, and check which file wins in your mod manager.
@@ -120,7 +128,7 @@ A gate supplies a destination when native door teleport data is insufficient, or
 |---|---|---|
 | `trigger` | Required form reference | Entry reference or base form. Example: `"ArtifactsOfBoethiah.esp:0387F9"`. A base binding affects its instances. |
 | `destination` | Required form reference | Placed destination reference used for domain lookup. Example: `"ArtifactsOfBoethiah.esp:00DD52"`. |
-| `kind` | Required string | `"door"`, `"portal"`, `"book"`, or `"precursor"`. Selects the shader category, not a teleport implementation. Classic leaves these shaders disabled. |
+| `kind` | Required string | `"door"`, `"portal"`, `"book"`, or `"precursor"`. Selects the shader category, not a teleport implementation. All four shader categories default to off. |
 | `prospective` | Required boolean | Uses the scripted-entry domain query, so the warning can precede the destination's active quest lock. Example: `true`. It does not itself advance a quest. |
 | `first_stage` | Required integer | Inclusive current-stage lower bound when `quest` is present. Example: `30`. |
 | `end_stage` | Required integer | Exclusive current-stage upper bound when `quest` is present. Example: `40`. Outside the interval, normal teleport-data lookup remains available. |
@@ -198,3 +206,5 @@ Every field is required. The loader records these rows, but the generated policy
 | `Realm domain <key> form <plugin>:<id> is not loaded` | A spatial form did not resolve. |
 
 For the minimal example, confirm that `arnima.esm` is active, no skip or parser error names the pack, and the unsafe-cell behavior works in game. An unchanged aggregate count can mean another pack already supplied the same cell.
+
+</details>

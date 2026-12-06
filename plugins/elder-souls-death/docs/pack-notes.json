@@ -1,0 +1,112 @@
+{
+  "akskyrimunderground": {"name": "Skyrim Underground", "nexus": 131},
+  "arnima": {
+    "name": "Beyond Reach",
+    "nexus": 3008,
+    "public_realms": {"beyond-reach-dagon": "An arena realm", "beyond-reach-main": "The province and towns", "beyond-reach-pockets": "Pocket realms"},
+    "notes": [
+      "The main province is guarded only during the pack's quest windows. The Hollow and Void remain locked pocket realms. A return route in the province does not make those pockets safe for outside-bed respawn.",
+      "The two scene commitments in ARNA_TIF__04076CCC and ARNA_TIF__04142E5F show Continue only. Cancelling either scene would leave quest progression incomplete. Other reviewed choices retain Enter and Turn back.",
+      "Quarry trigger arnima.esm:6BD4E2 uses the stage-70 confirmation for quest arnima.esm:3B67E6 before the later Dagon transport. Teleport stones confirm their script-selected destination."
+    ],
+    "sources": ["plugins/elder-souls-death/scripts/patches/ARNA_TIF__04076CCC.patch", "plugins/elder-souls-death/scripts/patches/ARNA_TIF__04142E5F.patch"]
+  },
+  "artifactsofboethiah": {
+    "name": "Artifacts - The Tournament of the Ten Bloods",
+    "nexus": 15264,
+    "public_realms": {"boethiah-plane": "The tournament realm"},
+    "notes": [
+      "The TombPortal ArtifactsOfBoethiah.esp:0387F9 offers Enter or Turn back before entry from Tamriel, during quest ArtifactsOfBoethiah.esp:003DFB stages 30 through 39. Turn back leaves the tournament stage and position unchanged.",
+      "The later ArtifactsOfBoethiah.esp:0387FD stage-40 transition stays inside the same warned world. Its redundant stage confirmation is removed. It is not a second realm entry. A real run confirms that the stage-40 transition shows no second warning."
+    ],
+    "sources": ["tools/upgrade/fixes.toml#L318-L332", "plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json"]
+  },
+  "college": {
+    "name": "Obscure's College of Winterhold",
+    "nexus": 20514,
+    "public_notes": ["Training keeps the College quest's recovery rather than returning you to an outside bed."],
+    "notes": ["Training retains the College quest's recovery instead of an outside-bed respawn. Its script patches keep the player essential during training. This pack does not define a guarded realm or an entry warning."],
+    "sources": ["plugins/elder-souls-death/scripts/patches/fragments/ocw.json"]
+  },
+  "forgotten-dungeonssse": {"name": "Forgotten Dungeons", "nexus": 449},
+  "glenmoril": {
+    "name": "GLENMORIL",
+    "nexus": 32998,
+    "public_realms": {"glenmoril-hubs": "Hub regions", "glenmoril-missions": "Mission and dream realms", "glenmoril-void": "A pocket realm"},
+    "notes": [
+      "Glenmoril is a staged world, not one permanently guarded map. The Lalanoah and hunter-headquarters hub window begins after quest Glenmoril.esm:007733 stage 70 is done and ends after stage 80 is done. Mission and dream realms have their own windows. The Scuttling Void stays locked while resident.",
+      "Mission dialogue confirms before the journey's quest or equipment changes. Completed-mission replay chalices confirm before resetting or starting the quest and before registering for sleep. Turn back leaves the chalice available for another attempt."
+    ],
+    "sources": ["plugins/elder-souls-death/scripts/patches/GHReplayChaliceScript.patch", "tools/recreate/death/scan/policy.json"]
+  },
+  "grimmerreaper": {
+    "name": "G.R.I.M",
+    "nexus": 41816,
+    "public_realms": {"grim-reaper-realm": "A pocket realm"},
+    "notes": ["The Reaper's lethal encounter transition has no cancellable travel interaction. Its after-arrival Continue notice does not interrupt the resolved combat event. The reviewed portal back to the Soul Cairn is a separate route into the core pack's realm."],
+    "sources": ["plugins/elder-souls-death/entry-scripted.md"]
+  },
+  "hammetdungeons": {"name": "Hammet's Dungeon Packs", "nexus": 12186},
+  "lal": {
+    "name": "Alternate Start - Live Another Life",
+    "nexus": 272,
+    "public_notes": ["A safe start supplies the first checkpoint. An unsafe start defers that checkpoint until you reach safety."],
+    "notes": [
+      "A safe start supplies the first checkpoint. Jail, camp, and dungeon starts defer that checkpoint until you reach safety. Death reloads a save until a checkpoint exists. The Statue of Mara warns about deferred starts. The vanilla Helgen option waits until MQ101 completes.",
+      "The embassy start keeps its initial checkpoint inside the embassy domain. Death during the infiltration's guarded interval still reloads rather than returning to that checkpoint. An owned-bed checkpoint replaces the starting checkpoint."
+    ],
+    "sources": ["tools/recreate/death/src/ElderSouls_DeathScript.psc", "tools/recreate/death/guard_policy.json"]
+  },
+  "lucien": {"name": "Lucien", "nexus": 20035, "public_realms": {"lucien-oblivion": "A pocket realm"}},
+  "new-beginnings": {
+    "name": "Alternate Start - New Beginnings",
+    "nexus": 4939,
+    "public_notes": ["Unsafe alternate starts defer the first checkpoint until you reach safety."],
+    "notes": ["The additional dungeon-tagged starts defer the first checkpoint until you reach a safe, idle place. These include the warlock's thrall, cell escape, skooma addict, Dwemer ruin, and Statue to Meridia starts. This pack adds no named realm. Its Statue of Mara warning records accompany the integration."],
+    "sources": ["tools/recreate/death/guard_policy.json"]
+  },
+  "pit-fighter": {"name": "Faction - Pit Fighter and Travels", "nexus": 22513, "public_realms": {"pit-fighter-arenas": "Tournament arenas"}},
+  "relicsofhyruledragonborn": {"name": "Relics of Hyrule", "nexus": 12244, "public_realms": {"ruptured-towers": "Pocket realms"}},
+  "tools-of-kagrenac": {"name": "The Tools of Kagrenac", "nexus": 14168, "public_realms": {"kagrenac-chamber": "A guarded interior", "kagrenac-pass": "A mountain pass"}},
+  "tsr-teldrynserious": {"name": "Teldryn Serious", "nexus": 5541, "public_realms": {"teldryn-realms": "Pocket realms"}},
+  "unslaad": {"name": "UNSLAAD", "nexus": 11789, "public_realms": {"unslaad": "Quest regions"}},
+  "vigilant": {
+    "name": "VIGILANT",
+    "nexus": 11849,
+    "public_realms": {
+      "vigilant-act2-dream": "A dream realm",
+      "vigilant-act2-matron": "A guarded interior",
+      "vigilant-act3": "Guarded interiors",
+      "vigilant-coldharbour": "A guarded province",
+      "vigilant-dream-hole": "A dream realm",
+      "vigilant-jovanni-dream": "A dream realm",
+      "vigilant-segment-06c8a8": "A detached realm",
+      "vigilant-segment-078779": "A detached realm",
+      "vigilant-segment-0b2aee": "A detached realm",
+      "vigilant-segment-2c5db1": "A detached realm",
+      "vigilant-segment-2da92a": "A detached realm",
+      "vigilant-unclassified-segment": "A detached interior",
+      "zzzchmemoryquest01": "Memory realm 1",
+      "zzzchmemoryquest02": "Memory realm 2",
+      "zzzchmemoryquest03": "Memory realm 3",
+      "zzzchmemoryquest04": "Memory realm 4",
+      "zzzchmemoryquest05": "Memory realm 5",
+      "zzzchmemoryquest06": "Memory realm 6",
+      "zzzchmemoryquest07": "Memory realm 7",
+      "zzzchmemoryquest08": "Memory realm 8",
+      "zzzchmemoryquest09": "Memory realm 9",
+      "zzzchmemoryquest10": "Memory realm 10",
+      "zzzchmemoryquest11": "Memory realm 11",
+      "zzzchmemoryquest12": "Memory realm 12"
+    },
+    "notes": [
+      "The Grand Inquisitor memory begins after a killing hit. It retains an after-arrival Continue notice instead of a choice that would interrupt the resolved encounter. Other reviewed memory precursors confirm before their quest or travel changes.",
+      "The Coldharbour checkpoint brazier exists in the generated integration, but its placement verification flags remain false. It is disabled and cannot currently earn a checkpoint.",
+      "With bQuestReloadDeaths enabled by default, matching stage-999 quest deaths retain ordinary reload. The native rule requires the matching recent stage event and a null attacker."
+    ],
+    "sources": ["tools/recreate/death/realm_policy.json", "plugins/elder-souls-death/src/main.cpp"]
+  },
+  "vominheim": {"name": "Land of Vominheim", "nexus": 31472},
+  "wheelsoflull": {"name": "The Wheels of Lull", "nexus": 748, "public_realms": {"lull-foundry-encounter": "A guarded interior", "lull-hub": "Hub and mission interiors"}},
+  "wyrmstooth": {"name": "Wyrmstooth", "nexus": 45565}
+}

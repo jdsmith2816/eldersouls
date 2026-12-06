@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIGILANT | Elder Souls - Death</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3ec; --paper: #fffdf7; --text: #292f2b; --muted: #536156; --line: #cdd3c8;
+  --link: #315d49; --accent: #7a3f24; --soft: #e8ede4; --selection: #d2dfcd;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, Consolas, monospace;
+  --measure: 72ch;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.75 var(--font-body); }
+::selection { background: var(--selection); color: var(--text); }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: .06em; }
+a:hover { text-decoration-thickness: .13em; }
+a:active { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.skip { position: absolute; top: -6rem; left: 1rem; padding: .5rem 1rem; background: var(--paper); z-index: 2; }
+.skip:focus { top: 1rem; }
+.layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 3.5rem; max-width: calc(var(--measure) + 21.5rem); margin: auto; padding: 3.5rem 2rem 5rem; }
+.intro { grid-column: 2; min-width: 0; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.65; color: var(--muted); }
+.intro .source-note { margin-bottom: 0; font-size: .9rem; color: var(--muted); }
+nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-color: var(--line) var(--bg); font-size: .875rem; line-height: 1.5; padding: .25rem .5rem .5rem; margin-left: -.5rem; }
+nav p { color: var(--text); font: 1.2rem/1.4 var(--font-heading); margin: 0 0 1.25rem; }
+nav ul { list-style: none; padding-left: 0; margin: 0; }
+nav ul ul { margin: .25rem 0 .75rem .25rem; padding-left: .85rem; font-size: .95em; border-left: 1px solid var(--line); }
+nav li { margin: 0; }
+nav a { display: block; padding: .4rem 0; text-decoration: none; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+main { grid-column: 2; min-width: 0; }
+h1, h2 { font-family: var(--font-heading); font-weight: 400; text-wrap: balance; }
+h1 { font-size: 3.5rem; line-height: 1.12; letter-spacing: -.025em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.9rem; line-height: 1.3; margin: 3.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+main > h2:first-child { margin-top: 0; border-top: 0; }
+h3 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 1rem; font-weight: 650; text-wrap: balance; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol { margin: 1.15rem 0; }
+ul, ol { padding-left: 1.5rem; }
+li { margin: .65rem 0; padding-left: .15rem; }
+li::marker { color: var(--muted); }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--line); background: var(--soft); color: var(--accent); font: 1.4rem/1.55 var(--font-heading); }
+code, pre { font-family: var(--font-code); font-size: .88em; }
+code { background: var(--soft); padding: .1rem .25rem; border-radius: .15rem; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 1rem 1.2rem; overflow-x: auto; scrollbar-color: var(--line) var(--soft); line-height: 1.6; border: 1px solid var(--line); }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+.table-hint { color: var(--muted); font-size: .85rem; margin: 1rem 0 .5rem; }
+.table-hint + .table-scroll { margin-top: .5rem; }
+.narrow-hint { display: none; }
+.table-scroll { overflow-x: auto; scrollbar-color: var(--muted) var(--soft); margin: 1.5rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.65; table-layout: fixed; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { background: var(--soft); font-weight: 650; }
+th:first-child, td:first-child { width: 30%; }
+.settings-table { min-width: 38rem; }
+.settings-table th:first-child, .settings-table td:first-child { width: 33%; }
+.settings-table th:nth-child(2), .settings-table td:nth-child(2) { width: 14%; }
+tr:nth-child(even) td { background: var(--paper); }
+details { border-block: 1px solid var(--line); padding: 1rem 0; }
+summary { cursor: pointer; color: var(--link); font-weight: 600; padding: .35rem .25rem; }
+summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+details[open] > summary { margin-bottom: 1rem; }
+details table { min-width: 50rem; }
+details th:first-child, details td:first-child, details th:nth-child(2), details td:nth-child(2) { width: 22%; }
+footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .9rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171c19; --paper: #1c241e; --text: #e1e6dd; --muted: #afbeb0; --line: #3c4a3e; --link: #accfb8; --accent: #e5b48e; --soft: #252f27; --selection: #40533f; } }
+@media (max-width: 850px) { .layout { display: block; padding: 2rem 1.5rem 3rem; max-width: 76ch; } .intro { padding-bottom: 1.5rem; } h1 { font-size: 2.75rem; } nav { position: static; max-height: none; margin: 1.5rem 0 0; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); } nav p { font-size: 1.1rem; margin-bottom: .75rem; } nav ul ul { display: none; } nav > .toc > ul { columns: 2; column-gap: 1.5rem; } nav li { break-inside: avoid; padding: 0; } nav a { min-height: 2.75rem; padding: .65rem 0; } main > h2:first-child { padding-top: 2rem; } }
+@media (max-width: 700px) { .narrow-hint { display: block; } }
+@media (max-width: 540px) { .layout { padding: 1.75rem 1.25rem 3rem; } body { font-size: 1rem; } h1 { font-size: 2.5rem; } h2 { font-size: 1.75rem; } .intro > p:first-of-type { font-size: 1.125rem; } nav > .toc > ul { columns: 1; } th, td { padding: .75rem .6rem; } table { font-size: .9rem; } blockquote { padding-inline: 1rem; font-size: 1.25rem; } }
+@media print { :root { --bg: white; --paper: white; --text: black; --muted: #333; --line: #bbb; --link: black; --soft: #eee; --accent: black; } .layout { display: block; max-width: none; padding: 0; } nav, .skip { display: none; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; } .table-scroll { overflow: visible; } .settings-table, details table { min-width: 0; } }
+</style>
+</head><body>
+<a class="skip" href="#guide">Skip to the guide</a><div class="layout">
+<nav aria-label="Contents"><p>Elder Souls - Death</p><ul><li><a href="../index.html#supported-mods">Supported mods</a></li><li><a href="#realms-and-entry-routes">Realms and entry routes</a></li></ul></nav>
+<main id="guide" tabindex="-1">
+<h1 id="vigilant">VIGILANT</h1>
+
+<p><a href="../index.html">Elder Souls - Death guide</a> · <a href="../packs.md">Pack field reference</a></p>
+
+<p>Pack <code>vigilant</code>. Required plugins: <code>Vigilant.esm</code>.</p>
+
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/11849">Mod on Nexus</a></p>
+
+<p>Enter or Turn back is a choice before travel. An acknowledgement offers Continue only before travel. An after-arrival notice offers Continue after travel and cannot cancel the journey. Warnings are remembered after actual arrival. An unrecognized scripted route into an unwarned guarded realm retains the after-arrival notice.</p>
+
+<h2 id="realms-and-entry-routes">Realms and entry routes</h2>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Realm</th><th>How you enter</th><th>Warning</th></tr></thead><tbody>
+<tr><td>A dream realm</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>A dream realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A guarded interior</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>Guarded interiors</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>Guarded interiors</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A guarded province</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>A guarded province</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>A guarded province</td><td>A forced transition</td><td>After-arrival notice</td></tr>
+<tr><td>A guarded province</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A dream realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A dream realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached realm</td><td>Travel within an already-warned realm</td><td>Already-warned internal travel</td></tr>
+<tr><td>A detached interior</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>A detached interior</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 1</td><td>A forced transition</td><td>After-arrival notice</td></tr>
+<tr><td>Memory realm 2</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 2</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 3</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 3</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 4</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 4</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 5</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 5</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 6</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 6</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 7</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 7</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 8</td><td>A door or portal</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 8</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 8</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 9</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 9</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 10</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 10</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 11</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 11</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 12</td><td>A door, portal, or scripted interaction</td><td>Enter or Turn back</td></tr>
+<tr><td>Memory realm 12</td><td>Scripted travel</td><td>Enter or Turn back</td></tr>
+</tbody></table></div>
+
+<p>Guarded deaths reload a save without changing your previous grave. Some realms are guarded only during a quest interval.</p>
+
+<details>
+<summary>Spoilers and maintainer detail</summary>
+
+<h2 id="integration-records">Integration records</h2>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/vigilant.json">Shipped pack JSON</a> defines the installed rules. <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/entry-coverage.md">Entry coverage</a> records the reviewed routes. These inventories describe coverage, not proof that every route passed a runtime test.</p>
+
+<h3 id="special-rules">Special rules</h3>
+
+<p>The Grand Inquisitor memory begins after a killing hit. It retains an after-arrival Continue notice instead of a choice that would interrupt the resolved encounter. Other reviewed memory precursors confirm before their quest or travel changes.</p>
+
+<p>The Coldharbour checkpoint brazier exists in the generated integration, but its placement verification flags remain false. It is disabled and cannot currently earn a checkpoint.</p>
+
+<p>With bQuestReloadDeaths enabled by default, matching stage-999 quest deaths retain ordinary reload. The native rule requires the matching recent stage event and a null attacker.</p>
+
+<h3 id="vigilant-act-ii-lamaes-dream">VIGILANT act II, Lamae&#x27;s dream</h3>
+
+<p>Domain <code>vigilant-act2-dream</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:035457</code></td></tr>
+<tr><td>Cells</td><td><code>Vigilant.esm:035441</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:03B67B</code> to <code>Vigilant.esm:036E5D</code> (E0308)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader.</td></tr>
+<tr><td><code>QF_zzzBMMq03_01038526.Fragment_2</code> on <code>Vigilant.esm:038526</code> to <code>Vigilant.esm:036E5D</code></td><td>Enter or Turn back</td><td>pre-entry. The exact Vigilant.esm:03B67B trigger confirms 036E5D before quest 038526 stage 20, one-shot state, or disable in the winning defaultsetStageTrigSCRIPT.</td></tr>
+</tbody></table></div>
+
+<h3 id="vigilant-act-ii-matrons-chamber-during-its-scripted-sequence">VIGILANT act II, Matron&#x27;s Chamber during its scripted sequence</h3>
+
+<p>Domain <code>vigilant-act2-matron</code>. Death reloads a save while a listed quest or locked-door window is active. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:37FC01</code></td></tr>
+<tr><td>Cells</td><td><code>Vigilant.esm:034E12</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Guard windows. Fields follow the pack reference.</th></tr></thead><tbody>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;Vigilant.esm:038526&quot;, &quot;ends&quot;: [100, 220, 9999], &quot;quest&quot;: &quot;Vigilant.esm:038526&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: false, &quot;start_stages&quot;: [20]}</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:033C55</code> to <code>Vigilant.esm:034E6B</code> (E0309)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL; Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber.</td></tr>
+</tbody></table></div>
+
+<h3 id="vigilant-act-iii-bruiant-estate-and-cursed-rooms">VIGILANT act III, Bruiant estate and cursed rooms</h3>
+
+<p>Domain <code>vigilant-act3</code>. Death reloads a save while a listed quest or locked-door window is active. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:047CFA</code>, <code>Vigilant.esm:0619A2</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:047CFC</code>, <code>Vigilant.esm:04A8BB</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Guard windows. Fields follow the pack reference.</th></tr></thead><tbody>
+<tr><td><code>{&quot;door&quot;: null, &quot;end_quest&quot;: &quot;Vigilant.esm:065932&quot;, &quot;ends&quot;: [100, 200, 999, 9999], &quot;quest&quot;: &quot;Vigilant.esm:065932&quot;, &quot;require_running&quot;: false, &quot;residence_release&quot;: true, &quot;start_stages&quot;: [30]}</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:049730</code> to <code>Vigilant.esm:048B7C</code> (E0310)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL; Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2</td></tr>
+<tr><td><code>CODispelActivatorScript.OnActivate</code> on <code>Vigilant.esm:05823A</code> to <code>Vigilant.esm:05823F</code></td><td>Enter or Turn back</td><td>pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry.</td></tr>
+<tr><td><code>CODispelActivatorScript.OnActivate</code> on <code>Vigilant.esm:05BBF4</code> to <code>Vigilant.esm:05BBF5</code></td><td>Enter or Turn back</td><td>pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry.</td></tr>
+<tr><td><code>CODispelActivatorScript.OnActivate</code> on <code>Vigilant.esm:05DBC2</code> to <code>Vigilant.esm:05DBC3</code></td><td>Enter or Turn back</td><td>pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry.</td></tr>
+<tr><td><code>CODispelActivatorScript.OnActivate</code> on <code>Vigilant.esm:06078E</code> to <code>Vigilant.esm:0601F0</code></td><td>Enter or Turn back</td><td>pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry.</td></tr>
+<tr><td><code>CODispelActivatorScript.OnActivate</code> on <code>Vigilant.esm:06486D</code> to <code>Vigilant.esm:06486E</code></td><td>Enter or Turn back</td><td>pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry.</td></tr>
+</tbody></table></div>
+
+<h3 id="vigilant-act-iv-coldharbour-and-its-detached-end-realms">VIGILANT act IV, Coldharbour and its detached end realms</h3>
+
+<p>Domain <code>vigilant-coldharbour</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:06D275</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:06D7EA</code></td></tr>
+<tr><td>Cells</td><td><code>Vigilant.esm:04C45B</code>, <code>Vigilant.esm:064F28</code>, <code>Vigilant.esm:07FB11</code>, <code>Vigilant.esm:083681</code>, <code>Vigilant.esm:088A8D</code>, <code>Vigilant.esm:0AE0E4</code>, <code>Vigilant.esm:0AFB4B</code>, <code>Vigilant.esm:0AFB8D</code>, <code>Vigilant.esm:0B018E</code>, <code>Vigilant.esm:0B01E1</code>, <code>Vigilant.esm:0B07D1</code>, <code>Vigilant.esm:0B0EF5</code>, <code>Vigilant.esm:0B0F6B</code>, <code>Vigilant.esm:0B1581</code>, <code>Vigilant.esm:0B15BC</code>, <code>Vigilant.esm:0B1BDB</code>, <code>Vigilant.esm:0B54AA</code>, <code>Vigilant.esm:0B5BBE</code>, <code>Vigilant.esm:0B6206</code>, <code>Vigilant.esm:0B62DD</code>, <code>Vigilant.esm:0B630B</code>, <code>Vigilant.esm:0B6933</code>, <code>Vigilant.esm:0B704A</code>, <code>Vigilant.esm:0B76F6</code>, <code>Vigilant.esm:0BD759</code>, <code>Vigilant.esm:0C09BA</code>, <code>Vigilant.esm:0C13C0</code>, <code>Vigilant.esm:0C1FE9</code>, <code>Vigilant.esm:0C2BA1</code>, <code>Vigilant.esm:0C2D85</code>, <code>Vigilant.esm:0C3764</code>, <code>Vigilant.esm:0C3A57</code>, <code>Vigilant.esm:0C485F</code>, <code>Vigilant.esm:0C62F3</code>, <code>Vigilant.esm:0C8FCF</code>, <code>Vigilant.esm:0C98F8</code>, <code>Vigilant.esm:0CB07C</code>, <code>Vigilant.esm:0CF815</code>, <code>Vigilant.esm:0D6B49</code>, <code>Vigilant.esm:0D8C1F</code>, <code>Vigilant.esm:0DD006</code>, <code>Vigilant.esm:0DD01F</code>, <code>Vigilant.esm:0DD5ED</code>, <code>Vigilant.esm:0E0889</code>, <code>Vigilant.esm:0E2693</code>, <code>Vigilant.esm:0E63D8</code>, <code>Vigilant.esm:0E75A0</code>, <code>Vigilant.esm:0E9062</code>, <code>Vigilant.esm:0EB072</code>, <code>Vigilant.esm:0EDDF6</code>, <code>Vigilant.esm:0EE812</code>, <code>Vigilant.esm:0F024E</code>, <code>Vigilant.esm:0F4D2F</code>, <code>Vigilant.esm:0F86C4</code>, <code>Vigilant.esm:0F9C21</code>, <code>Vigilant.esm:101AA1</code>, <code>Vigilant.esm:1038CB</code>, <code>Vigilant.esm:109458</code>, <code>Vigilant.esm:10CDFD</code>, <code>Vigilant.esm:10EBFD</code>, <code>Vigilant.esm:1114AF</code>, <code>Vigilant.esm:1157FC</code>, <code>Vigilant.esm:11821A</code>, <code>Vigilant.esm:119953</code>, <code>Vigilant.esm:11B381</code>, <code>Vigilant.esm:11BC4B</code>, <code>Vigilant.esm:11C93B</code>, <code>Vigilant.esm:11E11F</code>, <code>Vigilant.esm:11E8D4</code>, <code>Vigilant.esm:120DA9</code>, <code>Vigilant.esm:121AA2</code>, <code>Vigilant.esm:123F84</code>, <code>Vigilant.esm:125336</code>, <code>Vigilant.esm:125B35</code>, <code>Vigilant.esm:1353E4</code>, <code>Vigilant.esm:136194</code>, <code>Vigilant.esm:140815</code>, <code>Vigilant.esm:143B78</code>, <code>Vigilant.esm:145672</code>, <code>Vigilant.esm:1E3F63</code>, <code>Vigilant.esm:21AEA7</code>, <code>Vigilant.esm:21AFA1</code>, <code>Vigilant.esm:224E78</code>, <code>Vigilant.esm:239B51</code>, <code>Vigilant.esm:253895</code>, <code>Vigilant.esm:259C5B</code>, <code>Vigilant.esm:273443</code>, <code>Vigilant.esm:295515</code>, <code>Vigilant.esm:297C76</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:0B2BD6</code> to <code>Vigilant.esm:093F35</code> (E0311)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>Vigilant.esm:13C072</code> to <code>Vigilant.esm:13C06F</code> (E0312)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>Vigilant.esm:1435CB</code> to <code>Vigilant.esm:08F2F3</code> (E0313)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0</td></tr>
+<tr><td><code>Vigilant.esm:32622D</code> to <code>Vigilant.esm:081E4C</code> (E0314)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state.</td></tr>
+<tr><td><code>Vigilant.esm:365229</code> to <code>Vigilant.esm:081E4C</code> (E0315)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects.</td></tr>
+<tr><td><code>Vigilant.esm:36522E</code> to <code>Vigilant.esm:36522F</code> (E0316)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>Vigilant.esm:442D8C</code> to <code>Vigilant.esm:081E4C</code> (E0317)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back.</td></tr>
+<tr><td><code>Vigilant.esm:4454B8</code> to <code>Vigilant.esm:081E4C</code> (E0318)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back.</td></tr>
+<tr><td><code>Vigilant.esm:4D039F</code> to <code>Vigilant.esm:081E4C</code> (E0319)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back.</td></tr>
+<tr><td><code>Vigilant.esm:106679</code> to <code>Vigilant.esm:13712A</code> (E0324)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0</td></tr>
+<tr><td><code>Vigilant.esm:0E6A49</code> to <code>Vigilant.esm:137E61</code> (E0325)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse.</td></tr>
+<tr><td><code>Vigilant.esm:0CAAAD</code> to <code>Vigilant.esm:13FC5D</code> (E0326)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0</td></tr>
+<tr><td><code>Vigilant.esm:05AE06</code> to <code>Vigilant.esm:05ADFE</code> (E0327)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2</td></tr>
+<tr><td><code>Vigilant.esm:06B546</code> to <code>Vigilant.esm:06B549</code> (E0328)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0</td></tr>
+<tr><td><code>Vigilant.esm:2A5332</code> to <code>Vigilant.esm:292EAB</code> (E0333)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.</td></tr>
+<tr><td><code>Vigilant.esm:2B9BB1</code> to <code>Vigilant.esm:2B8836</code> (E0334)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.</td></tr>
+<tr><td><code>Vigilant.esm:2BC399</code> to <code>Vigilant.esm:2BC385</code> (E0335)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest01_0212C4F4.Fragment_0</code> on <code>Vigilant.esm:12C4F4</code> to <code>Vigilant.esm:12BF4C</code></td><td>After-arrival notice</td><td>forced-on-entry. The Inquisitor/Mara alias OnDeath sets memory stage10. The killing hit has already happened, so no cancellable travel choice remains. Pausing the quest fragment would leave the resolved combat encounter half-executed.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest02_0213712B.Fragment_0</code> on <code>Vigilant.esm:13712B</code> to <code>Vigilant.esm:13712A</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:106678 precedes the quest stage and its teleport.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest03_0213965A.Fragment_0</code> on <code>Vigilant.esm:13965A</code> to <code>Vigilant.esm:137E61</code></td><td>Enter or Turn back</td><td>pre-entry. Native confirmation before opening the Knight corpse precedes acquisition of the created Enola skull and stage 10.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest04_02140225.Fragment_0</code> on <code>Vigilant.esm:140225</code> to <code>Vigilant.esm:13FC5D</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:0CAA73 precedes the quest stage and its teleport.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest05_0205AE03.Fragment_2</code> on <code>Vigilant.esm:05AE03</code> to <code>Vigilant.esm:05ADFE</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:05AE05 precedes the quest stage and its teleport.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest06_0206A23B.Fragment_0</code> on <code>Vigilant.esm:06A23B</code> to <code>Vigilant.esm:06B549</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:06B546 precedes the quest stage and its teleport.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest10_022A532E.Fragment_6</code> on <code>Vigilant.esm:2A532E</code> to <code>Vigilant.esm:292EAB</code></td><td>Enter or Turn back</td><td>pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest11_022B9BAB.Fragment_0</code> on <code>Vigilant.esm:2B9BAB</code> to <code>Vigilant.esm:2B8836</code></td><td>Enter or Turn back</td><td>pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest12_022BC395.Fragment_2</code> on <code>Vigilant.esm:2BC395</code> to <code>Vigilant.esm:2BC385</code></td><td>Enter or Turn back</td><td>pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself.</td></tr>
+<tr><td><code>QF_zzzCHMQ00_0212F24E.Fragment_0</code> on <code>Vigilant.esm:12F24E</code> to <code>Vigilant.esm:081E4C</code></td><td>Enter or Turn back</td><td>pre-entry. The defaultsetStageTrigSCRIPT override confirms before the player walks into any of the three quest-start triggers. Vigilant.esm:4D039F sets quest 4D0376 stage 70; 442D8C sets quest 4419E5 stage 40; 4454B8 sets quest 444115 stage 40. Each owning stage fragment starts CH quest 12F24E stage 0 after acceptance.</td></tr>
+<tr><td><code>QF_zzzCHMQ02_0208F2F4.Fragment_0</code> on <code>Vigilant.esm:08F2F4</code> to <code>Vigilant.esm:08F2F3</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:1435CA precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="vigilant-act-iiii-owl-and-good-ending-dream-hole">VIGILANT act I/III owl and good-ending dream hole</h3>
+
+<p>Domain <code>vigilant-dream-hole</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:4419CF</code></td></tr>
+<tr><td>Cells</td><td><code>Vigilant.esm:4419CE</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>QF_zzzAoMMqGoodEnd_024D0376.Fragment_16</code> on <code>Vigilant.esm:4D0376</code> to <code>Vigilant.esm:4419E0</code></td><td>Enter or Turn back</td><td>pre-entry. All five stage10 player dialogue choices confirm this dream before the later forced bad-ending capture. No half-executed bleedout handler is cancelled.</td></tr>
+<tr><td><code>QF_zzzAoMqOwl_024419E5.Fragment_7</code> on <code>Vigilant.esm:4419E5</code> to <code>Vigilant.esm:4419E0</code></td><td>Enter or Turn back</td><td>pre-entry. The preceding player dialogue confirms before its stage changes. The later death or dagger-hit transport cannot be cancelled safely.</td></tr>
+<tr><td><code>QF_zzzCOqOwl_02444115.Fragment_6</code> on <code>Vigilant.esm:444115</code> to <code>Vigilant.esm:4419E0</code></td><td>Enter or Turn back</td><td>pre-entry. The preceding player dialogue confirms before its stage changes. The later death or dagger-hit transport cannot be cancelled safely.</td></tr>
+</tbody></table></div>
+
+<h3 id="vigilant-act-i-jovannis-dream">VIGILANT act I, Jo&#x27;vanni&#x27;s dream</h3>
+
+<p>Domain <code>vigilant-jovanni-dream</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:37FBBC</code></td></tr>
+<tr><td>Cells</td><td><code>Vigilant.esm:00185C</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>QF_zzAoMMq06_01009E68.Fragment_25</code> on <code>Vigilant.esm:009E68</code> to <code>Vigilant.esm:00A3CC</code></td><td>Enter or Turn back</td><td>pre-entry. The preceding player dialogue confirms before its stage changes. The later death or dagger-hit transport cannot be cancelled safely.</td></tr>
+</tbody></table></div>
+
+<h3 id="zchwasteland">zCHWasteland</h3>
+
+<p>Domain <code>vigilant-segment-06c8a8</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:06C8A8</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:06C8A9</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:06F53A</code> to <code>Vigilant.esm:06CA17</code> (E0329)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest07_0206F53C.Fragment_0</code> on <code>Vigilant.esm:06F53C</code> to <code>Vigilant.esm:06CA17</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:06F53A precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zchtrueendworld">zCHTrueEndWorld</h3>
+
+<p>Domain <code>vigilant-segment-078779</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:078779</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:07877A</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:08220D</code> to <code>Vigilant.esm:07FA2D</code> (E0330)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0</td></tr>
+<tr><td><code>Vigilant.esm:366594</code> to <code>Vigilant.esm:366596</code> (E0331)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest08_02080E91.Fragment_0</code> on <code>Vigilant.esm:080E91</code> to <code>Vigilant.esm:07FA2D</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:08220D precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zchcolosseumworld">zCHColosseumWorld</h3>
+
+<p>Domain <code>vigilant-segment-0b2aee</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:0B2AEE</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:093F35</code> to <code>Vigilant.esm:0B2BD6</code> (E0320)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+</tbody></table></div>
+
+<h3 id="zcholdforestworld">zCHOldForestWorld</h3>
+
+<p>Domain <code>vigilant-segment-2c5db1</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:2C5DB1</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:2C6035</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:2CC218</code> to <code>Vigilant.esm:2C9AF5</code> (E0332)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest09_022CAE30.Fragment_5</code> on <code>Vigilant.esm:2CAE30</code> to <code>Vigilant.esm:2C9AF5</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on corpse2C9AE8 precedes memory09 stage10 and its Bard scene; the stage20 move is already accepted.</td></tr>
+</tbody></table></div>
+
+<h3 id="zchwhalegraceyardworld">zCHWhaleGraceyardWorld</h3>
+
+<p>Domain <code>vigilant-segment-2da92a</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:2DA92A</code></td></tr>
+<tr><td>Locations and descendants</td><td><code>Vigilant.esm:2DA92B</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>QF_zzzCHMemoryQuest09_022CAE30.Fragment_25</code> on <code>Vigilant.esm:2CAE30</code> to <code>Vigilant.esm:2DD383</code></td><td>Already-warned internal travel</td><td>internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest09_022CAE30.Fragment_17</code> on <code>Vigilant.esm:2CAE30</code> to <code>Vigilant.esm:2DAB55</code></td><td>Already-warned internal travel</td><td>internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings.</td></tr>
+</tbody></table></div>
+
+<h3 id="unclassified-detached-coldharbour-cell">Unclassified detached Coldharbour cell</h3>
+
+<p>Domain <code>vigilant-unclassified-segment</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:025091</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:025053</code> to <code>Vigilant.esm:0255F4</code> (E0321)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>Vigilant.esm:025055</code> to <code>Vigilant.esm:026806</code> (E0322)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>Vigilant.esm:13C06F</code> to <code>Vigilant.esm:13C072</code> (E0323)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>QF_zzzCOSubQ01_02324E7E.Fragment_0</code> on <code>Vigilant.esm:324E7E</code> to <code>Vigilant.esm:324E7F</code></td><td>Enter or Turn back</td><td>pre-entry. The martyr-branch dialogue CO_TIF__01066A38 confirms before stage80 enables the martyr trigger, fire, horn removal, or the forced NewLife move.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest01-the-grand-inquisitor">zzzCHMemoryQuest01 The Grand Inquisitor</h3>
+
+<p>Domain <code>zzzchmemoryquest01</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:12BE8C</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>QF_zzzCHMemoryQuest01_0212C4F4.Fragment_0</code> on <code>Vigilant.esm:12C4F4</code> to <code>Vigilant.esm:12BF4C</code></td><td>After-arrival notice</td><td>forced-on-entry. The Inquisitor/Mara alias OnDeath sets memory stage10. The killing hit has already happened, so no cancellable travel choice remains. Pausing the quest fragment would leave the resolved combat encounter half-executed.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest02-the-mad-king">zzzCHMemoryQuest02 The Mad King</h3>
+
+<p>Domain <code>zzzchmemoryquest02</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:136F82</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:106679</code> to <code>Vigilant.esm:13712A</code> (E0324)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest02_0213712B.Fragment_0</code> on <code>Vigilant.esm:13712B</code> to <code>Vigilant.esm:13712A</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:106678 precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest03-the-knight-of-hounds">zzzCHMemoryQuest03 The Knight of Hounds</h3>
+
+<p>Domain <code>zzzchmemoryquest03</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:137C97</code>, <code>Vigilant.esm:138F9A</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:0E6A49</code> to <code>Vigilant.esm:137E61</code> (E0325)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest03_0213965A.Fragment_0</code> on <code>Vigilant.esm:13965A</code> to <code>Vigilant.esm:137E61</code></td><td>Enter or Turn back</td><td>pre-entry. Native confirmation before opening the Knight corpse precedes acquisition of the created Enola skull and stage 10.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest04-johan-the-fool">zzzCHMemoryQuest04 Johan the Fool</h3>
+
+<p>Domain <code>zzzchmemoryquest04</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:13F449</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:0CAAAD</code> to <code>Vigilant.esm:13FC5D</code> (E0326)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest04_02140225.Fragment_0</code> on <code>Vigilant.esm:140225</code> to <code>Vigilant.esm:13FC5D</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:0CAA73 precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest05-ada-bal">zzzCHMemoryQuest05 Ada Bal</h3>
+
+<p>Domain <code>zzzchmemoryquest05</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:05426A</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:05AE06</code> to <code>Vigilant.esm:05ADFE</code> (E0327)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest05_0205AE03.Fragment_2</code> on <code>Vigilant.esm:05AE03</code> to <code>Vigilant.esm:05ADFE</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:05AE05 precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest06-remains-of-the-miracle">zzzCHMemoryQuest06 Remains of the Miracle</h3>
+
+<p>Domain <code>zzzchmemoryquest06</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:06A202</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:06B546</code> to <code>Vigilant.esm:06B549</code> (E0328)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest06_0206A23B.Fragment_0</code> on <code>Vigilant.esm:06A23B</code> to <code>Vigilant.esm:06B549</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:06B546 precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest07-temptation-of-marukh">zzzCHMemoryQuest07 Temptation of Marukh</h3>
+
+<p>Domain <code>zzzchmemoryquest07</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:06C8A8</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:06F53A</code> to <code>Vigilant.esm:06CA17</code> (E0329)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest07_0206F53C.Fragment_0</code> on <code>Vigilant.esm:06F53C</code> to <code>Vigilant.esm:06CA17</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:06F53A precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest08-the-nameless-bard">zzzCHMemoryQuest08 The Nameless Bard</h3>
+
+<p>Domain <code>zzzchmemoryquest08</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:078779</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:08220D</code> to <code>Vigilant.esm:07FA2D</code> (E0330)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0</td></tr>
+<tr><td><code>Vigilant.esm:366594</code> to <code>Vigilant.esm:366596</code> (E0331)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. XTEL</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest08_02080E91.Fragment_0</code> on <code>Vigilant.esm:080E91</code> to <code>Vigilant.esm:07FA2D</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on Vigilant.esm:08220D precedes the quest stage and its teleport.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest09-beyond-the-madness">zzzCHMemoryQuest09 Beyond the Madness</h3>
+
+<p>Domain <code>zzzchmemoryquest09</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Worlds</td><td><code>Vigilant.esm:2C5DB1</code>, <code>Vigilant.esm:2DA92A</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:2CC218</code> to <code>Vigilant.esm:2C9AF5</code> (E0332)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest09_022CAE30.Fragment_5</code> on <code>Vigilant.esm:2CAE30</code> to <code>Vigilant.esm:2C9AF5</code></td><td>Enter or Turn back</td><td>pre-entry. Native activation confirmation on corpse2C9AE8 precedes memory09 stage10 and its Bard scene; the stage20 move is already accepted.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest10-pelinal-the-bloody">zzzCHMemoryQuest10 Pelinal the Bloody</h3>
+
+<p>Domain <code>zzzchmemoryquest10</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:28A47A</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:2A5332</code> to <code>Vigilant.esm:292EAB</code> (E0333)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest10_022A532E.Fragment_6</code> on <code>Vigilant.esm:2A532E</code> to <code>Vigilant.esm:292EAB</code></td><td>Enter or Turn back</td><td>pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest11-after-the-storm">zzzCHMemoryQuest11 After the Storm</h3>
+
+<p>Domain <code>zzzchmemoryquest11</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:2B8757</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:2B9BB1</code> to <code>Vigilant.esm:2B8836</code> (E0334)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest11_022B9BAB.Fragment_0</code> on <code>Vigilant.esm:2B9BAB</code> to <code>Vigilant.esm:2B8836</code></td><td>Enter or Turn back</td><td>pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself.</td></tr>
+</tbody></table></div>
+
+<h3 id="zzzchmemoryquest12-the-last-night">zzzCHMemoryQuest12 The Last Night</h3>
+
+<p>Domain <code>zzzchmemoryquest12</code>. Death reloads a save while you are in this realm. Your previous grave stays unchanged.</p>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Scope</th><th>Records</th></tr></thead><tbody>
+<tr><td>Cells</td><td><code>Vigilant.esm:2BC266</code></td></tr>
+</tbody></table></div>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Entry route</th><th>Warning</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>Vigilant.esm:2BC399</code> to <code>Vigilant.esm:2BC385</code> (E0335)</td><td>Enter or Turn back</td><td>Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.</td></tr>
+<tr><td><code>QF_zzzCHMemoryQuest12_022BC395.Fragment_2</code> on <code>Vigilant.esm:2BC395</code> to <code>Vigilant.esm:2BC385</code></td><td>Enter or Turn back</td><td>pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself.</td></tr>
+</tbody></table></div>
+
+<h2 id="other-pack-rules">Other pack rules</h2>
+
+<div class="table-scroll" role="region" aria-label="Pack reference" tabindex="0">
+<table><thead><tr><th>Rule</th><th>Records</th></tr></thead><tbody>
+<tr><td>Prison cells that block ordinary respawn</td><td><code>Vigilant.esm:02F172</code>, <code>Vigilant.esm:0F4D2F</code>, <code>Vigilant.esm:0F86C4</code>, <code>Vigilant.esm:0F9C21</code>, <code>Vigilant.esm:12BE8C</code>, <code>Vigilant.esm:4E7F2E</code></td></tr>
+<tr><td>Worlds exempt from the no-fast-travel-flag guard</td><td><code>Vigilant.esm:166857</code></td></tr>
+</tbody></table></div>
+
+<p>A world-flag exception removes only that flag&#x27;s respawn veto. Other realm, jail, and fast-travel guards still apply. An unsafe-cell rule does not create an entry warning. Initialization gates delay startup, not travel.</p>
+
+<h2 id="sources">Sources</h2>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/realm_policy.json">tools/recreate/death/realm_policy.json</a></p>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/src/main.cpp">plugins/elder-souls-death/src/main.cpp</a></p>
+
+<p><a href="https://github.com/jdsmith2816/eldersouls/issues/228">Decisions and runtime limitations in issue #228</a>.</p>
+
+</details>
+</main></div></body></html>
