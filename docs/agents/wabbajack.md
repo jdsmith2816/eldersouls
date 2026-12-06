@@ -27,4 +27,4 @@ Name release assets with letters, digits and dashes only. GitHub collapses repea
 
 ## Test installs
 
-The Wabbajack GUI writes the installer's chosen screen size into `SSEDisplayTweaks.ini` and `SkyrimPrefs.ini`. A CLI install keeps the shipped values, so check the shipped display settings in a CLI install.
+The Wabbajack 4 GUI writes the primary monitor's physical pixel dimensions into `SSEDisplayTweaks.ini` and `SkyrimPrefs.ini`. A CLI install keeps the shipped 2560x1440 values, so check the shipped display settings in a CLI install. Display Tweaks' `[Render] Resolution` overrides SkyrimPrefs' `[Display] iSize W` and `iSize H` in the list's borderless mode.
