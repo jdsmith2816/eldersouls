@@ -36,7 +36,7 @@ Each line starts with the word that triggers it. Read the guide before you start
 - Creation Kit: before deploying or launching the Creation Kit, read [`docs\agents\creation-kit.md`](docs/agents/creation-kit.md).
 - Stock Game: before building or assembling `MO2\Stock Game`, read [`docs\agents\stock-game.md`](docs/agents/stock-game.md).
 - Flat lane: before deploying, launching or closing a game that runs without MO2, read [`docs\agents\flat-lane.md`](docs/agents/flat-lane.md).
-- Patch order: before changing Classic's mod list or plugins (`apply.py`, `groupb.py`, `stale_forwards.py`) or regenerating behaviors, grass or LOD, read [`docs\agents\patch-order.md`](docs/agents/patch-order.md).
+- Patch order: before changing Classic's mod list or plugins (`apply.py`, `groupb.py`, `stale_forwards.py`) or regenerating behaviors, grass or LOD, read [`docs\agents\patch-order.md`](docs/agents/patch-order.md). For LOD generation, also read [`docs\agents\lod-chain.md`](docs/agents/lod-chain.md).
 - Reconstruction: before rebuilding or repairing the 1.5.3 reference or restoring the DS3 outputs, read [`docs\agents\reconstruction.md`](docs/agents/reconstruction.md).
 - Native plugin: before building a plugin in `plugins\`, changing an Address Library ID or disassembling the game, read [`docs\agents\addrlib.md`](docs/agents/addrlib.md).
 - Wabbajack: before compiling or test-installing the list, writing download metas or publishing release assets, read [`docs\agents\wabbajack.md`](docs/agents/wabbajack.md).
