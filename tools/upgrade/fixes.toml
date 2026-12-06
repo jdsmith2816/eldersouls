@@ -7056,3 +7056,51 @@ status = "applied"
 recheck = "If the pinned keyword getter stops returning a nullable raw pointer, reassess the accessor choice. Keep empty configured keyword names excluded."
 repo_paths = ["plugins/better-stealing/src/main.cpp"]
 evidence = ["plugins/better-stealing/src/main.cpp", "https://github.com/alandtse/CommonLibSSE-NG/blob/0048f7342416deabaa547771aa743948f993ec9a/include/RE/B/BGSKeyword.h", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "zxlice-backstab-animation-thread-dispatch"
+mod = "zxlice BackStab and Parry"
+nexus = { mod = 43436, file = 178759 }
+version = "1.1.2.0"
+affected = ["SKSE/Plugins/zxlice backstab and parry.dll"]
+problem = "BSJobs animation callbacks directly mutate other animation graphs, actor values, camera state and shared attack state. Actual rear-backstab crash stacks establish that these callbacks execute on animation worker threads."
+symptom = "Animation worker callbacks can race shared attack state and invoke game-thread-only mutations."
+fix = "Copy event tags, event times, killmove flags and session epochs into a typed queue, then process the two original sinks at the chained Main::Update call. Discard old-session callbacks at load, new-game and main-menu boundaries. Preserve attack decisions, damage, push, stagger, cooldowns and unsupported-weapon behavior. SKSE AddTask is not a main-thread boundary in this list."
+apply = "Build only the zxlice-backstab-parry CMake target, then install through tools/upgrade/apply.py --only \"zxlice BackStab and Parry (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Compare the current and repaired DLLs in real backstab and parry rows. Damage, push and stagger must match and occur in the same or next frame. Confirm a queued old-session event cannot affect a completed load."
+repo_paths = ["plugins/zxlice-backstab-parry/src/main.cpp", "plugins/common/include/MainThreadQueue.h", "plugins/common/CMakeLists.txt", "plugins/common/tests/MainThreadQueueProbe.cpp"]
+evidence = ["plugins/common/tests/MainThreadQueueProbe.cpp", "plugins/zxlice-backstab-parry/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "zxlice-backstab-owned-ghost-lifecycle"
+mod = "zxlice BackStab and Parry"
+nexus = { mod = 43436, file = 178759 }
+version = "1.1.2.0"
+affected = ["SKSE/Plugins/zxlice backstab and parry.dll / player ghost state"]
+problem = "A static killmove flag does not capture prior ghost state or discard ownership on a load. Temporary protection can be serialized or clear protection granted by another source."
+symptom = "Saving or loading during a killmove can retain invulnerability or remove pre-existing ghost protection."
+fix = "Track only ghost state granted by this plugin. Preserve pre-existing ghost state, remove the plugin's grant before saving or loading, and resume an ongoing killmove's protection after saving. Never clear an unknown loaded ghost flag."
+apply = "Build only the zxlice-backstab-parry CMake target, then install through tools/upgrade/apply.py --only \"zxlice BackStab and Parry (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run zxlice-backstab-parry-test and real killmove save-load rows with both initially false and pre-existing true ghost state."
+repo_paths = ["plugins/zxlice-backstab-parry/src/main.cpp", "plugins/zxlice-backstab-parry/src/GhostState.h", "plugins/zxlice-backstab-parry/tests/GhostStateTest.cpp", "plugins/zxlice-backstab-parry/CMakeLists.txt"]
+evidence = ["plugins/zxlice-backstab-parry/tests/GhostStateTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "zxlice-backstab-audio-descriptor-boundary"
+mod = "zxlice BackStab and Parry"
+nexus = { mod = 43436, file = 178759 }
+version = "1.1.2.0"
+affected = ["SKSE/Plugins/zxlice backstab and parry.dll / attack sound"]
+problem = "The attack sound helper checks its outer form but passes an unchecked embedded descriptor and audio manager to the engine. AE GetSoundHandle dereferences the descriptor's vtable before checking it."
+symptom = "A missing audio manager or embedded rear-attack sound descriptor can crash the game."
+fix = "Require the audio manager and selected sound descriptor before requesting a sound handle. Leave valid attack sounds and all combat effects unchanged."
+apply = "Build only the zxlice-backstab-parry CMake target, then install through tools/upgrade/apply.py --only \"zxlice BackStab and Parry (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Retain the engine boundary audit when changing the sound helper. Real rear-attack and parry rows must still play their original sounds."
+repo_paths = ["plugins/zxlice-backstab-parry/src/main.cpp"]
+evidence = ["plugins/zxlice-backstab-parry/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]

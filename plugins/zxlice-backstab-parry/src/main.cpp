@@ -1,3 +1,6 @@
+#include "GhostState.h"
+#include "MainThreadQueue.h"
+#include <atomic>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -13,7 +16,7 @@ namespace
 {
 	using Clock = std::chrono::system_clock;
 	using Time = Clock::time_point;
-	auto Milliseconds(Time from) { return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - from).count(); }
+	auto Milliseconds(Time from, Time now) { return std::chrono::duration_cast<std::chrono::milliseconds>(now - from).count(); }
 
 	std::string Lower(std::string value)
 	{
@@ -228,11 +231,40 @@ namespace
 	{
 		bool result{}; actor->GetGraphVariableBool(RE::BSFixedString(name), result); return result;
 	}
-	void SyncGhost()
+	BackstabGhost::State ghost;
+	std::atomic_bool acceptEvents{};
+	std::atomic_uint64_t eventEpoch{};
+	bool sinksRegistered{};
+	struct EventSnapshot
 	{
-		static bool ghost{};
-		const bool active = GraphBool(player, "zxl_InKillMove");
-		if (active != ghost) { Native::Ghost(active); ghost = active; }
+		std::string tag;
+		Time emitted;
+		bool killMove;
+		std::uint64_t epoch;
+	};
+	enum class Sink { backstab, parry };
+	struct QueuedEvent
+	{
+		Sink sink;
+		EventSnapshot event;
+	};
+	ES::MainThreadQueue<QueuedEvent> eventQueue;
+	std::optional<std::uint64_t> resumeGhost;
+	void ApplyGhost(std::optional<bool> value)
+	{
+		if (value && player) Native::Ghost(*value);
+	}
+	void SyncGhost(bool active)
+	{
+		ApplyGhost(ghost.Sync(active, player->IsGhost()));
+	}
+	void QueueEvent(Sink sink, const RE::BSAnimationGraphEvent& event)
+	{
+		const auto epoch = eventEpoch.load();
+		if (!acceptEvents || event.holder != RE::PlayerCharacter::GetSingleton()) return;
+		auto holder = static_cast<RE::Actor*>(event.holder);
+		EventSnapshot snapshot{ event.tag.c_str(), Clock::now(), GraphBool(holder, "zxl_InKillMove"), epoch };
+		eventQueue.Push({ sink, std::move(snapshot) });
 	}
 	void Notify(RE::Actor* actor, const char* tag) { actor->NotifyAnimationGraph(RE::BSFixedString(tag)); }
 	void Message(std::size_t index) { if (settings.notifications) RE::SendHUDMessage::ShowHUDMessage(settings.messages[index].c_str(), nullptr, true); }
@@ -241,7 +273,8 @@ namespace
 		if (!sound) return;
 		RE::BSSoundHandle handle;
 		auto descriptor = rear ? static_cast<RE::BSISoundDescriptor*>(sound->soundDescriptor) : static_cast<RE::BSISoundDescriptor*>(sound);
-		if (RE::BSAudioManager::GetSingleton()->GetSoundHandle(handle, descriptor, 0x1A)) handle.Play();
+		auto audio = RE::BSAudioManager::GetSingleton();
+		if (audio && descriptor && audio->GetSoundHandle(handle, descriptor, 0x1A)) handle.Play();
 	}
 	void Stagger(RE::Actor* target, float direction, bool directionFirst = false)
 	{
@@ -393,15 +426,19 @@ namespace
 		void Reset() { target.reset(); active = backAttack = false; }
 		RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent* event, RE::BSTEventSource<RE::BSAnimationGraphEvent>*) override
 		{
-			if (!event || event->holder != player) return RE::BSEventNotifyControl::kContinue;
-			SyncGhost(); const std::string_view tag = event->tag.c_str();
+			if (event) QueueEvent(Sink::backstab, *event);
+			return RE::BSEventNotifyControl::kContinue;
+		}
+		RE::BSEventNotifyControl Handle(const EventSnapshot& event)
+		{
+			SyncGhost(event.killMove); const std::string_view tag = event.tag.c_str();
 			if (Tag(tag, "PowerAttack_Start_End")) {
 				auto found = Native::Find(60, 55); if (!found) found = Native::Find(90, 85);
 				if (!Rear(found)) return RE::BSEventNotifyControl::kContinue;
 				target = found->GetHandle();
 				if ((!protect->effects.empty() && found->AsMagicTarget()->HasMagicEffect(protect->effects[0]->baseEffect)) || (!settings.followers && found->IsPlayerTeammate())) return RE::BSEventNotifyControl::kContinue;
 				if (moves.Select(found, false)) { Message(1); backAttack = false; active = true; }
-				else if (std::chrono::duration_cast<std::chrono::seconds>(Clock::now() - lastHit).count() > 3) {
+				else if (std::chrono::duration_cast<std::chrono::seconds>(event.emitted - lastHit).count() > 3) {
 					Message(2); backAttack = true;
 					auto type = Type(moves.weapon);
 					if (type == 5 || type == 6) Notify(player, "pa_BackAttack2hm");
@@ -411,10 +448,10 @@ namespace
 			} else if (active) {
 				const auto actor = target.get();
 				if (Tag(tag, "HitFrame")) {
-					lastHit = Clock::now();
+					lastHit = event.emitted;
 					if (backAttack) {
 						if (sound && actor) { Sound(true); Stagger(actor.get(), 0.4F); moves.Damage(actor.get(), false); active = backAttack = false; }
-					} else if (actor && GraphBool(player, "zxl_InKillMove")) {
+					} else if (actor && event.killMove) {
 						Native::Shake(0.9F, 0.3F); moves.Damage(actor.get(), false);
 						if (NoKnockdown(actor.get()) && moves.finalHit) { Notify(actor.get(), "zxlPairEnd"); Stagger(actor.get(), 0.4F); active = false; }
 					}
@@ -433,21 +470,25 @@ namespace
 		void Reset() { target.reset(); armed = pending = ready = executing = previousSuccess = false; }
 		RE::BSEventNotifyControl ProcessEvent(const RE::BSAnimationGraphEvent* event, RE::BSTEventSource<RE::BSAnimationGraphEvent>*) override
 		{
-			if (!event || event->holder != player) return RE::BSEventNotifyControl::kContinue;
-			SyncGhost(); const std::string_view tag = event->tag.c_str();
+			if (event) QueueEvent(Sink::parry, *event);
+			return RE::BSEventNotifyControl::kContinue;
+		}
+		RE::BSEventNotifyControl Handle(const EventSnapshot& event)
+		{
+			SyncGhost(event.killMove); const std::string_view tag = event.tag.c_str();
 			if (Tag(tag, "SoundPlay.NPCHumanCombatShieldBlock")) {
-				if (!previousSuccess && Milliseconds(lastBlock) <= settings.failed) { armed = false; return RE::BSEventNotifyControl::kContinue; }
-				lastBlock = Clock::now(); armed = true; pending = ready = executing = previousSuccess = false;
+				if (!previousSuccess && Milliseconds(lastBlock, event.emitted) <= settings.failed) { armed = false; return RE::BSEventNotifyControl::kContinue; }
+				lastBlock = event.emitted; armed = true; pending = ready = executing = previousSuccess = false;
 				return RE::BSEventNotifyControl::kContinue;
 			}
 			if (armed && (Tag(tag, "SoundPlay.NPCHumanCombatShieldBash") || Tag(tag, "preHitFrame"))) {
 				armed = false;
-				if (Milliseconds(lastBlock) > settings.timed) return RE::BSEventNotifyControl::kContinue;
+				if (Milliseconds(lastBlock, event.emitted) > settings.timed) return RE::BSEventNotifyControl::kContinue;
 				auto found = Native::Find(80, 75);
 				if (!found || found->IsDead(true)) return RE::BSEventNotifyControl::kContinue;
 				target = found->GetHandle();
 				if ((!settings.followers && found->IsPlayerTeammate()) || !moves.Eligible(found, true) || !Attacking(found)) return RE::BSEventNotifyControl::kContinue;
-				pending = true; pendingStart = Clock::now();
+				pending = true; pendingStart = event.emitted;
 			}
 			const auto actor = pending || ready || executing ? target.get() : RE::NiPointer<RE::Actor>{};
 			if (pending && (tag == "bashStop" || tag == "bashExit" || tag == "HitFrame" || tag == "InitialWinBegin" || tag == "InitialWinEnd")) {
@@ -455,13 +496,13 @@ namespace
 				if (!actor) { pending = false; return RE::BSEventNotifyControl::kContinue; }
 				if (actor->AsActorState()->GetAttackState() == RE::ATTACK_STATE_ENUM::kHit && TargetCone(actor.get())) Notify(player, "wardBreak");
 				if (Attacking(actor.get()) && Position(actor.get())) {
-					Message(0); success = Clock::now(); Native::Shake(1, 0.8F); Notify(actor.get(), "parry_BleedOutStart"); Sound(false);
+					Message(0); success = event.emitted; Native::Shake(1, 0.8F); Notify(actor.get(), "parry_BleedOutStart"); Sound(false);
 					previousSuccess = true; pending = false; ready = true;
 					return RE::BSEventNotifyControl::kContinue;
 				}
 			}
 			if (ready && Tag(tag, "PowerAttack_Start_End")) {
-				if (Milliseconds(success) > 2500) { ready = false; return RE::BSEventNotifyControl::kContinue; }
+				if (Milliseconds(success, event.emitted) > 2500) { ready = false; return RE::BSEventNotifyControl::kContinue; }
 				if (actor && !actor->IsDead(true) && Position(actor.get())) {
 					Message(3); moves.Select(actor.get(), true); ready = false; executing = true;
 					logger::debug("STATE: To Execution State");
@@ -469,7 +510,7 @@ namespace
 				}
 			}
 			if (executing) {
-				if (Tag(tag, "HitFrame") && actor && GraphBool(player, "zxl_InKillMove")) {
+				if (Tag(tag, "HitFrame") && actor && event.killMove) {
 					moves.Damage(actor.get(), true);
 					if (NoKnockdown(actor.get()) && moves.finalHit) { Notify(actor.get(), "zxlPairEnd"); Stagger(actor.get(), 0.9F, true); executing = false; }
 					Native::Shake(0.9F, 0.3F);
@@ -484,14 +525,51 @@ namespace
 
 	Backstab backstab;
 	Parry parry;
+	void Frame()
+	{
+		eventQueue.Drain([](const QueuedEvent& queued) {
+			if (!acceptEvents || queued.event.epoch != eventEpoch.load()) return;
+			switch (queued.sink) {
+			case Sink::backstab: backstab.Handle(queued.event); break;
+			case Sink::parry: parry.Handle(queued.event); break;
+			}
+		});
+		if (const auto epoch = std::exchange(resumeGhost, std::nullopt)) {
+			if (acceptEvents && *epoch == eventEpoch.load() && player) SyncGhost(GraphBool(player, "zxl_InKillMove"));
+		}
+	}
+
+	void ResetSession(bool restore)
+	{
+		acceptEvents = false;
+		resumeGhost.reset();
+		++eventEpoch;
+		eventQueue.Discard();
+		auto previous = ghost.Reset();
+		if (restore) ApplyGhost(previous);
+		backstab.Reset();
+		parry.Reset();
+		moves = {};
+	}
+	struct MainMenu final : RE::BSTEventSink<RE::MenuOpenCloseEvent>
+	{
+		RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
+		{
+			if (event && event->opening && event->menuName == RE::MainMenu::MENU_NAME) {
+				ResetSession(true);
+				sinksRegistered = false;
+			}
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
 
 	struct LoadGame final : RE::BSTEventSink<RE::TESLoadGameEvent>
 	{
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESLoadGameEvent*, RE::BSTEventSource<RE::TESLoadGameEvent>*) override
 		{
+			ResetSession(false);
+			sinksRegistered = false;
 			player = RE::PlayerCharacter::GetSingleton();
-			backstab.Reset();
-			parry.Reset();
 			auto data = RE::TESDataHandler::GetSingleton();
 			sound = data->LookupForm<RE::BGSSoundDescriptorForm>(0xC06CE, "Skyrim.esm");
 			protect = data->LookupForm<RE::SpellItem>(0x803, "zxlice backstab and parry.esp");
@@ -507,6 +585,8 @@ namespace
 					if (settings.backstab) source->AddEventSink(&backstab);
 					if (settings.parry) source->AddEventSink(&parry);
 					logger::info("Registered enabled sinks on first player graph.");
+					sinksRegistered = settings.backstab || settings.parry;
+					acceptEvents = sinksRegistered;
 				} else logger::error("First player animation graph unavailable; sinks not registered.");
 			}
 			return RE::BSEventNotifyControl::kContinue;
@@ -516,12 +596,35 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
-	SKSE::Init(skse);
+	SKSE::Init(skse, { .trampoline = true, .trampolineSize = 256 });
 	settings.Load();
+	if (!ES::InstallMainUpdate(Frame)) return false;
 	SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* message) {
-		if (message->type == SKSE::MessagingInterface::kDataLoaded) {
+		switch (message->type) {
+		case SKSE::MessagingInterface::kDataLoaded: {
 			static LoadGame load;
 			RE::ScriptEventSourceHolder::GetSingleton()->AddEventSink<RE::TESLoadGameEvent>(&load);
+			static MainMenu menu;
+			RE::UI::GetSingleton()->AddEventSink(&menu);
+			break;
+		}
+		case SKSE::MessagingInterface::kSaveGame: {
+			if (const auto suspended = ghost.Suspend()) {
+				ApplyGhost(suspended);
+				resumeGhost = eventEpoch.load();
+			}
+			break;
+		}
+		case SKSE::MessagingInterface::kPreLoadGame:
+			ResetSession(true);
+			break;
+		case SKSE::MessagingInterface::kPostLoadGame:
+			acceptEvents = sinksRegistered;
+			break;
+		case SKSE::MessagingInterface::kNewGame:
+			ResetSession(false);
+			sinksRegistered = false;
+			break;
 		}
 	});
 	return true;
