@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(ProcessAudio LANGUAGES CXX)
+add_executable(process-audio main.cpp)
+target_compile_features(process-audio PRIVATE cxx_std_20)
+target_compile_definitions(process-audio PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_compile_options(process-audio PRIVATE /W4 /EHsc)
+target_link_libraries(process-audio PRIVATE mmdevapi ole32)

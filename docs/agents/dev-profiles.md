@@ -18,6 +18,57 @@ To test anything the player activates (doors, containers, pickpocketing, entry w
 
 Dev games must never take the curator's keyboard or mouse. Send DevBench `input` without `focusWindow:true`, and never use desktop takeover input (`computer` takeover clicks, raises, foreground activation) on a game window. Background keys and clicks reach the main menu. A background `input move` updates Cursor Menu at once, but the main menu's `_root._xmouse` and `_ymouse` change only when the next mouse button event is dispatched, so assert the click's result, not the cursor position before it. If a row truly needs foreground mouse input, ask the coordinating session first so the curator is warned before the window appears.
 
+## Video with game audio
+
+Record curator MP4s with `tools/dev/record.py`, not a video-only ffmpeg command.
+Install Python's `windows-capture`, `psutil`, and `pycaw`, and put `ffmpeg`, `ffprobe`, and CMake on `PATH`.
+The audio helper builds with Visual Studio 2022 Build Tools and Windows SDK 10.0.20348 or newer.
+Build it before claiming a game slot:
+
+```text
+python tools/dev/record.py --build-helper
+```
+
+Claim and launch the lane through `lane.py`, then record its main menu:
+
+```text
+python tools/dev/lane.py claim flat --who <name> --wait
+python tools/dev/lane.py launch flat --flat --who <name> --doing "main-menu video with game audio" --wait menu
+python tools/dev/record.py menu-theme --seconds 10 --output-dir .scratch/captures
+python tools/dev/lane.py launch flat --flat --close --who <name>
+```
+
+Use `--main` for MO2's Stock Game, or `--lane <name>` for another flat lane.
+Pass `--width`, `--height`, and `--fps` when the capture differs from 1280x720 at 30 FPS.
+The recorder checks the executable path before selecting the HWND and audio PID.
+It restores the window with `SW_SHOWNOACTIVATE`; it never focuses it or sends input.
+
+`tools/dev/process-audio` uses Windows' `ActivateAudioInterfaceAsync` with
+`AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK` and `PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE`.
+It captures the selected game and its descendants, not system-wide audio or another running game.
+The helper writes temporary 48 kHz stereo PCM.
+The recorder aligns the audio packet and WGC frame timestamps on the QPC clock, trims the audio to the first video frame, and muxes AAC.
+Temporary audio and video files are removed after the capture.
+
+Each successful MP4 has a JSON sidecar with the PID, executable, clock offset, and audio check.
+The check requires one AAC stream, audio and video end times within 100 ms, and whole-clip mean audio above -55 dBFS.
+An absent or silent stream fails the command; do not deliver that MP4.
+Check an existing capture with:
+
+```text
+python tools/dev/record.py --check .scratch/captures/menu-theme.mp4
+```
+
+Dev profiles already set `[General] bAlwaysActive=1` in `Skyrim.ini` before startup.
+This keeps the game active without focus, as described in the [Skyrim INI reference](https://stepmodifications.org/wiki/Guide:Skyrim_INI/General).
+Keep it in the dev profile, not the release profile.
+Do not enable a background-muting mod.
+The recorder temporarily unmutes only the verified game's Windows audio session.
+It restores the previous mute state as soon as frame capture stops, including on failure or interruption.
+It records the previous mute state and session volume in the sidecar; it does not change that volume.
+It does not change release INIs, system volume, or another process's audio settings.
+DevBench's `capture` tool supplies still frames and PNG bursts, not audio-bearing MP4s.
+
 ## Debug Menu
 
 `Debug Menu (dev only)` installs Sp0derm0n's [Debug Menu 4.0.2](https://www.nexusmods.com/skyrimspecialedition/mods/136456).
