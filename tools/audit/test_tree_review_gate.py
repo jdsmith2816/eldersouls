@@ -37,6 +37,19 @@ def test_unrelated_plugin_changes_do_not_invalidate_review(tmp_path):
     assert validate([source, unrelated], review)["references"] == 1
 
 
+@pytest.mark.parametrize("name", ["DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp"])
+def test_generated_cell_override_does_not_change_source_snapshot(tmp_path, name):
+    source = plugin(tmp_path / "Fixture.esm")
+    baseline = snapshot([source], SCOPE)
+    generated = tmp_path / name
+    header = (sub("HEDR", struct.pack("<fII", 1.7, 0, 0x900))
+              + sub("MAST", b"Fixture.esm\0") + sub("DATA", bytes(8)))
+    cell = rec("CELL", 0x801, sub("DATA", bytes(2)) + sub("TVDT", b"new occlusion"))
+    generated.write_bytes(rec("TES4", 0, header) + group(b"CELL", 0, [cell]))
+    assert snapshot([source, generated], SCOPE) == baseline
+    assert validate([source, generated], {"scope": SCOPE, "records": baseline})["references"] == 1
+
+
 def test_changed_reference_or_added_cell_object_requires_review(tmp_path):
     source = plugin(tmp_path / "Fixture.esm")
     review = {"scope": SCOPE, "records": snapshot([source], SCOPE)}

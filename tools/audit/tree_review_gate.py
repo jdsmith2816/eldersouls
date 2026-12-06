@@ -13,7 +13,7 @@ from landscape_records import records
 PATCH = "elder souls - tree placement.esp"
 NAVCUT_PATCH = "elder souls - tree navcuts.esp"
 OWNED = {PATCH, NAVCUT_PATCH}
-GENERATED = "dyndolod.esp"
+GENERATED = {"dyndolod.esm", "dyndolod.esp", "occlusion.esp"}
 
 
 def form_key(fid, masters):
@@ -32,7 +32,7 @@ def snapshot(paths, scope):
     bases = {value.casefold() for value in scope["bases"]}
     winners = {}
     for path in paths:
-        if path.name.casefold() in OWNED | {GENERATED}:
+        if path.name.casefold() in OWNED | GENERATED:
             continue
         masters = []
         for record, world, cell in records(path, {b"TES4", b"REFR", b"CELL", b"WRLD", b"LAND", b"NAVM", b"TREE", b"STAT", b"MSTT", b"FLOR", b"FURN", b"DOOR", b"ACTI", b"CONT"}):
@@ -98,7 +98,7 @@ def validate(paths, review, disables=(), require_installed=False, assets=None, n
                 raise ValueError(f"Required tree patch is not active: {plugin}")
             if expected_hash and hashlib.sha256(installed.read_bytes()).hexdigest() != expected_hash:
                 raise ValueError(f"Installed tree patch differs from the verified build: {plugin}")
-            if GENERATED in names and names.index(plugin) > names.index(GENERATED):
+            if "dyndolod.esp" in names and names.index(plugin) > names.index("dyndolod.esp"):
                 raise ValueError("Tree patches must load before DynDOLOD.esp")
         targets = {value.casefold() for value in disables}
         wanted = targets | box_targets | {value.casefold() for value in navcuts}
@@ -109,7 +109,7 @@ def validate(paths, review, disables=(), require_installed=False, assets=None, n
             for record, _, _ in records(path, {b"TES4", b"REFR"}):
                 if record.type == "TES4":
                     masters = [data.rstrip(b"\0").decode("cp1252") for tag, data in record.subs if tag == b"MAST"] + [path.name]
-                    if path.name.casefold() in OWNED and GENERATED in {m.casefold() for m in masters}:
+                    if path.name.casefold() in OWNED and GENERATED.intersection(m.casefold() for m in masters):
                         raise ValueError("Tree patch masters DynDOLOD output")
                     continue
                 identity = form_key(record.fid, masters)

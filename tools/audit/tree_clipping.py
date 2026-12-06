@@ -23,6 +23,7 @@ import numpy as np
 from landscape_records import records
 from landscape_seams import ROOT, decode_vhgt
 from tree_geometry import Geometry, box_aabb, footprint_hit, mesh_intersection, obb, obb_overlap, rotation, transform
+from tree_review_gate import GENERATED
 
 sys.path.insert(0, str(ROOT / "tools/upgrade"))
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
@@ -38,23 +39,23 @@ PARKED_Z = -30000
 
 
 def excluded_reference(ref):
-    return bool(ref["flags"] & 0x800) or ref["position"][2] <= PARKED_Z or ref["key"].rsplit(":", 1)[-1].casefold() == "dyndolod.esp"
+    return bool(ref["flags"] & 0x800) or ref["position"][2] <= PARKED_Z or ref["key"].rsplit(":", 1)[-1].casefold() in GENERATED
 
 
 def exclusion_counts(refs):
     return {"excluded-disabled": sum(bool(ref["flags"] & 0x800) for ref in refs),
             "excluded-parked": sum(ref["position"][2] <= PARKED_Z for ref in refs),
-            "excluded-generated": sum(ref["key"].rsplit(":", 1)[-1].casefold() == "dyndolod.esp" for ref in refs)}
+            "excluded-generated": sum(ref["key"].rsplit(":", 1)[-1].casefold() in GENERATED for ref in refs)}
 
 
 def source_placements(state, paths):
     targets = {identity.casefold(): identity for identity, ref in state["refs"].items()
-               if ref["plugin"].casefold() == "dyndolod.esp" and identity.rsplit(":", 1)[-1].casefold() != "dyndolod.esp"}
+               if ref["plugin"].casefold() in GENERATED and identity.rsplit(":", 1)[-1].casefold() not in GENERATED}
     normalized = {name: {identity.casefold(): identity for identity in state[name]}
                   for name in ("bases", "worlds", "cells")}
     sources = {}
     for path in paths:
-        if path.name.casefold() == "dyndolod.esp":
+        if path.name.casefold() in GENERATED:
             continue
         masters = []
         for record, world, cell in records(path, {b"TES4", b"REFR"}):
@@ -92,9 +93,9 @@ def source_placements(state, paths):
 def validate_source_targets(state, approvals):
     for row in approvals:
         identity = row["tree"]
-        if identity.rsplit(":", 1)[-1].casefold() == "dyndolod.esp":
+        if identity.rsplit(":", 1)[-1].casefold() in GENERATED:
             raise ValueError("DynDOLOD output is generated and cannot be an override target")
-        if state["refs"][identity]["plugin"].casefold() == "dyndolod.esp":
+        if state["refs"][identity]["plugin"].casefold() in GENERATED:
             raise ValueError("This approval needs a source-safe patch build before DynDOLOD regeneration; overriding the generated winner is forbidden")
 
 
@@ -1055,7 +1056,7 @@ def prototype_models(args):
 
 def build_plan(args, state, stamp, paths, disables, navcuts, out):
     examples = [r for r in state["primitive_examples"] if r.get("layer") == 49 and r.get("world")]
-    plan = {"paths": [str(p.resolve()) for p in paths if p.name.casefold() != "dyndolod.esp"], "output": str((out / "staged").resolve()), "disables": disables, "navcuts": navcuts,
+    plan = {"paths": [str(p.resolve()) for p in paths if p.name.casefold() not in GENERATED], "output": str((out / "staged").resolve()), "disables": disables, "navcuts": navcuts,
             "navcutTemplate": examples[0]["key"] if examples else None, "references": {r["tree"]: state["refs"][r["tree"]] for r in disables+navcuts}}
     coords = coordinates(state) if navcuts else {}
     for row in navcuts:

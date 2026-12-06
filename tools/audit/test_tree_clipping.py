@@ -3,6 +3,7 @@ import math
 import struct
 
 import numpy as np
+import pytest
 
 from tree_clipping import coordinates, navmesh, review_cases, screenshots, terrain_at, terrain_findings
 from tree_geometry import footprint_hit, mesh_intersection, obb, obb_overlap, rotation
@@ -285,13 +286,14 @@ def test_capture_dismisses_queued_message_chain_and_combat_overlay():
     assert ("menu", {"action": "close", "name": "CombatAlertOverlayMenu"}) in calls
 
 
-def test_source_placements_uses_last_non_generated_override(monkeypatch):
+@pytest.mark.parametrize("generated", ["DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp"])
+def test_source_placements_uses_last_non_generated_override(monkeypatch, generated):
     import tree_clipping as audit
     from pathlib import Path
     state = terrain_state()
     ref = next(iter(state["refs"].values()))
     identity = ref["key"]
-    ref["plugin"], ref["position"] = "DynDOLOD.esp", [200, 200, 200]
+    ref["plugin"], ref["position"] = generated, [200, 200, 200]
     sources = {name: {**ref, "plugin": name, "position": position}
                for name, position in (("Dark_Forests_FULL.esp", [10, 20, 30]), ("Reviewed.esp", [40, 50, 60]))}
 
@@ -302,20 +304,28 @@ def test_source_placements_uses_last_non_generated_override(monkeypatch):
     monkeypatch.setattr(audit, "records", lambda path, wanted: [(Record(), None, None)])
     monkeypatch.setattr(audit, "key", lambda fid, masters: identity)
     monkeypatch.setattr(audit, "refrow", lambda record, masters, plugin, world, cell: dict(sources[plugin]))
-    comparison = audit.source_placements(state, [Path(name) for name in (*sources, "DynDOLOD.esp")])
+    comparison = audit.source_placements(state, [Path(name) for name in (*sources, generated)])
     assert state["refs"][identity]["position"] == [40, 50, 60]
-    assert comparison[identity] == {"placement_source": "Reviewed.esp", "placement_winner": "DynDOLOD.esp",
+    assert comparison[identity] == {"placement_source": "Reviewed.esp", "placement_winner": generated,
                                      "source_position": [40, 50, 60], "generated_position": [200, 200, 200],
                                      "stale_dyndolod": True}
 
 
-def test_build_refuses_generated_origins_and_generated_winners():
-    import pytest
+@pytest.mark.parametrize("generated", ["DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp"])
+def test_build_refuses_generated_origins_and_generated_winners(generated):
     from tree_clipping import validate_source_targets
-    for identity, plugin in (("000001:DynDOLOD.esp", "Source.esp"), ("000001:Source.esp", "DynDOLOD.esp")):
+    for identity, plugin in ((f"000001:{generated}", "Source.esp"), ("000001:Source.esp", generated)):
         with pytest.raises(ValueError):
             validate_source_targets({"refs": {identity: {"plugin": plugin}}}, [{"tree": identity}])
     validate_source_targets({"refs": {"000001:Source.esp": {"plugin": "Reviewed.esp"}}}, [{"tree": "000001:Source.esp"}])
+
+
+@pytest.mark.parametrize("generated", ["DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp"])
+def test_generated_origins_are_excluded_from_findings(generated):
+    from tree_clipping import excluded_reference, exclusion_counts
+    ref = {"key": f"000001:{generated}", "flags": 0, "position": [0, 0, 0]}
+    assert excluded_reference(ref)
+    assert exclusion_counts([ref])["excluded-generated"] == 1
 
 
 def test_frame_resume_rejects_a_changed_source_camera(tmp_path):
