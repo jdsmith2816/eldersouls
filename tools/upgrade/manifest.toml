@@ -1135,7 +1135,7 @@ profiles = ["1. Elder Souls", "Dev - Classic"]
 source = "tools/recreate/es-ui/dist"
 above = "Elder Souls - MCM Configuration (Elder Souls - UI)"
 files = { "interface" = "interface", "scripts" = "scripts", "seq" = "seq", "SKSE" = "SKSE", "Elder Souls - UI.esp" = "" }
-why = "One centred 16:9 HUD and aspect-aware menus replace fixed ultrawide overlays. The cleaned MCM preset removes the retired LIH and Widget Mod owners. The startup filter logs held notifications, and the main menu uses a flat splash without changing music. ElderSoulsUI.dll feeds the stamina bar the mount's stamina while riding and the breath bar the player's air underwater."
+why = "One centred 16:9 HUD and aspect-aware menus replace fixed ultrawide overlays. The cleaned MCM preset removes the retired LIH and Widget Mod owners. The startup filter logs held notifications, and the main menu uses a colour-graded flat splash with soft glow and vignette to restore its 1.5.3 ENB appearance without changing music. ElderSoulsUI.dll feeds the stamina bar the mount's stamina while riding and the breath bar the player's air underwater."
 
 [[disable]]
 name = "Less Intrusive HUD II"

@@ -35,6 +35,16 @@ The movie adds a black layer at root depth 1 and the splash at depth 2. The exis
 
 Keep `Elder Souls - Main Menu Replacer` enabled. It supplies the original menu music. This builder writes no music file and changes no music setting.
 
+## Wallpaper grade
+
+The Scaleform splash draws above the 3D scene, so ENB does not grade it. The builder applies `grade_parameters.json` to the pinned original texture before the existing crop, resize and fades. The grade combines a nine-term RGB polynomial with a brightness-weighted Gaussian blur blend, thresholded additive glow and radial vignette. It changes no ENB setting.
+
+`grade_wallpaper.py` renders the saved grade into `.scratch/menu-grade/graded-wallpaper.png`. It requires NumPy, OpenCV and Pillow. Refitting also requires SciPy. Pass `--fit <previous-grade-fit.json> --reference <settled-reference.png> --previous <previous-proposal.png>` to reuse the fixed homography and jointly fit the colour and spatial parameters. Evidence images are hash-pinned in the parameter JSON; no source illustration or screenshot is checked in.
+
+The evidence command compares the reference, previous proposal and new grade on the same 1280 by 720 aligned grid. It writes a side-by-side, unscaled knight, torch and fog crops, and `metrics.json`. Its artwork mask excludes title, menu, black borders and cursor; its eroded mask excludes mask boundaries from the grayscale Laplacian. Spatial holdout tiles report colour error outside the fit samples. These metrics describe one captured frame, not pixel-exact or temporal parity.
+
+For a splash-only rebuild into an existing complete UI dist, use `python tools/recreate/es-ui/splash/build.py --ffdec <ffdec.jar> --verify`. Its audit records the grade parameter hash. The full UI build calls the same builder.
+
 ## ENB 0.499 banner
 
 No documented INI key for hiding ENB's startup banner was found. Do not add an invented `ShowVersion`, `HideBanner` or similar setting.
@@ -63,7 +73,7 @@ The layout checks calculate these centred 16:9 rectangles. They are offline calc
 
 ## Later in-game checks
 
-Neither MO2 nor Skyrim was launched for this work. Run these checks after the integration owner installs the complete UI output in a closed instance.
+The graded splash was checked through MO2 in `Dev - Classic` at 1280 by 720 and 1920 by 540 with ENB loaded. The settled artwork matched the compiled bitmap, and the 32:9 window kept a centred 960 by 540 splash with equal black sides. The larger-resolution and input rows below remain separate checks.
 
 | Resolution | Check | Expected result |
 |---|---|---|

@@ -18,6 +18,8 @@ from PIL import Image, ImageChops
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "reconstruct"))
 from paths import MO2, ROOT
+sys.path.insert(0, str(HERE.parent))
+from splash.grade_wallpaper import decode_texture, grade, pixels
 
 INPUTS = {
     "Dear Diary/interface/startmenu.swf": "e879c6aa68725ee6e47fec19a634695553e7e94cf41fa778a15bf30d353c0cf3",
@@ -34,12 +36,8 @@ def digest(data: bytes) -> str:
 
 
 def splash_image(texture: bytes) -> Image.Image:
-    # BC1 sRGB and BC1 UNORM have identical block encoding. Pillow accepts UNORM.
-    data = bytearray(texture)
-    if data[:4] != b"DDS " or struct.unpack_from("<I", data, 128)[0] != 72:
-        raise ValueError("Expected the pinned BC1 sRGB splash texture")
-    struct.pack_into("<I", data, 128, 71)
-    image = Image.open(io.BytesIO(data)).convert("RGB").crop(CROP)
+    parameters = json.loads((HERE / "grade_parameters.json").read_text(encoding="utf-8"))
+    image = Image.fromarray(pixels(grade(decode_texture(texture), parameters))).crop(CROP)
     image = image.resize((1280, 630), Image.Resampling.LANCZOS)
     canvas = Image.new("RGB", (1280, 720))
     canvas.paste(image, (0, 45))
@@ -265,7 +263,8 @@ def build(ffdec: Path, output: Path, verify: bool = False) -> dict:
             evidence["renderedFrameMatchesBitmap"] = True
     artifacts = {"interface/startmenu.swf": digest(movie.read_bytes())}
     audit = {"inputs": INPUTS, "textureCrop": CROP, "artArea": [0, 45, 1280, 630],
-             "sideFadeWidth": 64, "musicUnchanged": True, "artifacts": artifacts, "verification": evidence}
+             "sideFadeWidth": 64, "musicUnchanged": True, "artifacts": artifacts, "verification": evidence,
+             "gradeParametersSha256": digest((HERE / "grade_parameters.json").read_bytes())}
     (output / "splash-build-audit.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
     (output / "splash-build.log").write_text("\n".join(logs), encoding="utf-8")
     return audit
