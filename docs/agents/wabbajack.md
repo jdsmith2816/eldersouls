@@ -39,6 +39,8 @@ Each Death archive carries the repository license and a third-party content noti
 
 Package the UI with `python tools/wabbajack/package_ui.py --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. It checks the complete installed payload against the UI build audit and the DLL against the native build. The UI and Death packers use the same native license and source helper. The generic packer refuses a bare UI or Death archive.
 
+The published UI payload contains only its list-owned DLL, INI, presentation quest, SEQ, player script, and player source. It excludes every SWF and the controlmap. The compiler must source those files from their original downloads or the player's game files, never from the UI release archive. Check the emitted directive and source archive for each excluded path.
+
 Package the other native targets with `python tools/wabbajack/package_plugins.py --plugin <target> --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. Repeat `--plugin` for multiple targets. The plugin table includes the recreations, SPID's patched 4.4 port, and the water material fix. Build only the selected CMake targets first. Packaging refuses DLLs that differ from the installed files, preserves the installed payload, and adds license, notice, and corresponding-source files only to the archive. SPID retains its upstream MIT license in the notices and source. The generic asset packer refuses bare native DLL archives.
 
 ## Test installs

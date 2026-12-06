@@ -110,7 +110,16 @@ class UiPackageTests(unittest.TestCase):
     def fixture(self, root):
         installed = root / "MO2/mods" / ui.NAME
         expected = {}
-        for relative, data in {"SKSE/Plugins/ElderSoulsUI.dll": b"UI DLL fixture", "interface/startmenu.swf": b"menu fixture"}.items():
+        for relative, data in {
+            "SKSE/Plugins/ElderSoulsUI.dll": b"UI DLL fixture",
+            "SKSE/Plugins/ElderSoulsUI.ini": b"[MenuFade]\nMode=auto\n",
+            "Elder Souls - UI.esp": b"presentation quest fixture",
+            "seq/Elder Souls - UI.seq": b"quest sequence fixture",
+            "scripts/ESUI_Player.pex": b"player alias fixture",
+            "scripts/source/ESUI_Player.psc": b"authored player source fixture",
+            "interface/startmenu.swf": b"vanilla-derived menu fixture",
+            "interface/hudmenu.swf": b"third-party-derived menu fixture",
+        }.items():
             file = installed / relative
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(data)
@@ -154,6 +163,22 @@ class UiPackageTests(unittest.TestCase):
             with zipfile.ZipFile(extracted / "SOURCE.zip") as archive:
                 self.assertEqual(archive.read("COMMIT.txt"), b"a" * 40)
             self.assertEqual(package.check_meta(out / (row["file"] + ".meta")), ("Http", row["url"]))
+            names = {file["path"] for file in row["files"]}
+            self.assertEqual(names, ui.PUBLISHED_FILES | ui.LICENSE_FILES)
+            self.assertNotIn("interface/startmenu.swf", names)
+            self.assertNotIn("interface/hudmenu.swf", names)
+            self.assertEqual(result["patch_from_originals"], ["interface/hudmenu.swf", "interface/startmenu.swf"])
+            add_licenses = native.add_license_files
+            def inject_derived_movie(staged, *args):
+                add_licenses(staged, *args)
+                (staged / "interface").mkdir()
+                (staged / "interface/hudmenu.swf").write_bytes(b"third-party-derived movie")
+            with patch.object(package, "ROOT", root), patch.object(native, "committed_build", return_value="a" * 40), \
+                 patch.object(native, "dependency_notices", return_value=("dependency license fixture", {})), \
+                 patch.object(native, "corresponding_source", return_value=(source, common_archive)), \
+                 patch.object(native, "add_license_files", side_effect=inject_derived_movie), \
+                 self.assertRaisesRegex(ValueError, "third-party-derived"):
+                ui.pack(root / "MO2", "a" * 40, "test-assets", out, package.DEFAULT_BUDGET, False)
 
     def test_ui_rejects_unplanned_and_changed_installed_files(self):
         with tempfile.TemporaryDirectory() as temporary:

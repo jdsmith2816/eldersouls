@@ -11,6 +11,12 @@ import package_assets as package
 import package_native as native
 
 NAME = "Elder Souls - UI"
+PUBLISHED_FILES = frozenset({
+    "Elder Souls - UI.esp", "seq/Elder Souls - UI.seq",
+    "SKSE/Plugins/ElderSoulsUI.dll", "SKSE/Plugins/ElderSoulsUI.ini",
+    "scripts/ESUI_Player.pex", "scripts/source/ESUI_Player.psc",
+})
+LICENSE_FILES = frozenset({"NOTICE", "LICENSE", "THIRD_PARTY_NOTICES", "SOURCE.zip"})
 NATIVE = native.Plugin(
     target="elder-souls-ui", dll="ElderSoulsUI.dll", name=NAME,
     source_paths=(native.OWN_LICENSE, ".gitmodules", "plugins/elder-souls-ui", "plugins/common",
@@ -50,8 +56,9 @@ def pack(instance: Path, commit: str, tag: str, out: Path, budget: int, stage_do
     with tempfile.TemporaryDirectory(prefix="ui-license-", dir=out) as temporary:
         staged = Path(temporary) / NAME
         staged.mkdir()
-        for file in package.files_for(installed):
-            relative = file.relative_to(installed)
+        for name in sorted(PUBLISHED_FILES):
+            relative = Path(name)
+            file = installed / relative
             destination = staged / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(file, destination)
@@ -60,6 +67,9 @@ def pack(instance: Path, commit: str, tag: str, out: Path, budget: int, stage_do
         (staged / "NOTICE").write_text(native.CONTENT_NOTICE + "See SOURCE.zip for the UI build recipes.\n", encoding="utf-8")
         native.add_license_files(staged, root, notices, source)
         files = package.files_for(staged)
+        unapproved = {path.relative_to(staged).as_posix() for path in files} - PUBLISHED_FILES - LICENSE_FILES
+        if unapproved:
+            raise ValueError("UI release archive contains third-party-derived or unplanned files: " + ", ".join(sorted(unapproved)))
         if len(package.partition(files, budget)) != 1:
             raise ValueError("The licensed UI mod must fit in one archive")
         row = package.pack_part(package.Asset(NAME, staged, "host-authored"), files, 1, out, tag, budget)
@@ -68,6 +78,8 @@ def pack(instance: Path, commit: str, tag: str, out: Path, budget: int, stage_do
         raise ValueError("Installed UI changed during packaging")
     native.committed_build(root, sha, NATIVE)
     result = {"schema": 1, "tag": tag, "commit": sha, "verify_gate": "passed", "installed": verification,
+              "published_files": sorted(PUBLISHED_FILES),
+              "patch_from_originals": sorted(verification["files"].keys() - PUBLISHED_FILES),
               "archives": [row], "commonlib_source": {"file": common_archive.name,
               "sha256": package.sha256(common_archive), "bytes": common_archive.stat().st_size,
               "url": f"https://github.com/jdsmith2816/eldersouls/releases/download/{tag}/{common_archive.name}"}}
