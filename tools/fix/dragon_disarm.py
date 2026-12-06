@@ -88,8 +88,8 @@ def spell_body(plugin: Path) -> bytes:
         body = data[cursor + 24:cursor + 24 + size]
         cursor += 24 + size
         if tag == b"SPEL" and (form_id & 0xFFFFFF) == SPELL_LOCAL:
-            if flags & 0x00040000:
-                raise ValueError("ogdd_VoiceDisarm is compressed; the patch copies an uncompressed record")
+            if flags:
+                raise ValueError(f"ogdd_VoiceDisarm flags {flags:#x}; rebase before copying")
             return body
     raise ValueError("ogdd_VoiceDisarm is missing from Diverse Dragons Collection")
 
@@ -116,7 +116,7 @@ def retarget(body: bytes) -> bytes:
 
 
 def plugin_bytes(body: bytes) -> bytes:
-    header = field(b"HEDR", struct.pack("<fII", 1.7, 1, 0x800))
+    header = field(b"HEDR", struct.pack("<fII", 1.7, 2, 0x800))
     for name in MASTERS:
         header += field(b"MAST", zstr(name)) + field(b"DATA", struct.pack("<Q", 0))
     spell = record(b"SPEL", SPELL_FORM, body)

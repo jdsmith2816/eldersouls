@@ -118,6 +118,7 @@
         "ogCannibalDraugr.esp",
         "BriDraugrOverhaul.esp",
         "BriDraugrOverhaul - Cannibal Draugr Patch.esp",
+        "Elder Souls - Winter King Body.esp",
         "BriDraugrOverhaul - WACCF Patch.esp",
         "Draugr Upgrades and Improvements.esp",
         "Draugr Upgrades and Improvements - BriDO Patch.esp",
@@ -582,6 +583,11 @@
           "filename": "BriDraugrOverhaul - Cannibal Draugr Patch.esp",
           "dataFolder": "mods/Briraka's Draugr Overhaul - Cannibal Draugr Patch",
           "sourcePath": "mods/Briraka's Draugr Overhaul - Cannibal Draugr Patch/optional/BriDraugrOverhaul - Cannibal Draugr Patch.esp"
+        },
+        {
+          "filename": "Elder Souls - Winter King Body.esp",
+          "dataFolder": "mods/Elder Souls - Winter King Body",
+          "sourcePath": "mods/Elder Souls - Winter King Body/optional/Elder Souls - Winter King Body.esp"
         },
         {
           "filename": "BriDraugrOverhaul - WACCF Patch.esp",

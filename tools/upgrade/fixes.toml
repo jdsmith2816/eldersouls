@@ -6655,7 +6655,7 @@ status = "applied"
 recheck = "If the base script or the spectre VMAD changes, rebase the OnLoad hunk. Retire it if upstream skips None. Do not fill pGhostAbilityNew unless a record review shows the author meant GhostAbilityNew."
 repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
-nexus_reason = "Base-game script from the Creation Kit source on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
+nexus_reason = "The winning base PEX provider is Stock Game on runtime 1.6.1170. The guard uses its Creation Kit source and pins that winning PEX code hash. Grouped under Cleaned Vanilla ESMs for notes; this is not a Nexus script download."
 
 [[fix]]
 id = "ultimate-dodge-missing-dodgeid"
@@ -6894,8 +6894,73 @@ symptom = "A Zephyr dragon entering combat crashes the game. The faulting spell 
 fix = "Override ogdd_VoiceDisarm so its effect is Skyrim.esm:016CF3. That is the effect vanilla dragon Disarm uses. The General Patch already wins it, in 1.5.3 and Classic, with an aimed projectile and ESDisarmScript. Magnitude, delivery, shout words and recovery stay as the author wrote them. Forceful Tongue's player Disarm stays unchanged."
 apply = "python tools/fix/dragon_disarm.py, then python tools/upgrade/apply.py --only \"Elder Souls - Dragon Disarm\" with MO2 and Skyrim closed. Sync the flat lane afterwards."
 classification = "pre-existing bug"
-status = "pending"
+status = "applied"
 recheck = "If ogdd_VoiceDisarm's effect id or delivery changes, rebase the override. Retire it if the winning player Disarm effect is aimed and has a projectile, or if the spell no longer uses that effect. Do not retarget the spell at 016CF3 if that effect loses its projectile."
 repo_paths = ["tools/fix/dragon_disarm.py", "tools/fix/test_dragon_disarm.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/dragon_disarm.py", "tools/fix/test_dragon_disarm.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
+[[fix]]
+id = "ussep-dragon-actor-optional-quest"
+mod = "Fixed Dragon Stalking Fix"
+nexus = { mod = 37230, file = 147445 }
+version = "2.0.0.0"
+affected = ["Scripts/dragonActorSCRIPT.pex", "RelicsofHyruleDragonborn.esp:479C09 SunderedTowerDragon4ShadowStallord"]
+problem = "The winning dragonActorSCRIPT comes from Fixed Dragon Stalking Fix, not USSEP. Its PEX adds IsDurnehviir, NoStalking, OnUpdateGameTime and two cleanup update registrations absent from its stale shipped PSC. It still calls the optional MQkillDragon and WI quests without checking None. Winning attachments are 277; MQkillDragon is empty on 24, including Stallord. PEX SHA-256 df1832741d8e9d02de3506a5661286d7088d861533f022f76d1a09d8f7b0acfe. The builder exports this PEX into .scratch, corrects the exporter's FOV parentheses to preserve its instruction order, and refuses a different release base winner by compiled-code hash."
+symptom = "Killing Stallord logs Cannot call ShouldMiraakAppear() on a None object and Cannot call deathSequence() on a None object from dragonActorSCRIPT. The Griffon logs updateWIDragonTimer() on None."
+fix = "Skip the death-sequence block when MQkillDragon is None. Skip the WI attack, timer and kill-quest calls when WI is None. Preserve the winning script's Miraak branches, all three deathSequence calls, both cleanup registrations, IsDurnehviir exception, NoStalking and OnUpdateGameTime. Do not fill either quest. Ship PEX only; reconstructed source remains in .scratch."
+apply = "python tools/fix/creature_scripts.py, then python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Rebase against the winning PEX, not the stale shipped PSC, after updating Fixed Dragon Stalking Fix or changing script priority. All seven creature guards pin their upstream release winner's PEX code hash, excluding only the guard mod itself. Retire the quest guards if upstream checks None. Do not fill MQkillDragon."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "ussep-sovengarde-optional-shader"
+mod = "Unofficial Skyrim Special Edition Patch"
+nexus = { mod = 266, file = 175218 }
+version = "4.2.4.0b"
+affected = ["Scripts/FXSovengardeSCRIPT.pex", "Monsters Merged.esp:21245C zzWispDeathFX"]
+problem = "USSEP FXSovengardeSCRIPT.OnEffectStart plays SovengardeFXS without a None check. The winning wisp death effect fills the glow and sets the shader to None. Four Lucien effects omit the shader. Vanilla Sovngarde and the draugr flame, frost and shock effects fill it. Source member SHA-256 92668709f413c713db8648020072c69c03919637d59fbbf0e656bb3e0641cda1."
+symptom = "The Blighted Wisp logs Cannot call Play() on a None object from FXSovengardeSCRIPT.OnEffectStart line 23."
+fix = "Skip SovengardeFXS.Play when the shader is None. Keep the player return, the wait and the filled glow play. Do not fill the shader."
+apply = "python tools/fix/creature_scripts.py, then python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If USSEP replaces FXSovengardeSCRIPT, rebase the shader check. Retire it if upstream skips a None shader. Do not fill SovengardeFXS on zzWispDeathFX."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "brido-winter-king-armor-race"
+mod = "Briraka's Draugr Overhaul - Cannibal Draugr Patch"
+nexus = { mod = 26188, file = 0 }
+nexus_reason = "The installed archive meta has no Nexus file id. It was rehosted for this list."
+version = "3.0.0.0"
+affected = ["BriDraugrOverhaul - Cannibal Draugr Patch.esp:000800 ogcd_BriDODraugrBodyStalhrimAA", "Monsters Merged.esp:003141 ogcd_BriDODraugrBodyStalhrimAA", "Monsters Merged.esp:003148 ogcd_BriDOEncDraugrStalhrimTemplateBoss"]
+problem = "ogcd_DraugrRace uses armor race Skyrim.esm:000D53. The stalhrim body addon lists only the custom race. An armor-race read therefore matches no addon. The nif is present and the actor is not ethereal. The same shape is in the source addon and the shipped merge."
+symptom = "The Draugr Winter King appears as a floating stalhrim hammer with no body."
+fix = "Add Skyrim.esm:000D53 after the model fields and before SNDD in an inactive source-ARMA override, Elder Souls - Winter King Body.esp. Register it as a merge input after Briraka's source. Mirror the same field into Monsters Merged:003141 through map.json. Preserve the original source plugin and the entire merge map. Do not override Monsters Merged from a separate plugin or change the race's armor parent."
+apply = "Stage with python tools/fix/winter_king_body.py. With the MO2 slot held and its game and MO2 closed, install through python tools/upgrade/apply.py --only \"Elder Souls - Winter King Body\", then python tools/fix/winter_king_body.py --apply --who <slot-owner>. The explicit install requires that claim, verifies the installed inactive patch and prior monster receipt, mirrors the ARMA, registers the merge input and records the new hash in the monster installer's receipt. Sync the flat lane afterwards."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "If the addon already lists 000D53, the insert is a no-op. Retire it if the race no longer uses that armor parent."
+repo_paths = ["tools/fix/winter_king_body.py", "tools/fix/test_winter_king_body.py", "tools/fix/monsters/merge-definition.json", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/winter_king_body.py", "tools/fix/test_winter_king_body.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+
+[[fix]]
+id = "beyond-reach-teleport-test-optional-visuals"
+mod = "Beyond Reach"
+nexus = { mod = 3008, file = 109471 }
+version = "4.0.0.0"
+affected = ["Scripts/ArnimaTeleportTestScript.pex", "arnima.esm:73F357 AbTeleportationScriptEffectarnima3"]
+problem = "The winning Beyond Reach effect has one ArnimaTeleportTestScript attachment. It leaves fadeOutFX and mySound empty, one empty attachment for each property. TrailFX and placedExplosion are filled. A placed actor uses the same effect, so the missing shader and sound are not caused by PlaceAtMe. The script calls their Play and Stop methods without checking None. Source SHA-256 1e2be9ad60e2cbd234238a784bcce75f3ed570016664614194e06b434dc64152."
+symptom = "The teleport hit path logs Play and Stop calls on None for its unfilled shader and sound."
+fix = "Guard fadeOutFX.Play, fadeOutFX.Stop and mySound.Play only. Keep the filled visuals, explosions, both waits, ghost toggles, movement, combat restart and hit thresholds. Do not fill either property. The builder pins Beyond Reach as the release base winner by PEX code hash."
+apply = "Build with python tools/fix/creature_scripts.py, then install through python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Rebase the three None guards if Beyond Reach changes the source or its winning PEX code hash. Retire them when upstream handles empty properties. Do not change ArnimaTeleportAbility's marker search."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/creature_scripts.py", "https://www.nexusmods.com/skyrimspecialedition/mods/3008", "https://github.com/jdsmith2816/eldersouls/issues/231"]

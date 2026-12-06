@@ -757,10 +757,16 @@ why = "Restore the inherited missing Windhelm ferry response fragment without re
 [[mod]]
 name = "Elder Souls - Creature Script Fixes"
 source = ".scratch/creature-fixes/mod"
-above = "Unofficial Skyrim Special Edition Patch"
+above = "Fixed Dragon Stalking Fix"
 hook = "tools/fix/creature_scripts.py"
-files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts", "Scripts/FXSkeletonNecroScript.pex" = "Scripts", "Scripts/DLC2HMDaedraDeathScript.pex" = "Scripts" }
-why = "Skip empty SprigganFXSCRIPT, defaultGhostScript, FXSkeletonNecroScript and DLC2HMDaedraDeathScript properties. Effects and actors fill only the property they use, so the unguarded calls abort. Filled calls, the combat wait, KillFX and the authored death fades stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
+files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts", "Scripts/FXSkeletonNecroScript.pex" = "Scripts", "Scripts/DLC2HMDaedraDeathScript.pex" = "Scripts", "Scripts/dragonActorSCRIPT.pex" = "Scripts", "Scripts/FXSovengardeSCRIPT.pex" = "Scripts", "Scripts/ArnimaTeleportTestScript.pex" = "Scripts" }
+why = "Skip empty SprigganFXSCRIPT, defaultGhostScript, FXSkeletonNecroScript, DLC2HMDaedraDeathScript, dragonActorSCRIPT, FXSovengardeSCRIPT and ArnimaTeleportTestScript properties. Effects and actors fill only the property they use, so the unguarded calls abort. Filled calls, the combat wait, KillFX, the authored death fades, teleport movement and the Miraak sequence stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
+
+[[mod]]
+name = "Elder Souls - Winter King Body"
+source = ".scratch/winter-king-body/mod"
+above = "Briraka's Draugr Overhaul - Cannibal Draugr Patch"
+why = "Inactive merge-input override adds the Draugr armor race to the Winter King's body addon. Build with python tools/fix/winter_king_body.py, install this mod, then run the builder with --apply --who to mirror the same record into Monsters Merged without changing its map."
 
 [[mod]]
 name = "Elder Souls - Venom Sac Collision"

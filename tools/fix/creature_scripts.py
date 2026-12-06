@@ -5,7 +5,9 @@ USSEP 4.2.4b's script still calls Play, Stop, PlayIdle and Cast on the rest.
 defaultGhostScript adds pGhostAbilityNew before the filled resist ability, so a
 missing first property aborts OnLoad. FXSkeletonNecroScript calls Play, Stop,
 the death shader and AttachAshPile on properties other effects leave empty.
-Those empty properties are legitimate.
+Those empty properties are legitimate. The dragon guard preserves Fixed Dragon
+Stalking Fix's winning PEX, including its cleanup functions and update registrations.
+FXSovengardeSCRIPT and ArnimaTeleportTestScript also leave optional visuals empty.
 
 The builder reads hash-pinned inputs and writes only PEX under .scratch/creature-fixes/mod.
 It does not install. python tools/upgrade/apply.py installs the mod after this build.
@@ -20,6 +22,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
+sys.path.insert(0, str(ROOT))
 from paths import MO2, local_path
 from wjlib import BsaReader
 
@@ -36,6 +39,24 @@ NECRO_MEMBER = "scripts\\source\\fxskeletonnecroscript.psc"
 NECRO_SHA256 = "b4b06f58c792c8f1c7a3fea340bf9488ab7d52fa5eb950786d35c2acfaf562dc"
 DAEDRA_MEMBER = "scripts\\source\\dlc2hmdaedradeathscript.psc"
 DAEDRA_SHA256 = "e35e83756fc6f053ae9f043de35adb932b599862a398f688b2a27bf5b0f927ad"
+DRAGON_PEX = MO2 / "mods/Fixed Dragon Stalking Fix/scripts/dragonactorscript.pex"
+DRAGON_SHA256 = "df1832741d8e9d02de3506a5661286d7088d861533f022f76d1a09d8f7b0acfe"
+DRAGON_EXPORT_SHA256 = "1f6b1a22af638b886f607c8ff8b296c4aaa901d6e65f682755c8f615a7163350"
+SOV_MEMBER = "scripts\\source\\fxsovengardescript.psc"
+SOV_SHA256 = "92668709f413c713db8648020072c69c03919637d59fbbf0e656bb3e0641cda1"
+ARNIMA_BSA = MO2 / "mods/Beyond Reach/arnima.bsa"
+ARNIMA_BSA_SHA256 = "14ac8f707bf02e3615802080cdd27fc03af3ae7a90f295a2f7e9577211a03b21"
+ARNIMA_MEMBER = "scripts\\source\\arnimateleporttestscript.psc"
+ARNIMA_SHA256 = "1e2be9ad60e2cbd234238a784bcce75f3ed570016664614194e06b434dc64152"
+BASE_CODES = {
+    "SprigganFXSCRIPT": "0954cf83f9f9da2c70ab8dcbd4ed26678cd37f776c0f16c9694ed51c3692ef10",
+    "defaultGhostScript": "0051b8c85abc64923f0ea3a87009a745a07c9cc4d9477ec542e179b9520eab15",
+    "FXSkeletonNecroScript": "f100baeba1dbe98cf777807d40efc3fb73c3ec946ba5e668e895ee6c6cd9c4b1",
+    "DLC2HMDaedraDeathScript": "65a274ebc586349a2b26bdee2d3548d0aa60cccb70786f0e7f60b08495e5fcfe",
+    "dragonActorSCRIPT": "8453e9b75e68a3967b1611d11cd48dd52c0782aaa4f6ebdecc5eec5db418bf66",
+    "FXSovengardeSCRIPT": "d1fd357377418c9c86ed3f09b0896cde011cd9b0e30d54d1e10309511a33acf8",
+    "ArnimaTeleportTestScript": "a6ccecda03581096aa7cd62850d1769a3602182eaca3dbed622b8cbcfa1f3f40",
+}
 
 SPRIGGAN_EDITS = (
     (
@@ -165,6 +186,61 @@ DAEDRA_EDITS = (
     ),
 )
 
+DRAGON_EDITS = (
+    (
+        "  If akNewLoc != None\n",
+        "  If akNewLoc != None && WI != None\n",
+    ),
+    (
+        "    If akTarget == Game.getPlayer()\n",
+        "    If akTarget == Game.getPlayer() && WI != None\n",
+    ),
+    (
+        "    WI.startWIDragonKillQuest(Self as Actor)\n",
+        "    If WI != None\n"
+        "      WI.startWIDragonKillQuest(Self as Actor)\n"
+        "    EndIf\n",
+    ),
+    (
+        "  Event onBeginState()\n",
+        "  Event onBeginState()\n"
+        "    If MQkillDragon == None\n"
+        "      Return\n"
+        "    EndIf\n",
+    ),
+)
+
+SOV_EDITS = (
+    (
+        "\t\t;myGlow.setScale(myScale)\n"
+        "\t\tSovengardeFXS.Play(selfRef)\n",
+        "\t\t;myGlow.setScale(myScale)\n"
+        "\t\tif SovengardeFXS != None\n"
+        "\t\t\tSovengardeFXS.Play(selfRef)\n"
+        "\t\tendif\n",
+    ),
+)
+ARNIMA_EDITS = (
+    (
+        "\t\t\t\tfadeOutFX.play(casterRef)\n",
+        "\t\t\t\tif fadeOutFX != None\n"
+        "\t\t\t\t\tfadeOutFX.play(casterRef)\n"
+        "\t\t\t\tendif\n",
+    ),
+    (
+        "instanceID = mySound.play(casterref)\n",
+        "if mySound != None\n"
+        "\tinstanceID = mySound.play(casterref)\n"
+        "endif\n",
+    ),
+    (
+        "\tfadeOutFX.stop(casterRef)\n",
+        "\tif fadeOutFX != None\n"
+        "\t\tfadeOutFX.stop(casterRef)\n"
+        "\tendif\n",
+    ),
+)
+
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -198,7 +274,81 @@ def patch_daedra(text: str) -> str:
     return apply_edits(text, DAEDRA_EDITS, "DLC2HMDaedraDeathScript")
 
 
+def patch_dragon(text: str) -> str:
+    return apply_edits(text, DRAGON_EDITS, "dragonActorSCRIPT")
 
+
+def patch_sovengarde(text: str) -> str:
+    return apply_edits(text, SOV_EDITS, "FXSovengardeSCRIPT")
+
+
+def load_arnima() -> str:
+    if sha256(ARNIMA_BSA.read_bytes()) != ARNIMA_BSA_SHA256:
+        raise ValueError("Beyond Reach arnima.bsa hash changed")
+    reader = BsaReader(ARNIMA_BSA)
+    try:
+        source = reader.read(ARNIMA_MEMBER)
+    finally:
+        reader.close()
+    if sha256(source) != ARNIMA_SHA256:
+        raise ValueError("ArnimaTeleportTestScript.psc hash changed")
+    return text_of(source)
+
+
+def patch_arnima(text: str) -> str:
+    return apply_edits(text, ARNIMA_EDITS, "ArnimaTeleportTestScript")
+
+
+def load_dragon() -> str:
+    from tools.audit.script_conflicts import export_sources
+
+    if sha256(DRAGON_PEX.read_bytes()) != DRAGON_SHA256:
+        raise ValueError("Fixed Dragon Stalking Fix dragonActorSCRIPT.pex hash changed")
+    exports, errors = export_sources([], {DRAGON_SHA256: (str(DRAGON_PEX), None)}, OUT, [DRAGON_SHA256])
+    if errors:
+        raise ValueError(f"Dragon script export failed: {errors}")
+    source = (ROOT / exports[DRAGON_SHA256]).read_bytes()
+    if sha256(source) != DRAGON_EXPORT_SHA256:
+        raise ValueError("Exported dragonActorSCRIPT.psc hash changed")
+    return apply_edits(text_of(source), ((
+        "    Float FOVpower = 1 as Float - (1 as Float / fFOVfalloff / playerDist)\n",
+        "    Float FOVpower = 1 as Float - (1 as Float / (fFOVfalloff / playerDist))\n",
+    ),), "Dragon FOV export precedence")
+
+
+def base_winners() -> dict:
+    from tools.audit.script_conflicts import release
+    from tools.recreate.death.scan.papyrus import code_sha256
+
+    layout = release(MO2, "1. Elder Souls")
+    wanted = {f"scripts/{name.casefold()}.pex": name for name in BASE_CODES}
+    winners = {}
+    for archive in layout["archives"]:
+        if not archive["vfs_visible"]:
+            continue
+        reader = BsaReader(ROOT / archive["path"])
+        try:
+            for member in reader.files:
+                name = wanted.get(member.replace("\\", "/").casefold())
+                if name:
+                    winners[name] = {"mod": archive["mod"], "code_sha256": code_sha256(reader.read(member))}
+        finally:
+            reader.close()
+    for mod, root in layout["roots"]:
+        if mod == "Elder Souls - Creature Script Fixes":
+            continue
+        directory = root / "Scripts"
+        if not directory.is_dir():
+            continue
+        for path in directory.iterdir():
+            name = wanted.get("scripts/" + path.name.casefold())
+            if name and path.is_file():
+                winners[name] = {"mod": mod, "code_sha256": code_sha256(path.read_bytes())}
+    for name, expected in BASE_CODES.items():
+        actual = winners.get(name)
+        if actual is None or actual["code_sha256"] != expected:
+            raise ValueError(f"{name} pinned base is not the release winner: {actual}; expected {expected}")
+    return winners
 
 def compile_one(source: Path, output: Path) -> None:
     compiler = local_path("steam_game") / "Papyrus Compiler/PapyrusCompiler.exe"
@@ -224,7 +374,7 @@ def compiled_object(data: bytes, name: str) -> dict:
     return row
 
 
-def load_sources() -> tuple[str, str, str, str]:
+def load_sources() -> tuple[str, str, str, str, str, str]:
     bsa_hash = sha256(USSEP_BSA.read_bytes())
     if bsa_hash != USSEP_BSA_SHA256:
         raise ValueError(f"USSEP BSA hash changed: {bsa_hash}")
@@ -233,6 +383,7 @@ def load_sources() -> tuple[str, str, str, str]:
         spriggan = reader.read(SPRIGGAN_MEMBER)
         necro = reader.read(NECRO_MEMBER)
         daedra = reader.read(DAEDRA_MEMBER)
+        sovengarde = reader.read(SOV_MEMBER)
     finally:
         reader.close()
     if sha256(spriggan) != SPRIGGAN_SHA256:
@@ -241,19 +392,25 @@ def load_sources() -> tuple[str, str, str, str]:
         raise ValueError("USSEP FXSkeletonNecroScript.psc hash changed")
     if sha256(daedra) != DAEDRA_SHA256:
         raise ValueError("USSEP DLC2HMDaedraDeathScript.psc hash changed")
+    if sha256(sovengarde) != SOV_SHA256:
+        raise ValueError("USSEP FXSovengardeSCRIPT.psc hash changed")
     ghost = GHOST_SOURCE.read_bytes()
     if sha256(ghost) != GHOST_SHA256:
         raise ValueError("defaultGhostScript.psc hash changed")
-    return text_of(spriggan), text_of(ghost), text_of(necro), text_of(daedra)
+    return text_of(spriggan), text_of(ghost), text_of(necro), text_of(daedra), load_dragon(), text_of(sovengarde)
 
 
 def build() -> dict:
-    spriggan, ghost, necro, daedra = load_sources()
+    winners = base_winners()
+    spriggan, ghost, necro, daedra, dragon, sovengarde = load_sources()
     patched = {
         "SprigganFXSCRIPT.psc": patch_spriggan(spriggan),
         "defaultGhostScript.psc": patch_ghost(ghost),
         "FXSkeletonNecroScript.psc": patch_necro(necro),
         "DLC2HMDaedraDeathScript.psc": patch_daedra(daedra),
+        "dragonActorSCRIPT.psc": patch_dragon(dragon),
+        "FXSovengardeSCRIPT.psc": patch_sovengarde(sovengarde),
+        "ArnimaTeleportTestScript.psc": patch_arnima(load_arnima()),
     }
     if "SprigganFXAttachEffect.Play(selfRef, -1)" not in patched["SprigganFXSCRIPT.psc"]:
         raise ValueError("Spriggan guard dropped the filled Play call")
@@ -275,6 +432,20 @@ def build() -> dict:
         raise ValueError("Daedra guard changed USSEP's ash pile check")
     if "SELF.SetAlpha (0.0,True)" not in daedra_text:
         raise ValueError("Daedra guard dropped the authored death fade")
+    dragon_text = patched["dragonActorSCRIPT.psc"]
+    if "MQKillDragonS.deathSequence(Self as Actor, None, False)" not in dragon_text:
+        raise ValueError("Dragon guard dropped the filled death sequence")
+    if "MQKillDragonS.ShouldMiraakAppear(Self as Actor)" not in dragon_text:
+        raise ValueError("Dragon guard dropped the Miraak check")
+    if "WI.updateWIDragonTimer()" not in dragon_text:
+        raise ValueError("Dragon guard dropped the filled timer call")
+    if "Function NoStalking()" not in dragon_text or dragon_text.count("Self.RegisterForSingleUpdateGameTime(0.5)") != 3:
+        raise ValueError("Dragon guard dropped Fixed Dragon Stalking Fix")
+    sov_text = patched["FXSovengardeSCRIPT.psc"]
+    if "FXSovengardeGlowEffect.play(selfRef, -1)" not in sov_text:
+        raise ValueError("Sovengarde guard dropped the filled glow")
+    if "SovengardeFXS.Play(selfRef)" not in sov_text:
+        raise ValueError("Sovengarde guard dropped the filled shader play")
     source_dir = OUT / "source"
     source_dir.mkdir(parents=True, exist_ok=True)
     compiled = OUT / "compiled"
@@ -295,7 +466,9 @@ def build() -> dict:
         rows.append({"script": pex.name, "sha256": sha256(destination.read_bytes()),
                      "functions": sorted(row["functions"])})
     report = {"scripts": rows, "ussep_bsa": USSEP_BSA_SHA256, "spriggan_source": SPRIGGAN_SHA256,
-              "ghost_source": GHOST_SHA256, "necro_source": NECRO_SHA256, "daedra_source": DAEDRA_SHA256}
+              "ghost_source": GHOST_SHA256, "necro_source": NECRO_SHA256, "daedra_source": DAEDRA_SHA256,
+              "dragon_pex": DRAGON_SHA256, "dragon_export": DRAGON_EXPORT_SHA256, "sovengarde_source": SOV_SHA256,
+              "arnima_bsa": ARNIMA_BSA_SHA256, "arnima_source": ARNIMA_SHA256, "base_winners": winners}
     (OUT / "build.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
