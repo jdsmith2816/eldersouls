@@ -1,0 +1,1810 @@
+{
+  "sda-dawnbreaker-serana-exclusion": {
+    "source_hash": "f6b8d0c56d7b93e52628a23b42642bc2a5d436f297495faa7dca5348a9e57f12",
+    "line": "Dawnbreaker lacked Serana exclusions; ES adds them without changing RoM fields."
+  },
+  "engine-water-material-holder-ownership": {
+    "source_hash": "144a7a225f1e6ceff9342336cac4fed961bfb9f2e3ee60aacc947a4a6ad184ea",
+    "line": "Water holders used freed materials; ES added refs; water records unchanged."
+  },
+  "oar-startup-overlay-presentation": {
+    "source_hash": "67ef6c86137a138a42167c4b5259de0e880b574c7605d8e94cafb5a2a9dc2fe3",
+    "line": "OAR showed startup overlays; ES disabled both, retaining UI and Shift+O."
+  },
+  "death-screen-ui-presentation": {
+    "source_hash": "2d93afb580bd1e1511b8f7c32eadcb433feb49bed078fa4a13a7593dfa8c01bd",
+    "line": "Death title clipped, black failed; ES embedded art/black in SWF; DDS unchanged."
+  },
+  "death-fire-grave-collision-order": {
+    "source_hash": "7ed9958f89602307bdc150ecf4dbd672e43a5addfb9a6bbd5d325cac6f39d662",
+    "line": "Grave MOPP preceded child; ES reordered, pruned stale links; stone/data kept."
+  },
+  "death-fire-grave-marker-tints": {
+    "source_hash": "191e940eda4dbf7c74c2793e40fcb01fc0f7c3c56736a903eb7f2e25de4c2a45",
+    "line": "Grave fire had wrong hues/tall beam; ES fitted soul flame/light; stone kept."
+  },
+  "death-independent-entry-acceptances": {
+    "source_hash": "79dc85b74d53c1c5feae1e06b4e0b39a87539ebe29b8cb52a94c398fbf0e763c",
+    "line": "Dream acceptance overwrote another; ES split tokens; warnings/replay cap kept."
+  },
+  "rdo-inherited-mcm-script-packaging-gap": {
+    "source_hash": "8b266846494ffda7bdcd6943cf58ca35c0fd512dd6b4b99c4bd43bddbdf8c761",
+    "line": "RDO MCM lacked scripts; ES added 20 PEXs, replacing no scripts or plugins."
+  },
+  "general-patch-inherited-invisibility-eyes": {
+    "source_hash": "986b2765f1776aca71bb38b10052b7b5b580ea5ebf3ed872a4b315f8c9bb8883",
+    "line": "Invisibility lacked eyesfix.pex; ES added it; helper and bindings unchanged."
+  },
+  "cfto-inherited-windhelm-ferry-fragment": {
+    "source_hash": "2c8ae3d254dbbb7bf4257145e71d1af04b556a5f5cc850a587abf17839d2c463",
+    "line": "CFTO lacked TIF__051F5F71; ES cloned sibling PEX, changing only class name."
+  },
+  "manifest-crash-logger-sse-ae-vr-net-script-framework": {
+    "source_hash": "435635a6123156d29c59adbabf70aa871f0f1522d08aca98a5986e078ca0ad24",
+    "line": ".NET crash logging lacks AE support; ES switched to Crash Logger."
+  },
+  "pending-ms12-4th-echatere": {
+    "source_hash": "df92bd96d3ea4dce5084eea2a1e9d4adb6cf1513a38a4feee96829608b345f4d",
+    "line": "Unreferenced PEXs: ES cleanup pending external-consumer checks; files remain."
+  },
+  "pending-ms12-4th-scamps": {
+    "source_hash": "df92bd96d3ea4dce5084eea2a1e9d4adb6cf1513a38a4feee96829608b345f4d",
+    "line": "Unreferenced PEXs: ES cleanup pending external-consumer checks; files remain."
+  },
+  "manifest-actor-movement-limit-fix-1-6-1170-actor-movement-limit-fix": {
+    "source_hash": "68279a444195ef9bb340a349f0dfbccea2b844003997a83ee1b44237efd300fe",
+    "line": ".NET movement fix lacked AE support; ES used SKSE rewrite; limits unchanged."
+  },
+  "manifest-address-library-for-skse-plugins-1-6-1170-address-library-for-skse-plugins": {
+    "source_hash": "22d204c387cf6ebb7768511e74831c550d6a331eaaa883d2ce4b5c44e6fa2ed9",
+    "line": "AE plugins need 1.6.1170 addresses; ES installed the all-in-one database."
+  },
+  "manifest-amon-textures-hd-ancestral-glade-boulder-ancestral-glade-boulder": {
+    "source_hash": "ab206ff381f89ec4744028eb1be62f9b78fe963b3301ef3e8b762ce422cd85eb",
+    "line": "Glade boulder texture substitution: ES used Amon's eight files only."
+  },
+  "dyndolod-arcwind-point-dungeon-property-not-found": {
+    "source_hash": "32a29eff2eaaecdf9bbac625a3393c7fbdc08b8f97086dcbd8f06c2e6ea6c024",
+    "line": "Arcwind VMAD had invalid FrostIceFormFXShader02; ES removed only that property."
+  },
+  "death-boethiah-world-entry": {
+    "source_hash": "1854febe0cf29e5709c43c915bef3aa7f72ab3f37fc7a895b5f7b4998c06aa10",
+    "line": "Boethiah warning came after entry; ES guarded portal; tournament unchanged."
+  },
+  "beast-absent-morph-bindings": {
+    "source_hash": "fdb5acdb5279468eb9d5bc4d2a65e949893043815fa302134a1d15c7cf9f5571",
+    "line": "Beast parts referenced missing TRIs; ES removed bindings; NIFs kept static."
+  },
+  "beast-merge-rebase-beast-hair-horn-beard-and-brow": {
+    "source_hash": "2467e75e5be8b63fcc98b9d20974e2f3148bce35b64bc19487dfa8056861fb7f",
+    "line": "BeastHHBB 3.8 broke face links; ES rebased IDs/faces; non-face fields unchanged."
+  },
+  "beast-removed-headparts": {
+    "source_hash": "0dfd266b76fa0d0096011aa08210f5fb02281650e768c2160758b815771e5574",
+    "line": "Three Beast head parts vanished; ES mapped same-model parts; extras differ."
+  },
+  "beast-saeri-morph-paths": {
+    "source_hash": "64342ea5c4cf6e549a9f7bf8a70a4de7823ad067387fdcb4b3bec7c2a35c9f3a",
+    "line": "Saeri TRI paths missed shipped files; ES corrected mane/ornament bindings."
+  },
+  "manifest-beast-hair-horn-beard-and-brow-1-6-1170-beast-hair-horn-beard-and-brow": {
+    "source_hash": "dbb7ba0d59b3b6d629927e2abaea617951f8536cbbba18b39b23909c0a9553a4",
+    "line": "BeastHHBB 3.8 broke merge links; ES rebuilt merge; source plugin stays disabled."
+  },
+  "better-jumping-disable-new-movement": {
+    "source_hash": "b4d22b4f054608f07f772d026762de757226c7a3c30cffa1a325cd51659c1737",
+    "line": "New Momentum/Coyote Time changed preset; ES set both to 0; old values kept."
+  },
+  "manifest-better-jumping-1-6-1170-better-jumping": {
+    "source_hash": "a26bcfc81b5cdbd88c908ed0c515a482734a1de30afd00d658c129cb2933dec4",
+    "line": "Better Jumping needed AE support; ES used NG with new movement options off."
+  },
+  "manifest-better-stealing-recreation-better-stealing": {
+    "source_hash": "403e1d681b0b020850e653d22cebb70a155130f0fef323cd9ad2ee9dd7a5430e",
+    "line": "No 1.6.1170 DLL; ES recreates Better Stealing with original config and defaults."
+  },
+  "death-entry-arna-tif-0403ba04": {
+    "source_hash": "c66c9f31fa1392c17d2c9311589ddbddc499a43d1a29194f403794d8b8c6c2bf",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-arna-tif-04076ccc": {
+    "source_hash": "a3b955779ccebdf8d792719f3783348c90aacba4c29aaecc94474e13c1d73739",
+    "line": "Missing death notice: ES added once/domain notice; entry still continues."
+  },
+  "death-entry-arna-tif-04142e5f": {
+    "source_hash": "b7cbd7f4a75bc405bb73c532d66672af8d61518478b0bf9dbe6025a99c5d9910",
+    "line": "Missing death notice: ES added once/domain notice; entry still continues."
+  },
+  "death-entry-arna-tif-042d312f": {
+    "source_hash": "66d58bfa51ebad7e8482ae4c976b265e235231615ea4a98bba249e36a669c3ad",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-arna-tif-042d3143": {
+    "source_hash": "f5ed0c4c9f9ae837d11d5af41074867d1677d46c876e75f4a59986dd4e1185b9",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-lowerlaketeleport": {
+    "source_hash": "5219cf17f142832b5c9a716cae1d171c47e5d9019f57aba2a288f25d98e99245",
+    "line": "Unguarded teleport: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-outpostteleport": {
+    "source_hash": "799389c55325068c1f920d44b90f9221635e6a052c9f3637304880c7c39db7b8",
+    "line": "Unguarded teleport: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-teleportarnima": {
+    "source_hash": "6ec5518029fbc4f005215f51b0635743b38cbb914154c6332e18b6a9477a6846",
+    "line": "Unguarded teleport: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-teleportdividearnima": {
+    "source_hash": "d9a6641d67703e9ff6d3da0197a670f7583835824056c2fa5231e8ade30fd219",
+    "line": "Unguarded teleport: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-teleportvalleyarnima": {
+    "source_hash": "9c34413c9dd2dd7894dd343d6545a5c6daaae3d4575e7131db371ac5da40baea",
+    "line": "Unguarded teleport: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-tif-04092260": {
+    "source_hash": "97f1ac6fede257f652c05383d4e4c3cda21ae13a9c2727ea19f1529caa265b68",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "dyndolod-beyond-reach-property-not-found": {
+    "source_hash": "a0e43b01f57793c2e9af3a47f20a3a94823e8a9f0f5fc42b3769e2ea271e0906",
+    "line": "Stale arnimasound VMAD: ES removed only that property; other data unchanged."
+  },
+  "dyndolod-beyond-reach-wrong-cell": {
+    "source_hash": "02cbacb6dbb30066cc43994ecda8599e89117f5f4f4e196d67fbd12ffb6f0eea",
+    "line": "Wrong cells: ES moved 16 intact temp refs; positions and other data unchanged."
+  },
+  "pending-missing-assets-bogmort": {
+    "source_hash": "22ed64b79d9462a17a4beb033b6994ca66bc9700d73f3a7386bb5531d80fba4d",
+    "line": "Missing Bogmort assets: ES pending identity/reachability checks; unchanged."
+  },
+  "pending-ms04-bogmort": {
+    "source_hash": "89fa0b4723864411c188a93b76f9c075aa7002dc580a2f1c099d3501db5a990f",
+    "line": "Empty/stale alias: ES added return, cached ref and ownership-checked cleanup."
+  },
+  "pending-ms11-bogmort": {
+    "source_hash": "bdefe89edfa5b3111a6ba43778e718f52d3fb399912ab79086c170e51e539d52",
+    "line": "Stale Sacrifice: ES removed merge VMAD binding; original source unchanged."
+  },
+  "manifest-bright-waterfall-fix-1-6-1170-bright-waterfall-fix": {
+    "source_hash": "67f58b95aad7bee3a33e3d4cd7a2221ae15b8c9fd48cfb188c8bdfae95403dba",
+    "line": "Deleted 3.2: ES updated only 3 water meshes; DynDOLOD/other choices unchanged."
+  },
+  "manifest-bug-fixes-1-6-1170-bug-fixes": {
+    "source_hash": "083889bc202fe86012e93c376ce3fabc4939c6abb98864bfefee5e21dfdfb1e5",
+    "line": "Old runtime: ES used SKSE/JSON rewrite; Movement Speed replaces SpeedMult."
+  },
+  "pin-bug-fixes-1-6-1170-1": {
+    "source_hash": "e4ec078bce2edbb346bcb4853bda2bcd14d38b21af0fd62590395be56d9da3b4",
+    "line": "Config mismatch: ES kept Magic Effect Conditions and enchanted-item XP off."
+  },
+  "remove-cathedral-player-and-npc-overhaul-hmb-ii-textures-actors-character-argonianfemale-argonianfemalehair-dds": {
+    "source_hash": "f8f9b8b899e85cf018e401cdbd369e340c2de43412451b19d03218ab7f5aaeb7",
+    "line": "Deleted feather pack: ES removed only listed hair texture; standard hair used."
+  },
+  "manifest-classic-sprinting-redone-1-6-1170-classic-sprinting-redone": {
+    "source_hash": "ab51f5cbb4477fca8b4561d4d2e5c5774eb78884821632a66321427943023de9",
+    "line": "Renamed DLL: ES replaced old Classic Sprinting with author's 1.6.1170 build."
+  },
+  "death-entry-da16torporeffectscript": {
+    "source_hash": "39ec741ccb8498b4c8f9c0d1b0a05912f346e5e9328e07d5dac8c3ee729f4033",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-ms10questscript": {
+    "source_hash": "690ba3a9d662a678e1e29629d635461973c21cf1918a0183eaa0597d022d1225",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-tif-000361dc": {
+    "source_hash": "968fe41a2a7547d5f8e4f09f487d6e4824fdadce1b86b2b43597b468a67356ed",
+    "line": "Unguarded entry: ES added cancelable death warning; other code unchanged."
+  },
+  "death-entry-tif-00092e0c": {
+    "source_hash": "de581c81243b6778f72ced9b0bff9300b158b463c6c9557e27f6a9c2428a1be9",
+    "line": "Nelacar stage 75 lacked warning; ES added consent; cancel and Malyn unchanged."
+  },
+  "death-entry-tif-0004de3c": {
+    "source_hash": "60260ef9ea65a3c44f7fd9e47079ecd1bd06f559aa42161daf388be571a3c1d6",
+    "line": "Unguarded entry: ES added cancellable 04DE49 check; other upstream work kept."
+  },
+  "death-entry-tif-00093775": {
+    "source_hash": "593a3d77e8339a300b3d02a3e6f51767d9a81f9bf46e5b0c4ebcde18f01e0be2",
+    "line": "Unguarded entry: ES added cancellable 093791 check; other upstream work kept."
+  },
+  "pending-ms09-cleaned-vanilla-esms": {
+    "source_hash": "9ae911a4f55951561accdcb2b2b5ca6a365b5ed1ef6bcb6d6394919e4dca5ad6",
+    "line": "FirstActorPlaced compares, not assigns; ES left mechanics unchanged, pending."
+  },
+  "manifest-console-commands-extender-ae-console-commands-extender": {
+    "source_hash": "52ab2329095b80d938792517c4fda25e7d6c9a8bdd7d518f47d0014851530848",
+    "line": "Runtime mismatch: ES selected official AE port; same console code."
+  },
+  "manifest-console-util-1-6-1170-console-util": {
+    "source_hash": "703665e434521709e80cefbed55e5c9dadb32c8aa2e3dc6b7fdc3881ba96155a",
+    "line": "Removed 1.6.1170 IDs: ES selected ConsoleUtil NG; Papyrus API unchanged."
+  },
+  "disable-copy-and-paste-in-console": {
+    "source_hash": "9f7cdd102a8dd3230d547226b706020db72617b3af193731e40aa7c01cd34451",
+    "line": "Redundant since 1.6.1130: ES disabled console paste mod; native paste remains."
+  },
+  "vigpious-utf8-config": {
+    "source_hash": "85c2f82a420bca6ccd695cd6306cde99918e21f3e13c01d5ef7b9ec24cf832c6",
+    "line": "Unreadable UTF-16: ES shipped VigPious as UTF-8; translated config unchanged."
+  },
+  "manifest-custom-skills-framework-1-6-1170-custom-skills-framework": {
+    "source_hash": "8d6c169e610f84d2e302fe7a33b86cff8716c9cf5af27a48bad00723bee9bd8a",
+    "line": "Runtime mismatch: ES chose CSF SKSE rewrite; v1 keys kept, VigPious now UTF-8."
+  },
+  "es-ui-cur-canonical-layout": {
+    "source_hash": "48bba030193cf48c7dc8facf99a887ca2ce0c20e1972ed011890dbd5104aaec2",
+    "line": "Uncentered HUD: ES centered/scaled bars, shared fade; native callbacks kept."
+  },
+  "dyndolod-dark-forests-of-skyrim-wrong-cell": {
+    "source_hash": "4b3c15a8005373ec18b11207917d830a466d771baaa4b49289a77580907d6bb7",
+    "line": "26824B in wrong cell: ES moved it to -28,21; reference data unchanged."
+  },
+  "dyndolod-dark-forests-of-skyrim-beyond-reach-edition-wrong-cell": {
+    "source_hash": "5bad541b0b40bdbd143893c80eb7a24fc77d692dcfd6d8b645553b6b5b7a49e0",
+    "line": "201893 in wrong cell: ES moved it to -10,-3; reference data unchanged."
+  },
+  "dyndolod-dark-forests-of-skyrim-solstheim-apocalypse-fnf-texture": {
+    "source_hash": "02bf350d60c097c8a062fa10e69c336a0183b31c40fced6dd938de4a13bcf46f",
+    "line": "Missing ash1/bark1 normals: ES retargeted ash01/bark11; diffuse maps kept."
+  },
+  "ds3-english-optional-plugin-names": {
+    "source_hash": "7f3c2cb8d06f2eb26091bb819efa85a63d6aa1f24cfe18188bf484c49cd1d23f",
+    "line": "Russian optional-plugin text: ES restored English; record identities kept."
+  },
+  "ds3-original-output-restoration": {
+    "source_hash": "376944acba2f91f92cbfb2b12261d7141b2af1fdcfe4d4dd72e9959f2bf01fc7",
+    "line": "Unavailable DS3 1.1.3: ES rebuilt recoverable list outputs, verified hashes."
+  },
+  "remove-dark-souls-3-weapon-pack-optional-ds3-weapon-pack-new-armoury-patch-esp": {
+    "source_hash": "8ab93d2acaa5bb57cd9c787de55f83aafa6ae8da40ee4d44c84008495357732d",
+    "line": "Unrecoverable unused DS3 files: ES omitted only approved paths; rest kept."
+  },
+  "dyndolod-darkend-wrong-cell": {
+    "source_hash": "9c50c5575d8f8fe6368d6f999be57e67c15cea6005a82b6161b7cd7954b006e3",
+    "line": "01CDB8 in wrong cell: ES moved it to -3,0; reference data unchanged."
+  },
+  "dear-diary-custom-skill-labels": {
+    "source_hash": "26f32d6a2f7f5b98b3756146992f44b12e007ca8a7a1a0f01897c225563b985c",
+    "line": "Absent skill data: ES guarded markers/modifiers; layout and artwork kept."
+  },
+  "manifest-display-enemy-level-1-6-1170-display-enemy-level": {
+    "source_hash": "1f83b52416bf2f59a67a77136c9c793dc514cb57238acba30f16eb375a9a067a",
+    "line": "Runtime mismatch: ES selected same-author AE build, Data as mod root."
+  },
+  "manifest-display-tweaks-1-6-1170-display-tweaks": {
+    "source_hash": "294116c606d6a0a882ea86dc0d4a9c89e086324795e78ced22a108eff148f002",
+    "line": "Runtime mismatch: ES updated Display Tweaks; ES INI keeps new gameplay fixes off."
+  },
+  "pin-display-tweaks-1-6-1170-1": {
+    "source_hash": "5e1f1df6172235e4875ed0c7041624212d00f69c4547a87ca48c80e9e813190a",
+    "line": "New FPS gameplay changes: ES disabled lockpick speed and physics damage fixes."
+  },
+  "manifest-widescreen-scale-removed-display-tweaks-1-6-1170": {
+    "source_hash": "ad8f5c3e9ec2793fc54de83c6324447ff3e402b46dd89a703988ffcf5a27b042",
+    "line": "1.6.1130 squeezes widescreen menus: ES restored 1.5.97 scale modes."
+  },
+  "manifest-hd-reworked-dragons-collection-classic-subset-dragons": {
+    "source_hash": "d2cf975f4978c1256ce77f09c18392b6ff87e28fae68720e630bd05d91c0e8e9",
+    "line": "Unavailable dragon assets: ES substituted 26 textures; others fall through."
+  },
+  "pending-missing-assets-draugr-upgrades-and-improvements": {
+    "source_hash": "56e481f9bd9334879359dbe91fea90f585f49a9f5414f6ed39f55c6a553198b6",
+    "line": "Malformed wisp normal slot: ES pending; body, races and summons unchanged."
+  },
+  "pending-ms12-draugr-upgrades-and-improvements": {
+    "source_hash": "df92bd96d3ea4dce5084eea2a1e9d4adb6cf1513a38a4feee96829608b345f4d",
+    "line": "Three VMAD-unreferenced PEX: ES kept installed; trimming pending consumer checks."
+  },
+  "manifest-open-animation-replacer-dynamic-animation-replacer": {
+    "source_hash": "3bcf6435b18f903c821f70cfc9cc83f6898e4f5d79b7d5382a72c90560c151c7",
+    "line": "FNIS alternates: ES used Pandora OAR configs; DAR folders still read."
+  },
+  "manifest-evlas-dynamic-volumetric-lighting-and-sun-shadows": {
+    "source_hash": "d0fc4e2267eb935227ac958230f0f1849de342a727b0346053f5991f3748304b",
+    "line": "Hidden DVLaSS link: ES used EVLaS, rooted Data; remains visual-only."
+  },
+  "manifest-dyndolod-resources-se-3-dyndolod-resources": {
+    "source_hash": "391f3ec7ee08bc83ebc6915b5eaadf93e1ae1b4dd9a27c40016c548c47708105",
+    "line": "LOD resource pairing: ES installed Alpha-222.1 core only; no world changes."
+  },
+  "manifest-dyndolod-dll-ng-dyndolod-resources-dll": {
+    "source_hash": "5e849f86de6530bb672ae7d8442bc1ff0907b161510dad6fb4e1a7ffe1829d37",
+    "line": "LOD runtime pairing: ES matched DLL/scripts to Alpha-222.1/Resources Alpha-60."
+  },
+  "pending-controlmap-creations-context": {
+    "source_hash": "d5e49ccc58945e28bec24de538678dbb70537792ff260836b2bd271727ba2df9",
+    "line": "Missing Creations context: ES inserted it; bindings, order and CRLF unchanged."
+  },
+  "manifest-enb-helper-1-6-1170-enb-helper": {
+    "source_hash": "687ee9859d0594cf47b87b720caaf87c6ea9e925e9edf17452ff43a029bbea76",
+    "line": "ENB Helper runtime mismatch: ES used same-author AE build, rooted data."
+  },
+  "manifest-encounter-zones-unlocked-1-6-1170-encounter-zones-unlocked": {
+    "source_hash": "88c65018f1f1219ca7eb0a7ad29d55fe8e66023fe244c684340a38814b4e0db6",
+    "line": "Encounter Zones runtime mismatch: ES used same-author NG build."
+  },
+  "manifest-engine-fixes-1-6-1170-engine-fixes": {
+    "source_hash": "d64b115586dbb240535ccb96de94ea902a969ff20b432475e7b52ba01cd56df0",
+    "line": "Renamed 7.0 keys: ES mapped preset/audio; kept 64 MB and SleepWaitTime unchanged."
+  },
+  "pin-engine-fixes-1-6-1170-1": {
+    "source_hash": "6c8a055843babe44cea344919423ef0cecb4c1728287b53806a5dc3401417058",
+    "line": "7.0 key/default drift: ES enabled cosave cleanup and retained the 64 MB cap."
+  },
+  "pin-engine-fixes-1-6-1170-2": {
+    "source_hash": "cce4bc46f0c594f557182fb380d60dae32b027e9ee83b8a1b181bb09a785cde4",
+    "line": "Renamed sound keys: ES remapped saved category volumes without changing levels."
+  },
+  "manifest-enhanced-reanimation-1-6-1170-enhanced-reanimation": {
+    "source_hash": "32aa97ab0c1b253ce5a7297078ecaa79cb0ac755ab029bb05fdafacf5e266d87",
+    "line": "Reanimation runtime mismatch: ES installed same-author Required/AE1170 files."
+  },
+  "dyndolod-enhanced-wetness-and-puddles-wrong-cell": {
+    "source_hash": "40371a7403573ee65224ec5ac36e143ee3ee8445aaed757ffbc32e9e822b5d2d",
+    "line": "Wrong cell for 007A53: ES moved it to -44,0; reference data unchanged."
+  },
+  "manifest-essential-favorites-1-6-1170-essential-favorites": {
+    "source_hash": "22e3578b5b5c66d7de57f98d41bcb0077eaec1c1e70e5bb18f1b6fa8c8208669",
+    "line": "Favorites runtime mismatch: ES used AE1170; 2.4 defaults No Disarm off."
+  },
+  "pin-essential-favorites-1-6-1170-1": {
+    "source_hash": "e1bd52ffc88eb98d3f09096d5a6470d9f8c5fd7fcc77509e124cd3d757b1ec08",
+    "line": "No Disarm default regressed: ES restored true, matching 2.0."
+  },
+  "manifest-ez2c-dialogue-menu-recreation-ez2c-dialogue-menu": {
+    "source_hash": "8a80ab0cbea36cb39f4a3f6638e140a62a7478ad149496fb70ac98d47957d287",
+    "line": "Dialogue SWF replacement: ES rebuilt/tested on 1170; ES Config priority retained."
+  },
+  "death-entry-tif-02009a03": {
+    "source_hash": "7746f0c6aba795cc74b6c1cbef9ba61c9e55fc323a766c64979d1b0f05c72e06",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-02009a05": {
+    "source_hash": "da354155470c6b0895ed0364c38b0e9386eab411e48945fc2595154095fa0b4d",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-02009a07": {
+    "source_hash": "6fd773ea551a91a27b59c0880b7f4018e62dc77888d04278d33a522de4b59e3a",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-02009a09": {
+    "source_hash": "684bb9a23ac567cb156076397986fd5ff0a446ac8b5642a16bfe3ba2ca6ff308",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-02010418": {
+    "source_hash": "dace460c4f0b1d562d6762c0fe0b2ac6ba4ed0d999591446d4b9be887a269149",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-020114db": {
+    "source_hash": "4ffe7a08f8ab670b740143ad3e8620e260235c3e3228150530ca7fd05e37a9a6",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-02019229": {
+    "source_hash": "0408de4e0671a8bff41e19f200fd355f8e2d2ebd7b7e878c10c8b327ac77ea5f",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-0201922b": {
+    "source_hash": "db19d0ab4bd1ac742647f27c888d0ac677baf92f88b271872d774ea888a860ce",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-0201922d": {
+    "source_hash": "0802fd83e8fdbfa4bddf2a140ce5f8bca56a7047e31df5e8667a86d5ed8ac8f9",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-04012409": {
+    "source_hash": "3f9a8bf6a5ab2e38db706adf2cea94a3189a1c878c3a527017cf5b0f2dffc64e",
+    "line": "Unguarded entry: ES added cancelable confirmation; other script work unchanged."
+  },
+  "death-entry-tif-0401240b": {
+    "source_hash": "6b6a358680f1f539e6ca5e47063dddeabb1f71899d9bb9d81d5d9b4aacc07af7",
+    "line": "Unguarded death entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "death-entry-tif-0401240d": {
+    "source_hash": "3f4bc4d58915b3d34b4e74dd6db7ae3cd8fb1cbe84040143a976c6d7c379bd97",
+    "line": "Unguarded death entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "death-entry-tif-0403cdb5": {
+    "source_hash": "1504c6a2a71a50d8b3f9d9aa2f1c3451a1eedf7d031d17830871ec4744c41a9a",
+    "line": "Unguarded death entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "death-entry-tif-0403cdb7": {
+    "source_hash": "d6172d5b8d9cf08a05d91316f409a581b7ce604f81f273211ea66f4880be9d13",
+    "line": "Unguarded death entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "manifest-fisses-ng-patch-fisses": {
+    "source_hash": "d3eaa4b5969017180f24264fabee1d8b9644df65a633b3c559bf8b1f29d783b4",
+    "line": "Log-path defect: ES installed FISSES NG 1.4.3; ESP/scripts/INI unchanged."
+  },
+  "manifest-fix-note-icon-for-skyui-1-6-1170-fix-note-icon-for-skyui": {
+    "source_hash": "ae29b144c63989218443d6b1ff944050752f82aacbc2f75ab07931bab8f179e4",
+    "line": "SKSE build mismatch: ES installed the same author's SKSE 2.2.x build."
+  },
+  "manifest-floating-healthbars-1-6-1170-floating-healthbars": {
+    "source_hash": "f472eba1f1478b16f17414f7627ff59b546815ba8c09d62ccc07472039243ff5",
+    "line": "Build/override conflict: ES used 1.6.1170 in Interface; SWF/config unchanged."
+  },
+  "forceful-tongue-update-injection-forceful-tongue-dragonborn-perk-tree": {
+    "source_hash": "ae98c9e40d7133f313141734aca32969455bdc3f869aedcdfe52fa064e4d3a81",
+    "line": "Update.esm perk collision: ES moved perk to own plugin 000812; remapped refs."
+  },
+  "forceful-tongue-update-injection-forceful-tongue-shouts-overhaul": {
+    "source_hash": "ae98c9e40d7133f313141734aca32969455bdc3f869aedcdfe52fa064e4d3a81",
+    "line": "Update.esm perk collision: ES moved perk to own plugin 000812; remapped refs."
+  },
+  "manifest-fuz-ro-d-oh-silent-voice-1-6-1170-fuz-ro-d-oh-silent-voice": {
+    "source_hash": "0e60c0f4ec8dd2c5a6b8613e8e04a53b0066c9adccdc04dbaf00683a084509bb",
+    "line": "1.6.1170 build mismatch: ES installed the same author's compatible build."
+  },
+  "dyndolod-g-r-i-m-property-not-found": {
+    "source_hash": "725f56d37ba39ee83c2c0824316ecf49c7fd26d6ee8c7112cd4917b9c3cf1dd9",
+    "line": "Invalid Tombstone1-3 VMAD: ES removed only these; other data unchanged."
+  },
+  "dyndolod-g-r-i-m-unresolved-formid": {
+    "source_hash": "fce2a87d8dc55a4832f89e6d1e994dc2e3d9519c301a0cd88a4708199a181f5f",
+    "line": "Unresolved reaperAF/reaperAP VMAD: ES removed only these; other data unchanged."
+  },
+  "manifest-gameplay-tweaks-recreation-gameplay-tweaks": {
+    "source_hash": "be66483a2507ed4cbe2c7547d7e815df423dffec1e5c09aba544e9f5dc59f1b3",
+    "line": "No 1.6.1170 build: ES used recreation; existing preset stays enabled."
+  },
+  "death-entry-ghmq02-tif-0484a21e": {
+    "source_hash": "6badbe68b6d8930308378991f41e573cc6064109babadda97499007095d1a94b",
+    "line": "Unguarded death entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "death-entry-ghmq03-tif-0494d5b5": {
+    "source_hash": "89d8aad7d384b5f89b742a6af81eb1213eca49c5139dd99c6e844c9da19bb3b9",
+    "line": "Unguarded death entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "death-entry-ghmq04-tif-04b0d831": {
+    "source_hash": "7c802e6d88a9244e10931df3588dfe1cccca409fda306ad6225a765c79dc16cf",
+    "line": "Unguarded death replay entry: ES added confirm/cancel; other logic unchanged."
+  },
+  "death-entry-ghreplaychalicescript": {
+    "source_hash": "b1658787a7bb9f1dc2f1f6b34d3d7f218f8794067e54b802608383d807a11f45",
+    "line": "Unguarded replay: ES guarded Yes, restored chalice on cancel; No unchanged."
+  },
+  "dyndolod-glenmoril-english-translation-wrong-cell": {
+    "source_hash": "901f3977e45ebc19d6e13b065f0597239329998b3853a73fc96b90219f073b72",
+    "line": "Five wrong-cell refs: ES moved intact refs to correct cells; data unchanged."
+  },
+  "dyndolod-hammet-s-dungeon-packs-wrong-cell": {
+    "source_hash": "c0fbcd91fe04b75e5dcb656ab9c379d28b650406d7dda584f7d0f38e91872cb8",
+    "line": "Four wrong-cell refs: ES moved intact refs to correct cells; data unchanged."
+  },
+  "manifest-misc-retexture-project-honey-pot-honey-pot": {
+    "source_hash": "d57dc44623dfd4db0556d0c828335c31fb0ecf11c0afc76e63f6ef163aa8c671",
+    "line": "Honey pot asset replacement: ES used MRP visuals/vanilla collision; no scripts."
+  },
+  "manifest-realistic-paper-retexture-classic-subset-hq-paper": {
+    "source_hash": "4c4600d7f7cde32f1108ebc3b70f1ce7af7524e4948ecaec8ea9f154072b16c0",
+    "line": "HQ Paper unavailable: ES used matching RPR textures; other providers unchanged."
+  },
+  "dyndolod-identity-crisis-property-not-found": {
+    "source_hash": "7a81032decd1bce8535aa9565cf06dacf725fff08ddadafa0fd5dab75dbc4207",
+    "line": "Invalid myActivator03 VMAD: ES removed only it; other data unchanged."
+  },
+  "dyndolod-immersive-fallen-trees-es-replacer-wrong-cell": {
+    "source_hash": "25957818199ea548952292ecd2296d85e74693c80beed81f0edbc860dfacbd40",
+    "line": "016330 wrong cell: ES moved intact ref to 20,-1; record data unchanged."
+  },
+  "remove-inigo-meshes-actors-character-facegendata-facegeom-inigo-esp-00000d62-nif": {
+    "source_hash": "22dcd5cd0bdb1cb10f40a8269c80a927abe71e85876aa37e815de57ce31030d7",
+    "line": "Loose INIGO face mesh overrode generated pair: ES removed only listed mesh."
+  },
+  "manifest-inventory-functions-1-6-1170-inventory-functions": {
+    "source_hash": "0e60c0f4ec8dd2c5a6b8613e8e04a53b0066c9adccdc04dbaf00683a084509bb",
+    "line": "1.6.1170 build mismatch: ES installed the same author's compatible build."
+  },
+  "manifest-jcontainers-1-6-1170-jcontainers": {
+    "source_hash": "6b9cf098eb06d46464a300b836e6e103c1c937232e9aab258af6c73b682e8c0d",
+    "line": "1.6.1170 build needed; ES installed same-author build with Data at mod root."
+  },
+  "dyndolod-king-of-worms-i-queen-of-dawn-property-not-found": {
+    "source_hash": "fe13e0a68b2763c0ca6f7a8a1b5f73b4f94fca13745bc1cb1320b510053f4369",
+    "line": "Invalid LightSound VMAD: ES removed it; declared properties unchanged."
+  },
+  "dyndolod-krovaxis-property-not-found": {
+    "source_hash": "8287553b4a4184804f3631f12e5ecfea30b0eb0560a8f1b4411ac4c3985dd4cb",
+    "line": "Invalid myExplosion/TeleportSound VMAD: ES removed only stale properties."
+  },
+  "dyndolod-land-of-vominheim-wrong-cell": {
+    "source_hash": "9dc694b97df2702288f8b7ac0feff9e3224378bb0f4756cb5c883e65a1216ae3",
+    "line": "Four wrong-cell refs: ES moved them to correct cells; record data unchanged."
+  },
+  "dyndolod-lanterns-of-skyrim-ii-wrong-cell": {
+    "source_hash": "d326d3b90a82443b6320b44af5940d9e2b0d3c74c657a483f310835b9a00cc5c",
+    "line": "Wrong-cell 0D0E4C: ES moved it to -15,26; record data unchanged."
+  },
+  "dyndolod-lanterns-of-skyrim-ii-tamriel-master-lights-deleted-reference": {
+    "source_hash": "87106b8b56ba4f9491fc6a8678488ab2021369cf4fa15a6d56dcbd4307127640",
+    "line": "Empty own deleted ref: ES removed only it; dependent records unchanged."
+  },
+  "es-ui-lih-helper-art-and-retired-writers": {
+    "source_hash": "c419e7c900df3db856380a2b7c040c2e4b2c588b2aea6327fa3f9618af39dad3",
+    "line": "LIH layout conflict: ES removed boxes/MCM, disabled writer; callbacks kept."
+  },
+  "manifest-mannequins-stay-put-recreation-mannequins-stay-put": {
+    "source_hash": "dd53b4c049014510d71d26c64a3e36cb1bcbbc1819ff037473f0ae0292e0c58a",
+    "line": "MannequinStay recreation: ES rebuilt packages/override; ESP slot unchanged."
+  },
+  "manifest-markarth-a-mountainous-experience-1-6-1170-markarth-a-mountainous-experience": {
+    "source_hash": "d768fbc6544bb652ec36dbb008c472ac0173ffc528ee5d3b45e1300344ccea4b",
+    "line": "Deleted 1.1: ES updated five meshes' render/UV data; collision unchanged."
+  },
+  "manifest-miscellaneous-quests-as-miscellaneous-quests-recreation-miscellaneous-quests-as-miscellaneous-quests": {
+    "source_hash": "47f7b03c75f4760979a73b550091e73a9636bf811213b24308221a63b70ecd40",
+    "line": "Quest-category recreation: ES rebuilt 37 rules; patches, ESP name/slot kept."
+  },
+  "manifest-miscfix-recreation-miscfix": {
+    "source_hash": "accc25af743534bf34c051cd60617dfd1fb635d9fbc763f7918e5f7b2f732ccd",
+    "line": "No 1.6.1170 DLL; ES recreates MiscFix without a config."
+  },
+  "pending-audio-level-review-mm-ancient-nordic-sentinel": {
+    "source_hash": "47739ff6f07bd3290c9cf2cb28531d329a5f9f68f2af7b9362346be9e4f89894",
+    "line": "Loud Sentinel sounds: ES changed only BNAM attenuation; source distortion kept."
+  },
+  "pending-missing-assets-mm-ancient-nordic-sentinel": {
+    "source_hash": "22ed64b79d9462a17a4beb033b6994ca66bc9700d73f3a7386bb5531d80fba4d",
+    "line": "Missing Sentinel assets: ES left paths unchanged; source checks pending."
+  },
+  "pending-audio-level-review-mm-barghests-and-hell-hounds": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Barghest/Hell Hound level/peak flags: ES left audio unchanged; review pending."
+  },
+  "pending-audio-level-review-mm-batwing-demons": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Batwing Demon level/peak flags: ES left audio unchanged; review pending."
+  },
+  "pending-missing-assets-mm-bone-colossus": {
+    "source_hash": "f4848c6913c1528f249818ca2edd4b0cab4c37964cc5a1f31655339db9c31c9c",
+    "line": "Missing Bone Colossus assets: ES left paths unchanged; source checks pending."
+  },
+  "pending-missing-sounds-mm-bone-colossus": {
+    "source_hash": "9700a3f66ac7abb292a8ea7d3d8a2cf23ac4dc1da4df95fc86560983a168abd8",
+    "line": "Missing Bone Colossus sounds: ES kept descriptors; sample restoration pending."
+  },
+  "pending-audio-level-review-mm-capra-demon": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Capra Demon level/peak flags: ES left audio unchanged; review pending."
+  },
+  "pending-audio-level-review-mm-coral-atronachs": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Coral Atronach level/peak flags: ES left audio unchanged; review pending."
+  },
+  "pending-missing-assets-mm-coral-atronachs": {
+    "source_hash": "4855739988fdea886c97825ff39a3fab32452669b10cb100b4b577a4c9246c96",
+    "line": "Missing Coral assets, source unproven: ES left paths unchanged; pending."
+  },
+  "pending-audio-level-review-mm-corprus-victims": {
+    "source_hash": "926fcaa34e6e22a6af161e60cc2761e155cd5a22a112dbdc1515832d7145ac56",
+    "line": "Loud Corprus voice: ES changed only BNAM attenuation; source audio unchanged."
+  },
+  "pending-missing-assets-mm-corprus-victims": {
+    "source_hash": "22ed64b79d9462a17a4beb033b6994ca66bc9700d73f3a7386bb5531d80fba4d",
+    "line": "Missing Corprus assets: ES left paths unchanged; source checks pending."
+  },
+  "pending-audio-level-review-mm-covetous-demon": {
+    "source_hash": "954fa59c73dd022c5cf1c2b3bf245335d36f3cc635e5d767411ce5f5249b1957",
+    "line": "Loud Covetous steps: ES changed only BNAM attenuation; distortion unchanged."
+  },
+  "pending-audio-level-review-mm-cyclopes": {
+    "source_hash": "64c2fb568b1a090babf3f6e2f69c2b88631d0d602847f69d5a489e08d8d2c210",
+    "line": "Loud Cyclopes sounds: ES changed only BNAM attenuation; distortion unchanged."
+  },
+  "pending-missing-assets-mm-cyrodilic-minotaurs": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing Minotaur paths: ES corrected/restored proven assets; mechanics kept."
+  },
+  "pending-audio-level-review-mm-czarts": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-ms05-mm-czarts": {
+    "source_hash": "4b09815d6574ce513af24d32d73d13dc09abf8880367f5b0659caf164ecaf70e",
+    "line": "Czart particles absent: ES scoped script swap; fades/duration/shared script kept."
+  },
+  "pending-audio-level-review-mm-daedroths": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-audio-level-review-mm-draugr-cavalry": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-assets-mm-draugr-patrols": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing assets: ES repaired proven paths/payloads; unrelated content unchanged."
+  },
+  "pending-audio-level-review-mm-dwarven-colossus": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-audio-level-review-mm-dwarven-driller": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-assets-mm-dwarven-driller": {
+    "source_hash": "4855739988fdea886c97825ff39a3fab32452669b10cb100b4b577a4c9246c96",
+    "line": "Missing assets: ES left unproven paths unchanged; source verification pending."
+  },
+  "pending-audio-level-review-mm-dwarven-magetta": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-sounds-mm-dwarven-magetta": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing sounds: ES repaired proven paths/payloads; unrelated content unchanged."
+  },
+  "pending-audio-level-review-mm-dwarven-sentinels": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-sounds-mm-falmer-abyssraiders": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing sounds: ES repaired proven paths/payloads; unrelated content unchanged."
+  },
+  "pending-audio-level-review-mm-flame-turmoils": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-audio-level-review-mm-ghouls": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-assets-mm-giant-centipedes": {
+    "source_hash": "4855739988fdea886c97825ff39a3fab32452669b10cb100b4b577a4c9246c96",
+    "line": "Missing assets: ES left unproven paths unchanged; source verification pending."
+  },
+  "pending-audio-level-review-mm-giant-mantis": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-audio-level-review-mm-giantesses": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-sounds-mm-giantesses": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing sounds: ES repaired proven paths/payloads; unrelated content unchanged."
+  },
+  "pending-missing-assets-mm-goblins": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing assets: ES repaired proven paths/payloads; unrelated content unchanged."
+  },
+  "pending-audio-level-review-mm-golden-saints": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-audio-level-review-mm-gravelords": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-assets-mm-gravelords": {
+    "source_hash": "22ed64b79d9462a17a4beb033b6994ca66bc9700d73f3a7386bb5531d80fba4d",
+    "line": "Missing assets: ES left paths unchanged; identity/reachability checks pending."
+  },
+  "pending-audio-level-review-mm-hym": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-audio-level-review-mm-ice-golem": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Audio loudness/peak flags: ES left samples unchanged; target review pending."
+  },
+  "pending-missing-assets-mm-ice-golem": {
+    "source_hash": "4855739988fdea886c97825ff39a3fab32452669b10cb100b4b577a4c9246c96",
+    "line": "Missing assets: ES left unproven paths unchanged; source verification pending."
+  },
+  "pending-audio-level-review-mm-ice-titans": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-iron-atronach": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-liches": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-missing-sounds-mm-liches": {
+    "source_hash": "9700a3f66ac7abb292a8ea7d3d8a2cf23ac4dc1da4df95fc86560983a168abd8",
+    "line": "Unresolved SNDR files: ES restoration pending; descriptor settings unchanged."
+  },
+  "pending-audio-level-review-mm-lords-of-necromancy": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-missing-sounds-mm-lords-of-necromancy": {
+    "source_hash": "9700a3f66ac7abb292a8ea7d3d8a2cf23ac4dc1da4df95fc86560983a168abd8",
+    "line": "Unresolved SNDR files: ES restoration pending; descriptor settings unchanged."
+  },
+  "pending-ms01-mm-lords-of-necromancy": {
+    "source_hash": "7d59a226cec0210bd741b2fd4affab459503b27dc428d746cb7cff63cad04df8",
+    "line": "Player-bound summons: ES used caster; one skeleton and durations unchanged."
+  },
+  "pending-ms02-mm-lords-of-necromancy": {
+    "source_hash": "95e776e364224c8dc13b587ff0b9c1f6081e74ac7600a265c1e8cafdba2d9ab2",
+    "line": "Absent summon cleanup: ES added 20s/caster-loss cleanup; durations unchanged."
+  },
+  "pending-missing-assets-mm-mimics": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "Missing Mimic assets: ES corrected paths/restored assets; gameplay unchanged."
+  },
+  "pending-audio-level-review-mm-mourning-souls": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-necrophages": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-missing-assets-mm-necrophages": {
+    "source_hash": "22ed64b79d9462a17a4beb033b6994ca66bc9700d73f3a7386bb5531d80fba4d",
+    "line": "Missing Necrophage assets: ES identity/reachability checks pending; unchanged."
+  },
+  "pending-ms03-mm-necrophages": {
+    "source_hash": "2c6a4bc3b5166f35008407c5ae1376bdd1d6b075215dc9e758b5a2ce6075d35a",
+    "line": "Null wisp-parent calls: ES replaced death script; blast/drop/cleanup unchanged."
+  },
+  "pending-audio-level-review-mm-ogrim": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-rock-atronachs": {
+    "source_hash": "ed10273c4b91ecfbeccd6a346c6e713f77334d0178a6c6d86c4386c48cdaff06",
+    "line": "Attack +8.25 LU: ES set attenuation only; source distortion unchanged."
+  },
+  "pending-audio-level-review-mm-rock-golems": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-sea-giants": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-shadow-atronachs": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-skaafin": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-storm-golem": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-taurus-demon": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-thri-kreen-warriors": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-audio-level-review-mm-vampire-beasts": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-missing-sounds-mm-vampire-beasts": {
+    "source_hash": "9700a3f66ac7abb292a8ea7d3d8a2cf23ac4dc1da4df95fc86560983a168abd8",
+    "line": "Unresolved SNDR files: ES restoration pending; descriptor settings unchanged."
+  },
+  "pending-audio-level-review-mm-vampire-lord-expansion": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Loudness/peak flags: ES review pending; samples/descriptors unchanged."
+  },
+  "pending-missing-sounds-mm-vampire-lord-expansion": {
+    "source_hash": "9700a3f66ac7abb292a8ea7d3d8a2cf23ac4dc1da4df95fc86560983a168abd8",
+    "line": "Missing SNDR files: ES pending sample/path review; sound identity unchanged."
+  },
+  "pending-audio-level-review-mm-verminous-fabricants": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Flagged sample levels: ES pending target approval; audio unchanged."
+  },
+  "pending-audio-level-review-mm-war-revenants": {
+    "source_hash": "4b2f6efff73b0e4987282e08627f98139c7c8c2d83affa0ef184c372980744d0",
+    "line": "Flagged sample levels: ES pending target approval; audio unchanged."
+  },
+  "pending-audio-level-review-mm-werebats": {
+    "source_hash": "474381f7869acf442a22481509c6d7ee691594dccf6c3f18dc81e3e5fc1beb55",
+    "line": "Voice 10.06 LU high: ES changed only BNAM attenuation; source distortion remains."
+  },
+  "pending-audio-level-review-mm-zombie-dogs-and-skinned-hounds": {
+    "source_hash": "33be9145cd111dc3b8efcddbc9a7ce446f138a9db5e53398c38b3a9cb0ebae64",
+    "line": "Voices 8.85 LU high: ES changed only BNAM attenuation; source audio unchanged."
+  },
+  "pending-audio-level-review-monsters-merged": {
+    "source_hash": "48a018107fe417326908a871c5d59c1bb78c4024e0c2457bdafaec9cbbdd3245",
+    "line": "Other flagged levels: ES pending review; approved footstep attenuation retained."
+  },
+  "pending-ms10-monsters-merged": {
+    "source_hash": "a584d00671adb6e04e216825ee4d1bef94cb20a93ccba63e5669db9081785382",
+    "line": "Unsupported MirrorCount 4/5: ES pending; retained three mirrors, values and script."
+  },
+  "manifest-more-informative-console-1-6-1170-more-informative-console": {
+    "source_hash": "23bb4983632dd052452423f00fb0a43a8fc28d8843312a7b2308905a3bba0614",
+    "line": "Runtime compatibility: ES installed the same author's all-runtime console build."
+  },
+  "es-ui-morehud-content-rectangle": {
+    "source_hash": "5df99036f6a06cc2bda290bbf8c8bd611d72620aa7f0a9cdb510717b79520644",
+    "line": "Misplaced moreHUD panels: ES patched both movies; native overlays unchanged."
+  },
+  "manifest-morehud-1-6-1170-morehud": {
+    "source_hash": "a5f42def6ca12ab42731e9e30ade8c441ecc2efb0d2ca5fb0b93dfe2dc424b91",
+    "line": "moreHUD filename mismatch: ES renamed .esl to AHZmoreHUD.esp; ESL flag retained."
+  },
+  "manifest-morehud-inventory-edition-1-6-1170-morehud-inventory-edition": {
+    "source_hash": "64ba0df8e902442e1052f430749c8b605a4210f2079bfce0d562f049cecbe22e",
+    "line": "Runtime compatibility: ES installed same-author all-runtime moreHUD Inventory."
+  },
+  "manifest-pandora-behaviour-engine-nemesis": {
+    "source_hash": "ba6cb33d50a4ce0f4e4c245d9539c0d3ac8f89fd89abf633ef2df3f7437fa374",
+    "line": "Scattered behavior output: ES used one Pandora output mod; Nemesis kept as source."
+  },
+  "manifest-netch-hd-classic-subset-netch-siltstrider-hd": {
+    "source_hash": "b3e5ee322780ab440d51a674de4adb770280d4c82f9cf596ae7cdf8ead8c43d9",
+    "line": "Netch substitute: ES installed six textures; netch_m fallback and meshes untouched."
+  },
+  "manifest-silt-strider-hd-classic-subset-netch-siltstrider-hd": {
+    "source_hash": "5d354bf8e4ed726027f03b39d5d0c7765f5509653d25b07a00c668e51415f166",
+    "line": "Silt-strider substitute: ES replaced only the two original texture destinations."
+  },
+  "manifest-no-grass-in-objects-1-6-1170-no-grass-in-objects": {
+    "source_hash": "ea87718f8ca1b2834ed6516a7a32189a7edeb17cc413f725b2ebe396eb3e263f",
+    "line": "NG grass defaults differ; ES ports old settings and disables new placement options."
+  },
+  "pin-no-grass-in-objects-1-6-1170-1": {
+    "source_hash": "4af30487f4082571d93e4541b71da89476676ba3c313d44185d8bbd2c7d01d01",
+    "line": "NG grass defaults differ; ES pins old settings and disables new placement options."
+  },
+  "manifest-npc-ai-process-position-fix-ng-npc-ai-process-position-fix": {
+    "source_hash": "4c5c807c3256f4736836a32334d16b22a427574952529a7d48a5ecf36916f716",
+    "line": "Runtime compatibility: ES installed doodlum's same-code NG port; no patch added."
+  },
+  "ocw-quest-dressing-compile": {
+    "source_hash": "441d8c43acfc7d9ef8f4c06ce350883f6f2fe99c0e695191e5c7b6710ffb2517",
+    "line": "Truncated OCW PEX/compiler log: ES compiled original PSC and validated object table."
+  },
+  "ocw-training-essential-player": {
+    "source_hash": "a4864dce868809c88404f55c30818b3f4a893535fe59d8cfdb94715d4feb5e4f",
+    "line": "Training recovery reclaimed after withdrawal: ES scoped ownership; false writes kept."
+  },
+  "beast-merge-rebase-obscure-s-college-of-winterhold-beasthhbb-patch": {
+    "source_hash": "2467e75e5be8b63fcc98b9d20974e2f3148bce35b64bc19487dfa8056861fb7f",
+    "line": "Stale BeastHHBB face links: ES rebased face data/assets; non-face records unchanged."
+  },
+  "remove-obscure-s-college-of-winterhold-beasthhbb-patch-meshes-actors-character-facegendata-facegeom-ocw-obscure-s-collegeofwinterhold-esp-001c3b8a-nif": {
+    "source_hash": "22dcd5cd0bdb1cb10f40a8269c80a927abe71e85876aa37e815de57ce31030d7",
+    "line": "Stale loose OCW FaceGen override: ES removed listed files; winning pair retained."
+  },
+  "manifest-onhit-animations-framework-ng-onhit-animations-framework": {
+    "source_hash": "54178ce051dad7b0e59dae1b6aa2166a1023af2be12cfceb73d7b5f08903120e",
+    "line": "OHAF NG lacks INI: ES installed same-code NG port, kept old mod below for INI."
+  },
+  "manifest-dyn-fnis-aa-functions-pandora-behaviour-engine": {
+    "source_hash": "644ac26c0deb87912cdf55541168064a74132ca36beb97b4162da7bd9a97525a",
+    "line": "Pandora FNIS AA API gap: ES added functions driven by Pandora's fnis_aa config."
+  },
+  "pandora-output-folder-pin": {
+    "source_hash": "384074aeea700a1525313d1f061b9b94d19002641318e26719e88f1bd28a08e9",
+    "line": "Pandora ignores --output: ES set instance data/output paths in settings overlay."
+  },
+  "manifest-papyrus-extender-1-6-1170-papyrus-extender": {
+    "source_hash": "9e841bc017f2e6564b3a811db438b4b72127924c9d8c15422f3bda12bba245fe",
+    "line": "Runtime compatibility: ES installed same-author Papyrus Extender 1.6.1170 build."
+  },
+  "manifest-papyrusutil-1-6-1170-papyrusutil": {
+    "source_hash": "0e60c0f4ec8dd2c5a6b8613e8e04a53b0066c9adccdc04dbaf00683a084509bb",
+    "line": "ES selected same-author PapyrusUtil for 1.6.1170 compatibility."
+  },
+  "manifest-race-menu-1-6-1170-race-menu": {
+    "source_hash": "cf6403d935ad5ca81f53ece2f33f29d9f7cbbc8d1c9e4608b68bc8753facf8e0",
+    "line": "ES selected same-author RaceMenu for 1.6.1170; 0.5.0.0 remains beta."
+  },
+  "remove-rally-s-werewolf-totems-random-encounter-tweaks-random-encounter-tweaks-esp": {
+    "source_hash": "30df19f6346f6eb8a245f290f7cf9428889a37d8d82dee83137c8618e932767d",
+    "line": "ES removed inactive nested ESP copy; active SE root ESP unchanged."
+  },
+  "manifest-random-encounter-tweaks-se-random-encounter-tweaks": {
+    "source_hash": "b3e1fb0ae81703df21bc0ccb77424a76e3c37c0a127b444b920e243d3fb89410",
+    "line": "Original unavailable: ES selected SE port; all seven records match."
+  },
+  "beast-merge-rebase-relationship-dialogue-overhaul-beasthhbb-patch": {
+    "source_hash": "2467e75e5be8b63fcc98b9d20974e2f3148bce35b64bc19487dfa8056861fb7f",
+    "line": "ES rebased stale BeastHHBB face links; non-face fields unchanged."
+  },
+  "death-entry-hyliasdenialspell": {
+    "source_hash": "3459727c8bf074f23db4f30952057062b18aa3c8d34d232361a03516e456fea0",
+    "line": "ES guarded Hylia's unconfirmed transition; other script work unchanged."
+  },
+  "dyndolod-relics-of-hyrule-property-not-found": {
+    "source_hash": "940a4137d51a3f7ad30c6bc0eb9f47de985eb0332458045c420fe0a996af1d63",
+    "line": "ES removed listed invalid RoH VMAD properties; other bytes unchanged."
+  },
+  "remove-relics-of-hyrule-meshes-actors-character-facegendata-facegeom-relicsofhyruledragonborn-esp-00014dcc-nif": {
+    "source_hash": "22dcd5cd0bdb1cb10f40a8269c80a927abe71e85876aa37e815de57ce31030d7",
+    "line": "ES removed listed stale loose FaceGen overrides; winning pair retained."
+  },
+  "manifest-reliquary-of-myth-artifact-overhaul-1-6-1170-reliquary-of-myth-artifact-overhaul": {
+    "source_hash": "6cec44eac3224052af1456a8785634a6272dd4ceee5af67153dc693b81d52137",
+    "line": "Original unavailable: ES used RoM 4.8.3, restoring Classic mechanics."
+  },
+  "rom-bloodfrenzy": {
+    "source_hash": "ef703f57075d71c21a7398babb50850744248136d7c6a7a8c5bef751f93854fe",
+    "line": "ES replaced altered Bloodfrenzy cadence with original attack behavior."
+  },
+  "rom-chaos-weapon-quest": {
+    "source_hash": "99f302e994a002ba3e57c51aaef1489d45a7393fbe15d8aea75b2d4f7aa0db45",
+    "line": "ES disabled auto-start of the added chaos-weapon reward quest."
+  },
+  "rom-clavicus-charm": {
+    "source_hash": "a977dc59800103d8122fa2a81cd26860a8393403a148a0701033deb1dd74ba4b",
+    "line": "ES restored altered Clavicus charm quest stop/wait/start lifecycle."
+  },
+  "rom-current-correction-fields": {
+    "source_hash": "04b115168f1ee53bbb7d8c5a1c568ffc36e9ec3ef2dedb41c463b47ca32aa5bf",
+    "line": "Old-data rollback risk: ES retained selected current author corrections."
+  },
+  "rom-dawnguard-shield": {
+    "source_hash": "9ebddafb0401aa7849f22fd8bdf3ef35b4335ffd5381e72fd8f0da6ba21f15fb",
+    "line": "ES set ROM_OnlyPlayer=true to prevent NPC rune-ability grants."
+  },
+  "rom-dragon-priest-end-message": {
+    "source_hash": "671036a8af1b6b92705709628eff95feaecc7caff9eab53b3f79628666887a07",
+    "line": "ES restored overwritten DPM message properties; current script retained."
+  },
+  "rom-ebony-deceit": {
+    "source_hash": "400cda3da962b6b0d065c741540f217ce426b17687d487826bea8e5447ee1d56",
+    "line": "ES removed only Ebony Deceit's added SilenceLevelBoost script binding."
+  },
+  "rom-effect-bindings": {
+    "source_hash": "7a1dca08dbd2093833753d998d58e7015274b0a207a25c26193a459fca53c856",
+    "line": "ES restored 49C73A VMAD; removed non-original 2BB692 ROM_WeightDelta."
+  },
+  "rom-general-patch-hammer": {
+    "source_hash": "46668059d9b985fbf4f1ad3d3651b35ba0d66a23a5d9ab6e4373f8cbc7d1f76c",
+    "line": "ES replaced only the General Patch hammer's outdated equip-script binding."
+  },
+  "rom-harkon-essence": {
+    "source_hash": "2c2642e0ea984b0249078fb0c097c5d6d7f8bab6baa188d591e6831f15060afa",
+    "line": "ES replaced altered Harkon essence proc with original gain/release logic."
+  },
+  "rom-magnus-charge": {
+    "source_hash": "d5554f94196156a9b2624a0ddd66bb4415ef8528c3d7b23fe3cef0f38095a510",
+    "line": "ES corrected Magnus ChargeAmount from 25 to the original 50."
+  },
+  "rom-mehrunes-razor": {
+    "source_hash": "6ba83f5068d2dde5fdc2ccf92f506f378162930d7c99e6f17dd59b1ddbfef818",
+    "line": "ES restored altered Razor proc, immunity checks and soul-counter behavior."
+  },
+  "rom-npc-rune-limit": {
+    "source_hash": "9798fc6e861b1c0ab436d3542cd602b5dea0bd3659648cd2d588316e7f4ea15e",
+    "line": "ES restored missing NPC rune-limit perk distribution; SPID contract kept."
+  },
+  "rom-record-mechanics-and-option-selection": {
+    "source_hash": "24af3a22cdbc9f694e25bcc604e423b201053ce80b34c44442e2fe1152817b55",
+    "line": "ES reverted added RoM mechanics; selected visuals and VMAD schema retained."
+  },
+  "rom-armor-addon-additional-races": {
+    "source_hash": "281a77f78b4b162218b90fcbff34dcd977b487ff6b92ca8cbe8f325a1d77c2aa",
+    "line": "ES restored 14 wrongly imported ARMA race lists; models unchanged."
+  },
+  "rom-removed-form-remaps": {
+    "source_hash": "547c3c2599dd1c5179a72c991029095f53e41fb04ea8eaf21e8057a578990a33",
+    "line": "ES remapped stale artifact form links to current author equivalents."
+  },
+  "rom-rueful-axe": {
+    "source_hash": "4959e58ec561ce80c601906f65ac27b325b17ae0ad182dc28f8afefdf97baa8d",
+    "line": "Rueful Axe lost kill effects; ES restored equipped-only classic procs."
+  },
+  "rom-soultrap": {
+    "source_hash": "200d31024ad405c10e2ff4da7c2994705ff63778f8a84c56639d0a4991d956c5",
+    "line": "Soultrap ID/branch drift: ES restored local ID/call; kept gem/recharge path."
+  },
+  "rom-synthesis-skeleton-race": {
+    "source_hash": "3196321499d26294afde1762d2d6dae522db6d1b0b4ed5f74fc8eecd096b40af",
+    "line": "Stale skeleton race: ES refreshed it, keeping acceleration/strike angles."
+  },
+  "rom-tentacle-delay": {
+    "source_hash": "5349a4f2841f474bff8a565313550732b9c2ad16719a371519d1faf9b871a3dc",
+    "line": "Tentacle delay was 8s; ES restored 5s."
+  },
+  "rom-ward-magnitude": {
+    "source_hash": "b0d026ea2579ce946eed3c85680b7e96b2a17f4ea3036be0118a34bea61adffa",
+    "line": "Ward magnitude was 25; ES restored 50."
+  },
+  "rom-white-phial-expansion": {
+    "source_hash": "db5674bc839e713d06245dcd2338b0d248fd547d990cfca517eb5c010273102e",
+    "line": "Phial behavior drift: ES restored player Realign and disabled expansion."
+  },
+  "manifest-remember-lockpick-angle-1-6-1170-remember-lockpick-angle": {
+    "source_hash": "07580c054ec1f17a714aa3cc84e0ca877cff3089fe6bf6d8a3287090bef25d05",
+    "line": "Lockpick runtime mismatch: ES selected the same-page all-runtime build."
+  },
+  "manifest-barter-limit-fix-sales-overflow-solved": {
+    "source_hash": "10702a1986f3b075ff66f63f8d319b6f2eb43a278b6e9f7746ffced72286874f",
+    "line": "Sales Overflow Solved hidden: ES used its author's Barter Limit Fix AE1170."
+  },
+  "manifest-scaleform-translation-plus-plus-1-6-1170-scaleform-translation-plus-plus": {
+    "source_hash": "431fd596c45779010afc62af0fc8bd8636ad8ea8aad88a920474390c5629902c",
+    "line": "Removed logger 380738 breaks 1.6.0; ES used NG, retaining the translation API."
+  },
+  "manifest-serana-dialogue-add-on-1-6-1170-serana-dialogue-add-on": {
+    "source_hash": "38c65602f4a7bc32fadddeb953706b7b74fc635b7fdeca5ce3362e6d7dcae026",
+    "line": "Deleted SDA 2.4.3: ES replaced with 4.4.1, dropped old DA10, rebased patch."
+  },
+  "pending-ms13-serana-dialogue-add-on": {
+    "source_hash": "c0a07f55aab89fad302049762ffba8019fea562d8dbc9d6cc736c315ba23a470",
+    "line": "Pending: misspelled combat callback; ES retains it for classic parity."
+  },
+  "pending-ms14-serana-dialogue-add-on": {
+    "source_hash": "76a3e6553b11b7dbf41a7b1f8b667a614eced7d6e52a9c854e3f3a2ceb9d902a",
+    "line": "Stage4 removed drain04 twice; ES corrected drain05, kept SDA leveling/MS13."
+  },
+  "sda-441-stock-outfit-fragment-arguments": {
+    "source_hash": "18fc45e45aa6f4a49680318b43445a670b2805a2cd879685c8b9d375c300f70d",
+    "line": "Missing CheckOutfit args: ES added None/False; kept cached outfit/hood check."
+  },
+  "sda-441-starting-drain-alias": {
+    "source_hash": "32d62d9b73757ecbfcdf2cc0c979f4e451ea7dc4b2cf96e4958b05e11eb0742f",
+    "line": "Missing starting drain02: ES restored alias 3 spell; kept NPC/leveling/cure."
+  },
+  "serana-sde-courtyard-and-stage-parity": {
+    "source_hash": "23787a382cda6a249f829611e6b2341b51c4fbddbd7b49b2a77dae88f384a9a8",
+    "line": "SDE rebase lost deletion/stage caps; ES restored both; other gates unchanged."
+  },
+  "rom-isc-spectral-priest-fields": {
+    "source_hash": "7c601fda462ec39ff4618cb0046320cb695bc55489af807934d2c46438fabd6b",
+    "line": "ISC overwrote spectral fields; ES forwarded RoM fields, kept all else ISC."
+  },
+  "sda-441-missing-alex-romance-fragment": {
+    "source_hash": "585afe7d5563b80c2a9d690824d771c2ce3503700846203ebe129456a6a157d7",
+    "line": "Missing Alex fragment: ES cloned unnamed PEX, kept interface call/stage 15."
+  },
+  "pending-sda-441-package-drift": {
+    "source_hash": "cdeb5fc1d56c80ce889a48a17037361a9393075f985942d4326806aa1735aee1",
+    "line": "SDA package drift: ES accepted 4.4.1; only drain05/friendship-perk repairs."
+  },
+  "serana-general-patch-rebase-serana-dialogue-add-on": {
+    "source_hash": "191fdee62d957bb1648ee8f50213230f41d70352cc344916693ba9aba5c09059",
+    "line": "Stale SDA/SDE/DA10 overrides: ES rebased to 4.4.1; kept unrelated data/masters."
+  },
+  "serana-general-patch-rebase-serana-dialogue-edit": {
+    "source_hash": "191fdee62d957bb1648ee8f50213230f41d70352cc344916693ba9aba5c09059",
+    "line": "Stale SDA/SDE/DA10 overrides: ES rebased to 4.4.1; kept unrelated data/masters."
+  },
+  "manifest-simple-lock-on-recreation-simple-lock-on": {
+    "source_hash": "60336138f09e447079e0102e63c34ef22ab18f6e6ed2a07bc7b7ec036188222e",
+    "line": "No 1.6.1170 DLL: ES used Recreation; kept old SimpleLockOn SWF/INI below."
+  },
+  "manifest-misc-retexture-project-skeever-tail-skeever-tail": {
+    "source_hash": "3854994dd0c53dce4c3a055630cd01c4b6b578146a8e6a2d31576e3bead3ec24",
+    "line": "Skeever-tail texture replacement: ES used only two MRP textures; kept meshes."
+  },
+  "manifest-skse-scripts-1-6-1170-skse-scripts": {
+    "source_hash": "208e8ce7743a612a09887e40b41f88480be41c91f02b6a91a7dc56659a5db4a7",
+    "line": "ES: mismatched SKSE scripts; installed 2.2.8 scripts for runtime 1.6.1170."
+  },
+  "dyndolod-skyrim-3d-landscapes-plugin-replacer-wrong-cell": {
+    "source_hash": "47b336619ffc4742eb67efcf02edfad49d0be1633e33a1be2aa059482d1bd573",
+    "line": "06AE61 wrong cell: ES moved intact reference from 41,-23 to 40,-23."
+  },
+  "dyndolod-skyrim-better-roads-wrong-cell": {
+    "source_hash": "dfee76acf21a293f48e5ee6559f29dc0326f61cc13c673a42393d392c6a295ac",
+    "line": "Wrong cells: ES moved intact 0089DE to -23,23 and 008C73 to 6,-5."
+  },
+  "manifest-skyrim-souls-re-1-6-1170-skyrim-souls-re": {
+    "source_hash": "ebd535650795277a8c47179294be101090b07fdf1efd27b4912bc4f121e03c87",
+    "line": "ES hides stale key warning; point-close/ES Config stay; no bed-close added."
+  },
+  "pin-skyrim-souls-re-1-6-1170-1": {
+    "source_hash": "e2ebb5da6945745aebc0cd212fc93ca3c391c5ee832fec1fd9f199768c426cb7",
+    "line": "ES sets bHideEngineFixesWarning=true for stale key check; closure unchanged."
+  },
+  "es-ui-skyui-activeeffects-slot": {
+    "source_hash": "2f35b53859bbdb0ca94ff7f3880fc700044e06dc918391009e10deae12ecd043",
+    "line": "ES pins misplaced effects at 66,234; locks layout, keeps count/visibility dynamic."
+  },
+  "es-ui-skyui-widget-content-rectangle": {
+    "source_hash": "c3e0b294f2397b37f6d8ab4b08b1c61f6a099c6b31b5e056a7ae7d248fd3f4c4",
+    "line": "ES replaces native widget metrics with resize-aware 1280x720; Stage unchanged."
+  },
+  "manifest-smoothcam-1-6-1170-smoothcam": {
+    "source_hash": "ccabbe2ce5f58dff681b7f5b869013a733820b1a0386d14098fd4139f1242517",
+    "line": "ES installs compatible SmoothCam build for 1.6.1170; Modern Camera Preset stays."
+  },
+  "manifest-soulmancer-music-merge-1-6-1170-soulmancer-music-merge": {
+    "source_hash": "f4b984487a7906d7217f10c2b9e2c1b10395d762e54406dddc0d20ff65f1231c",
+    "line": "ES replaces deleted 3.75, removes dead silent-track refs; SPID remains omitted."
+  },
+  "soulmancer-deleted-combat-tracks": {
+    "source_hash": "c2c46bc20d47a6b38fd442a99d8b17f00055017743f696e09af2539b420f386d",
+    "line": "ES replaces deleted combat tracks with same-song successors; only two TNAMs change."
+  },
+  "manifest-soulmancer-music-merge-bruma-addon-1-6-1170-soulmancer-music-merge-bruma-addon": {
+    "source_hash": "df4ca3ce93642df6dfd5e5b2cc20d5fec3f5422e0b68c51ca063c2c1b828fedf",
+    "line": "ES replaces deleted Bruma 1.46; priority stays, UHD Audio wins its three files."
+  },
+  "es-ui-sqm-mcm-fade-toggle": {
+    "source_hash": "df4f7cf9126c8310ae3e7003d908d97d602d92fb6a2f32f231fe1590da04c0c0",
+    "line": "ES locks conflicting SQM fade to Health, hides beast forms; opacity still scales."
+  },
+  "manifest-spell-perk-item-distributor-1-6-1170-spell-perk-item-distributor": {
+    "source_hash": "86ace80da45835630ce7409b900435ed970cc853877a81f975024be781b57fc3",
+    "line": "ES ports SPID 4.4 for compatibility; avoids 6.x/7.x timing and filter changes."
+  },
+  "manifest-iconic-s-spiders-classic-subset-spiders": {
+    "source_hash": "2be1235934e115c2f74e45e514fb73d5cec9f9cd5599e0090d8a2d46094e7199",
+    "line": "ES uses approved spider substitute: three original textures only; no DLC/CC/DAV."
+  },
+  "manifest-stagger-direction-fix-recreation-stagger-direction-fix": {
+    "source_hash": "98fd7615f473621fdbe11fe14ebc8ebf1ba47e38cead6f789467c3e3d5cdb785",
+    "line": "ES recreates unavailable direction fix; magnitude unchanged, msdf patch stays."
+  },
+  "manifest-stay-at-the-system-page-ng-stay-at-the-system-page-updated": {
+    "source_hash": "4dc62e15d6ef616ba9eac400eb59ac69df30df51d3442c620e000a287473f749",
+    "line": "ES uses NG port for compatibility; only journal menu behavior is affected."
+  },
+  "manifest-storm-lightning-1-6-1170-storm-lightning": {
+    "source_hash": "4714a5c85266e605d1168b8d23bedc8037728fbd75078366d2d0bb78808ea2cc",
+    "line": "ES adds 1.6.1170 Storm Lightning build; original meshes/thunder stay below."
+  },
+  "manifest-clam-oyster-and-pearl-retexture-classic-subset-take-clam-shell": {
+    "source_hash": "ee1602c515e4f6eab60315fd7695e96e455532e1a3524e10dc5766ae59ef7501",
+    "line": "ES substitutes three clam textures; drops four meshes to next provider; no records."
+  },
+  "death-entry-lull-archeronteleportball": {
+    "source_hash": "4ae1a4ecae19d43bbf50c642044fe4d334a62025b5a220054942e6e52e5c5289",
+    "line": "ES guards unprompted lull/archeron teleport; cancellation stops it; rest unchanged."
+  },
+  "death-entry-lull-boiling-whistlingkingfight": {
+    "source_hash": "54b5ec309345cbec0ad4de16f833909df37ac3830bee7652af8dc3d05f2ee57f",
+    "line": "ES guards unwarned door lock on any actor entry; blocks reentry; rest unchanged."
+  },
+  "death-entry-lull-idiotscript": {
+    "source_hash": "96ffdecfb373b6e830d209b49ff0307923df11e7c8acaf47b6948c6704a946e2",
+    "line": "ES guards unwarned foundry/brass/bottom/cave entry; cancel stops; rest unchanged."
+  },
+  "death-entry-lull-sq-lullmorteleportscript": {
+    "source_hash": "aac0524d59010896e269ca79ce41ba837c1ea9f32b1c7efa178bdc4d9dfec7df",
+    "line": "ES guards unwarned lullMorMarker entry; cancellation stops it; rest unchanged."
+  },
+  "death-entry-lull-tramscript": {
+    "source_hash": "486a221f47969596614629b8956911d91d0ecb3e7e075471fdb07d4d87c31f68",
+    "line": "ES guards unwarned tramPlatform/insideCart entry; cancel stops; rest unchanged."
+  },
+  "death-entry-lull-upgatemainscript": {
+    "source_hash": "c9d81ed4ae1d78640ff9bc5892e1b9a2c33808715c9a3e22fc4f8d8fa3928610",
+    "line": "ES guards unwarned gateMarker1-6 entry; cancellation stops it; rest unchanged."
+  },
+  "death-entry-tif-04038eb8": {
+    "source_hash": "51db40ebb810d8107ba58806b9499d77b136c3e3cf95d19b2c8db6232127951d",
+    "line": "ES guards unwarned playerMarker entry; cancellation stops it; rest unchanged."
+  },
+  "death-entry-tif-0403e17f": {
+    "source_hash": "35812327bf01ed50ec6c04eeacfca6c3de548d5756a5c9af2afdbb2230a5bd57",
+    "line": "ES guards unwarned WheelsOfLull 0x3571F9 entry; cancel stops; rest unchanged."
+  },
+  "death-entry-tif-0403e185": {
+    "source_hash": "3e7b7782e490ac770201c8ca773c0ce91e288d309e4d694aee33bb5240cd3047",
+    "line": "ES guards unwarned PlayerCellMarker entry; cancellation stops it; rest unchanged."
+  },
+  "death-entry-tif-0429596e": {
+    "source_hash": "9971a065301bc660b3885f13923a58ed345d3962be392685580295f07dab2e4d",
+    "line": "ES guards unwarned CartCell entry; cancellation stops it; rest unchanged."
+  },
+  "death-entry-tif-0429596f": {
+    "source_hash": "3afa4436c2b43c3c2e2d61df2811458f71e9ebc9abec19ed0cb9ac2c939bb779",
+    "line": "Unguarded CartCell entry: ES added a cancelable warning; rest unchanged."
+  },
+  "manifest-ultimate-dragons-1-6-1170-ultimate-dragons": {
+    "source_hash": "9052a3422f60e7b52d6016e8d56cfe4ef9ba676a4da0b91b41ce14dcb1c2a7a7",
+    "line": "Bruma/HP-reset defects: ES chose same-author 2.56 for 1.6.1170, not 2.53 DLLs."
+  },
+  "manifest-enhanced-invisibility-uninterrupted-ethereal-form": {
+    "source_hash": "c15286625947312f02fe0a2f8811f87bd7db1649537bae0531bec9f7025d63b9",
+    "line": "Activation broke ethereal form; ES uses Enhanced Invisibility with visual fixes off."
+  },
+  "manifest-enhanced-invisibility-uninterupted-invisibility": {
+    "source_hash": "c15286625947312f02fe0a2f8811f87bd7db1649537bae0531bec9f7025d63b9",
+    "line": "Activation broke invisibility; ES uses Enhanced Invisibility with visual fixes off."
+  },
+  "pin-enhanced-invisibility-1": {
+    "source_hash": "98d9df4a4721143802e8efc29b96f1f0437f00b2bd1b8d18c9eb4be7e215b9ac",
+    "line": "Activation broke forms: ES enabled uninterrupted actions; render/detect fixes off."
+  },
+  "death-entry-defaultsetstagealiasscript": {
+    "source_hash": "6d2058371f90f95f751b8865af4af0e16a1ac87c204f544c51480ee80ff7f561",
+    "line": "Unguarded alias stage: ES added ConfirmStage, mapping DA15 stage 55."
+  },
+  "death-entry-defaultsetstagetrigscript": {
+    "source_hash": "2f21aeb3111563ad3881717768d1452345afaceedeae1082332d886c760da6da",
+    "line": "Unguarded stage: ES added cancelable checks; prerequisites/one-shot unchanged."
+  },
+  "death-entry-dlc2blackbookscript": {
+    "source_hash": "be3bf98947ba3ba068b42665984ef5a7dedcc724273deaf71b5d8ad0c264a810",
+    "line": "Unguarded Apocrypha entry: ES warns only on travel; no-op reads unchanged."
+  },
+  "dyndolod-unofficial-skyrim-special-edition-patch-wrong-cell": {
+    "source_hash": "1a72769f6c9e322931210a91bf9140e1bc674ccb93e56347f31d585083852546",
+    "line": "Three wrong-cell refs: ES moved intact refs only; record data unchanged."
+  },
+  "pending-ms06-unofficial-skyrim-special-edition-patch": {
+    "source_hash": "8d2047d5b28f1d2993ae5544169981b6474b7750f11418d0b970dd56cdffb019",
+    "line": "Seeker distance loop: ES replaced spinning with stoppable 0.25s checks."
+  },
+  "pending-ms07-unofficial-skyrim-special-edition-patch": {
+    "source_hash": "1e16f5c63db43eec460c79e7087001728855fba9a5c2a8e1d4c895820969a9fa",
+    "line": "Stale Seeker invisibility: ES rechecks state after waits and disable/enable."
+  },
+  "pending-ms08-unofficial-skyrim-special-edition-patch": {
+    "source_hash": "629be59576f58f6d0a2394866d60a27098e8d27d4bcbfe4a16f872a2bce12e8d",
+    "line": "Fire persisted with storm: ES removes it; odds/timing unchanged."
+  },
+  "dyndolod-unslaad-voiced-wrong-cell": {
+    "source_hash": "8943ff0c50d3d0cc1df46bd4de39447b7983902b7739f609f400aac2b0846108",
+    "line": "0057DB wrong cell: ES moved intact ref to 0,-1; record data unchanged."
+  },
+  "death-entry-aom06-tif-0100a3da": {
+    "source_hash": "b3e43e0713065e6dd9d47df397bdb26ce0ddf6bab304083a4599a5ac501af58f",
+    "line": "Unguarded Vigilant 00A3CC entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aom09-tif-01011b53": {
+    "source_hash": "f73d96434efb0bbd1d5ec80d0e0abd1ff4949908a3b6916e6e1d0e5bed6ebbf7",
+    "line": "Unguarded Vigilant 081E4C entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aomep04startpaintingscript": {
+    "source_hash": "92b1cbaa1e54b3bdc7444d239f182b7e30f53c25266a576830c98a848252122c",
+    "line": "Unguarded painting entry: ES warns before karma/stages; cancel permits retry."
+  },
+  "death-entry-aomqge-tif-024d0386": {
+    "source_hash": "df4d3ded634ede1925d2da193601d14856ac9b1b55fc2b7a6f193b11fd7aeefc",
+    "line": "Unguarded Vigilant 4419E0 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aomqge-tif-024d0388": {
+    "source_hash": "59431bb90243909ed196b78c5b5b1198d1d637625911bdf06f36345567e147a0",
+    "line": "Unguarded Vigilant 4419E0 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aomqge-tif-024d038a": {
+    "source_hash": "748976ed3217dc42eba458a5faffab0b5e701e239d785ef5fa1fa8545c03a60f",
+    "line": "Unguarded Vigilant 4419E0 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aomqge-tif-024d038c": {
+    "source_hash": "f96840ac11ab6d0511425b4e6f08e3ace3cf80b6b066f8de2d52064b0471b77f",
+    "line": "Unguarded Vigilant 4419E0 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aomqge-tif-024d038e": {
+    "source_hash": "21963c41a7fa5f810215486ebe66fc96a8e4d727982bcd735d85c3aa1bae3fa8",
+    "line": "Unguarded Vigilant 4419E0 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-aomqowl-tif-02442d7d": {
+    "source_hash": "914ed1c1225e631c3ad33d3dad56188cd2d0235c5e8f9c31430286672d60b83a",
+    "line": "Unguarded Vigilant 4419E0 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-bm03-tif-0103bc24": {
+    "source_hash": "456ab052f8b13e8e63f7369803013b1b63cd9befa1101a6e1440cd3e10fc4eb0",
+    "line": "Unguarded Vigilant 081E4C entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-chmorihausmemorytriggerscript": {
+    "source_hash": "dd241c5be8b7ce6a74f7d120675062917b2d1c92688c1d92e5d5a498305d8c37",
+    "line": "Unguarded Vigilant 2B8836 entry: ES added cancelable warning; rest unchanged."
+  },
+  "death-entry-chpelinalmemorytriggerscript": {
+    "source_hash": "38f2a08c52cfe91f0f22149c17546cdeb5e03ad550b357a11cbbdf2d4b9cc750",
+    "line": "Unguarded memories: ES added quest-based warnings; cancel preserves state."
+  },
+  "death-entry-co-tif-01066a38": {
+    "source_hash": "f994d43e35d4624d14006ed7d8a7b22de4e53aa3ceeae3a4f105fabf0f67700c",
+    "line": "Unguarded entry: ES added confirmation/cancel; other upstream code unchanged."
+  },
+  "death-entry-co-tif-01066a3f": {
+    "source_hash": "ecb52d2d4a50f20f0d15df9d9ab43d082b729a6b92eaf74a84758ef0f1b514a0",
+    "line": "Unguarded entry: ES added confirmation/cancel; other upstream code unchanged."
+  },
+  "death-entry-coqowl-tif-02444129": {
+    "source_hash": "5d39246090309dcf3b1999a4a56cebef48be0b9d7e37195210b454d71f2be315",
+    "line": "Unguarded entry: ES added confirmation/cancel; other upstream code unchanged."
+  },
+  "death-shared-stage-trigger-vigilant": {
+    "source_hash": "11fe930a8aeb0dfcb32956cf0be23d7dd8f6ff64833c56dcc07573e3901e63a2",
+    "line": "Unguarded stages: ES added VIGILANT confirmation; other script users unchanged."
+  },
+  "dyndolod-vigilant-voiced-wrong-cell": {
+    "source_hash": "de79d5a5cfb59c23f3d3ca42d4be257045ef6f4afd060f46573893f69639bfa7",
+    "line": "Four wrong-cell refs: ES moved intact temporary refs; record data unchanged."
+  },
+  "death-say-once-vigilant-03bc24": {
+    "source_hash": "25898ba5e9918f88625469966511e36f06e094ed1ef8ecefea0c392a249af6c7",
+    "line": "Cancel consumed line: ES cleared Say Once; stage gate, voice, fragment unchanged."
+  },
+  "death-say-once-vigilant-066a3f": {
+    "source_hash": "391609c5aa507d06a3044c3ffd4dbf2b39d5aea3614f523ea94afd68cc132552",
+    "line": "Cancel consumed line: ES cleared Say Once, gated stage 90; voice unchanged."
+  },
+  "death-say-once-vigilant-066a38": {
+    "source_hash": "5627eee1dcac080a48b33a9e2b386828f5de8a26a70d2e8c3a084667ebfdd284",
+    "line": "Cancel consumed line: ES cleared Say Once, gated stage 80; voice unchanged."
+  },
+  "manifest-rally-s-manhole-of-solitude-classic-subset-what-no-manhole": {
+    "source_hash": "eb3123622e77e37e511c588d08bfeab7c7642e2d72fec959026483cbc79277f7",
+    "line": "Manhole substitute: ES used only No Stones texture pair; meshes unchanged."
+  },
+  "manifest-whose-quest-is-it-anyway-1-6-1170-whose-quest-is-it-anyway": {
+    "source_hash": "37e5a4d248d7b7368a36277f5775aca4b9f71f783559b1ff4b68fd9a705d1a8c",
+    "line": "Removed logger call: ES chose NG; quest-message behavior/defaults unchanged."
+  },
+  "es-ui-widget-mod-retired-gold-writer": {
+    "source_hash": "0927233e05254e4b0c363ca0521ad8cb6ba40a935311236379e1b936247bbca3",
+    "line": "Duplicate gold writer/polling: ES retired Widget Mod; kept gold art, used events."
+  },
+  "remove-wintersun-faiths-of-skyrim-textures-wintersun-nickorasu-book01paper-n-dds": {
+    "source_hash": "ab132cb590a3bcd8efc497513c4a40ae00edd6baa056d69cfa0ff18fe4d8809c",
+    "line": "Unavailable paper normal: ES removed only book01paper_n.dds; next provider wins."
+  },
+  "manifest-wintersun-serana-dialogue-add-on-patch-1-6-1170-wintersun-serana-dialogue-add-on-patch": {
+    "source_hash": "3fcce63460a53a5fd8459e2c9e4fef7e354744a19a540c681d6e39c686591f3c",
+    "line": "Obsolete DA10: ES used author update; kept marriage records, tracker, filename."
+  },
+  "serana-general-patch-rebase-wintersun-serana-dialogue-add-on-patch": {
+    "source_hash": "191fdee62d957bb1648ee8f50213230f41d70352cc344916693ba9aba5c09059",
+    "line": "Stale SDA/DA10 edits: ES rebased to 4.4.1; unrelated bytes/masters unchanged."
+  },
+  "dyndolod-wyrmstooth-wrong-cell": {
+    "source_hash": "340e1f66b0e34ae31c18144fca63607e1e493fcb5cbe38505ed6e633edb64d19",
+    "line": "Wrong-cell 6DCF12: ES moved intact temporary ref to -4,-5; record data unchanged."
+  },
+  "manifest-yes-im-sure-1-6-1170-yes-im-sure": {
+    "source_hash": "d2f46b2ba22878629f8e8212976b84e7834fd23694e80990c6b8453da88fefee",
+    "line": "Removed logger call: ES chose NG; enchantment prompts remain enabled."
+  },
+  "pin-yes-im-sure-1-6-1170-1": {
+    "source_hash": "d513c217775806e2c79bf36cebb6fb426b6a9f88bcab23164eb4ab4858674fb0",
+    "line": "NG prompt mismatch: ES disabled both enchantment patches; prompts stay enabled."
+  },
+  "zulfardin-tribute-vendor-script": {
+    "source_hash": "35420605f9da58ed863a6302abce340948162492dc80436523176eb64d304fcf",
+    "line": "Missing vendor script: ES restored exact aaahousevendorscript.pex from 2.2."
+  },
+  "manifest-zxlice-backstab-and-parry-recreation-zxlice-backstab-and-parry": {
+    "source_hash": "ba7e5ee5ed7a2dfe0fc55207fcc7a8962842dfe0ceb1b1b04ad48e53733a3d0c",
+    "line": "No 1.6.1170 DLL: ES used recreation; kept original Nemesis patch and behaviors."
+  },
+  "manifest-zxlice-hitstop-recreation-zxlice-hitstop": {
+    "source_hash": "b169c23f3794185e8159fb076165ad81f294112f38df17d94f2a98aabb1f0bd4",
+    "line": "No 1.6.1170 DLL: ES used recreation; kept Nemesis patch and hitStop.ini."
+  },
+  "zxlice-backstab-null-papyrus-vm": {
+    "source_hash": "07ff8ed18ec557ecfaed981f8758ff2a49ab5eda4dbf22678590ebaddfeb2c99",
+    "line": "Null VM/stale push: ES passed VM, guarded targets; settings/timings unchanged."
+  },
+  "zxlice-hitstop-null-papyrus-vm": {
+    "source_hash": "069ffac2fdc4a000e3e71b5398b756359cdb385533075d0cf1865cba3e5d7809",
+    "line": "Null shake VM: ES passed engine VM; shake settings and null source unchanged."
+  },
+  "zxlice-hitstop-save-slowdown": {
+    "source_hash": "7889cfac6f819d347d2e37576a73219f08806e94dc2f99f0986c2ccc62cbcf38",
+    "line": "Saved slowdown: ES added safe restore/load repair; settings/durations unchanged."
+  },
+  "gameplay-tweaks-null-papyrus-vm": {
+    "source_hash": "338d046eeed095d6c1f4d32c8de358fb1625871e13acc5ee5db62f5f90716352",
+    "line": "Null/mistyped detection VM: ES passed typed VM; guards/decisions/preset unchanged."
+  },
+  "death-entry-cidhna-surrender": {
+    "source_hash": "00d4d2a6e88d282d264877a44b7830feb34b554f331d21d88d6a511ac9d596a1",
+    "line": "Unguarded surrender: ES added Continue-only warning; setup still precedes arrest."
+  },
+  "death-ocw-training-essential-exit": {
+    "source_hash": "b39b602b9ec9cccd88496618b5db4b556239561b71a61bf8682a42d664fc8976",
+    "line": "ES clears stale training suspension on restart; nonessential exit unchanged."
+  },
+  "death-ocw-training-player-suspension": {
+    "source_hash": "7c0456130ed6fcd6e036d74ff8949873cac71b2083306b599437284c48a6be6b",
+    "line": "ES blocks suspended training interception reclaim; OCW flag writes unchanged."
+  },
+  "monster-resolved-assets-mm-coral-atronachs": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "ES resolved Coral Atronachs' missing asset paths; gameplay unchanged."
+  },
+  "monster-resolved-assets-mm-dwarven-driller": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "ES resolved Dwarven Driller's missing asset paths; gameplay unchanged."
+  },
+  "monster-resolved-assets-mm-giant-centipedes": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "ES resolved Giant Centipedes' missing asset paths; gameplay unchanged."
+  },
+  "monster-resolved-assets-mm-ice-golem": {
+    "source_hash": "e28f9cd78256cecb61e5d56035524735a96e9bb6756bd450eb5352086a097d1a",
+    "line": "ES resolved Ice Golem's missing asset paths; gameplay unchanged."
+  },
+  "monster-kvenel-possessive": {
+    "source_hash": "04d5bb557b82a6e5a576fdee7e1a9e5fed71e31bc1d02c6e601d29b0159b875e",
+    "line": "ES changed only FULL: Kvenel 's Skeleton to Kvenel's Skeleton."
+  },
+  "monster-homunculus-spelling": {
+    "source_hash": "19aeacee18390e1a429b54009a21bdfb609b7ae021458f90226d894b6c358895",
+    "line": "ES changed only FULL: Hemonculous to Homunculus."
+  },
+  "monster-arachnomorph-singular": {
+    "source_hash": "1a0a014f476056ec394832635cacb5d6d8b6026c4ca07a5f7c61b81429f99af0",
+    "line": "ES changed only FULL: Arachnomorph Colossi to Arachnomorph Colossus."
+  },
+  "monster-skaafin-miscreant": {
+    "source_hash": "14c2fe5d2ccb80b00c10f5d6c3e8e318d38625f53036482b3129fac07c9389b2",
+    "line": "ES changed only FULL: Lesser Skaafin Miscreal to Lesser Skaafin Miscreant."
+  },
+  "monster-corprus-invalid-impact": {
+    "source_hash": "d6fd0ebfaecdac185e36dd31003950644dded594ad58528289e8c9562692a325",
+    "line": "ES cleared only Corprus' invalid impact link; no replacement effect."
+  },
+  "sda-friendship-three-percent": {
+    "source_hash": "fb296c5cb28dff6b9bfca376536d34cd0bc86f2a508a3b27026ac8fe12ddaae2",
+    "line": "ES swapped Friendship's wrong +10% perk for SDA's +3%; other mechanics unchanged."
+  },
+  "monster-hidden-debris-mimic": {
+    "source_hash": "4d40b1e0fe1febc2afbf943c896bcc0610c62c6e761cce2f2fd898c8641d1f6d",
+    "line": "ES isolated mimic hidden debris, restored shared mesh; other winners unchanged."
+  },
+  "monster-hidden-debris-ice-golem": {
+    "source_hash": "4d40b1e0fe1febc2afbf943c896bcc0610c62c6e761cce2f2fd898c8641d1f6d",
+    "line": "ES isolated ice-golem hidden debris, restored shared mesh; other winners unchanged."
+  },
+  "pending-monster-flame-bodypart-bone-fields": {
+    "source_hash": "74e18d7ada96b209c7c90907695ccc0a372da60a101d1723128480e992965b92",
+    "line": "ES: pending flame bone-field review; inherited skeleton-path strings unchanged."
+  },
+  "monsters-source-mm-corprus-victims": {
+    "source_hash": "cbcb5b4d3a2c4ba7f1e2a60363e74fa0dee87cb3ff2686f2bdc7dd0441c29241",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-lords-of-necromancy": {
+    "source_hash": "2866b7cd366b5cad151bd2ce095c92c29a44dc36227721ec1852810845bf8b2d",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-czarts": {
+    "source_hash": "e8897077209ca95f053e9b9d59439a8997d06d3a2c021c9e69b3d16a3a1848db",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-necrophages": {
+    "source_hash": "2bda9de2f8cc2ec415185aac83d87248353d9be7ea05f95b2d4b98f9e01a2eed",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-covetous-demon": {
+    "source_hash": "023d7dc1780257fab88558670a9382946e5a06994ebcc759862e0a82cc1b98f8",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-guardian-spectres": {
+    "source_hash": "efa51792e4c0cbe386de656fa6f7a80254f0bd02e345230ae2ac49725c630032",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-arachnomorphs": {
+    "source_hash": "8f86aa6d76ccf290699415c8e5ab1d25478706a4f0e296ba6c5e1f2ab32c16c6",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-skaafins": {
+    "source_hash": "a7ff2c6f1c2aa60e8e4043303c6a0c8325d58390a5127ea3b67e9bb61a423dc2",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-mimics": {
+    "source_hash": "15aad9a435932a818b6950489a97e962400314c85533ec40ca1863ec6abe1c19",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-draugr-patrols": {
+    "source_hash": "2ccf31b10e68dcffaa6f1bfd97e355da7370591f70aad853c38ec44177128841",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-dwarven-driller": {
+    "source_hash": "cf209f14cb6f7e419367fd5baf0eee0ebe8d4aa557fd08f1d7f0d543af95bdab",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-dwarven-magetta": {
+    "source_hash": "9bdbee9283daf0b2b6e4d37ca675d0110e24961212424e2ef8578c39b4030049",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-falmer-abyssraiders": {
+    "source_hash": "bcf5fd24d308d291a6a65d779d8f456be9d7ccc0495dc289ed7328ae0d15c95d",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-giantesses": {
+    "source_hash": "cb918a601c67157d2f9a8dffd064317cccef8d651bba792abcae6d08adba35e1",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-zombie-dogs": {
+    "source_hash": "50eb23695714a8d6f8cc0776a041afa5db77d5bb6c5842bc06514ce78f9b9691",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-ancient-nordic-sentinel": {
+    "source_hash": "103bd423956712e74e220f7134d7241a03e2656d8c28b224dc48c64ff33dcb37",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-cyclopes": {
+    "source_hash": "038c747e53c6350fa454a05bd63abac6837dc92e6ba4f39f1b35ae57122b6d98",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-werebats": {
+    "source_hash": "87550f0349c8022021aaa81fd55165fb9d0ad9bc48a9456ba7672b70fa315341",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-rock-atronachs": {
+    "source_hash": "41e4822862e3a267a39f65b82d5717b9346930a76860b75f268b60200233c381",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-ice-golem": {
+    "source_hash": "0a41f8aef54700d1ff78da3afcb671f81a7622a39a4a73cc9bd360c331943980",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-source-mm-balance-and-tweaks-patch": {
+    "source_hash": "6dd7e017932ea6a652f30dff8621f798b035baa037c6439373822a7feb2da471",
+    "line": "Merge-only repairs were lost on rebuild; ES patches this source and the mapped merge."
+  },
+  "monsters-merged-cached-source-threading": {
+    "source_hash": "788355a8b85620ba3c07a08babcb4a3c8f03f2c4fab1e0cdcd35f21fd64c6c85",
+    "line": "ES replaced merge-only fixes via cached mapping; IDs and unowned fields unchanged."
+  },
+  "es-ui-startup-notification-filter": {
+    "source_hash": "71c06277826570f51b619f92566d8c798bbdee8fdc27a6791b38d50491e1ae84",
+    "line": "ES deferred/logged startup HUD spam; kept fades and message boxes unchanged."
+  },
+  "es-ui-horse-stamina-breath": {
+    "source_hash": "db9090458e39e9ed37e1c96a2420af34ae60325852ad8dcfecc1fac134d70081",
+    "line": "ES added missing mount stamina and breath displays; gameplay values unchanged."
+  },
+  "es-ui-skyrim-souls-stealth-meter-variable": {
+    "source_hash": "7d8fd5aa95dda669ea81dc9ee497139018da7927706b277aaa5a6cc3314924a4",
+    "line": "ES clears the shadowing stealth-meter variable each frame; DLL unchanged."
+  },
+  "es-ui-main-menu-splash": {
+    "source_hash": "65257728e45d307f68c3eeced120e023c644e66c7539bb0256da59a31332bfaf",
+    "line": "ES moved the missing AE logo splash into SWF; mesh geometry and music unchanged."
+  },
+  "es-ui-startmenu-splash-layer": {
+    "source_hash": "e91480f8a59152b4aa49b00265489726b3361c2891fb0cedc9f6dff78bda182b",
+    "line": "ES added the missing aspect-aware splash layer; original menu behavior unchanged."
+  },
+  "dear-diary-aspect-aware-stats": {
+    "source_hash": "affd1bda880a2cf09bb61202a07c061868b985692a3391dae7c58fa2ad099875",
+    "line": "ES replaced fixed-width stats projection; kept Custom Skills labels and artwork."
+  },
+  "race-menu-aspect-aware-current-assets": {
+    "source_hash": "f46973aeaa25296a73747af3a028fe28f2ea067b58949fba237da74e2ca1287d",
+    "line": "ES replaced stale ultrawide layout with current-asset anchors; kept parts handling."
+  },
+  "ez2c-recreation-aspect-aware-layout": {
+    "source_hash": "7d75dc1a88142e86fceeb629fd7b5fb4696bfe25c855acbfdd10bb2a1d94fb7d",
+    "line": "ES replaced stale dialogue overlay with scaled recreation; kept input and config."
+  },
+  "monsters-music-path-mm-capra-demon": {
+    "source_hash": "09a623428574a3966458a364f9c41c143e37c7c07ef95d4815b6d741d0450c76",
+    "line": "ES restored Capra's broken music path in source/merge; audio unchanged."
+  },
+  "monsters-music-path-mm-guardian-spectres": {
+    "source_hash": "942a73079bbb5448f1cfa4d56ef99999520e7e88a031f75f465917f02dd1d38e",
+    "line": "ES restored Spectres' broken music path in source/merge; audio unchanged."
+  },
+  "monsters-music-path-mm-lords-of-necromancy": {
+    "source_hash": "924f54aa49e2ac013b365e71d30104ac2f6d31695316cd63c055f2411bc4ea3a",
+    "line": "ES restored Lords' broken music path in source/merge; audio unchanged."
+  },
+  "monsters-music-path-mm-shadow-atronachs": {
+    "source_hash": "14f0f69c403b58987c4821b7a83e64c27d60f2523c4e6fcefee304d5957af060",
+    "line": "ES restored Shadow Atronachs' broken music path in source/merge; audio unchanged."
+  },
+  "monsters-music-path-mm-taurus-demon": {
+    "source_hash": "7477952c0d870f46c570741757da457f5b5dc6daab4a97af6c620332291b44d6",
+    "line": "ES retargeted Taurus' missing music folder in source/merge; audio unchanged."
+  },
+  "es-ui-dodge-style-toggle-unbound": {
+    "source_hash": "1d6e00f5a573af86af6e89c5f3c13c536c104d991601331140f33464c51bcdd0",
+    "line": "ES unbound dodge's G default; Quick Menu G and saved binds stay."
+  },
+  "death-statue-warning-lal": {
+    "source_hash": "ebe4a6581f7bd454f1de5b377da29048d8fa76d8eb503a5a970631d77ae3c60f",
+    "line": "ES added LAL deferred-start death warnings; original responses stay."
+  },
+  "death-statue-warning-nb": {
+    "source_hash": "6acaad38cc537e138371bd2df45ffd97765fbe502f27b9cbfbcdb742bc385118",
+    "line": "ES added NB deferred-start death warnings; conditions and fragments stay."
+  },
+  "death-entry-warning-loose-priority": {
+    "source_hash": "a35a38ecd126aebc6dcb3a46b1deee9fafb40c9d19c139f4e7f1521c36cd203a",
+    "line": "ES moved Death to win 19 shadowed entry scripts; now enforces code hashes."
+  },
+  "landscape-dark-forests-solstheim-stale-bonemist-edge": {
+    "source_hash": "efa68c8f6f38463aa023589e2a0bbc241d0eea81e74f707fe9c0144c286e8c9b",
+    "line": "ES matched Bonemist's stale edge to Dragonborn; interior heights stay."
+  },
+  "es-ui-glenmoril-gimmick-key": {
+    "source_hash": "df446e76a8a2815d38ae33dd57889d9bfc5aab29cd137c395ca7fa638ed7abc4",
+    "line": "ES pending: move gimmick's conflicting G to H; Quick Menu stays G."
+  },
+  "es-ui-forgotten-magic-storm-gate-key": {
+    "source_hash": "1d1bb169557df450fa09027bf884a919a7cadbb056be9b7e614d042d1e22a62e",
+    "line": "ES pending: move Storm Gate's conflicting G to N; effect script stays."
+  },
+  "landscape-grass-stale-official-edges": {
+    "source_hash": "7980bf6abc835d22e55b488e4204ac90a61090be536c0a94e3ff5f709ba35e70",
+    "line": "ES matched stale grass edges to official heights; interiors/layers stay."
+  },
+  "landscape-wyrmstooth-reachable-shared-edges": {
+    "source_hash": "be801ae63b02adcb5388cc30c2650be64e7255aa78a92bb5840ed184a4cff889",
+    "line": "ES closed three Wyrmstooth land gaps; submerged Wayshrine gaps stay."
+  },
+  "landscape-darkend-reachable-shared-edges": {
+    "source_hash": "f36a900f2da62d4ff60be6fd9cf0b25054e5465eb89928b06cd429370ba0cd16",
+    "line": "ES closed Darkend's four land gaps and corner copies; interiors stay."
+  },
+  "landscape-beyond-reach-representable-shared-edges": {
+    "source_hash": "54bd50c0255e5209e4d767c111bae7f963f37df1a2532e4d15c23ab03de9ecab",
+    "line": "ES closed representable Beyond Reach seams; unresolved edges stay."
+  },
+  "acc-gdo-shout-warning-setting": {
+    "source_hash": "96a7a37d00355d4b5b4dc62d87dc6c417b5115522d64df66844a5477d2e5bf39",
+    "line": "ES replaced nonexistent GDODisableWarning with GDOShoutWarning 0 only."
+  },
+  "ussep-sprigganfx-optional-properties": {
+    "source_hash": "f27bed9ea6a6c83044dc5c45a58f44c4fb12749ad51e9947ea9d27c0131f3ab9",
+    "line": "ES guarded SprigganFX's empty properties; filled calls and timing stay."
+  },
+  "vanilla-ghost-onload-optional-ability": {
+    "source_hash": "3d53e490cc0b0fe516a18598e2fbfc2941de8c06cf8f8084d67b2a0a6e54e1ef",
+    "line": "ES guarded ghost AddSpell(None); filled resists apply, absent spells stay."
+  },
+  "ultimate-dodge-missing-dodgeid": {
+    "source_hash": "c1f38c926b112e7a24c6d7692d4e15f90ea303ac736ee4723f1a1af8acb94146",
+    "line": "ES pending: no patch for missing DodgeID logs; dodge mechanics stay."
+  },
+  "toxic-venom-sac-shape-after-body": {
+    "source_hash": "4a9ac1e8b8c8b7339175baa53d5300661a3b3cb914631877f9f5c1c533b25918",
+    "line": "ES reordered venom sac collision child-first; LE format and records stay."
+  },
+  "relics-of-hyrule-collision-child-first": {
+    "source_hash": "bdc4d658d8948448f3688137aea299a355a7d1868ab433e17ebadcef226db4e8",
+    "line": "ES reordered Stone Mask/statue collision child-first; other blocks stay."
+  },
+  "song-of-the-green-elk-mount-texture-folder": {
+    "source_hash": "2ab43393f8338ae78c4ff22010ee1d1acd0b8eb288e6109b046692c14abc6c85",
+    "line": "ES redirected two missing elk diffuse paths to 018Auri; other bytes stay."
+  },
+  "ccor-emerald-cabochon-desktop-texture-paths": {
+    "source_hash": "15912b38165daf9077a543f81d0e2aa582bbaa110fd2218d9065b424114665bc",
+    "line": "ES replaced inner cabochon desktop paths; 1.5.3 outer shape stays."
+  },
+  "grim-reaper-texture-folders": {
+    "source_hash": "2b749df8d6cbcb3917896d4a5ab5ec03fbda48d7e7a53cdef8a77fd291d574b0",
+    "line": "ES redirected four G.R.I.M. meshes' wrong paths; thegirth slots stay."
+  },
+  "pit-fighter-travels-creature-texture-folder": {
+    "source_hash": "32dea25b921924f56970b94554fe6fffa7064ab48ea4c56b0600882be48a8cbf",
+    "line": "ES redirected guar/durzog body textures; unresolved wolf paths stay."
+  },
+  "darkend-behemoth-wing-texture-folder": {
+    "source_hash": "79b7233e7ffefb03e5fca05e84d8c2c033d993b3c519794874913be79e066b90",
+    "line": "ES redirected Behemoth wing textures to black; missing _m slots stay."
+  },
+  "relics-of-hyrule-ocean-soul-gem-normal-folder": {
+    "source_hash": "4e71fb9ab323310307b258070f38e29e9c8d89f6d6428d3c5bccdab199150b77",
+    "line": "ES redirected Ocean Soul Gem's missing normal path; other bytes stay."
+  },
+  "wheels-of-lull-child-hands-specular-folder": {
+    "source_hash": "95e9ad96ae41db8daebe2fe8133f80ee931aa92dd1297a3b17b99f0581b1f2ed",
+    "line": "ES redirected child hands' missing specular path; other bytes stay."
+  },
+  "metallurgy-corundum-ore-glow-folder": {
+    "source_hash": "509314b962959aa7499284f48753809684f5d73e2b144e3cc5be164d019f7ba0",
+    "line": "ES redirected corundum's missing glow-mask path; other bytes stay."
+  },
+  "ussep-necro-skeleton-optional-visuals": {
+    "source_hash": "191b6fe3cbd10c06f2584b679418aac7ad0705ac7c3d813be3ac76610a6e5b03",
+    "line": "ES guarded null skeleton FX/ash calls; filled calls and death stages remain."
+  },
+  "wintersun-sacred-stag-shape-after-body": {
+    "source_hash": "6d6b0fe4177296de04ca162c373f7285ded7294216bc040469bab405ed50db7f",
+    "line": "ES reordered Stag collision child-first; body slot and plugin unchanged."
+  },
+  "ussep-hm-daedra-optional-spell": {
+    "source_hash": "9cfcd9350e98542b7681a26365491ec0f16daab4ff842bad71e968658e338ff3",
+    "line": "ES guarded null HM Daedra AddSpell; authored death dissolve remains."
+  },
+  "diverse-dragons-aimed-disarm-null-projectile": {
+    "source_hash": "b3501e6f56bd601015f986b501599b8aee5c545e636059808ec64b4c04f92dcc",
+    "line": "ES replaced projectile-less dragon Disarm effect; player Disarm unchanged."
+  },
+  "ussep-dragon-actor-optional-quest": {
+    "source_hash": "8c82da9016859f271590c3fea9aaf0c0fbce7f43402234838f15c6b1f654bf1a",
+    "line": "ES guarded null dragon quest calls; stalking fixes and Miraak branches remain."
+  },
+  "tok-ayleid-lich-optional-eye-glow": {
+    "source_hash": "2ac77a7fe6311f1c72d7981765b84fb9815873aaffbdc5aa93344c5ed21342bd",
+    "line": "ES guarded null Lich eye-glow calls; other visuals and death sequence remain."
+  },
+  "ussep-sovengarde-optional-shader": {
+    "source_hash": "094aacce591dcd4a4e39211884351a9acc17fdf428fde2baa99d4fddbc200bf1",
+    "line": "ES guarded null Sovengarde shader Play; filled glow and wait remain."
+  },
+  "brido-winter-king-armor-race": {
+    "source_hash": "420215cc5cf251cfd86db754e04c35cf2950ee5968b2662627deaf91e527773e",
+    "line": "ES added missing Winter King armor-race match in source override and merge."
+  },
+  "beyond-reach-teleport-test-optional-visuals": {
+    "source_hash": "82ced9e31a60a869e8d4862b6de0bb18703f2e6617120a53e00a661b53e02c49",
+    "line": "ES guarded null teleport shader/sound calls; filled FX and movement remain."
+  },
+  "better-stealing-pending-load-state": {
+    "source_hash": "ff93813c500792b9c8c90767c7ce95d858e381b4cc28b320885d9445d83239f3",
+    "line": "ES clears stale theft queues at load boundaries; detection rules unchanged."
+  },
+  "better-stealing-normal-transfer-tags": {
+    "source_hash": "5358be037da0e0e3ff305bfc353ea61330b0805bd473ef01132acf6d25770aa7",
+    "line": "ES replaced zero-like subnormal theft tags; legacy cleanup and matching remain."
+  },
+  "better-stealing-empty-keyword-editor-id": {
+    "source_hash": "9f1e5ceea6169c9b03f50b525ab972b230684d22b255a22523f357676860fb29",
+    "line": "ES made missing keyword EDIDs safe to read; matching and precedence unchanged."
+  },
+  "dark-forests-reviewed-tree-disables": {
+    "source_hash": "ee74153de60b65ea9d38b8df5c2d99cc7c0b6ac3b4a9af97d4e6c1a4e808c1ad",
+    "line": "Trees clip/block routes; ES: Initially Disabled set on 39 reviewed refs."
+  },
+  "dark-forests-beyond-reach-reviewed-tree-disables": {
+    "source_hash": "f9c229caf1704baa0871f98240f22f007467b81096aa00580df9ff0fcb72c7a0",
+    "line": "ES disabled four reviewed clipping Reach trees; other fields unchanged."
+  },
+  "dark-forests-solstheim-reviewed-tree-disable": {
+    "source_hash": "fa6e31bd07ef761d40763ec72ce9c5d515cb57901c8ef5121a037abcb54e3b54",
+    "line": "ES disabled one reviewed clipping Solstheim tree; other fields unchanged."
+  },
+  "zxlice-backstab-animation-thread-dispatch": {
+    "source_hash": "95edeb437d8bda297969dbfebbf88b8bafe093abfa010940fa348d30ed7c7869",
+    "line": "ES queued worker-thread backstab callbacks to Main::Update; combat unchanged."
+  },
+  "zxlice-backstab-owned-ghost-lifecycle": {
+    "source_hash": "5007084c44d7caa05cd3bf7eb883d2873808a81a5c1663551c33001d18778f92",
+    "line": "ES tracks owned backstab ghost state across saves; prior ghost state remains."
+  },
+  "zxlice-backstab-audio-descriptor-boundary": {
+    "source_hash": "ba0dc9b42730caaf27edd619bef4f623c5fa90cc1486db465734924c8e147ff4",
+    "line": "ES guarded null attack sound descriptors/managers; valid sounds unchanged."
+  },
+  "dark-forests-reviewed-upright-navcuts": {
+    "source_hash": "53c51e3ac791f2ed5c0491a5c8f1f0918f0120728980ab9f7905e84530bf433e",
+    "line": "Trees overlap navmesh; ES added 10 layer-49 boxes and 2 separate disables."
+  },
+  "zxlice-hitstop-main-thread-dispatch": {
+    "source_hash": "171735f1e4ccb4039299e0775eb53acfaa79db18ca8cc7b8c6bb263bb6da2fcb",
+    "line": "ES moved worker-thread hitstop writes to main loop; slowdown/timings unchanged."
+  },
+  "zxlice-hitstop-finite-camera-settings": {
+    "source_hash": "ad57d0b8540928f5b3ae339683bd3d68146c9a234fec3150bf0f1415571dbdd1",
+    "line": "ES defaults non-finite camera settings; finite clamp and hitstop timing remain."
+  },
+  "spid-distribution-filename": {
+    "source_hash": "463915bd109674891a061213d667a907b4e2246a1260ee0e3e22bb22d2566550",
+    "line": "ES fixed path-wide _DISTR matching to filename only; case and order unchanged."
+  },
+  "miscfix-post-skse-relocation": {
+    "source_hash": "ff8a3009576eee46cfd26dcd3efadccf2e67c15a897b86ab560a4ef4c7b79cb3",
+    "line": "ES deferred loader-lock relocation until Install; ABI and four sites unchanged."
+  },
+  "gameplay-tweaks-finite-settings": {
+    "source_hash": "cf4f1dcc63fd803540ba13703934f7dce30acc88dc18e9a5f09a2070ae3b8f0f",
+    "line": "ES rejects NaN/infinite config numbers; finite values and syntax unchanged."
+  },
+  "gameplay-tweaks-defined-potion-conversion": {
+    "source_hash": "e29cc72b4dbaf972d228139868df341d8811e891219d4ac81dc9a0890c096e15",
+    "line": "ES guarded out-of-range potion price casts; one-gold fallback retained."
+  },
+  "simple-lockon-main-thread-death-close": {
+    "source_hash": "fe44a46e46933aa7b436f3205529779b871b933e5971e8f2f9d15333cf527985",
+    "line": "ES queues worker death close on main; player-death close/camera unchanged."
+  },
+  "simple-lockon-missing-movie-refusal": {
+    "source_hash": "9e6854c4bb630514474b632d2d066323259934192111e7b19c0b56a410f5f303",
+    "line": "ES blocks Show/lock on movie failure; loaded-movie targeting/camera unchanged."
+  }
+}

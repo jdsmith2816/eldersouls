@@ -4343,16 +4343,16 @@ evidence = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "https://gi
 [[fix]]
 id = "manifest-skse-scripts-1-6-1170-skse-scripts"
 mod = "SKSE Scripts"
-nexus = { mod = 30379, file = 462377 }
-version = "2.2.6"
+nexus = { mod = 30379, file = 792256 }
+version = "2.2.8"
 affected = ["Selected upstream package; original plugin/config names and load-order slot"]
-problem = "The Papyrus scripts that match the SKSE 2.2.6 loader."
+problem = "The Papyrus scripts must match the SKSE 2.2.8 loader for runtime 1.6.1170."
 symptom = "[INFERENCE] Without the selected replacement or retained source files, the unavailable 1.5.3 package or runtime-incompatible implementation cannot reproduce this mod in Classic. The manifest reason identifies any narrower behavior difference."
-fix = "The Papyrus scripts that match the SKSE 2.2.6 loader. Selection: skse64_2_02_06/Data -> mod root."
+fix = "Install the Papyrus scripts matching the SKSE 2.2.8 loader. Selection: skse64_2_02_08/Data -> mod root."
 apply = "python tools/upgrade/apply.py; [[mod]] name = SKSE Scripts (1.6.1170)."
 classification = "parity restoration"
 status = "applied"
-recheck = "Diff the [[mod]] selection, upstream file layout, runtime support, masters, scripts and defaults against 2.2.6. If the upstream package changes the behavior or removes selected files, revise the selection before installing; retire this replacement only after the original behavior is supported."
+recheck = "Diff the [[mod]] selection, upstream file layout, runtime support, masters, scripts and defaults against 2.2.8. If the upstream package changes the behavior or removes selected files, revise the selection before installing; retire this replacement only after the original behavior is supported."
 repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py"]
 evidence = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 

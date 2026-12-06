@@ -188,6 +188,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         data = tomllib.loads(args.ledger.read_text(encoding="utf-8"))
         errors = validate(data)
+        if args.command == "check" and not errors:
+            import json
+            from mod_notes import CACHE, check_cache
+            errors.extend(check_cache(data["fix"], json.loads(CACHE.read_text(encoding="utf-8"))))
         if errors:
             print("\n".join(errors), file=sys.stderr)
             return 1
