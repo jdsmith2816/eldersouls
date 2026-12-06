@@ -5550,7 +5550,7 @@ affected = ["SKSE/Plugins/zxlice hitstop.dll / WeaponSpeedMult and LeftWeaponSpe
 problem = "The original 1.5.97 DLL writes both weapon-speed base values through ActorValueOwner slot 7 and restores zero from a detached timer thread. It handles only DataLoaded, not saves or loads. The recreation inherited this path. CrashWatch observed the temporary 0.15 speed surviving a save and load in three combat cycles."
 symptom = "A save during hit-stop can leave the player's weapon speed slowed after loading."
 fix = "Restore each hand's captured base value before saving or loading, without overwriting a different value another mod wrote. Cancel stale timer tasks at lifecycle boundaries and do timer-driven actor writes on the game thread. On a successful load, repair old saves only when both base values exactly equal the same hitStop slowdown signature. Preserve configuration, slowdown values and durations."
-apply = "flock plugins/.build.lock plugins/build.cmd --target zxlice-hitstop. Staged under plugins/dist/zxlice hitStop/SKSE/Plugins only; not installed into MO2."
+apply = "Build only the zxlice-hitstop CMake target, then install through tools/upgrade/apply.py --only \"zxlice hitStop (Recreation)\" with MO2 closed."
 classification = "pre-existing bug"
 status = "applied"
 recheck = "Run zxlice-hitstop-test and the hitstop-save-load CrashWatch row after changing hit-stop scheduling or actor-value writes. If upstream stops saving the temporary base values, retire the legacy-signature load repair."
@@ -7154,3 +7154,35 @@ status = "applied"
 recheck = "When the source or light changes, review day, night and nearby face lighting again. Recheck low ceilings, physical collision, second-death movement, cell reload, active-grave save/load and recovery."
 repo_paths = ["tools/recreate/death/build_marker.py", "tools/recreate/death/test_marker.py", "tools/recreate/death/build_plugin.py", "tools/recreate/death/verify.py", "tools/recreate/death/install.py", "tools/recreate/death/test_install.py", "tools/recreate/death/runtime_tests.py", "tools/recreate/death/src/ElderSouls_DeathScript.psc", "tools/recreate/death/README.md"]
 evidence = ["tools/recreate/death/README.md", "https://github.com/jdsmith2816/eldersouls/issues/228"]
+
+[[fix]]
+id = "zxlice-hitstop-main-thread-dispatch"
+mod = "zxlice hitStop"
+nexus = { mod = 42811, file = 174342 }
+version = "0.9.3.0a"
+affected = ["SKSE/Plugins/zxlice hitstop.dll / hit dispatch and timer-expiry restoration"]
+problem = "The timer sends restoration through SKSE AddTask, whose pinned pump also runs on engine job threads. A live real-hit trace also places TESHitEvent and its initial slowdown writes on an animation worker rather than Main::Update."
+symptom = "Both the initial weapon-speed changes and timer-driven restoration can mutate actor values on engine workers. The hit handler can also shake the camera there."
+fix = "Copy owned settings, event flags and player/type identities into a typed main-loop queue, without retaining engine pointers. Invalidate pending hits at save, load and new-game boundaries. Send timer tokens through the same common helper. Preserve branch order, original slowdown values, configured stop durations, per-hand ownership and stale-token rejection."
+apply = "Build only the zxlice-hitstop CMake target, then install through tools/upgrade/apply.py --only \"zxlice hitStop (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Scoped build, speed-state tests, ABI and ID audits, and independent review pass. Twenty original and twenty repaired real hits all start at simulation-frame delta zero. Repaired actor writes and restorations run on Main::Update, with unchanged 140/195 ms timer deadlines. A real save during slowdown loads with both original hand bases restored."
+repo_paths = ["plugins/zxlice-hitstop/src/main.cpp", "plugins/common/include/MainThreadQueue.h"]
+evidence = ["plugins/zxlice-hitstop/src/main.cpp", "plugins/zxlice-hitstop/tests/SpeedStateTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "zxlice-hitstop-finite-camera-settings"
+mod = "zxlice hitStop"
+nexus = { mod = 42811, file = 174342 }
+version = "0.9.3.0a"
+affected = ["SKSE/Plugins/zxlice hitstop.dll / hitStop.ini camera settings"]
+problem = "strtof accepts NaN, and neither comparison in the existing zero-to-one clamp rejects it."
+symptom = "Malformed INI values can pass non-finite camera-shake arguments to the engine."
+fix = "Treat non-finite parsed numbers like a missing number and use the existing field default. Preserve the finite-value clamp, shipped settings, shake flags and hit-stop timings."
+apply = "Build only the zxlice-hitstop CMake target, then install through tools/upgrade/apply.py --only \"zxlice hitStop (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "A real power hit with NaN duration and infinity strength in a disposable INI passes the existing finite defaults, 0.5 and 0.5, to the camera-shake function. Shipped normal and power slowdown values and timings remain unchanged."
+repo_paths = ["plugins/zxlice-hitstop/src/main.cpp"]
+evidence = ["plugins/zxlice-hitstop/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]

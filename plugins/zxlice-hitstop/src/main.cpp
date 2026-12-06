@@ -1,9 +1,11 @@
 #include <INIReader.h>
 
 #include "SpeedState.h"
+#include "MainThreadQueue.h"
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstdlib>
 #include <thread>
@@ -28,6 +30,18 @@ namespace
 		Shake targetNormal;
 	};
 
+	struct HitSnapshot
+	{
+		Settings settings;
+		bool playerCause;
+		bool playerTarget;
+		bool actorPair;
+		bool power;
+		bool bash;
+		bool blocked;
+		std::uint64_t epoch;
+	};
+
 	int ReadTime(const INIReader& a_ini, const char* a_key, int a_default)
 	{
 		return static_cast<int>(std::clamp(a_ini.GetInteger("SlowTime", a_key, a_default), 0L, 400L));
@@ -39,7 +53,7 @@ namespace
 		const auto text = textValue.c_str();
 		char* end{};
 		auto value = std::strtof(text, &end);
-		if (end == text) {
+		if (end == text || !std::isfinite(value)) {
 			value = a_default;
 		}
 		if (value < 0.0f) {
@@ -132,6 +146,8 @@ namespace
 		void HandleMessage(std::uint32_t a_type, bool a_loaded)
 		{
 			std::scoped_lock lock(workerMutex);
+			++eventEpoch;
+			hits.Discard();
 			switch (a_type) {
 			case SKSE::MessagingInterface::kSaveGame:
 				Restore(state.Token());
@@ -165,43 +181,52 @@ namespace
 			if (loading || state.Active() || !a_event || !a_event->cause || !a_event->target || a_event->projectile != 0) {
 				return next;
 			}
-			const auto settings = GetSettings();
+			const bool playerCause = a_event->cause->GetFormID() == 0x14;
+			const bool playerTarget = a_event->target->GetFormID() == 0x14;
+			if (!playerCause && !playerTarget) return next;
+			const auto source = RE::TESForm::LookupByID(a_event->source);
+			if (!source) return next;
+			if (const auto weapon = source->As<RE::TESObjectWEAP>(); weapon && static_cast<unsigned>(weapon->GetWeaponType()) >= 7) return next;
+			hits.Push({ GetSettings(),
+				playerCause,
+				playerTarget,
+				a_event->cause->As<RE::Actor>() && a_event->target->As<RE::Actor>(),
+				a_event->flags.any(RE::TESHitEvent::Flag::kPowerAttack),
+				a_event->flags.any(RE::TESHitEvent::Flag::kBashAttack),
+				a_event->flags.any(RE::TESHitEvent::Flag::kHitBlocked),
+				eventEpoch });
+			return next;
+		}
+
+		RE::BSEventNotifyControl Handle(const HitSnapshot& event)
+		{
+			constexpr auto next = RE::BSEventNotifyControl::kContinue;
+			if (loading || state.Active() || event.epoch != eventEpoch) return next;
+			const auto& settings = event.settings;
 			if (!settings.firstPerson) {
 				const auto camera = RE::PlayerCamera::GetSingleton();
 				if (!camera || !camera->currentState || camera->currentState->id == RE::CameraState::kFirstPerson) {
 					return next;
 				}
 			}
-			const auto source = RE::TESForm::LookupByID(a_event->source);
-			if (!source) {
-				return next;
-			}
-			if (const auto weapon = source->As<RE::TESObjectWEAP>(); weapon && static_cast<unsigned>(weapon->GetWeaponType()) >= 7) {
-				return next;
-			}
-			const bool power = a_event->flags.any(RE::TESHitEvent::Flag::kPowerAttack);
-			if ((settings.targetPower.enabled || settings.targetNormal.enabled) && a_event->target->GetFormID() == 0x14) {
+			const bool power = event.power;
+			if ((settings.targetPower.enabled || settings.targetNormal.enabled) && event.playerTarget) {
 				const auto& shake = power ? settings.targetPower : settings.targetNormal;
 				if (shake.enabled) {
 					ShakeCamera(shake);
 				}
 				return next;
 			}
-			if (a_event->cause->GetFormID() != 0x14) {
+			if (!event.playerCause) {
 				return next;
 			}
 			const auto& shake = power ? settings.playerPower : settings.playerNormal;
 			if (shake.enabled) {
 				ShakeCamera(shake);
 			}
-			if (a_event->flags.any(RE::TESHitEvent::Flag::kBashAttack) ||
-				(a_event->flags.any(RE::TESHitEvent::Flag::kHitBlocked) && !power)) {
-				return next;
-			}
-			const auto actor = a_event->cause->As<RE::Actor>();
-			if (!actor || !a_event->target->As<RE::Actor>()) {
-				return next;
-			}
+			if (event.bash || (event.blocked && !power) || !event.actorPair) return next;
+			const auto actor = RE::PlayerCharacter::GetSingleton();
+			if (!actor) return next;
 			const auto original = ReadSpeeds(actor->AsActorValueOwner());
 			auto speed = power ? HitStopSpeed::power : HitStopSpeed::normal;
 			SetSpeed(actor, speed);
@@ -214,6 +239,18 @@ namespace
 			timer = Timer{ token, std::chrono::steady_clock::now() + duration };
 			wake.notify_one();
 			return next;
+		}
+
+		void Frame()
+		{
+			hits.Drain([this](const HitSnapshot& event) {
+				std::scoped_lock lock(workerMutex);
+				Handle(event);
+			});
+			restorations.Drain([this](std::uint64_t token) {
+				std::scoped_lock lock(workerMutex);
+				Restore(token);
+			});
 		}
 
 	private:
@@ -270,11 +307,7 @@ namespace
 				}
 				timer.reset();
 				lock.unlock();
-				// Only the deadline crosses threads. Actor writes run on the game thread and reject cancelled hits.
-				SKSE::GetTaskInterface()->AddTask([this, token = pending.token] {
-					std::scoped_lock taskLock(workerMutex);
-					Restore(token);
-				});
+				restorations.Push(pending.token);
 			}
 		}
 
@@ -289,6 +322,9 @@ namespace
 
 		std::condition_variable wake;
 		std::optional<Timer> timer;
+		ES::MainThreadQueue<HitSnapshot> hits;
+		std::uint64_t eventEpoch{};
+		ES::MainThreadQueue<std::uint64_t> restorations;
 		HitStopSpeed::State state;
 		bool loading{};
 	};
@@ -322,7 +358,8 @@ namespace
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
-	SKSE::Init(a_skse);
+	SKSE::Init(a_skse, { .trampoline = true, .trampolineSize = 256 });
+	if (!ES::InstallMainUpdate([] { HitStop::GetSingleton().Frame(); })) return false;
 	SKSE::GetPapyrusInterface()->Register(RegisterPapyrus);
 	SKSE::GetMessagingInterface()->RegisterListener(OnMessage);
 	return true;
