@@ -59,6 +59,7 @@ Each line starts with the word that triggers it. Read the guide before you start
 - Every fix to another author's mod gets an entry in `tools/upgrade/fixes.toml` in the same change; run `python tools/upgrade/fixes.py check`.
 - Fix merged content (zMerge outputs such as Monsters Merged and New Equippables Merged) in a patch plugin that is an input to the merge and overrides the source plugins' FormIDs. The one exception is Monsters Merged's Mihail sources (`MM - *`): they are the curator's own edited copies, so fix them directly. Either way, apply the same change to the shipped merge through its `map.json`, so merged FormIDs stay stable. Never override a merged plugin from a separate plugin. The installed zMerge never reads `fidCache.json`: a remerge reproduces the numbering only while the source records and their order are unchanged, so compare the new `map.json` against the old one after any remerge.
 - Before any `.scratch` purge, run `python tools\scratch_refs.py --check <folder>` and keep every folder it reports as referenced.
+- Validate in proportion to risk. Read a dependency's changelog or a change's diff first, test only what the change touches, and give each claim one proof. Rerun or add review rounds only when a row fails.
 
 ## Mechanics rule
 
