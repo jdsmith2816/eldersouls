@@ -1,4 +1,5 @@
 #include "main.h"
+#include "config_path.h"
 
 #include <iomanip>
 #include <iostream>
@@ -60,6 +61,17 @@ int main(int argc, char** argv)
 	    SPID::ChanceFromWord(0x80000000) != 50.0f ||
 	    SPID::ChanceFromWord(0xFFFFFFFF) != 100.0f) {
 		std::cerr << "Chance boundary check failed" << '\n';
+		return 2;
+	}
+	if (!SPID::IsDistributionConfig(L"Data/Test_DISTR.ini") ||
+	    !SPID::IsDistributionConfig(L"Data\\Test_DISTR_extra.ini") ||
+	    !SPID::IsDistributionConfig(std::filesystem::absolute(L"Parent_DISTR\\Data\\Test_DISTR.ini")) ||
+	    SPID::IsDistributionConfig(std::filesystem::absolute(L"Parent_DISTR\\Data\\ordinary.ini")) ||
+	    SPID::IsDistributionConfig(L"Parent_DISTR/Data/ordinary.ini") ||
+	    SPID::IsDistributionConfig(L"Data/Test_DISTR.INI") ||
+	    SPID::IsDistributionConfig(L"Data/Test_distr.ini") ||
+	    SPID::IsDistributionConfig(L"Data/Test_DISTR.txt")) {
+		std::cerr << "Distribution filename check failed" << '\n';
 		return 2;
 	}
 	for (int i = 1; i < argc; ++i) {

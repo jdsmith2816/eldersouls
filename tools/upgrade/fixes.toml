@@ -7104,3 +7104,19 @@ status = "applied"
 recheck = "Retain the engine boundary audit when changing the sound helper. Real rear-attack and parry rows must still play their original sounds."
 repo_paths = ["plugins/zxlice-backstab-parry/src/main.cpp"]
 evidence = ["plugins/zxlice-backstab-parry/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "spid-distribution-filename"
+mod = "Spell Perk Item Distributor"
+nexus = { mod = 36869, file = 196343 }
+version = "4.4.0.0"
+affected = ["SKSE/Plugins/po3_SpellPerkItemDistributor.dll / distribution config lookup"]
+problem = "The compatibility port searches the absolute config path for _DISTR instead of the relative Data path used by 4.4."
+symptom = "An installation folder containing _DISTR makes SPID parse unrelated INIs in Data."
+fix = "Match _DISTR only in the filename. Preserve case sensitivity, file order, form lookup, filters, level bounds and distribution timing."
+apply = "Build only the spell-perk-item-distributor CMake target, then install through tools/upgrade/apply.py --only \"Spell Perk Item Distributor (1.6.1170)\" with MO2 closed."
+classification = "parity restoration"
+status = "pending"
+recheck = "Run the parser and filename fixtures, ABI lint and ID audit. Compare the deterministic Lydia spell, perk and item fixture before and after."
+repo_paths = ["plugins/spell-perk-item-distributor/src/main.cpp", "plugins/spell-perk-item-distributor/src/config_path.h", "plugins/spell-perk-item-distributor/tests/parser_dump.cpp", "plugins/spell-perk-item-distributor/tests/check_distribution.py", "plugins/spell-perk-item-distributor/tests/SPIDReview_DISTR.ini"]
+evidence = ["plugins/spell-perk-item-distributor/tests/check_distribution.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]

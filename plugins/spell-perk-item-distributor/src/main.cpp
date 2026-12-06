@@ -1,5 +1,6 @@
 ﻿#include "main.h"
 #include "version.h"
+#include "config_path.h"
 #include <filesystem>
 
 static INIDataVec spellsINI;
@@ -186,7 +187,7 @@ auto ReadINIs() -> bool
 	std::vector<std::string> vec;
 	const auto directory = std::filesystem::path(REL::Module::get().filePath()).parent_path() / "Data";
 	for (const auto& entry : std::filesystem::directory_iterator(directory)) {
-		if (entry.path().extension() == ".ini" && entry.path().string().find("_DISTR") != std::string::npos) {
+		if (SPID::IsDistributionConfig(entry.path())) {
 			vec.push_back(entry.path().string());
 		}
 	}
