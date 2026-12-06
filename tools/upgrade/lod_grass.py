@@ -12,6 +12,7 @@ import argparse
 from configparser import ConfigParser
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -124,8 +125,14 @@ def probe() -> None:
         raise ValueError("Grass profile must hide the accepted cache and enable the temporary config and dev window")
     if any(resource["mod"] in mods for resource in chain.SPEC["resources"]) or chain.TERRAIN_MOD in mods:
         raise ValueError("Terrain-only resources must be off for grass generation")
-    if list((chain.GAME / "Data/Grass").glob("*.cgid")):
-        raise ValueError("Old grass cache remains visible in the generation VFS")
+    try:
+        with os.scandir(chain.GAME / "Data/Grass") as entries:
+            old_cache = any(entry.name.casefold().endswith(".cgid")
+                and chain.virtual_header(Path(entry.path)) is not None for entry in entries)
+    except FileNotFoundError:
+        old_cache = False
+    if old_cache:
+        raise ValueError("Accepted cache remains visible; it must be hidden during targeted generation")
     config = chain.GAME / "Data" / INI
     if chain.digest(config) != prepared["ini_sha256"]:
         raise ValueError("Virtual GrassControl.ini is not the targeted-generation configuration")

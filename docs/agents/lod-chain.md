@@ -176,6 +176,8 @@ Native generator logs do not identify the winning MO2 loose-texture provider. A 
 
 MO2 normalizes profile files at startup. It adds newly discovered disabled mods, replaces comments, and removes missing disabled plugins. Generation receipts therefore pin the ordered enabled mods, enabled plugins, and loaded-plugin order; they also retain raw hashes for diagnosis. Any active-input change still fails. The release profile remains byte-hash pinned for the whole run. If a minimized probe exits without its success receipt, read the matching `terrain-probe-error.json`, `texgen-probe-error.json`, `dyndolod-probe-error.json`, or `grass-probe-error.json` before launching a generator.
 
+On this host, Python's fast file-metadata query reported virtual plugins missing even after their byte reads and SHA-256 checks succeeded. The probes use real header reads for plugin visibility and real hash comparisons for fresh-layer samples. Grass enumeration uses `scandir` and byte reads. Do not replace these with `Path.is_file()` or treat a metadata-only result as proof that an MO2 file is absent.
+
 ## Replace the published LOD assets
 
 Read [Wabbajack packaging](wabbajack.md) first. Publishing generated assets does not authorize publishing the `.wabbajack` list.

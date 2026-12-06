@@ -64,6 +64,14 @@ class LogTests(unittest.TestCase):
 
 
 class InputGuardTests(unittest.TestCase):
+    def test_virtual_header_uses_real_reads_not_fast_file_metadata(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            plugin = Path(temporary) / "SSE-Terrain-Tamriel.esm"
+            plugin.write_bytes(b"TES4fixture")
+            with patch.object(Path, "is_file", return_value=False):
+                self.assertEqual(lod.virtual_header(plugin), b"TES4")
+                self.assertIsNone(lod.virtual_header(plugin.with_name("absent.esm")))
+
     def test_generation_pins_ignore_only_inactive_normalization(self):
         with tempfile.TemporaryDirectory() as temporary:
             profile = Path(temporary)

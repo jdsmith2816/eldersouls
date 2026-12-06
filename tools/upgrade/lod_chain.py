@@ -63,6 +63,7 @@ def write_lines(path: Path, lines: list[str]) -> None:
 def profile_hashes(profile: Path) -> dict:
     return {name: digest(profile / name) for name in FILES}
 
+
 def generation_inputs(profile: Path) -> dict[str, list[str]]:
     plugins = [line for line in read_lines(profile / "plugins.txt") if line.startswith("*")]
     loaded = {line[1:].casefold() for line in plugins}
@@ -81,6 +82,12 @@ def run_probe(phase: str, check: Callable[[], None]) -> None:
              "type": type(error).__name__, "error": str(error)})
         raise
 
+def virtual_header(path: Path) -> bytes | None:
+    try:
+        with path.open("rb") as stream:
+            return stream.read(4)
+    except FileNotFoundError:
+        return None
 
 
 def input_hazards() -> dict:
@@ -306,21 +313,33 @@ def probe(phase: str) -> None:
         for resource in SPEC["resources"]:
             for rel, expected in resource["files"].items():
                 path = GAME / "Data" / rel
-                if path.is_file() and digest(path) == expected:
+                try:
+                    actual_hash = digest(path)
+                except FileNotFoundError:
+                    continue
+                if actual_hash == expected:
                     raise ValueError(f"Terrain-only texture remains visible: {resource['mod']}/{rel}")
-    if terrain and digest(GAME / "Data" / TERRAIN_PLUGIN) != SPEC["terrain_plugin_sha256"]:
+    terrain_hash = digest(GAME / "Data" / TERRAIN_PLUGIN) if terrain else None
+    if terrain and terrain_hash != SPEC["terrain_plugin_sha256"]:
         raise ValueError("MO2 VFS does not expose the correct terrain plugin")
     for plugin in plugins:
-        if not (GAME / "Data" / plugin).is_file():
-            raise ValueError(f"Active plugin is absent in the MO2 VFS: {plugin}")
-    if not terrain and (GAME / "Data" / TERRAIN_PLUGIN).exists():
+        if virtual_header(GAME / "Data" / plugin) != b"TES4":
+            raise ValueError(f"Active plugin has no readable TES4 header in the MO2 VFS: {plugin}")
+    if not terrain and virtual_header(GAME / "Data" / TERRAIN_PLUGIN) is not None:
         raise ValueError("Generation-only terrain plugin remains visible in the VFS")
-    for folder in ("meshes/terrain/tamriel",) if phase == "texgen" else (
-            "meshes/terrain/tamriel", "textures/terrain/lodgen") if phase == "dyndolod" else ():
-        if not any(p.is_file() for p in (GAME / "Data" / folder).rglob("*")):
-            raise ValueError(f"Previous output not visible in VFS: {folder}")
+    layers = (("xLODGen", "meshes/terrain/tamriel", "*.btr"),) if phase == "texgen" else (
+        ("xLODGen", "meshes/terrain/tamriel", "*.btr"),
+        ("TexGen", "textures/terrain/lodgen", "*.dds")) if phase == "dyndolod" else ()
+    for layer, folder, pattern in layers:
+        source = next((OUTPUTS / layer / folder).rglob(pattern), None)
+        if source is None:
+            raise ValueError(f"Previous output is missing: {layer}/{folder}")
+        relative = source.relative_to(OUTPUTS / layer)
+        if digest(GAME / "Data" / relative) != digest(source):
+            raise ValueError(f"Previous output differs in the VFS: {relative}")
     save(STATE / f"{phase}-probe.json", {"at": datetime.now().isoformat(), "profile": prepared["profile"],
          "raw_profile": profile_hashes(profile),
+         "terrain_plugin_sha256": terrain_hash,
          "plugins": plugins, "terrain_resource_sha256": actual, "hazards": hazards,
          "generation_only": dict.fromkeys(("terrain_plugin", *sorted(resource_mods)), terrain)})
     print(f"Verified {phase} inputs through MO2. Evidence: {STATE / (phase + '-probe.json')}")
