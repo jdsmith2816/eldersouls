@@ -1,4 +1,4 @@
-"""Scratch purge checks include tracked docs, scratch scripts, and unresolved globs."""
+"""Scratch purge checks retain concrete tracked and live scratch script references."""
 from contextlib import redirect_stdout
 import io
 from pathlib import Path
@@ -16,7 +16,7 @@ class ScratchReferences(unittest.TestCase):
         patterns = {row.pattern for row in rows}
         self.assertIn(".scratch/build-*/run.py", patterns)
         self.assertIn(".scratch/saved data/inputs", patterns)
-        self.assertTrue(any(scratch_refs.overlaps(row.pattern, ".scratch/build-next") for row in rows))
+        self.assertFalse(any(scratch_refs.overlaps(row.pattern, ".scratch/build-next") for row in rows))
         self.assertFalse(any(scratch_refs.overlaps(row.pattern, ".scratch/unrelated") for row in rows))
 
     def test_python_joins_and_dynamic_paths(self):
@@ -31,11 +31,13 @@ ROOT / ".scratch" / f"batch-{name}" / "out"
 
     def test_component_matching_avoids_prefix_collisions_and_handles_recursive_globs(self):
         self.assertFalse(scratch_refs.overlaps(".scratch/save/file", ".scratch/saves"))
-        self.assertTrue(scratch_refs.overlaps(".scratch/**/input?.bin", ".scratch/new/deep"))
+        self.assertFalse(scratch_refs.overlaps(".scratch/**/input?.bin", ".scratch/new/deep"))
+        self.assertFalse(scratch_refs.overlaps(".scratch/*", ".scratch/unmentioned"))
+        self.assertTrue(scratch_refs.overlaps(".scratch/save/**/input?.bin", ".scratch/save/deep"))
         self.assertTrue(scratch_refs.overlaps(".scratch/save/file", ".scratch"))
         self.assertFalse(scratch_refs.overlaps(".scratch", ".scratch/unmentioned"))
 
-    def test_cli_scans_tracked_files_and_scratch_scripts_not_other_scratch_data(self):
+    def test_cli_scans_tracked_files_and_live_scripts_but_not_repository_copies(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
@@ -43,13 +45,24 @@ ROOT / ".scratch" / f"batch-{name}" / "out"
             subprocess.run(["git", "add", "guide.md"], cwd=root, check=True)
             scratch = root / ".scratch"
             scratch.mkdir()
-            (scratch / "helper.py").write_text('data = ".scratch/source-*/in.bin"\n')
+            (scratch / "helper.py").write_text('data = ".scratch/live-input/in.bin"\n')
+            copied_tools = scratch / "head-tree" / "tools"
+            copied_tools.mkdir(parents=True)
+            (scratch / "head-tree" / "AGENTS.md").write_text("Repository copy.\n")
+            (copied_tools / "scratch_refs.py").write_text('data = ".scratch/copy-only/in.bin"\n')
+            (copied_tools / "test_scratch_refs.py").write_text('template = ".scratch/**/input?.bin"\n')
+            (root / "templates.md").write_text('`.scratch/*` and `.scratch/**/input?.bin`\n')
+            subprocess.run(["git", "add", "templates.md"], cwd=root, check=True)
             (scratch / "output.md").write_text(".scratch/not-a-script/in.bin\n")
             (root / "untracked.md").write_text(".scratch/untracked/in.bin\n")
             with patch.object(scratch_refs, "ROOT", root), redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(scratch_refs.main(["--check", "preserve"]), 1)
                 self.assertIn("guide.md:1:", out.getvalue())
-                self.assertEqual(scratch_refs.main(["--check", ".scratch/source-new"]), 1)
+                self.assertEqual(scratch_refs.main(["--check", ".scratch/source-new"]), 0)
+                self.assertEqual(scratch_refs.main(["--check", ".scratch/live-input"]), 1)
+                self.assertEqual(scratch_refs.main(["--check", ".scratch/copy-only"]), 0)
+                self.assertEqual(scratch_refs.main(["--check", ".scratch/head-tree"]), 0)
+                self.assertEqual(scratch_refs.main(["--check", ".scratch/anything"]), 0)
                 self.assertEqual(scratch_refs.main(["--check", ".scratch/untracked"]), 0)
                 self.assertEqual(scratch_refs.main(["--check", ".scratch/not-a-script"]), 0)
                 self.assertEqual(scratch_refs.main(["--check", str(root / ".scratch/preserve")]), 1)

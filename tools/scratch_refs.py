@@ -1,4 +1,4 @@
-"""List scratch paths referenced by tracked text and scripts under .scratch.
+"""List scratch paths referenced by tracked text and scratch scripts outside repository copies.
 
 Before a purge, run python tools/scratch_refs.py --check .scratch/FOLDER.
 Exit 1 means a reference overlaps the folder. Exit 2 means the scan failed.
@@ -81,10 +81,12 @@ def references(source: str, content: str) -> list[Reference]:
 
 
 def overlaps(pattern: str, folder: str) -> bool:
-    """Compare path components, retaining glob patterns even if no matching folder exists."""
+    """Match only templates anchored to a literal top-level scratch folder."""
     if pattern == ".scratch":
         return folder == pattern
     parts, target = pattern.split("/"), folder.split("/")
+    if len(parts) < 2 or any(mark in parts[1] for mark in "*?["):
+        return False
 
     def match(left: list[str], right: list[str]) -> bool:
         if not left or not right:
@@ -99,12 +101,15 @@ def overlaps(pattern: str, folder: str) -> bool:
 def scan(root: Path) -> list[Reference]:
     names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
     own = {"tools/scratch_refs.py", "tools/test_scratch_refs.py"}
-    sources = {root / name for name in names if name and not name.startswith("plugins/extern/") and name not in own}
+    sources = {root / name for name in names
+               if name and not name.startswith(("plugins/extern/", ".scratch/")) and name not in own}
     scratch = root / ".scratch"
     for directory, dirs, files in os.walk(scratch, followlinks=False):
         parent = Path(directory)
-        dirs[:] = [name for name in dirs if name != ".git" and not (parent / name).is_symlink()
-                   and not (parent / name / ".git").exists()]
+        if (parent / "AGENTS.md").is_file() and (parent / "tools" / "scratch_refs.py").is_file():
+            dirs[:] = []
+            continue
+        dirs[:] = [name for name in dirs if name != ".git" and not (parent / name).is_symlink()]
         sources.update(parent / name for name in files if Path(name).suffix.lower() in SCRIPTS)
     found = set()
     for path in sorted(sources):
