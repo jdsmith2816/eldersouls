@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "new-beginnings",
+  "requires": [
+    "Alternate Start - Live Another Life.esp",
+    "Alternate Start - Live Another Life - New Beginnings.esp"
+  ],
+  "optional": [],
+  "domains": [],
+  "gates": [],
+  "flag_allowlist": [],
+  "recovery_owners": [],
+  "unsafe_cells": []
+}
