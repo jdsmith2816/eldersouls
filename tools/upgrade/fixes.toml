@@ -7268,3 +7268,35 @@ status = "applied"
 recheck = "Compare the original managed conversion for finite boundary products and overflow. The numeric tests must retain ordinary truncation and one-gold overflow behavior."
 repo_paths = ["plugins/gameplay-tweaks/src/main.cpp", "plugins/gameplay-tweaks/src/Numbers.h", "plugins/gameplay-tweaks/tests/NumbersTest.cpp"]
 evidence = ["plugins/gameplay-tweaks/tests/NumbersTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "simple-lockon-main-thread-death-close"
+mod = "Simple Lock-On"
+nexus = { mod = 18086, file = 57965 }
+version = "1.0.2.0"
+affected = ["SKSE/Plugins/SimpleLockOn.dll / player death callback"]
+problem = "The death event callback changes lock state and the look handler directly, although engine death events can arrive on workers."
+symptom = "[INFERENCE] Worker death callbacks can race the camera and input owner while releasing lock-on."
+fix = "Record an atomic close request and drain it at the shared chained Main::Update callback. Cancel pending requests after unsubscription and when a synchronous close has already completed. Preserve the original unconditional player-death close and normal camera behavior."
+apply = "Build only the simple-lockon CMake target, then install through tools/upgrade/apply.py --only \"Simple Lock-On (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run the scoped build, ABI and ID audits and Neon High review. Compare a real lock, player death and released look handler with the previous DLL, including repeated death events and main-thread application."
+repo_paths = ["plugins/simple-lockon/src/main.cpp", "plugins/common/include/MainThreadQueue.h"]
+evidence = ["plugins/simple-lockon/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "simple-lockon-missing-movie-refusal"
+mod = "Simple Lock-On"
+nexus = { mod = 18086, file = 57965 }
+version = "1.0.2.0"
+affected = ["SKSE/Plugins/SimpleLockOn.dll / missing Interface/SimpleLockOn.swf"]
+problem = "A failed movie load still posts Show, and a later hotkey can disable looking without a usable reticle."
+symptom = "A missing SWF can create an empty menu that blocks saving and leaves lock-on unusable."
+fix = "Post the initial Show only after the movie loads, and refuse the lock hotkey without a loaded movie. Keep successful movie, target selection and camera behavior unchanged."
+apply = "Build only the simple-lockon CMake target, then install through tools/upgrade/apply.py --only \"Simple Lock-On (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Privately remove the loose SWF in the flat lane. Verify no empty LockOnMenu opens, repeated hotkeys do not disable looking and an otherwise permitted save produces a real ESS file. Restore the SWF afterward."
+repo_paths = ["plugins/simple-lockon/src/main.cpp"]
+evidence = ["plugins/simple-lockon/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]

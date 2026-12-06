@@ -1,3 +1,5 @@
+#include "MainThreadQueue.h"
+#include <atomic>
 #include <Windows.h>
 #include <xbyak/xbyak.h>
 #include <cmath>
@@ -16,6 +18,7 @@ namespace
 	bool excludeEssential = true;
 	RE::ActorHandle target;
 	bool locked = false;
+	std::atomic_bool deathCloseRequested{};
 
 	double Relative(double a)
 	{
@@ -121,12 +124,18 @@ namespace
 
 	void Close()
 	{
+		deathCloseRequested.store(false, std::memory_order_relaxed);
 		if (auto controls = RE::PlayerControls::GetSingleton(); controls && controls->lookHandler) {
 			controls->lookHandler->inputEventHandlingEnabled = true;
 		}
 		target.reset();
 		locked = false;
 		Message(RE::UI_MESSAGE_TYPE::kHide);
+	}
+
+	void DrainDeathClose()
+	{
+		if (deathCloseRequested.exchange(false, std::memory_order_relaxed)) Close();
 	}
 
 	class LockOnMenu final : public RE::IMenu
@@ -141,10 +150,10 @@ namespace
 				depthPriority = static_cast<RE::UI_DEPTH_PRIORITY>(2);
 				inputContext = static_cast<Context>(0x12);
 				uiMovie->GetVariable(&widget, "_root.widgetHolder");
+				Message(RE::UI_MESSAGE_TYPE::kShow);
 			} else {
 				logger::error("Unable to load Interface/SimpleLockOn.swf");
 			}
-			Message(RE::UI_MESSAGE_TYPE::kShow);
 		}
 
 		static LockOnMenu* Get()
@@ -278,7 +287,7 @@ namespace
 		static REL::Relocation<const bool*> menuMode1{ RELOCATION_ID(516934, 403436) };
 		static REL::Relocation<const bool*> menuMode2{ RELOCATION_ID(516935, 403437) };
 		if (!camera || !ui || !controlMap || camera->IsInFreeCameraMode() || controlMap->textEntryCount != 0 || *menuMode1 || *menuMode2 || ui->IsMenuOpen(RE::DialogueMenu::MENU_NAME)) return;
-		LockOnMenu::Get();
+		if (!LockOnMenu::Get()->uiMovie) return;
 		if (locked) { Close(); return; }
 		auto player = RE::PlayerCharacter::GetSingleton();
 		auto processes = RE::ProcessLists::GetSingleton();
@@ -329,7 +338,7 @@ namespace
 		}
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESDeathEvent* event, RE::BSTEventSource<RE::TESDeathEvent>*) override
 		{
-			if (event && event->actorDying.get() == RE::PlayerCharacter::GetSingleton()) Close();
+			if (event && event->actorDying.get() == RE::PlayerCharacter::GetSingleton()) deathCloseRequested.store(true, std::memory_order_relaxed);
 			return RE::BSEventNotifyControl::kContinue;
 		}
 		RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
@@ -351,6 +360,7 @@ namespace
 
 	void Setup(RE::PlayerControls* controls)
 	{
+		deathCloseRequested.store(false, std::memory_order_relaxed);
 		static REL::Relocation<RE::PlayerControls**> singleton{ RELOCATION_ID(514706, 400864) };
 		*singleton = controls;
 		if (auto input = RE::BSInputDeviceManager::GetSingleton()) input->AddEventSink(static_cast<RE::BSTEventSink<RE::InputEvent*>*>(&events));
@@ -365,6 +375,7 @@ namespace
 	{
 		if (auto input = RE::BSInputDeviceManager::GetSingleton()) input->RemoveEventSink(static_cast<RE::BSTEventSink<RE::InputEvent*>*>(&events));
 		RE::ScriptEventSourceHolder::GetSingleton()->RemoveEventSink<RE::TESDeathEvent>(&events);
+		deathCloseRequested.store(false, std::memory_order_relaxed);
 		if (auto ui = RE::UI::GetSingleton()) ui->RemoveEventSink<RE::MenuOpenCloseEvent>(&events);
 	}
 
@@ -457,6 +468,7 @@ namespace
 			logger::error("Hook bytes do not match this runtime; no SimpleLockOn hooks installed");
 			return false;
 		}
+		if (!ES::InstallMainUpdate(DrainDeathClose)) return false;
 		auto& trampoline = SKSE::GetTrampoline();
 		const std::uintptr_t sites[]{ camera, setup, teardown };
 		const std::uintptr_t callbacks[]{ reinterpret_cast<std::uintptr_t>(UpdateCamera), reinterpret_cast<std::uintptr_t>(Setup), reinterpret_cast<std::uintptr_t>(Teardown) };
