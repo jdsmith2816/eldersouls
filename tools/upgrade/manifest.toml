@@ -1429,7 +1429,7 @@ source = ".scratch/tree-build2/current-audit/staged"
 above = "Elder Souls - Patches"
 profiles = ["1. Elder Souls", "Dev - Classic"]
 files = { "Elder Souls - Tree Placement.esp" = "", "Elder Souls - Tree Navcuts.esp" = "" }
-why = "Ship the curator's 42 reviewed source-reference disables and ten separately tested upright navcut boxes. Build with tools/audit/tree_clipping.py and the scoped exact-ten derivative. Never change DynDOLOD output; leave 005A42 and 00669E unchanged pending the curator."
+why = "Ship the curator's 44 reviewed source-reference disables and ten separately tested upright navcut boxes. Build with tools/audit/tree_clipping.py and the scoped approvals. The curator chose to disable 005A42 and 00669E after their navcuts failed the route test. Never change DynDOLOD output; regenerate LOD in the release batch."
 
 [[plugin]]
 name = "Elder Souls - Tree Placement.esp"
