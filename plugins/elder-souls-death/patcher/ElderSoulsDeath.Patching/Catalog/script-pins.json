@@ -1,0 +1,412 @@
+{
+  "scripts": [
+    {
+      "name": "DLC2BlackBookScript",
+      "upstream_sha256": "9b8f74d603df031de3bea575e369bf04bd975202b09c69dead72a0a2280ed3b3",
+      "output_sha256": "324ee73fea699f0e28786285122cd9a17d50c65c8e10171316009bbabb750652",
+      "output_code_sha256": "84042946a515202268f19b4f4224aff02a2ef72d7d7b14d7e1c7c81707a4e07d"
+    },
+    {
+      "name": "DA16TorporEffectScript",
+      "upstream_sha256": "6b58e622669f601690d457c07911e0b5a78884391c1b34a62c03f09f70a9688b",
+      "output_sha256": "4b7cbb47ead389289c3944425c3a7963cfb960ae365338170ad7f981cdf801ca",
+      "output_code_sha256": "1fe6b597ac7b7beae93d65f93b50d0d2420623cb141ad091cbe1fd1a45375c15"
+    },
+    {
+      "name": "defaultsetStageAliasScript",
+      "upstream_sha256": "9d797628b2c7fd2d46290ef5558f4445e91f5778a0b991e88dec3a6de9c893c3",
+      "output_sha256": "e40a97e3ef37937c6500e721affd01fbea7c7be10c997237b92d543fc352d719",
+      "output_code_sha256": "2ed762729f2150cdbccd85b4349d539941b519dd40e24d650d8a7d096361f043"
+    },
+    {
+      "name": "TIF__00092E0C",
+      "upstream_sha256": "5ce79668991dbb4dbb2fa5c01ac93d94b6bcb4a63f1d793873b89431da9ffc5e",
+      "output_sha256": "2c5f89cbf0e2609392693ac0f02b4aa806580111db639b6ef5de7319d3cc40cc",
+      "output_code_sha256": "a693dce5db63d0d812b0dfda2aa6d5e10e8deac757d0be6ee437a66066b17b7b"
+    },
+    {
+      "name": "TIF__00093775",
+      "upstream_sha256": "d90aee3d7fd4483dc0d771faeacb913f4d07e98b508723a2d1411325a80a325e",
+      "output_sha256": "6f8ba029b239d7f76d583183099cf53aae181ea8d12df35bc388395b91ffed42",
+      "output_code_sha256": "ad722e0434b3dc7a7f9dd1a8d17c13a81a0c2da59c69be378868ac9e70eaf624"
+    },
+    {
+      "name": "TIF__04038EB8",
+      "upstream_sha256": "5a7a0a1be8010ede9e90f6f7d7c965f72cd09116a4c3b94c6d467b789a0c7200",
+      "output_sha256": "214c067e07e0e553b1fb8709b550ea5036ef29b95a91569a0a382df5f87f6761",
+      "output_code_sha256": "5d25ffdf37c6bd719c5972c1c8347e98e8558ca4ec525e7895304af265f7efe3"
+    },
+    {
+      "name": "TIF__0403E185",
+      "upstream_sha256": "9e980c0daaacfb8b77b320b4c0f0fd180c8a7edbe0609e3715a20003b491d9de",
+      "output_sha256": "f761814b179ef18261adc3b2ea03615917d580abec5d55f4a17b346db9e06676",
+      "output_code_sha256": "7e4a5f1f0961ce33a564a63dcbfc65d81daa91f10b005f9e41b95002aa56c441"
+    },
+    {
+      "name": "TIF__0429596E",
+      "upstream_sha256": "35550a6d3d3aeb4c6bec17e36c097b4d85b1e0c42bb3ccf2b4f9d3adeed7c91c",
+      "output_sha256": "28cae6d66edaf4e22b92b320869d41661a96df021458bd04b2fd86e084125f65",
+      "output_code_sha256": "0cad467b8ebf65b6505aa4897e7d0d14918cd8d6571a72c8489f379279eb8275"
+    },
+    {
+      "name": "TIF__0429596F",
+      "upstream_sha256": "77b26948fe8ba1da041ed683b8e0df0b4882be08348ff7dddfa4a37a8192ad43",
+      "output_sha256": "cf93b09939a6009bcf9fd9a7a227ad999190d34a744074d926b40b4f415aa99d",
+      "output_code_sha256": "83e65cf1871eb800dec7170d348d9d94d1cc91d08e102d635bd73a6e6805d9a4"
+    },
+    {
+      "name": "_Lull_SQ_LullMorTeleportScript",
+      "upstream_sha256": "f79babcecf0c558d8ec22938e44e2bd28bb2be74862b8085338d34ff041f470c",
+      "output_sha256": "71fc3ed8d40ebdef15ec952554529156094c60b9882a9fd443ac907255629126",
+      "output_code_sha256": "ef040498409e871aa3a5e087e434cddd41fcdd081eb380042cc2c8db66036f38"
+    },
+    {
+      "name": "_Lull_ArcheronTeleportBall",
+      "upstream_sha256": "51c8c48532c7efc3289ed6226c834f17af3819b2808ff77d53b75a29bbc06908",
+      "output_sha256": "217b80493b08acb2b5d23f84616778784f73916d47e79868d9ab4e61d633647a",
+      "output_code_sha256": "9863754acd743bb4279dafe28840644c5e233619c1337b3f44a1b683941941c8"
+    },
+    {
+      "name": "_Lull_IdiotScript",
+      "upstream_sha256": "eafb536ddb29a02d552fd0f01e66f9733db870bd253a0e2a44aabfc8cea82870",
+      "output_sha256": "593733c37f195a07ae492c7a976db8be3249832fbbd2050dcf762ba7e17e536d",
+      "output_code_sha256": "24505537b25c13a4aa64f114c742ac4651650576ab5b8dc6208c48d492f9e3c2"
+    },
+    {
+      "name": "_Lull_TramScript",
+      "upstream_sha256": "1011fff00ecfd4fb27544b9ce20b47834b2bbb0263bd9c13df4f25cb1ae13105",
+      "output_sha256": "432b407f6fb617fcc2c8883a3ebb0bf98b17cade189d907fa4a9c5c08a2eaf3f",
+      "output_code_sha256": "c70ac31b63c780d63b8b0d9633cac901efd3e53d46f12e4dadb4955d9e09066e"
+    },
+    {
+      "name": "_lull_UpgateMainScript",
+      "upstream_sha256": "9725eca94b24bf16d861ac33d8f043b80d089d2945f2da9e0eb90652eacebdf7",
+      "output_sha256": "b1c5fff2b7392d560754da20af66a6d1563f10f8b0b347bde1666f1c75f42754",
+      "output_code_sha256": "8baeef4a1a35ba46f23c322195ab9066fe430814ca8cc9b8be00289051898f15"
+    },
+    {
+      "name": "CHPelinalMemoryTriggerScript",
+      "upstream_sha256": "e41c0a10b572c35da2b369b7fd7ffa3309a296a21819ce9652746fb9a53cf697",
+      "output_sha256": "3b36119af489900ac7124a39c356872fc279a3c983f975f0f07d2bb4c50c7a45",
+      "output_code_sha256": "bc1e279ab049f6a6db9855f8376ea6ae907e53acb590cc89fda9fb7e0530123b"
+    },
+    {
+      "name": "CHMorihausMemoryTriggerScript",
+      "upstream_sha256": "04d9e00d501b47e21c2358dcfdf92ae5625a34976a045cb98c6b336a4ea0b35d",
+      "output_sha256": "1892fa4ab8ef6ea7b902b46791a4a92f580c5ed130dbf304942e525046c58b12",
+      "output_code_sha256": "0d70b6299aadb21fff941a4566f065697e49f652476a3331407b1c4b7bc18743"
+    },
+    {
+      "name": "GHReplayChaliceScript",
+      "upstream_sha256": "e9d51400e53ef669bc2dd773419d550e2e8e809530b5a3b13d4f5b8b17956773",
+      "output_sha256": "4f997c7910fddbcc31c5b56f570010d3738e9fb9c26c32bf02062af2a6d1a9af",
+      "output_code_sha256": "4496ebbf0f87c7b07c96b8102e6b5538d89777cc0dd774c5d83ef9190fcaabd5"
+    },
+    {
+      "name": "AoM06_TIF__0100A3DA",
+      "upstream_sha256": "925d9b9a6eee49bd673921d342ba51859d04c1d2646a8f5d7f9003b354b2882f",
+      "output_sha256": "e5f43de254ceb12fe8d807ed121015f031c3ce18cd35660a5f6954ea8626b52c",
+      "output_code_sha256": "a9f8140103e058c001b666bc31533d82250302967d8c161558d00fe62aa34a2a"
+    },
+    {
+      "name": "AoMqOwl_TIF__02442D7D",
+      "upstream_sha256": "3516c1e0936033724b0a6a9081f92e33e244514b0896e8c1a189af4f7c170a73",
+      "output_sha256": "6039c239651e73bd652579e66b6a2620143966753bd61a6e071bd4ae9bbe672f",
+      "output_code_sha256": "fbd78d42b9d8a377d621c402923b27b59a068f21480231177f42177f7814ad1d"
+    },
+    {
+      "name": "COqOwl_TIF__02444129",
+      "upstream_sha256": "da75e544f24c1394ab446fd2807b1356b0c9a4c7209e279536d958651ba4f24b",
+      "output_sha256": "dd16abd297d43ab0b6e53821fa2dcaf095741d1b76dc4da038342099a680ee3a",
+      "output_code_sha256": "c43c086ea752a66f9e2ef83e0fdebebc484e44cc2a87aa4b37a22355ae51732a"
+    },
+    {
+      "name": "GhMq02_TIF__0484A21E",
+      "upstream_sha256": "444794e76ba46b1b3bc3b77b578f63a06462e5f3c02cac98dca15e5e0147f47e",
+      "output_sha256": "38ceb3223f08dc4f0773ffdbd93858cb41c6813cd30b750b87540183f07b7593",
+      "output_code_sha256": "88de668fe4e1f9adff826aab3df3d65e6c1ae986a31c1cff1e0bdbd5784a4fb6"
+    },
+    {
+      "name": "GHMq03_TIF__0494D5B5",
+      "upstream_sha256": "29a6a755ecbe0485a91de33bfef5c49316485ce96bb1d194721c81e5bb3255ce",
+      "output_sha256": "1f4dfaf69f069636f76b58ff160baa3481b9abb06bfc960b7118c0752c4d6730",
+      "output_code_sha256": "9e27f2986814eb07b9538ac98c37495fa44980f165d1ac5138fae06f0337a148"
+    },
+    {
+      "name": "GHMq04_TIF__04B0D831",
+      "upstream_sha256": "2c7ed1b793bd1be1aaa081c4292f7aee8d20f1f5bffeeb0801a910bc44160bf3",
+      "output_sha256": "925ccbbe3049f49b340e53da04b5c4c88eb23fbb02232ef35b1f7a424c7ec8ba",
+      "output_code_sha256": "253d0a0022976cf34817aabe3e2edaf6d7be41e57985004829b7cd7293257a00"
+    },
+    {
+      "name": "AoMEp04StartPaintingScript",
+      "upstream_sha256": "fae0678921d3e7db30393161a6170cf85637ecf124abfba6d8b2353399922a21",
+      "output_sha256": "ae4f142186f7fa318be299685415d0ee33ee9675753f564709e6c4a202ddcdff",
+      "output_code_sha256": "3deae7c8fd8f7fee1625d8088a77dbf3652ae5104dce69cc35604b8f19ec8c3d"
+    },
+    {
+      "name": "Teleportarnima",
+      "upstream_sha256": "13821948d685ef8e38a1c80bc2a96994c032061fa963cc2f940b7f418ac89cf5",
+      "output_sha256": "1192e1c090de737a8591314ee6d747e1946dcdb1957a8ec3adc3e4086181b887",
+      "output_code_sha256": "bb2fc7c44751fb55936a588b36116a700e60c5a5afe4d46a7ab36326b3580643"
+    },
+    {
+      "name": "lowerlaketeleport",
+      "upstream_sha256": "63b586c30ef5dd02b549da7008b67d05a7d33e6960a878ffc4c5173360557099",
+      "output_sha256": "f67db6f3930cf514411d40689379a1e4854d1171381a6e208ef182ac8dfe2603",
+      "output_code_sha256": "941c5853607373188073c90bf293ee39023e51a5e30e7aff17a670ffa7434ddd"
+    },
+    {
+      "name": "outpostteleport",
+      "upstream_sha256": "1e0ce8e1f0a41ce8990ccae4d267c5e52d01a430ff0eb979af53c7b5609e002e",
+      "output_sha256": "c36ac12e0853f96c818704ce346f84f429f10c62f978f0668d5dc2da15d9ed0b",
+      "output_code_sha256": "93631f9d4c2831962dae765c35cf6cb9ca4b89c2d048ed402eda6a3d5094e199"
+    },
+    {
+      "name": "teleportdividearnima",
+      "upstream_sha256": "88f14aa4464f9f17c1a5f1dfd59ed59cd947723492b28e26e4ce73d08b9ec2c4",
+      "output_sha256": "76dc564514d4e62a028c7ad4bff1bf93a31fa1eb85cb9352b1754517b20183ee",
+      "output_code_sha256": "70bc59b57ad99b90b30f0e54100dd0866058402ff18e2e99a285a2590ff19e16"
+    },
+    {
+      "name": "teleportvalleyarnima",
+      "upstream_sha256": "66cd821f24fc86fbd09c52d8e78e19a6064520f6813937198a2fa29fdf81494c",
+      "output_sha256": "43a3ee041e2ecd20814b2255c5707d485de89327bb8905e56a1ecb3ca8e45d99",
+      "output_code_sha256": "3072a02b58f29b43cdde7de9c415921af997d036028201b098da6bc9897e96e8"
+    },
+    {
+      "name": "HyliasDenialSpell",
+      "upstream_sha256": "0c45e74226dd5df5f2f3165253f2bbd9757535fe88efde17858728bb9f458bfe",
+      "output_sha256": "c3a83fa0d1227287b80193ae24a813a4a38f00fa96d8ec4135571e9935142abb",
+      "output_code_sha256": "2b62dd0c2efaf7aa8b3cf65ac01ffbebf13fc699dbbd8f2e00639a25542c20be"
+    },
+    {
+      "name": "BM03_TIF__0103BC24",
+      "upstream_sha256": "785e8b83575d72198d4a98b1119d7b6b714da1c8c5c292d6e1bafb760e9482f7",
+      "output_sha256": "1d9baf2b0f02eeb488886cd823fee0b44e349350624b09f23ddf9feea3362d32",
+      "output_code_sha256": "de7be0b019cffc25df2fb24d73e9709f78d3cbce1b626443e81f0eea88e775b4"
+    },
+    {
+      "name": "CO_TIF__01066A3F",
+      "upstream_sha256": "3a40528c8ee6fb719bd6a699b61611d3f15d69803581926287c5a90f601f193f",
+      "output_sha256": "9f90a2d4dde9ec913f72ea3b174061d513f284bceca4e30b2fc9c452b46cd7e7",
+      "output_code_sha256": "440d87196dd7b0556fdd12ede337e2a7e3e14b9ca7fdd58fd24196470d9f7af1"
+    },
+    {
+      "name": "CO_TIF__01066A38",
+      "upstream_sha256": "e4c9271b0bf86552dfce364d65ef67691096dfd04b02ab1e8bc33fc996224d74",
+      "output_sha256": "2428aa0a8b681a40ba807d38c1979f7266f35444b9c3949e1b40270c1de33a40",
+      "output_code_sha256": "4af1c456d793bd530b8ade9b2c18ef38517cd1cdcf9893e1730e538c79ca0bc2"
+    },
+    {
+      "name": "AoM09_TIF__01011B53",
+      "upstream_sha256": "90cfdfc6a747c721a516948d93178c1c4e883ec1fbde1755f876d668d19d25d2",
+      "output_sha256": "efc5ed6f95e4de6e774780767243ae7b1682069c042ec369f21eb716b2024750",
+      "output_code_sha256": "63f8b0e76dce7e17786825766bf85f12e651f8f37ff94321e46c7d88e8596f4e"
+    },
+    {
+      "name": "AoMqGE_TIF__024D0386",
+      "upstream_sha256": "580ad05d9a37fcf40576c0c0a354710c4c226deca88f704b5b89903fda6c5ade",
+      "output_sha256": "61e4b6761126f57f6e43b89a1ecb57599842d0df0aecf97f5052fc346aa23c53",
+      "output_code_sha256": "af0aad759fc461470c8eceeb2503ed9f560e4d76a4e17564849696967e012741"
+    },
+    {
+      "name": "AoMqGE_TIF__024D0388",
+      "upstream_sha256": "e918f52b18b2c56ccd89dc77f507236c59afa421c6a2775742d4da7462b9127b",
+      "output_sha256": "0d25d0cf707ff482553d7b8ba0505160c8898e1c04550ae7d685b93e4486a0e1",
+      "output_code_sha256": "9c47cd849b6bbb71fa6d5ea29e1268c2bf9d6d082a7af4b95b1c43f4d1c8bd23"
+    },
+    {
+      "name": "AoMqGE_TIF__024D038A",
+      "upstream_sha256": "43ed2fdb9ff69fccdca4d6e4833f2c7c7278c682952b7392568cf5d794882fec",
+      "output_sha256": "3bf02a4aae231011e6ed6be09a340e6ff5793b72785956869dbc580bd3518766",
+      "output_code_sha256": "4883af03f9bf1555e0251b1a09bb4e5b3f45226c12536b9bd4ef35a783665389"
+    },
+    {
+      "name": "AoMqGE_TIF__024D038C",
+      "upstream_sha256": "e1582ea4562ce110936225db634d2f4cde5ce12a877f54b05cf59d61c06aa2b9",
+      "output_sha256": "0c84a03dca41e7827372f69cb6810cfd40fc09f569751d1caf21d3bea1303586",
+      "output_code_sha256": "6055485a89f79db735ca1a2ea762c9cf84dbbdab31e39a1509c2ef81bf9d9e3d"
+    },
+    {
+      "name": "AoMqGE_TIF__024D038E",
+      "upstream_sha256": "a464afa2de07d41dc732408a43bc095f5bad7cd09c8f82226a59863e6e1848f8",
+      "output_sha256": "87341fadbc28404fa296c88c45edc838cac4525ed601a63b5aba83d4d8d33ebd",
+      "output_code_sha256": "72f9377645c2b4384e4a4bc25c073e584706e502bf8bfde84a44015cb854adc3"
+    },
+    {
+      "name": "TIF__0403E17F",
+      "upstream_sha256": "9bf89129a49d9993f441d56e2c5422372264413a59e92f8e68e64249df7aba67",
+      "output_sha256": "a45dff91afc0112503bc5cd971844cc9a7597390c109754e7b80f5936660cd42",
+      "output_code_sha256": "ff77a6002a062dce03d23053e7cb612f5f195b01490107e7876448152707a1e5"
+    },
+    {
+      "name": "ARNA_TIF__042D3143",
+      "upstream_sha256": "7e3be602028d0c009cccc4f69d6a23ca07485df05f71492eb6137d58659822c6",
+      "output_sha256": "bfd4c0da43c879dc7b00dede04a14f147e44ba037ff729b1c8861f0c7b5335e1",
+      "output_code_sha256": "f651d96613142d5f81045555a177be026035a852e2c6d9695140954cb8081629"
+    },
+    {
+      "name": "ARNA_TIF__04142E5F",
+      "upstream_sha256": "6adf6c52e93a4f67cf698aadf901c0c9d46fa7b2156c88b53ac0c94e75c28064",
+      "output_sha256": "528931c6e0fcd9993ddf1b8e799b9a598670b6d7a86d73b23fcbe04c00cd1689",
+      "output_code_sha256": "30d77588f91d11e54f7204171ab3fcc16c89b8e8d5cd222443cc551c9d68848f"
+    },
+    {
+      "name": "ARNA_TIF__04076CCC",
+      "upstream_sha256": "ffad419113bc8a598226240dd929132ed472249a63d74942c195fa183adafb87",
+      "output_sha256": "95b6b18a7016ef83aa2557f081cce54204849389725444283a53380a8b784693",
+      "output_code_sha256": "671fd534cd06c452a6a4f049643198920b7c8daebc6a14caff92d7677b2067e3"
+    },
+    {
+      "name": "TIF__04092260",
+      "upstream_sha256": "b3caae88f516f2298c98cde249e4889b96c6bb06e401f1a7191632dbd7ac1975",
+      "output_sha256": "db4166fb3f65e68b2efe0615ad88a6422a6fdeef91d72fa59d8ff4926f98acc6",
+      "output_code_sha256": "fb49d12586d24e12b1c3364a165e1c7b2bdcd1e2b2035fafb0312bbac3215734"
+    },
+    {
+      "name": "ARNA_TIF__042D312F",
+      "upstream_sha256": "8a4ee5ab889dc848b08fe664393e7062fb6415c2dffc0dc2379592a73e834bfc",
+      "output_sha256": "5e1ec084281ed942b50022a6d5f3f08160f6da38b3be97833b0e4e9b7282e254",
+      "output_code_sha256": "9146a44d19148524bbc7676b5a0e9ec3f0d15d5b0f6a052c2cbc1e46b3a35486"
+    },
+    {
+      "name": "ARNA_TIF__0403BA04",
+      "upstream_sha256": "138f8728a2826a8b04cad140a6c99b98eba828834b5190d15505e6fef6506884",
+      "output_sha256": "afd9c3215fab5121ea92eaea61358bd61520272c95bedbda63389415cedd629e",
+      "output_code_sha256": "1a11a42e8b42409955278eac2d87c95c58f9027d31c1a18342d087aec30c4ee9"
+    },
+    {
+      "name": "TIF__000871B1",
+      "upstream_sha256": "ca52aabe9ff3b37826717bdb583268ab67f97f64dbb7dc2517421260dff6e652",
+      "output_sha256": "0c3013c4f0585897b5d60ac151ff90aa5c8f11a17ac6816da21891f1b7210002",
+      "output_code_sha256": "857177d3cc408e6f96bd721c8e6e6bad1fba143d558d78b9226e8fa8b561819b"
+    },
+    {
+      "name": "MS10QuestScript",
+      "upstream_sha256": "6dd8f0d68d1fb556623b911c70f66fb5834e09989090f219d824d646e8f0d40a",
+      "output_sha256": "08cbcbcf3322a794b50609a234523649984b6f8f783954e0549d98ae273f155a",
+      "output_code_sha256": "7e1709bb282c998fe0930d6c21e7ead35e8913e02c9f36861e05f90b3ff16264"
+    },
+    {
+      "name": "TIF__0004DE3C",
+      "upstream_sha256": "4d9efadaf0fde4de6cd8616eb7ea443bafb3a31c4ba6ee8256101a85dca2a8b8",
+      "output_sha256": "b532c63949f3976381554efb7f4003b86c856a03fced5640c66268c26b08bb82",
+      "output_code_sha256": "16c6778b1ab368d83e7c7b6cb98bc7963d36b5c232b91f658286adae2a6ac9b8"
+    },
+    {
+      "name": "TIF__000361DC",
+      "upstream_sha256": "aaf92aa8f14d9406a8e3b5b37f352679c46a033ee3832c64dcf3171ca520930f",
+      "output_sha256": "7194dc0f9cebe1d6b6154c2d99e0646ca3cfad87c0130e7adc16c6495698018f",
+      "output_code_sha256": "baeb02024afa6428bef03ebc162930156ee2549427d9ca87542619a60af679cd"
+    },
+    {
+      "name": "defaultsetStageTrigSCRIPT",
+      "upstream_sha256": "1273e86a6f3dcbef05c29876db0ceadaee215783285e497dc335bae829557391",
+      "output_sha256": "586fcd5b95bf8cdba8c50baf91182c9610193bb004360c3bf05ced672b06e9b6",
+      "output_code_sha256": "8a85228681bb5b10b436d25aa2f318f29cf3e528c4d9ed2055ceae25e6cdb9dc"
+    },
+    {
+      "name": "TIF__02009A03",
+      "upstream_sha256": "6e0a284063e1c19f9638a50b2ec1e3d770efa8137381e274149b4fa30c420593",
+      "output_sha256": "9d31bb7237624b3491cb08c1765ae963d3f6b9dbb6d04eec07ace0053581cef1",
+      "output_code_sha256": "b79eb1469ebf022e805a14b75ca929a528e974cf8e6ba14afc3ff1ab3b0dd6fb"
+    },
+    {
+      "name": "TIF__02009A05",
+      "upstream_sha256": "eb3d24e7aa6b6f3dad1012641c71e0518f52a0715ec277cda20bffedcf7e69cd",
+      "output_sha256": "08d895ce548cf1d4037b3576faf4267e0250745dbf2d56e337c691b2e344557c",
+      "output_code_sha256": "9d5c056492f06db62b070c49c6882a28c3dbf6ca370185f24d8a53b118edbbc5"
+    },
+    {
+      "name": "TIF__02009A07",
+      "upstream_sha256": "041cf1e70f3f8efbd95b2fa46f4c67c423bbd96c5b68def52dbaf89ee3b7ae3f",
+      "output_sha256": "ecfa3178f2e7f71a83c03081ff57eb39a8c88497143322a595e3f3184c12bb49",
+      "output_code_sha256": "7f08131064b90d2b7f26e3b772dccb3cde8e65c44b4fa0d995d12591b777e1b0"
+    },
+    {
+      "name": "TIF__02009A09",
+      "upstream_sha256": "db4d5cd98477f18563c94b15782cd0499512dfc360c430a3dac55a49bd4a983f",
+      "output_sha256": "dc3c29c0c7fb154024a74fde2fc145749dbaf303b2d662686f5e1e9d12da8b0f",
+      "output_code_sha256": "52944a35d290cfbc5e4c8ee63966409d01a1d0c1757d92f3bf2bb62547b7f6c5"
+    },
+    {
+      "name": "TIF__020114DB",
+      "upstream_sha256": "048a2eb6777fbb96ce40323d0feffda8c3f3062db8dbccf77406fe80480db7d4",
+      "output_sha256": "02920a4f3209e8b5c7e25cea1bd8d8ba2a94f8187a7f2ac4d8551f443497cceb",
+      "output_code_sha256": "036e53f9fe841a21210bcffb6436b67e1aa640c89cdcc0ad13f9d9bd7a99f1e2"
+    },
+    {
+      "name": "TIF__04012409",
+      "upstream_sha256": "40d52f4b84a111691c0316989441215eca555f073d6f73c60f12a2652614936b",
+      "output_sha256": "c76857b862104ee3f9b7c73640e93676d5aee601b2a25ca5b71d495965612d29",
+      "output_code_sha256": "0eafc36869d0ed68b61df26bb41a5eb7d096cf7539d12d4b2a22f309d0358db8"
+    },
+    {
+      "name": "TIF__0401240B",
+      "upstream_sha256": "33a4ba118a4d3fcae65eababf0ad93066b74051825c044ab58b140581980b1bb",
+      "output_sha256": "e1261daaa366aa9dae27830ba7fbc1731b92ecaa682554a391c5507eb45e1805",
+      "output_code_sha256": "6d6ca1207d2b7f7e0e5f145a84a71fc253afd684407133f423a3b058f6d07b95"
+    },
+    {
+      "name": "TIF__0401240D",
+      "upstream_sha256": "b3b4b7b6c536be712f8c9039d3e896732b3dde3da83045c18f4a9f7fef9e41f6",
+      "output_sha256": "6adaa89e2b2eced0fcb903e8a7d55332c3692229b8ea86f07d0051a7049fd2bf",
+      "output_code_sha256": "68a6b919d0bf26ef3ba4ec2da0f618901b8a9db92e2ae47fa54d754e2a5985e0"
+    },
+    {
+      "name": "TIF__0403CDB5",
+      "upstream_sha256": "63ca146ef1807e8a9b44e97fa00f378951115c4a7d7420cc1a9678932a9b0495",
+      "output_sha256": "ccd5e92dbdcfcb5b754e908d302052d7ed85b9075ccb7758c177f62148a681de",
+      "output_code_sha256": "009891ccf0a6c4594a4caa0c7427e264c9aa7031b396eaa73113d0a45cfe237b"
+    },
+    {
+      "name": "TIF__02010418",
+      "upstream_sha256": "9afe4254402aa07f5b7d377af251465a5587181398416bc8f71c2d56a0e320cf",
+      "output_sha256": "e18c544312dd56e44ae192a3d3fa1dc8a1105ecc18f53a8e92f37b899d8c36dd",
+      "output_code_sha256": "94bab86f485f9e853b1b8189acff6e1d887e645d0440f35b1d9cd8e0829dde78"
+    },
+    {
+      "name": "TIF__0403CDB7",
+      "upstream_sha256": "efb898b3f00aaae731c95493924dbdc9e8ae98cd152590251e0771ebf937ab44",
+      "output_sha256": "2168a7e7fc38d5ff58e7701a9842b1e7801b978a2ccaebfb7218911b5ac2f276",
+      "output_code_sha256": "e351142310dc50400dbd4bde639115dd11da531f2702a484f7911714b5fe947d"
+    },
+    {
+      "name": "TIF__02019229",
+      "upstream_sha256": "f512006f236337bfcffa9ad4556b7ca9cfbf39767880ddb75809bbadfc74f518",
+      "output_sha256": "4104d7c13bd84358d62eed7d0eb1493292f1534460bfb2c54ea37de4584ef8ea",
+      "output_code_sha256": "30934ec2e89fc3bf3ef181195c2162bf66fcde93df81089c4f6976b683f93763"
+    },
+    {
+      "name": "TIF__0201922B",
+      "upstream_sha256": "10fe1c99a18a2074cb480029b113984139a0611239c6c87e4d7bc94c7235fadd",
+      "output_sha256": "7b22734d77c3013c8f20f4015394f304935c9994d3dd98aad44463a6fd438bca",
+      "output_code_sha256": "c35f80bdfa67b956a1094ba5d91b375289eb1babec652d545e1e477577913245"
+    },
+    {
+      "name": "TIF__0201922D",
+      "upstream_sha256": "22c7763d1d0172b8bd48fa1091b19e3c8b77da6eac33dbef443545d77c964747",
+      "output_sha256": "81fdf27ea87b402a3cf81e9073b4aa5b320d3dd5bc2ed836d31cc3369ea5e097",
+      "output_code_sha256": "155b5a48cce91e010bc1ab0d8ad3a2f1f55f4707300368dd112f6c3587fc37f2"
+    },
+    {
+      "name": "_Lull_Boiling_WhistlingKingFight",
+      "upstream_sha256": "dfa7ab16afb1c8a6ccd667773fd5442d9f53694ee10f61ebe38a7f022f2748a7",
+      "output_sha256": "d1a2c485c858f172d755fd1df3ab0b36fb09322d91cf1a4d6fbdffffeb3dcc3c",
+      "output_code_sha256": "fd834d5584db4b2e84d12f98549cb737d614b0eefa17679e8fb121c84edec462"
+    },
+    {
+      "name": "OCW_Training_Begin",
+      "upstream_sha256": "99ec48eaf3b895ac113451dc147fd42549216c3808a85c2ad987cd6e9f004a49",
+      "output_sha256": "a266c806eae3ac40d1071523a35a8fc283726156b68298cde7aac2f43476fc2f",
+      "output_code_sha256": "760c12e19a5ec4e2a22af297a0c1ff7b28d07cb8658a2d48495f3bd8ea5bf9ba"
+    },
+    {
+      "name": "OCW_Training_Player",
+      "upstream_sha256": "91c3fb68db6c71ca2e16e8c9e626fbb223b4b4c9db29090fce319a93a87e8620",
+      "output_sha256": "b38191accd9e5b71e8bd00809cbaaad567a6ff489750293247b6d8f3646ebad6",
+      "output_code_sha256": "380ad20b83d428e9778f29b605a67277a20b650d5e1c7d06008c25ef801390ca"
+    }
+  ]
+}

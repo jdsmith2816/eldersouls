@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Skyrim" Version="0.54.4" />
+    <EmbeddedResource Include="../../packs/*.json" Link="Catalog/Packs/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../../tools/recreate/death/scan/reviewed_realms.json" Link="Catalog/reviewed_realms.json" />
+    <EmbeddedResource Include="Catalog/*.json" />
+  </ItemGroup>
+</Project>
