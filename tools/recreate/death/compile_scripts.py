@@ -58,8 +58,8 @@ def compile_scripts(output: Path, native_source: Path | None = None) -> dict:
         if row["output"].casefold() != ("Scripts/" + Path(row["source"]).stem + ".pex").casefold():
             raise ValueError("Unexpected override destination: " + row["output"])
     declarations = [generated, HERE / "src", native_source.parent,
-                    *(ROOT / path for path in overrides["declaration_roots"]),
                     MO2 / "mods/SKSE Scripts (1.6.1170)/Scripts/Source",
+                    *(ROOT / path for path in overrides["declaration_roots"]),
                     ROOT / ".scratch/stock-1170/Data/Source/Scripts",
                     MO2 / "mods/Papyrus Extender (1.6.1170)/Source/scripts"]
     declarations = list(dict.fromkeys(declarations))
