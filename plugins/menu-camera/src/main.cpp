@@ -41,6 +41,15 @@ namespace
 		const REL::Relocation<std::uintptr_t> setup{ REL::ID(52323), 0xA2 }; // es-audit: ae-only 52323+0xA2 calls 52742
 		const REL::Relocation<std::uintptr_t> adjust{ REL::ID(52325), 0x35 }; // es-audit: ae-only 52325+0x35 calls 52742
 		const REL::Relocation<SetCameraFOV*> original{ REL::ID(52742) };
+		const REL::Relocation<std::uintptr_t> logoScale{ REL::RelocationID(51459, 52322), 0x3CA };
+		constexpr std::array<std::uint8_t, 4> logoScaleBytes{ 0xF3, 0x0F, 0x59, 0xF7 };
+		const REL::Relocation<std::uintptr_t> logoOffset{ REL::RelocationID(51459, 52322), 0xBC };
+		constexpr std::array<std::uint8_t, 2> logoOffsetBytes{ 0x76, 0x2B };
+		if (std::memcmp(reinterpret_cast<const void*>(logoScale.address()), logoScaleBytes.data(), logoScaleBytes.size()) != 0 ||
+			std::memcmp(reinterpret_cast<const void*>(logoOffset.address()), logoOffsetBytes.data(), logoOffsetBytes.size()) != 0) {
+			logger::critical("Menu camera refused: a MistMenu aspect-scaling instruction differs. No hooks installed.");
+			return false;
+		}
 		const std::array sites{ mouse.address(), thumbstick.address(), setup.address(), adjust.address() };
 		for (const auto site : sites) {
 			const auto* bytes = reinterpret_cast<const std::uint8_t*>(site);
@@ -55,7 +64,9 @@ namespace
 		for (const auto site : sites) {
 			SKSE::GetTrampoline().write_call<5>(site, SetMistCameraFOV);
 		}
-		logger::info("Installed four MistMenu-only FOV calls; reference aspect is 16:9.");
+		REL::safe_fill(logoScale.address(), 0x90, logoScaleBytes.size());
+		REL::safe_write(logoOffset.address(), std::uint8_t{ 0xEB });
+		logger::info("Installed four MistMenu-only FOV calls and removed its wide-aspect model scale and offset factors; reference aspect is 16:9.");
 		return true;
 	}
 }
