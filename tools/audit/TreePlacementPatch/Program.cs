@@ -147,11 +147,14 @@ void Build(string name, Approval[] approvals, bool navcut)
                 Placement = source.Placement?.DeepCopy(), Primitive = template.Primitive.DeepCopy(), CollisionLayer = 49,
             };
             output.Base.SetTo(template.Base.FormKey);
-            output.Primitive.Bounds = new P3Float((float)(radius*2), (float)(radius*2), 4096);
-            if (approval.Center is { Length: 3 } center && output.Placement != null)
-                output.Placement.Position = new P3Float((float)center[0], (float)center[1], (float)center[2]);
+            const float height = 256;
+            output.Primitive.Bounds = new P3Float((float)(radius*2), (float)(radius*2), height);
+            if (approval.Center is not { Length: 3 } center || output.Placement == null || center.Any(v => !double.IsFinite(v)))
+                throw new InvalidDataException("NAVCUT requires a finite trunk center at terrain height");
+            output.Placement.Position = new P3Float((float)center[0], (float)center[1], (float)center[2]);
+            output.Placement.Rotation = new P3Float(0, 0, output.Placement.Rotation.Z);
             if (source.EnableParent != null) output.EnableParent = source.EnableParent.DeepCopy();
-            manifest.Add(new { tree = approval.Tree, reference = output.FormKey.ToString(), radius, height = 4096, layer = 49 });
+            manifest.Add(new { tree = approval.Tree, reference = output.FormKey.ToString(), radius, height, center, yaw = output.Placement.Rotation.Z, layer = 49 });
         }
         else
         {

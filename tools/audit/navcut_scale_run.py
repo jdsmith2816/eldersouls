@@ -52,9 +52,9 @@ class SaveRow(Row):
 
 
 class Trial:
-    def __init__(self, arm, repetition, path_pilot=False):
+    def __init__(self, arm, repetition, path_pilot=False, *, output=None, port=PORT, save_directory=None, log_directory=None, instance=None):
         self.arm, self.repetition = arm, repetition
-        self.out = RUNS / f"{repetition:02d}-{arm}"
+        self.out = Path(output) if output is not None else RUNS / f"{repetition:02d}-{arm}"
         self.path_pilot = path_pilot
         if path_pilot:
             self.out = OUT / "path-pilots" / time.strftime("%H%M%S")
@@ -63,10 +63,14 @@ class Trial:
         self.out.mkdir(parents=True, exist_ok=True)
         self.metrics = {"method_version": METHOD, "arm": arm, "repetition": repetition, "status": "running", "cells": [], "pathing": [], "loads": []}
         self.profile = ROOT / "MO2/profiles" / f"Dev - Navcut {arm}"
+        self.instance = Path(instance) if instance is not None else ROOT / "MO2"
+        self.port = port
+        self.save_directory = Path(save_directory) if save_directory is not None else self.profile / "saves"
+        self.log_directory = Path(log_directory) if log_directory is not None else self.profile / "logs"
         self.started = time.time()
 
     def invoke(self, tool, args, timeout=180):
-        result = call(tool, args, self.out, tool, PORT, timeout)
+        result = call(tool, args, self.out, tool, self.port, timeout)
         if result.get("ok") is False or result.get("error"):
             raise RuntimeError(result)
         return result
@@ -135,14 +139,14 @@ class Trial:
         saved = self.out / (label+"-input")
         saved.mkdir(exist_ok=True)
         for suffix in (".ess", ".skse"):
-            source = self.profile / "saves" / (name+suffix)
+            source = self.save_directory / (name+suffix)
             if source.exists():
                 target = saved / source.name
                 shutil.copy2(source, target)
                 event["inputs"][suffix] = {"file": str(target.relative_to(ROOT)), "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
         self.metrics["loads"].append(event)
         dump(self.out / "metrics.json", self.metrics)
-        elapsed = SaveRow(label, self.out / label, PORT).load_save(name)
+        elapsed = SaveRow(label, self.out / label, self.port).load_save(name, instance=self.instance)
         event.update(status="completed", seconds=elapsed, scene=self.invoke("inspect", {"kind": "scene"}))
         dump(self.out / "metrics.json", self.metrics)
         return elapsed
@@ -440,9 +444,9 @@ class Trial:
         name = f"NavcutScaleV{METHOD}{self.arm}{self.repetition:02d}"
         began = time.monotonic()
         self.invoke("game", {"action": "save", "name": name})
-        self.until(lambda: (self.profile / "saves" / (name+".ess")).exists())
+        self.until(lambda: (self.save_directory / (name+".ess")).exists())
         def save_finished():
-            path = self.profile / "saves" / (name+".ess")
+            path = self.save_directory / (name+".ess")
             if not path.exists() or path.stat().st_size < 10000:
                 return False
             size = path.stat().st_size
@@ -450,18 +454,20 @@ class Trial:
             return path.stat().st_size == size
         self.until(save_finished)
         self.metrics["save_s"] = time.monotonic()-began
-        self.metrics["save_bytes"] = (self.profile / "saves" / (name+".ess")).stat().st_size
+        self.metrics["save_bytes"] = (self.save_directory / (name+".ess")).stat().st_size
         self.metrics["reload_s"] = self.load_save(name, "reload")
         self.metrics["vm"] = self.invoke("inspect", {"kind": "vm"})
         self.metrics["status"] = "completed"
         dump(self.out / "metrics.json", self.metrics)
 
     def logs(self):
-        logs = self.profile / "logs"
+        logs = self.log_directory
         warnings = []
         crashes = []
         crash_details = []
         for source in logs.rglob("*.log"):
+            if re.fullmatch(r"skse64\.log[0-4]?", source.name, re.I):
+                continue
             if source.stat().st_mtime < self.started:
                 continue
             target = self.out / "logs" / source.relative_to(logs)

@@ -1057,9 +1057,14 @@ def build_plan(args, state, stamp, paths, disables, navcuts, out):
     examples = [r for r in state["primitive_examples"] if r.get("layer") == 49 and r.get("world")]
     plan = {"paths": [str(p.resolve()) for p in paths if p.name.casefold() != "dyndolod.esp"], "output": str((out / "staged").resolve()), "disables": disables, "navcuts": navcuts,
             "navcutTemplate": examples[0]["key"] if examples else None, "references": {r["tree"]: state["refs"][r["tree"]] for r in disables+navcuts}}
+    coords = coordinates(state) if navcuts else {}
     for row in navcuts:
         ref = state["refs"][row["tree"]]
         row["center"] = transform([*row["trunk"]["center"], 0], ref).tolist()
+        ground = terrain_at(state, coords, ref["world"], row["center"])
+        if ground is None:
+            raise ValueError(f"No terrain height for navcut {row['tree']}")
+        row["center"][2] = ground[0]
     plan_path = out / "patch-plan.json"
     dump(plan_path, plan)
     project = ROOT / "tools/audit/TreePlacementPatch/TreePlacementPatch.csproj"

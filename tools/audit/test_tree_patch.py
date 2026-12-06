@@ -28,7 +28,7 @@ def test_reviewed_disable_and_navcut_preserve_winning_records(tmp_path):
     marker = rec("STAT", 0x21, sub("EDID", b"CollisionMarker\0"))
     world = rec("WRLD", 0x800, sub("EDID", b"FixtureWorld\0")+sub("DATA", b"\0"))
     cell = rec("CELL", 0x801, sub("DATA", b"\0\0")+sub("XCLC", struct.pack("<iiI", 0, 0, 0)))
-    data = struct.pack("<6f", 128, 128, 200, 0, 0, .7)
+    data = struct.pack("<6f", 128, 128, 200, .2, -.4, .7)
     body = sub("NAME", struct.pack("<I", 0x803))+sub("XSCL", struct.pack("<f", 2))+sub("DATA", data)
     ref1 = rec("REFR", 0x802, body)
     ref2 = rec("REFR", 0x805, body)
@@ -38,9 +38,9 @@ def test_reviewed_disable_and_navcut_preserve_winning_records(tmp_path):
     children = group(struct.pack("<I", 0x800), 1, [group(struct.pack("<hh", 0, 0), 4, [group(struct.pack("<hh", 0, 0), 5, [cell, cell_children])])])
     source.write_bytes(header+group(b"TREE", 0, [tree])+group(b"STAT", 0, [marker])+group(b"WRLD", 0, [world, children]))
     first, second = "000802:Fixture.esm", "000805:Fixture.esm"
-    reference = {"world": "000800:Fixture.esm", "cell": "000801:Fixture.esm", "plugin": "Fixture.esm", "position": [128, 128, 200], "rotation": [0, 0, .7], "scale": 2}
+    reference = {"world": "000800:Fixture.esm", "cell": "000801:Fixture.esm", "plugin": "Fixture.esm", "position": [128, 128, 200], "rotation": [.2, -.4, .7], "scale": 2}
     plan = {"paths": [str(source)], "output": str(tmp_path / "staged"), "disables": [{"tree": first, "approved": True}],
-            "navcuts": [{"tree": second, "approved": True, "trunk": {"radius": 5, "center": [0, 0]}, "margin_units": 16}],
+            "navcuts": [{"tree": second, "approved": True, "trunk": {"radius": 5, "center": [0, 0]}, "margin_units": 16, "center": [132, 135, 180]}],
             "navcutTemplate": "000804:Fixture.esm", "references": {first: reference, second: reference}}
     plan_path = tmp_path / "plan.json"
     plan_path.write_text(json.dumps(plan), encoding="utf-8")
@@ -57,10 +57,30 @@ def test_reviewed_disable_and_navcut_preserve_winning_records(tmp_path):
     cutter = boxes[0][0]
     assert cutter.type == "REFR"
     assert cutter.get(b"XTRI") == struct.pack("<I", 49)
-    assert struct.unpack_from("<3f", cutter.get(b"XPRM")) == (26., 26., 2048.)
-    assert cutter.get(b"DATA") == data
+    assert struct.unpack_from("<3f", cutter.get(b"XPRM")) == (26., 26., 128.)
+    assert cutter.get(b"DATA") == struct.pack("<6f", 132, 135, 180, 0, 0, .7)
     assert not list(tmp_path.glob("*.bsa"))
     assert source.read_bytes().startswith(header)
+
+
+def test_navcut_plan_uses_ground_height_for_a_tilted_tree(tmp_path, monkeypatch):
+    import tree_clipping as clipping
+
+    tree = "000805:Fixture.esm"
+    world, cell = "000800:Fixture.esm", "000801:Fixture.esm"
+    ref = {"world": world, "cell": cell, "plugin": "Fixture.esm", "position": [2048, 2048, 200],
+           "rotation": [.2, -.4, .7], "scale": 2}
+    state = {"refs": {tree: ref}, "worlds": {world: {}},
+             "cells": {cell: {"key": cell, "world": world, "grid": [0, 0], "deleted": False}},
+             "lands": {cell: {"heights": [45.0]*1089}},
+             "primitive_examples": [{"key": "000804:Fixture.esm", "world": world, "layer": 49}]}
+    row = {"tree": tree, "trunk": {"center": [3, -7], "radius": 5}, "margin_units": 16}
+    monkeypatch.setattr(clipping.subprocess, "run", lambda *args, **kwargs: None)
+    clipping.build_plan(None, state, {}, [], [], [row], tmp_path)
+    plan = json.loads((tmp_path / "patch-plan.json").read_text())
+    center = plan["navcuts"][0]["center"]
+    assert center[:2] == clipping.transform([3, -7, 0], ref).tolist()[:2]
+    assert center[2] == 45.0
 
 
 def test_disable_safety_reads_winning_dependencies_and_scripts(tmp_path):
