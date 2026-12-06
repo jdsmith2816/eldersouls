@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Patching", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Cli", "ElderSoulsDeath.Cli\ElderSoulsDeath.Cli.csproj", "{28845CF0-FF1A-41D7-A72E-B134C5294843}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Synthesis", "ElderSoulsDeath.Synthesis\ElderSoulsDeath.Synthesis.csproj", "{F9226DC5-654D-42EA-B561-F053E63B3EB9}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Tests", "ElderSoulsDeath.Tests\ElderSoulsDeath.Tests.csproj", "{F4AF06DC-DB58-4120-BE75-C70B9D391ADC}"
 EndProject
 Global
@@ -22,6 +24,10 @@ Global
         {28845CF0-FF1A-41D7-A72E-B134C5294843}.Debug|Any CPU.Build.0 = Debug|Any CPU
         {28845CF0-FF1A-41D7-A72E-B134C5294843}.Release|Any CPU.ActiveCfg = Release|Any CPU
         {28845CF0-FF1A-41D7-A72E-B134C5294843}.Release|Any CPU.Build.0 = Release|Any CPU
+        {F9226DC5-654D-42EA-B561-F053E63B3EB9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {F9226DC5-654D-42EA-B561-F053E63B3EB9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {F9226DC5-654D-42EA-B561-F053E63B3EB9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {F9226DC5-654D-42EA-B561-F053E63B3EB9}.Release|Any CPU.Build.0 = Release|Any CPU
         {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
         {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Debug|Any CPU.Build.0 = Debug|Any CPU
         {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Release|Any CPU.ActiveCfg = Release|Any CPU

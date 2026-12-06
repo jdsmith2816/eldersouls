@@ -1,0 +1,8 @@
+{
+  "Nickname": "Elder Souls Death integration check",
+  "Visibility": "Exclude",
+  "OneLineDescription": "Read-only Death pack, realm, teleport, and script-conflict checks.",
+  "LongDescription": "Writes reports and inert author drafts. Use a dedicated final group. Its plugin is empty. Full Python audit parity is not yet approved.",
+  "PreferredAutoVersioning": "Default",
+  "RequiredMods": []
+}
