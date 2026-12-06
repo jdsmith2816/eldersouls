@@ -7301,3 +7301,19 @@ status = "applied"
 recheck = "Privately remove the loose SWF in the flat lane. Verify no empty LockOnMenu opens, repeated hotkeys do not disable looking and an otherwise permitted save produces a real ESS file. Restore the SWF afterward."
 repo_paths = ["plugins/simple-lockon/src/main.cpp"]
 evidence = ["plugins/simple-lockon/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "swift-wyrmstooth-owned-world-height"
+mod = "Skyrim Wayshrines - Immersive Fast Travel"
+nexus = { mod = 17905, file = 79210 }
+version = "SWIFT SE 3.2.3; Wyrmstooth 1.19.2"
+affected = ["WayshrinesIFTWyrmstooth.esp / 000D62:Wyrmstooth.esp / MHDT"]
+problem = "SWIFT's compatibility plugin forwards 28,908 bytes of Wyrmstooth world max-height data with 18 bytes different from the terrain owner's current data. A full Synthesis run copies that stale world header through ENBLightPatcher."
+symptom = "[INFERENCE] A regenerated Synthesis patch can restore outdated world height samples. The installed pre-regeneration Synthesis already has Wyrmstooth's correct data."
+fix = "Copy only the MHDT subrecord from Wyrmstooth.esp into the existing wayshrine source plugin. Preserve its header, masters, record identities, other world fields, and every other record byte for byte. Regenerate Synthesis from that repaired source."
+apply = "python tools/fix/wayshrine_height.py --apply with the selected MO2 instance closed, then rerun Synthesis. Omit --apply to stage and verify the source repair first."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After changing SWIFT or Wyrmstooth, compare the world MHDT against the terrain owner, review the pinned input hashes, and rerun the scoped stale-forward audit. Remove this repair when the source already forwards the owner's data."
+repo_paths = ["tools/fix/wayshrine_height.py", "tools/fix/test_wayshrine_height.py", "docs/agents/patch-order.md"]
+evidence = ["tools/fix/test_wayshrine_height.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]

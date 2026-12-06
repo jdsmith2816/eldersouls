@@ -1806,5 +1806,9 @@
   "simple-lockon-missing-movie-refusal": {
     "source_hash": "9e6854c4bb630514474b632d2d066323259934192111e7b19c0b56a410f5f303",
     "line": "ES blocks Show/lock on movie failure; loaded-movie targeting/camera unchanged."
+  },
+  "swift-wyrmstooth-owned-world-height": {
+    "source_hash": "58c94b3ef12be7b8ac13484837af2f7a96e29a9a6e14d269c1440024a3a23b9b",
+    "line": "ES replaced SWIFT's stale Wyrmstooth world height data with the terrain owner's data."
   }
 }
