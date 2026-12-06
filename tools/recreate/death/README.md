@@ -141,6 +141,16 @@ The Story Manager qualification remains unchanged until the curator decides whic
 
 The in-game evidence and per-row outcomes belong in `.scratch/death-fix/report.md`. Compile the Wabbajack list only after the game tests, with MO2 closed.
 
+## Automatic-door coverage audit
+
+Audit an automatic-door inventory against the selected release profile's winning installed records and realm packs:
+
+```text
+python tools/recreate/death/audit_automatic_doors.py <automatic-doors.json> --out <report.json>
+```
+
+The command prints a door table and retains plugin and pack hashes, linked destinations, domain matches, and cache eligibility in JSON. A guarded destination can require a warning under its quest policy. Cache eligibility means `TrackAutomaticDoor` admits the attached door; it does not prove runtime reachability, attachment timing, or a warning at every quest stage.
+
 ## Runtime evidence
 
 Run one row only after the assigned instance is released.
