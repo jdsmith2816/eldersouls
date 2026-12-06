@@ -16,6 +16,8 @@ The mounted DevBench tool commands (`console`, `game`, `papyrus` and the rest ru
 
 To test anything the player activates (doors, containers, pickpocketing, entry warnings), use real input, not Papyrus `Activate`: Papyrus activation skips the player's own pick path, so native activation hooks never see it, and it returns false on living NPCs. Face the target at about 70 units in first person; set the look pitch with the console `player.setangle x <degrees>`, since Papyrus `SetAngle` and DevBench mouse movement leave the camera pitch at zero; confirm the target with Papyrus `Game.GetCurrentCrosshairRef()`; then press the mapped Activate key (E, 0x12) through DevBench `input`. Stealing an item needs a double tap of Activate while sneaking.
 
+Dev games must never take the curator's keyboard or mouse. Send DevBench `input` without `focusWindow:true`, and never use desktop takeover input (`computer` takeover clicks, raises, foreground activation) on a game window. Background input moves the cursor menu's coordinates but not the main menu's `_root._xmouse`, so test menu selection with keys or by invoking the movie's handlers through DevBench `gfx`. If a row truly needs foreground mouse input, ask the coordinating session first so the curator is warned before the window appears.
+
 ## Debug Menu
 
 `Debug Menu (dev only)` installs Sp0derm0n's [Debug Menu 4.0.2](https://www.nexusmods.com/skyrimspecialedition/mods/136456).
