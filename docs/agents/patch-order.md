@@ -46,6 +46,16 @@ The General Patch also carries RoM's four Dawnbreaker effects with SDA's Serana 
 
 Run `python tools\fix\groupb.py --audit-only` to audit every active plugin's typed references and master order without rebuilding. It writes `.scratch\groupb\combined\applied-references.json` and exits nonzero if any issue exists. The staged pass records the original issues separately and refuses to apply if the replacements introduce another issue; it does not repair unrelated existing references.
 
+## Regenerate AllGUD
+
+Build the xEdit compatibility repairs with `python tools/fix/allgud_scripts.py`. The builder requires the two hash-pinned, Wabbajack-patched 1.5.3 scripts in the selected instance. It writes repaired copies and a receipt under `.scratch/allgud/scripts`, never into the installed tool. Only the ARMA model container name and leading `meshes\` normalization change.
+
+Run the repaired AlternateTextureModelsplosion first against the final release load order. Load its generated plugin and meshes, then run the repaired Weapon Mesh Generator with every weapon category, archive scanning, and static templates enabled. Keep mirrored staves disabled and the alternate-texture editor-ID prefix and suffix blank. Run the original Skeleton Patcher against the winning skeletons as well. Stage every output outside MO2.
+
+The generation view must expose loaded BSA meshes as loose inputs because xEdit can export zero-filled buffers from those archives. After xEdit loads the final order, run `python tools/fix/allgud_resources.py --data .scratch/allgud/Data --log .scratch/allgud/resources-native-log.txt` against that physical view and its loading log; the working BSA reader follows the recorded archive order and never replaces loose winners.
+
+Before installation, compare the complete inventory against the 1.5.3 output directives, resolve every failed input, and verify that every generated plugin model path exists in the staged meshes. Install the real plugin and meshes together with MO2 closed and a backup. Package the complete output through the [AllGUD release-asset policy](wabbajack.md#compile), not the plugin alone.
+
 ## Regenerate behaviors
 
 Regenerate behaviors: run the MO2 executable `Pandora`. It runs unattended with the patch selection in `MO2\mods\Elder Souls - Pandora Output\Pandora_Engine\ActiveMods.json` (recovered from the 1.5.3 Nemesis cache; `tools\reconstruct\data\behavior_patches.json`) and writes only to that mod. The output folder comes from the manifest overlay `tools\upgrade\overlay\Pandora Behaviour Engine+\Settings.json`; Pandora 5.0.0-beta ignores the `--output` argument, so keep the overlay.

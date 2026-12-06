@@ -7317,3 +7317,20 @@ status = "applied"
 recheck = "After changing SWIFT or Wyrmstooth, compare the world MHDT against the terrain owner, review the pinned input hashes, and rerun the scoped stale-forward audit. Remove this repair when the source already forwards the owner's data."
 repo_paths = ["tools/fix/wayshrine_height.py", "tools/fix/test_wayshrine_height.py", "docs/agents/patch-order.md"]
 evidence = ["tools/fix/test_wayshrine_height.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "allgud-xedit-biped-container-and-mesh-prefix"
+mod = "All Geared Up Derivative"
+nexus = { mod = 28833, file = 119468 }
+version = "xEdit scripts 1.8.3.2 with the 1.5.3 list's Wabbajack patches; xEdit 4.1.5f"
+affected = ["AllGUD AlternateTextureModelsplosion.pas", "AllGUD Weapon Mesh Generator.pas", "Elder Souls - ALLGUD Output"]
+problem = "The original scripts query ARMA Male world model, renamed Male Biped Model in current xEdit. AlternateTextureModelsplosion also prefixes meshes onto model paths that already start with meshes. The uncorrected run omitted every shield override and failed 153 mesh inputs."
+symptom = "The reconstructed output contains no meshes and only a dummy plugin. Unequipped AllGUD weapons and shields cannot display correctly."
+fix = "Build repaired copies from SHA-256-pinned Wabbajack-patched scripts into scratch. Change only the ARMA container queries and leading meshes-prefix normalization. Preserve generation algorithms and settings. Regenerate alternate textures, companion meshes, and the original skeleton output from final release inputs."
+apply = "python tools/fix/allgud_scripts.py, then follow docs/agents/patch-order.md#regenerate-allgud. Install the complete verified plugin and mesh output with MO2 closed and package it as one generated release asset."
+classification = "runtime-upgrade breakage"
+status = "applied"
+recheck = "After updating xEdit or AllGUD, recheck the ARMA container names and model prefix handling. Rebase the pinned patch only if upstream still needs it. Require the original output-path inventory or source-backed explanations for every difference, no unexplained failed inputs, and a player display check."
+repo_paths = ["tools/fix/allgud_scripts.py", "tools/fix/test_allgud_scripts.py", "tools/fix/allgud_resources.py", "tools/fix/test_allgud_resources.py", "docs/agents/patch-order.md"]
+evidence = ["tools/fix/test_allgud_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+

@@ -1810,5 +1810,9 @@
   "swift-wyrmstooth-owned-world-height": {
     "source_hash": "58c94b3ef12be7b8ac13484837af2f7a96e29a9a6e14d269c1440024a3a23b9b",
     "line": "ES replaced SWIFT's stale Wyrmstooth world height data with the terrain owner's data."
+  },
+  "allgud-xedit-biped-container-and-mesh-prefix": {
+    "source_hash": "f95fe09b559220dff2ba9d8184b50eb036337694a2ab4b6010b1df8718ba7a5a",
+    "line": "AllGUD missed shield models; ES repairs xEdit paths and mesh prefixes before generation."
   }
 }
