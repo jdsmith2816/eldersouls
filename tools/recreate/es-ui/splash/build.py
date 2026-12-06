@@ -20,11 +20,12 @@ sys.path.insert(0, str(HERE.parents[2] / "reconstruct"))
 from paths import MO2, ROOT
 sys.path.insert(0, str(HERE.parent))
 from splash.grade_wallpaper import decode_texture, grade, pixels
+from splash.logo import SOURCE_SHA256, build as build_logo
 
 INPUTS = {
     "Dear Diary/interface/startmenu.swf": "e879c6aa68725ee6e47fec19a634695553e7e94cf41fa778a15bf30d353c0cf3",
     "Elder Souls - Main Menu Replacer/textures/interface/objects/Mainmenuwallpaper.dds": "1267dbbd5f0877346556c1079fee42674d649eb6de2c388001c083da32487fc1",
-    "Elder Souls - Main Menu Replacer/meshes/interface/logo/logo.nif": "b2e3fb4d9c42f8360586a4fe86d718f0f79ec5a5f68142ac8eadc213b127dba7",
+    "Elder Souls - Main Menu Replacer/meshes/interface/logo/logo.nif": SOURCE_SHA256,
 }
 MOVIE, TEXTURE, LOGO = INPUTS
 CROP = (0, 376, 2048, 1384)
@@ -212,7 +213,7 @@ def verify_movie(source: Path, built: Path, image: Image.Image) -> dict:
 
 
 def build(ffdec: Path, output: Path, verify: bool = False) -> dict:
-    """Write interface/startmenu.swf beneath output."""
+    """Write the splash movie and transparent drawable logos beneath output."""
     inputs = {name: (MO2 / "mods" / name).read_bytes() for name in INPUTS}
     for name, data in inputs.items():
         if digest(data) != INPUTS[name]:
@@ -267,6 +268,7 @@ def build(ffdec: Path, output: Path, verify: bool = False) -> dict:
                 raise ValueError("Rendered splash frame differs from its intended full-size bitmap")
             evidence["renderedFrameMatchesBitmap"] = True
     artifacts = {"interface/startmenu.swf": digest(movie.read_bytes())}
+    artifacts.update(build_logo(inputs[LOGO], output))
     art_width, art_height = (round(1280 * parameters["presentation"]["art_scale"]),
                              round(630 * parameters["presentation"]["art_scale"]))
     audit = {"inputs": INPUTS, "textureCrop": CROP,

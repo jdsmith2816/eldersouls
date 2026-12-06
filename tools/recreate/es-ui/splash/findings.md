@@ -10,24 +10,26 @@ The goal is to show Elder Souls' existing splash without camera skew or AE logo 
 python tools/recreate/es-ui/splash/build.py --ffdec <ffdec.jar> --verify
 ```
 
-The builder writes one game file, `interface/startmenu.swf`.
+The builder writes `interface/startmenu.swf`, three derived meshes under `meshes/interface/logo`, and `textures/esui/menu-transparent.dds`.
 
 It also writes `splash-build-audit.json`, `splash-build.log` and, with verification enabled, `splash-verification/frame/1.png`. These are build evidence, not mod payload. The CLI's `--verify` checks a second independent build for identical output hashes.
 
 ## Logo meshes
 
-The UI ships no `meshes/interface/logo` files. The movie's black layer and splash cover the whole visible stage, so the 3D logo scene that `MistMenu` renders underneath is never seen. Replacing the logo meshes crashed the 1.6.1170 main menu twice in game:
+Before the Scaleform splash appears, the menu renders the Main Menu Replacer's raw wallpaper as a small, skewed 3D plane. The UI now derives `logo.nif`, `logo01ae.nif` and `logo02ae.nif` from the pinned source mesh, changing only its first texture-set path to `textures/esui/menu-transparent.dds`. This generated four-by-four RGBA texture has every channel zero. The existing alpha test rejects its pixels while the engine still draws the original geometry and binds its shader.
 
 - An empty root `NiNode` crashed while the menu loaded its scene. `MistMenu` reads the root's first child without checking the child array (ID 52322+0x1A9, called from 52307+0x109), and an empty root has no array.
 - The vanilla meshes with every `BSTriShape` app-culled crashed while rendering (ID 77386+0x40B, from 52727+0x6BA and 52308+0xAA). With nothing drawn, no vertex shader has been bound when the renderer reads the current shader's vertex description from `RendererShadowState` (ID 388819 at +0x348), which is null.
 
-The menu therefore needs a logo it actually draws. The vanilla AE logos and the Main Menu Replacer's `logo.nif` are left as they were before Elder Souls - UI.
+The menu needs a logo it actually draws. The derived meshes preserve all 256 vertices, 448 triangles, root children, shader properties and the NiAlphaProperty. Empty roots and app-culling are not alternatives. `python -m unittest discover -s tools/recreate/es-ui/splash -p test_logo.py` checks every non-texture block byte-for-byte and reverses the single path change to reproduce the entire original file exactly. No other author's mesh is stored in the repository. The standard UI manifest installs the generated files from the ignored dist directory. The graded movie and music provider remain unchanged.
+
+The installed output reached the 1.6.1170 main menu with ENB at 1280 by 720 and 1920 by 540. The decoded startup MP4s show black scene pixels until the graded splash appears, with only ENB's unchanged startup text above them. The installed `startmenu.swf` is byte-identical to its pre-install copy. The original source mod, including `music/special/mus_maintheme.xwm`, is unchanged, and remains the music provider. The videos are silent; music preservation is established by provider and file hashes, not an audio comparison. Evidence is retained in `.scratch/menu-transition/production-report.md`.
 
 ## Inputs and artwork
 
 The source movie is the winning Dear Diary 3.0 `interface/startmenu.swf`, pinned in `INPUTS`. The illustration comes from `Elder Souls - Main Menu Replacer/textures/interface/objects/Mainmenuwallpaper.dds`. The pinned `logo.nif` names that texture. The mod is a list-owned integration with no Nexus identity in its metadata. This is not a new claim of ownership over its underlying illustration.
 
-No illustration, source movie or source mesh is stored in the repository. The builder reads them from the selected instance through `tools/reconstruct/paths.py`. Built files remain under the ignored dist directory. Wabbajack must distribute the built movie as a patch against its source, not as a newly hosted artwork download.
+No illustration, source movie or source mesh is stored in the repository. The builder reads them from the selected instance through `tools/reconstruct/paths.py`. Built files remain under the ignored dist directory. Wabbajack must distribute the built movie and derived meshes as patches against their sources, not as newly hosted third-party assets.
 
 The texture is a padded 2048-square BC1 sRGB image. Its illustration rectangle is cropped at `(0, 376, 2048, 1384)`. The crop keeps its proportions at 1280 by 630 inside a black 1280 by 720 canvas. A 64-unit fade at each horizontal edge joins the surrounding black. The builder does not stretch the illustration to fill the canvas.
 

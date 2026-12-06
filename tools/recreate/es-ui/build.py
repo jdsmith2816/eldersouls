@@ -650,7 +650,7 @@ def main() -> None:
         from verify_startup import verify
         startup = verify(args.ffdec, output / "interface/hudmenu.swf", output / "startup-verification.json")
     artifacts = {path.relative_to(output).as_posix(): sha256(path) for path in sorted(output.rglob("*"))
-                 if path.is_file() and not path.is_relative_to(output / "mcm") and path.suffix in (".swf", ".pex", ".psc", ".esp", ".seq", ".nif", ".dll")}
+                 if path.is_file() and not path.is_relative_to(output / "mcm") and path.suffix in (".swf", ".pex", ".psc", ".esp", ".seq", ".nif", ".dds", ".dll")}
     artifacts["interface/controls/pc/controlmap.txt"] = controlmap["outputSha256"]
     audit = {"toolchain": {"ffdec": FFDEC, "miscUtilSourceSha256": MISCUTIL_SHA256, "papyrusCompilerSha256": sha256(args.compiler), "papyrusImports": papyrus_imports}, "mcmModName": MCM_MOD, "mcmInputTreeSha256": MCM_TREE_SHA256, "mcmSource": original_mcm.relative_to(ROOT).as_posix(), "inputs": INPUTS, "archiveMovies": ARCHIVE_MOVIES, "controlmap": controlmap, "presetInputSha256": PRESET_SHA256, "nativePreset": native, "art": art, "menus": menus, "splash": splash, "startup": startup, "artifacts": artifacts, "mcmArtifacts": mcm_artifacts, "commands": commands}
     (output / "build-audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
