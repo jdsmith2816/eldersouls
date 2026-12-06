@@ -2,8 +2,8 @@
 
 Check an installed Skyrim SE load order without changing its plugins, scripts, packs, or mod-manager profile. The shared C# classifier has a standalone command line and a Synthesis front end.
 
-The checker matches the Python audit's open decisions on the scoped release snapshot in [PARITY.md](PARITY.md). This is not full unit 11 coverage. Keep the Python audits until the remaining discovery rules and host acceptance checks are complete. The checker does not generate active policy or record overrides. A static teleport or locking call does not prove that the player can reach that branch.
-The Synthesis project builds, but execution through the installed Synthesis GUI and MO2 is not yet verified. Keep the patcher out of a release until that run and its empty-plugin/sidecar paths are recorded.
+The complete installed release profile does not pass the finding-parity gate in [PARITY.md](PARITY.md). The earlier scoped snapshot passed, but the restored LOD outputs expose approval-invalidation and fingerprint differences. This is not full unit 11 coverage. Keep the Python audits until the remaining discovery rules and host acceptance checks are complete. The checker does not generate active policy or record overrides. A static teleport or locking call does not prove that the player can reach that branch.
+The Synthesis project builds, but host execution through MO2 is not yet verified. Keep the patcher out of a release until that run and its empty-plugin/sidecar paths are recorded.
 
 ## Build and test
 

@@ -1,0 +1,124 @@
+{
+  "schema": 3,
+  "profile": "1. Elder Souls",
+  "excluded_plugins": [],
+  "finding_parity": false,
+  "complete_unit_11_parity": false,
+  "python_open_decisions": 91,
+  "portable_open_decisions": 116,
+  "python_by_kind": {
+    "cells": 41,
+    "gates": 46,
+    "teleports": 2,
+    "worlds": 2
+  },
+  "portable_by_kind": {
+    "cells": 42,
+    "gates": 46,
+    "teleports": 4,
+    "worlds": 24
+  },
+  "checker_only_origins": 25,
+  "shared_origins_with_unmatched_fingerprints": 2,
+  "explained_finding_difference_rows": 27,
+  "unexplained_finding_differences": 0,
+  "comparison": {
+    "approval_migration": {
+      "compared": 1,
+      "matches": 1,
+      "differences": 0
+    },
+    "automatic_door": {
+      "compared": 44,
+      "matches": 44,
+      "differences": 0
+    },
+    "automatic_door_inventory": {
+      "compared": 760,
+      "matches": 0,
+      "differences": 760
+    },
+    "finding_cells": {
+      "compared": 42,
+      "matches": 41,
+      "differences": 1
+    },
+    "finding_gates": {
+      "compared": 46,
+      "matches": 46,
+      "differences": 0
+    },
+    "finding_teleports": {
+      "compared": 4,
+      "matches": 0,
+      "differences": 4
+    },
+    "finding_worlds": {
+      "compared": 24,
+      "matches": 2,
+      "differences": 22
+    },
+    "pack_bytes": {
+      "compared": 21,
+      "matches": 21,
+      "differences": 0
+    },
+    "plugin_bytes": {
+      "compared": 447,
+      "matches": 447,
+      "differences": 0
+    },
+    "plugin_order": {
+      "compared": 1,
+      "matches": 1,
+      "differences": 0
+    },
+    "raw_record_bytes": {
+      "compared": 342502,
+      "matches": 342502,
+      "differences": 0
+    },
+    "script_provider": {
+      "compared": 25093,
+      "matches": 25093,
+      "differences": 0
+    },
+    "selected_script_bytes": {
+      "compared": 16576,
+      "matches": 16576,
+      "differences": 0
+    }
+  },
+  "previous_scoped_decisions": 123,
+  "previous_closed_python": 87,
+  "previous_closed_portable": 86,
+  "previous_still_open_python": 36,
+  "previous_still_open_portable": 37,
+  "catalog_sha256": "d07f4bf40f085507ee2eb8585a9718270f5326c5c6b4e67d6aaecc546cb2a4a2",
+  "input_sha256": "b09bba72d0780c73c93dd8d80cf9729e899f785cbb625c8b7cc891c1c40c148e",
+  "approval_policy_changed": false,
+  "snapshot": {
+    "source_profile": "1. Elder Souls",
+    "excluded_plugins": [],
+    "reason": "Complete installed release profile after the LOD rebuild; no plugins excluded.",
+    "source_profile_sha256": {
+      "MO2\\profiles\\1. Elder Souls\\archives.txt": "429547349a93775b59845723628f61c301b9052caed8a09796ceb6e2eefc847a",
+      "MO2\\profiles\\1. Elder Souls\\CreationKit.ini": "e661ea07cd1da8929f0ee3486d0159741bda439428d1efcd205f8ceea923ee54",
+      "MO2\\profiles\\1. Elder Souls\\CreationKitCustom.ini": "3eef0b6b13a2c4fe34d5e62ded9060ce8d7fec292b1fe120197183673e3a110f",
+      "MO2\\profiles\\1. Elder Souls\\initweaks.ini": "c35e72b526cf46723f3559435de33c388f431966e48f66dfb6556283609cd27c",
+      "MO2\\profiles\\1. Elder Souls\\loadorder.txt": "f1dd5ab91f6727e55df3401d16eeac8501cc3572572651aaf4365f5a8000df07",
+      "MO2\\profiles\\1. Elder Souls\\loadorder.txt.2020_11_17_16_11_02": "25f37b5b17cd59c86aca3203650728b72740676b7733be0eff212f3f7b2a808f",
+      "MO2\\profiles\\1. Elder Souls\\lockedorder.txt": "9962fbb07e4c40c4c39b6fe7cedf3f1527cdda5ad0a60d7d53a872b5ae52812d",
+      "MO2\\profiles\\1. Elder Souls\\lockedorder.txt.2020_11_17_16_11_02": "9962fbb07e4c40c4c39b6fe7cedf3f1527cdda5ad0a60d7d53a872b5ae52812d",
+      "MO2\\profiles\\1. Elder Souls\\modlist.txt": "78cf52f56978d40b4f0b1d3ec67aaa22c13c664ec907ca5f052e54f946b85284",
+      "MO2\\profiles\\1. Elder Souls\\modlist.txt.2020_08_02_17_48_14": "cf2db37346baefc8f7da48dbd5d9050f9871ba6f83dcc747254efcbe014cebd4",
+      "MO2\\profiles\\1. Elder Souls\\plugins.txt": "c2d5d8fed93373915eade70c2588e75a1241fe6d8be72e6be6fbb1331d84c819",
+      "MO2\\profiles\\1. Elder Souls\\plugins.txt.2020_11_17_16_11_02": "4e43dc224ff3b7192125ac9027d7fd7195f7ca2877bacc7b9706ee8d77798d25",
+      "MO2\\profiles\\1. Elder Souls\\settings.ini": "ea50da29b7df998bbe440740d8b1e0505ffdcf383566a8764295bd879d1557db",
+      "MO2\\profiles\\1. Elder Souls\\Skyrim.ini": "e716f8d7a532a68808c068e812376d347d88498cd2a89cfff3e775e121e95bc9",
+      "MO2\\profiles\\1. Elder Souls\\SkyrimCustom.ini": "e683da1a85dd19296b3494fdb7d5595d40ba6874445987247914fe6196cb941f",
+      "MO2\\profiles\\1. Elder Souls\\SkyrimPrefs.ini": "950258f9841e8174674067de1ea90f80763b6feb69bef5039723dea6776c57be"
+    }
+  },
+  "frozen_report_sha256": "3983548448239fd451fe038f82ed5a0b83cda7c9ff2c15fc263a5ea153fee080"
+}
