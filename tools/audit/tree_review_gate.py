@@ -4,12 +4,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 
 from landscape_records import records
 
 PATCH = "elder souls - tree placement.esp"
+NAVCUT_PATCH = "elder souls - tree navcuts.esp"
+OWNED = {PATCH, NAVCUT_PATCH}
 GENERATED = "dyndolod.esp"
 
 
@@ -29,7 +32,7 @@ def snapshot(paths, scope):
     bases = {value.casefold() for value in scope["bases"]}
     winners = {}
     for path in paths:
-        if path.name.casefold() in {PATCH, GENERATED}:
+        if path.name.casefold() in OWNED | {GENERATED}:
             continue
         masters = []
         for record, world, cell in records(path, {b"TES4", b"REFR", b"CELL", b"WRLD", b"LAND", b"NAVM", b"TREE", b"STAT", b"MSTT", b"FLOR", b"FURN", b"DOOR", b"ACTI", b"CONT"}):
@@ -58,8 +61,8 @@ def snapshot(paths, scope):
     return winners
 
 
-def validate(paths, review, disables=(), require_installed=False, assets=None):
-    if not {value.casefold() for value in disables} <= {value.casefold() for value in review["scope"]["references"]}:
+def validate(paths, review, disables=(), require_installed=False, assets=None, navcuts=()):
+    if not {value.casefold() for value in list(disables) + list(navcuts)} <= {value.casefold() for value in review["scope"]["references"]}:
         raise ValueError("Approval names a reference outside the reviewed scope")
 
     actual = snapshot(paths, review["scope"])
@@ -74,35 +77,75 @@ def validate(paths, review, disables=(), require_installed=False, assets=None):
         if data is None or provider != expected_asset["provider"] or hashlib.sha256(data).hexdigest() != expected_asset["sha256"]:
             raise ValueError(f"Reviewed model changed: {model}")
     if require_installed:
-        installed = next((path for path in paths if path.name.casefold() == PATCH), None)
-        if installed is None:
-            raise ValueError("Tree placement patch is not active")
-        if review.get("patch_sha256") and hashlib.sha256(installed.read_bytes()).hexdigest() != review["patch_sha256"]:
-            raise ValueError("Installed tree placement patch differs from the verified build")
         names = [path.name.casefold() for path in paths]
-        if PATCH in names and GENERATED in names and names.index(PATCH) > names.index(GENERATED):
-            raise ValueError("Tree patch must load before DynDOLOD.esp")
+        boxes = review.get("navcut_patch", {})
+        mapping = boxes.get("references", {})
+        if {key.casefold() for key in mapping} != {key.casefold() for key in navcuts}:
+            raise ValueError("Verified navcut output does not match the approved trees")
+        box_targets = {key.casefold() for key in mapping.values()}
+        if len(box_targets) != len(navcuts):
+            raise ValueError("Generated navcut references are not unique")
+        if not navcuts and NAVCUT_PATCH in names:
+            raise ValueError("An unapproved navcut output is active")
+        required = {PATCH: review.get("patch_sha256")}
+        if navcuts:
+            required[NAVCUT_PATCH] = boxes.get("sha256")
+            if not required[NAVCUT_PATCH]:
+                raise ValueError("No verified navcut output hash")
+        for plugin, expected_hash in required.items():
+            installed = next((path for path in paths if path.name.casefold() == plugin), None)
+            if installed is None:
+                raise ValueError(f"Required tree patch is not active: {plugin}")
+            if expected_hash and hashlib.sha256(installed.read_bytes()).hexdigest() != expected_hash:
+                raise ValueError(f"Installed tree patch differs from the verified build: {plugin}")
+            if GENERATED in names and names.index(plugin) > names.index(GENERATED):
+                raise ValueError("Tree patches must load before DynDOLOD.esp")
         targets = {value.casefold() for value in disables}
-        winners, patch_targets = {}, set()
+        wanted = targets | box_targets | {value.casefold() for value in navcuts}
+        winners = {}
+        patch_targets = {name: set() for name in OWNED}
         for path in paths:
             masters = []
             for record, _, _ in records(path, {b"TES4", b"REFR"}):
                 if record.type == "TES4":
                     masters = [data.rstrip(b"\0").decode("cp1252") for tag, data in record.subs if tag == b"MAST"] + [path.name]
-                    if path.name.casefold() == PATCH and GENERATED in {m.casefold() for m in masters}:
+                    if path.name.casefold() in OWNED and GENERATED in {m.casefold() for m in masters}:
                         raise ValueError("Tree patch masters DynDOLOD output")
                     continue
                 identity = form_key(record.fid, masters)
-                if path.name.casefold() == PATCH:
-                    patch_targets.add(identity)
-                if identity in targets:
-                    winners[identity] = (path.name.casefold(), bool(record.flags & 0x800))
-        if patch_targets != targets:
-            raise ValueError("Installed tree patch does not contain exactly the reviewed disables")
-        lost = [identity for identity in sorted(targets) if winners.get(identity) != (PATCH, True)]
+                if path.name.casefold() in OWNED:
+                    patch_targets[path.name.casefold()].add(identity)
+                if identity in wanted:
+                    winners[identity] = (path.name.casefold(), record, masters)
+        if patch_targets[PATCH] != targets or patch_targets[NAVCUT_PATCH] != box_targets:
+            raise ValueError("Installed tree patches do not contain exactly the approved references")
+        lost = [identity for identity in sorted(targets)
+                if identity not in winners or winners[identity][0] != PATCH or not winners[identity][1].flags & 0x800]
         if lost:
             raise ValueError(f"Tree patch no longer wins disabled references: {lost}")
-    return {"references": len(review["scope"]["references"]), "records": len(actual), "installed_checked": require_installed}
+        for identity in box_targets:
+            if identity not in winners or winners[identity][0] != NAVCUT_PATCH:
+                raise ValueError(f"Generated navcut no longer wins: {identity}")
+            _, record, masters = winners[identity]
+            primitive, placement = record.get(b"XPRM"), record.get(b"DATA")
+            if record.flags & 0x820 or record.get(b"XTRI") != struct.pack("<I", 49):
+                raise ValueError(f"Generated navcut is inactive or on the wrong layer: {identity}")
+            if primitive is None or len(primitive) != 32 or struct.unpack_from("<I", primitive, 28)[0] != 1:
+                raise ValueError(f"Generated navcut is not a box: {identity}")
+            bounds = struct.unpack_from("<3f", primitive)
+            if not all(math.isfinite(value) and value > 0 for value in bounds) or bounds[2] != 128:
+                raise ValueError(f"Generated navcut has invalid bounds: {identity}")
+            if placement is None or len(placement) != 24:
+                raise ValueError(f"Generated navcut has no placement: {identity}")
+            pose = struct.unpack("<6f", placement)
+            base = record.get(b"NAME")
+            if not all(math.isfinite(value) for value in pose) or pose[3:5] != (0, 0) or base is None or form_key(struct.unpack("<I", base)[0], masters) != "000021:skyrim.esm":
+                raise ValueError(f"Generated navcut is not an upright CollisionMarker: {identity}")
+        for identity in navcuts:
+            if identity.casefold() not in winners or winners[identity.casefold()][1].flags & 0x820:
+                raise ValueError(f"Boxed tree is missing, deleted or disabled: {identity}")
+    return {"references": len(review["scope"]["references"]), "records": len(actual),
+            "installed_checked": require_installed, "navcuts": len(navcuts)}
 
 def main():
     from tree_clipping import Assets, MO2, ROOT, disable_safety, fingerprint, release, validate_disables
@@ -116,10 +159,11 @@ def main():
     approvals = json.loads(args.approvals.read_text(encoding="utf-8"))
     paths = release(args.instance, args.profile)
     assets = Assets(args.instance, args.profile, paths)
-    result = validate(paths, approvals["review_scope"], approvals["disable"], args.require_installed, assets)
+    result = validate(paths, approvals["review_scope"], approvals["disable"], args.require_installed, assets,
+                      navcuts=approvals.get("navcut", []))
     findings = [{"tree": key} for key in approvals["review_scope"]["scope"]["references"]]
     state = {"df_refs": [row["tree"] for row in findings], "refs": {}}
-    source_paths = [path for path in paths if path.name.casefold() != PATCH]
+    source_paths = [path for path in paths if path.name.casefold() not in OWNED]
     safety = disable_safety(state, source_paths, findings, fingerprint(source_paths, args.instance, args.profile),
                             args.out, args.instance, args.profile)
     validate_disables([{"tree": key} for key in approvals["disable"]], safety)

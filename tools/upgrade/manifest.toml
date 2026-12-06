@@ -1274,8 +1274,8 @@ name = "Elder Souls - Tree Placement"
 source = ".scratch/tree-build2/current-audit/staged"
 above = "Elder Souls - Patches"
 profiles = ["1. Elder Souls", "Dev - Classic"]
-files = { "Elder Souls - Tree Placement.esp" = "" }
-why = "Disable the curator's 42 reviewed Dark Forests source placements. Build with tools/audit/tree_clipping.py and the scoped approval bundle; never change DynDOLOD output. The 12 navcut boxes require separate route-test approval."
+files = { "Elder Souls - Tree Placement.esp" = "", "Elder Souls - Tree Navcuts.esp" = "" }
+why = "Ship the curator's 42 reviewed source-reference disables and ten separately tested upright navcut boxes. Build with tools/audit/tree_clipping.py and the scoped exact-ten derivative. Never change DynDOLOD output; leave 005A42 and 00669E unchanged pending the curator."
 
 [[plugin]]
 name = "Elder Souls - Tree Placement.esp"
@@ -1284,6 +1284,14 @@ enabled = true
 after = "AllGUD - Alternate Textures Patch.esp"
 profiles = ["1. Elder Souls", "Dev - Classic"]
 why = "The source-only disable patch loads before DynDOLOD.esp. Regenerate LOD once in the release batch and rerun the scoped review check before compiling."
+
+[[plugin]]
+name = "Elder Souls - Tree Navcuts.esp"
+mod = "Elder Souls - Tree Placement"
+enabled = true
+after = "Elder Souls - Tree Placement.esp"
+profiles = ["1. Elder Souls", "Dev - Classic"]
+why = "Ten generated layer-49 boxes retain their source trees and load before DynDOLOD.esp. The installed-state gate checks their exact source mapping, output hash, winning references and upright ground-band geometry."
 
 [[mod]]
 name = "Elder Souls - Landscape Fixes"

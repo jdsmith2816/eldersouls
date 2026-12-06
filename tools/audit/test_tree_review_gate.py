@@ -116,7 +116,8 @@ def test_scoped_build_survives_unrelated_stamp_changes_and_installed_patch(tmp_p
     import tree_clipping as audit
     source = plugin(tmp_path / "Fixture.esm")
     patch = plugin(tmp_path / "Elder Souls - Tree Placement.esp", patch=True)
-    paths = [source, patch]
+    navcut = navcut_fixture(tmp_path / "Elder Souls - Tree Navcuts.esp")
+    paths = [source, patch, navcut]
     key = SCOPE["references"][0]
     out = tmp_path / "audit"
     out.mkdir()
@@ -152,3 +153,55 @@ def test_scoped_build_survives_unrelated_stamp_changes_and_installed_patch(tmp_p
     audit.build(SimpleNamespace(out=out, instance=tmp_path, profile="Test"))
     assert json.loads((out / "result.json").read_text()) == {
         "source_paths": ["Fixture.esm"], "disables": [key], "navcuts": []}
+
+
+def navcut_fixture(path, *, half_height=128, roll=0, layer=49, extra=False):
+    header = sub("HEDR", struct.pack("<fII", 1.7, 0, 0x900))
+    for master in (b"Skyrim.esm\0", b"Fixture.esm\0"):
+        header += sub("MAST", master) + sub("DATA", bytes(8))
+    body = (sub("NAME", struct.pack("<I", 0x21))
+            + sub("XPRM", struct.pack("<7fI", 32, 32, half_height, 1, 0, 0, 0, 1))
+            + sub("XTRI", struct.pack("<I", layer))
+            + sub("DATA", struct.pack("<6f", 1, 2, 3, roll, 0, .7)))
+    refs = [rec("REFR", 0x02000001, body)]
+    if extra:
+        refs.append(rec("REFR", 0x02000002, body))
+    path.write_bytes(rec("TES4", 0, header) + group(b"REFR", 0, refs))
+    return path
+
+
+@pytest.mark.parametrize("bad", [
+    {"half_height": 64}, {"roll": .2}, {"layer": 48}, {"extra": True},
+])
+def test_generated_navcuts_require_upright_ground_band_boxes(tmp_path, bad):
+    import hashlib
+    source = plugin(tmp_path / "Fixture.esm")
+    placement = tmp_path / "Elder Souls - Tree Placement.esp"
+    placement.write_bytes(rec("TES4", 0, sub("HEDR", struct.pack("<fII", 1.7, 0, 0x900))))
+    box = navcut_fixture(tmp_path / "Elder Souls - Tree Navcuts.esp")
+    review = {"scope": SCOPE, "records": snapshot([source], SCOPE),
+              "navcut_patch": {"sha256": hashlib.sha256(box.read_bytes()).hexdigest(),
+                               "references": {SCOPE["references"][0]: "000001:Elder Souls - Tree Navcuts.esp"}}}
+    assert validate([source, placement, box], review, require_installed=True, navcuts=SCOPE["references"])["navcuts"] == 1
+    navcut_fixture(box, **bad)
+    review["navcut_patch"]["sha256"] = hashlib.sha256(box.read_bytes()).hexdigest()
+    with pytest.raises(ValueError):
+        validate([source, placement, box], review, require_installed=True, navcuts=SCOPE["references"])
+
+
+def test_generated_navcut_must_win_and_match_approved_source_tree(tmp_path):
+    import hashlib
+    source = plugin(tmp_path / "Fixture.esm")
+    placement = tmp_path / "Elder Souls - Tree Placement.esp"
+    placement.write_bytes(rec("TES4", 0, sub("HEDR", struct.pack("<fII", 1.7, 0, 0x900))))
+    box = navcut_fixture(tmp_path / "Elder Souls - Tree Navcuts.esp")
+    review = {"scope": SCOPE, "records": snapshot([source], SCOPE),
+              "navcut_patch": {"sha256": hashlib.sha256(box.read_bytes()).hexdigest(),
+                               "references": {SCOPE["references"][0]: "000001:Elder Souls - Tree Navcuts.esp"}}}
+    later = tmp_path / "Later.esp"
+    header = sub("HEDR", struct.pack("<fII", 1.7, 0, 0x900)) + sub("MAST", b"Elder Souls - Tree Navcuts.esp\0") + sub("DATA", bytes(8))
+    later.write_bytes(rec("TES4", 0, header) + group(b"REFR", 0, [rec("REFR", 1, flags=0x800)]))
+    with pytest.raises(ValueError):
+        validate([source, placement, box, later], review, require_installed=True, navcuts=SCOPE["references"])
+    with pytest.raises(ValueError):
+        validate([source, placement, box], review, require_installed=True)

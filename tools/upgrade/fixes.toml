@@ -6954,7 +6954,7 @@ version = "3.0.0.0D-1"
 affected = ["Dark_Forests_FULL.esp / 37 reviewed source-reference placements, including Skyrim.esm-origin references"]
 problem = "The curator reviewed trees clipping into nearby geometry or blocking paths and dungeon approaches, including Case 50 at Forgotten Lair and Case 57 at Desolate Crypt."
 symptom = "Tree trunks obstruct the reviewed paths and entrances."
-fix = "Set Initially Disabled on only the 37 reviewed source references in Elder Souls - Tree Placement. Preserve every other reference field and CELL and WRLD metadata. Never override DynDOLOD output. The 12 navcut choices remain outside this build."
+fix = "Set Initially Disabled on only the 37 reviewed source references in Elder Souls - Tree Placement. Preserve every other reference field and CELL and WRLD metadata. Never override DynDOLOD output. Tested navcut boxes use a separate plugin and do not apply to disabled trees."
 apply = "Build with python tools/audit/tree_clipping.py build --out .scratch/tree-build2/current-audit, then python tools/upgrade/apply.py --only \"Elder Souls - Tree Placement\" with the MO2 slot held and no game running. Installed in 1. Elder Souls and Dev - Classic. Matched flat-lane frames confirm the trees in Cases 50, 57 and 59 are absent; the typed comparison permits only the 42 disable flags."
 classification = "pre-existing bug"
 status = "applied"
@@ -6994,6 +6994,21 @@ recheck = "Run the scoped tree review gate before the release compile. Re-review
 repo_paths = ["tools/audit/tree_clipping.py", "tools/audit/tree_review_gate.py", "tools/audit/TreePlacementPatch/Program.cs", "tools/upgrade/manifest.toml"]
 evidence = ["https://github.com/jdsmith2816/eldersouls/issues/234"]
 
+[[fix]]
+id = "dark-forests-reviewed-upright-navcuts"
+mod = "Dark Forests of Skyrim"
+nexus = { mod = 87139, file = 1000297610 }
+version = "3.0.0.0D-1"
+affected = ["Dark_Forests_FULL.esp:005A22", "Dark_Forests_FULL.esp:005A41", "Dark_Forests_FULL.esp:005A43", "Dark_Forests_FULL.esp:005A49", "Dark_Forests_FULL.esp:005A74", "Dark_Forests_FULL.esp:006685", "Dark_Forests_FULL.esp:00669A", "Dark_Forests_FULL.esp:0066B1", "Dark_Forests_FULL.esp:008EA1", "Dark_Forests_FULL.esp:008EA6"]
+problem = "The ten curator-reviewed tree footprints overlap walkable navmesh without a matching navcut obstacle."
+symptom = "[INFERENCE] NPC routes can pass through the tree footprints rather than route around them."
+fix = "Keep the ten trees and add one layer-49 CollisionMarker box per placement in Elder Souls - Tree Navcuts.esp. Each box uses the source yaw, zero pitch and roll, the trunk XY at terrain height, and full height 256. Do not edit NAVM records, tree bases, DynDOLOD output, or the two withheld trees 005A42 and 00669E."
+apply = "Build with python tools/audit/tree_clipping.py build --out .scratch/tree-build2/current-audit using the scoped exact-ten derivative, then apply the Elder Souls - Tree Placement manifest mod. Installed in 1. Elder Souls and Dev - Classic. Four flat-lane frames retain source trees 005A41 and 0066B1; live inspection resolves their new box references. The installed gate passes all ten boxes and the 42 disables."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run python tools/audit/tree_review_gate.py .scratch/tree-build2/current-audit/approvals.json --require-installed before compiling. It must verify the 42 disables, all ten generated box winners, their artifact hash and source-tree mapping, layer, shape and height. Re-review changed source placements, models, cell contents or navcut route evidence."
+repo_paths = ["tools/audit/tree_clipping.py", "tools/audit/tree_review_gate.py", "tools/audit/TreePlacementPatch/Program.cs", "tools/audit/navcut_approved.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/audit/navcut_approved.py", "https://github.com/jdsmith2816/eldersouls/issues/234"]
 [[fix]]
 id = "better-stealing-pending-load-state"
 mod = "Better Stealing"

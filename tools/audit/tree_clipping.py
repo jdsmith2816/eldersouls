@@ -1093,11 +1093,11 @@ def apply_approvals(lists, overlay):
             row["approved"] = row["tree"] in chosen_set
 
 def build(args):
-    from tree_review_gate import PATCH, model_path
+    from tree_review_gate import OWNED, model_path
     out = args.out.resolve()
     paths = release(args.instance, args.profile)
     assets = Assets(args.instance, args.profile, paths)
-    paths = [path for path in paths if path.name.casefold() != PATCH]
+    paths = [path for path in paths if path.name.casefold() not in OWNED]
     stamp = fingerprint(paths, args.instance, args.profile)
     overlay_path = out / "approvals.json"
     overlay = json.loads(overlay_path.read_text(encoding="utf-8")) if overlay_path.is_file() else None
