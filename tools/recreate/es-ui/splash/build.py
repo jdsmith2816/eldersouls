@@ -35,14 +35,18 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def splash_image(texture: bytes) -> Image.Image:
-    parameters = json.loads((HERE / "grade_parameters.json").read_text(encoding="utf-8"))
+def splash_image(texture: bytes, parameters: dict) -> Image.Image:
     image = Image.fromarray(pixels(grade(decode_texture(texture), parameters))).crop(CROP)
-    image = image.resize((1280, 630), Image.Resampling.LANCZOS)
+    presentation = parameters["presentation"]
+    scale = presentation["art_scale"]
+    image = image.resize((round(1280 * scale), round(630 * scale)), Image.Resampling.LANCZOS)
     canvas = Image.new("RGB", (1280, 720))
-    canvas.paste(image, (0, 45))
+    canvas.paste(image, ((1280 - image.width) // 2, (720 - image.height) // 2))
+    width = presentation["side_fade_width"]
+    if width == 0:
+        return canvas.convert("RGBA")
     fade = Image.new("L", canvas.size)
-    fade.putdata([round(255 * min(1, x / 64, (1279 - x) / 64))
+    fade.putdata([round(255 * min(1, x / width, (1279 - x) / width))
                   for _ in range(720) for x in range(1280)])
     return ImageChops.multiply(canvas, fade.convert("RGB")).convert("RGBA")
 
@@ -215,7 +219,8 @@ def build(ffdec: Path, output: Path, verify: bool = False) -> dict:
             raise ValueError(f"Splash input differs from its pinned hash: {name}")
     if b"mainmenuwallpaper.dds" not in inputs[LOGO].lower():
         raise ValueError("The pinned logo no longer identifies the splash texture")
-    image = splash_image(inputs[TEXTURE])
+    parameters = json.loads((HERE / "grade_parameters.json").read_text(encoding="utf-8"))
+    image = splash_image(inputs[TEXTURE], parameters)
     output = output.resolve()
     movie = output / "interface/startmenu.swf"
     movie.parent.mkdir(parents=True, exist_ok=True)
@@ -262,8 +267,12 @@ def build(ffdec: Path, output: Path, verify: bool = False) -> dict:
                 raise ValueError("Rendered splash frame differs from its intended full-size bitmap")
             evidence["renderedFrameMatchesBitmap"] = True
     artifacts = {"interface/startmenu.swf": digest(movie.read_bytes())}
-    audit = {"inputs": INPUTS, "textureCrop": CROP, "artArea": [0, 45, 1280, 630],
-             "sideFadeWidth": 64, "musicUnchanged": True, "artifacts": artifacts, "verification": evidence,
+    art_width, art_height = (round(1280 * parameters["presentation"]["art_scale"]),
+                             round(630 * parameters["presentation"]["art_scale"]))
+    audit = {"inputs": INPUTS, "textureCrop": CROP,
+             "artArea": [(1280-art_width)//2, (720-art_height)//2, art_width, art_height],
+             "sideFadeWidth": parameters["presentation"]["side_fade_width"],
+             "musicUnchanged": True, "artifacts": artifacts, "verification": evidence,
              "gradeParametersSha256": digest((HERE / "grade_parameters.json").read_bytes())}
     (output / "splash-build-audit.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
     (output / "splash-build.log").write_text("\n".join(logs), encoding="utf-8")
