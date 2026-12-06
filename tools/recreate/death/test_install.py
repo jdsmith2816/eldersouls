@@ -3,12 +3,67 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import tempfile
+import zipfile
 
 import pytest
 import install as installer
 
 from install import replace_file
+from build_plugin import new_record, ztext
+
+
+def write_model_plugin(path, models):
+    header = new_record("TES4", 0, [(b"HEDR", struct.pack("<fII", 1.7, len(models), 0x1000))])
+    records = [new_record("STAT", 0x800 + index, [(b"MODL", ztext(model))])
+               for index, model in enumerate(models)]
+    path.write_bytes(header.to_bytes() + b"".join(record.to_bytes() for record in records))
+
+
+def retained_archive(tmp_path, monkeypatch):
+    archive = tmp_path / "original.wabbajack"
+    pins = {}
+    with zipfile.ZipFile(archive, "w") as output:
+        for index, relative in enumerate(installer.RETAINED_MESHES):
+            data = ("retained mesh " + str(index)).encode()
+            source_id = "source-" + str(index)
+            output.writestr(source_id, data)
+            pins[relative] = (source_id, hashlib.sha256(data).hexdigest())
+    monkeypatch.setattr(installer, "WABBAJACK", archive)
+    monkeypatch.setattr(installer, "RETAINED_MESHES", pins)
+    return archive
+
+
+def test_retained_meshes_match_original_and_staged_hash_pins(tmp_path, monkeypatch):
+    retained_archive(tmp_path, monkeypatch)
+    planned = installer.retained_plan(tmp_path)
+    assert len(planned) == 2
+    for source, relative in planned:
+        key = relative.removeprefix(installer.CORE_MOD + "/")
+        assert hashlib.sha256(source.read_bytes()).hexdigest() == installer.RETAINED_MESHES[key][1]
+    planned[0][0].write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Staged retained mesh differs"):
+        installer.retained_plan(tmp_path)
+
+
+def test_retained_meshes_reject_changed_original_archive(tmp_path, monkeypatch):
+    archive = retained_archive(tmp_path, monkeypatch)
+    source_id = next(iter(installer.RETAINED_MESHES.values()))[0]
+    with zipfile.ZipFile(archive, "w") as output:
+        output.writestr(source_id, b"changed")
+    with pytest.raises(ValueError, match="Original retained mesh differs"):
+        installer.retained_plan(tmp_path)
+
+
+def test_record_referenced_mesh_must_be_in_installer_plan(tmp_path):
+    plugin = tmp_path / "Death.esp"
+    model = "ElderSoulsDeath\\NorRmSmMid01.nif"
+    write_model_plugin(plugin, [model, "Architecture\\Stock.nif"])
+    relative = installer.CORE_MOD + "/meshes/" + model.replace("\\", "/")
+    installer.verify_model_plan(plugin, [(tmp_path / "room.nif", relative)])
+    with pytest.raises(ValueError, match="Record-referenced mesh is missing"):
+        installer.verify_model_plan(plugin, [])
 
 
 def test_replacement_keeps_deployed_hardlink_unchanged():
@@ -115,7 +170,8 @@ def test_pack_plan_ships_current_json_and_names_stale_files(tmp_path):
     assert stale == ["SKSE/Plugins/ElderSoulsDeath/gone.json"]
 
 
-def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path):
+def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path, monkeypatch):
+    retained_archive(tmp_path, monkeypatch)
     compiled = tmp_path / "compiled"
     plugin = tmp_path / "plugin"
     compiled.mkdir()
@@ -130,12 +186,17 @@ def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path
     (plugin / "plugin.json").write_text(json.dumps({"statue": {
         "plugins": list(installer.STATUES), "voice": [{"path": voice}],
     }}))
+    models = ["ElderSoulsDeath\\DeathMarkerFire.nif",
+              *["ElderSoulsDeath\\" + Path(relative).name for relative in installer.RETAINED_MESHES]]
+    write_model_plugin(plugin / "Elder Souls - Death.esp", models)
     artifacts, retired = installer.plan(tmp_path)
     destinations = {relative for _, relative in artifacts}
     marker = installer.CORE_MOD + "/meshes/ElderSoulsDeath/DeathMarkerFire.nif"
     assert (tmp_path / "marker/meshes/ElderSoulsDeath/DeathMarkerFire.nif", marker) in artifacts
     assert marker not in retired
     assert installer.CORE_MOD + "/meshes/ElderSoulsDeath/DeathMarker.new.nif" in retired
+    assert installer.CORE_MOD + "/meshes/ElderSoulsDeath/DeathMarker.nif" in retired
+    assert {installer.CORE_MOD + "/" + relative for relative in installer.RETAINED_MESHES} <= destinations
     assert installer.CORE_MOD + "/Scripts/Core.pex" in destinations
     assert installer.pack_mod("vigilant") + "/Scripts/Memory.pex" in destinations
     assert installer.CORE_MOD + "/Scripts/Memory.pex" not in destinations
@@ -145,6 +206,9 @@ def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path
     assert installer.pack_mod("lal") + "/" + voice in destinations
     assert installer.CORE_MOD + "/" + voice in retired
     assert not any("OpenAnimationReplacer" in relative or "Recovery Animations/" in relative for relative in destinations)
+    write_model_plugin(plugin / "Elder Souls - Death.esp", [*models, "ElderSoulsDeath\\Missing.nif"])
+    with pytest.raises(ValueError, match="Record-referenced mesh is missing"):
+        installer.plan(tmp_path)
 
 
 def test_install_replaces_a_stale_release_ini(tmp_path, monkeypatch):

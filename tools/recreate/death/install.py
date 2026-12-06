@@ -9,18 +9,28 @@ import shutil
 import sys
 import tempfile
 import tomllib
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
-from paths import MO2, instance_processes
-from build_plugin import OLD_STATUE, STATUES, VIGILANT
+from paths import MO2, WABBAJACK, instance_processes
+from build_plugin import OLD_STATUE, STATUES, VIGILANT, Plugin
 from verify import verify
 from build_marker import MODEL as MARKER_MODEL
 
 PACKS = ROOT / "plugins/elder-souls-death/packs"
 PACK_DIR = "SKSE/Plugins/ElderSoulsDeath"
 CORE_MOD = "Elder Souls - Death"
+# InlineFile entries in the original Elder Souls 1.5.3 archive.
+RETAINED_MESHES = {
+    "meshes/ElderSoulsDeath/DeathScreen.nif": (
+        "6e9b5972-f99b-45f5-9c01-de1b4e16e462",
+        "abd2aa59e7122db04ecd1b41de2c5f9837538ae6b1240fc1941c00423a26ec45"),
+    "meshes/ElderSoulsDeath/NorRmSmMid01.nif": (
+        "83511e88-749a-49ea-9d1e-4a88cb6741e3",
+        "5f020c07b466cdeead2560570aed6d38787c2f42c6c202428aae0e7227eb7782"),
+}
 
 
 def pack_mod(pack: str) -> str:
@@ -34,6 +44,40 @@ def pack_plan() -> list[tuple[Path, str]]:
     if not packs:
         raise ValueError("Missing realm packs: " + str(PACKS))
     return [(path, pack_mod(path.stem) + "/" + PACK_DIR + "/" + path.name) for path in packs]
+
+
+def retained_plan(stage: Path) -> list[tuple[Path, str]]:
+    sources = {relative: stage / "retained" / relative for relative in RETAINED_MESHES}
+    missing = [relative for relative, source in sources.items() if not source.is_file()]
+    if missing:
+        with zipfile.ZipFile(WABBAJACK) as archive:
+            for relative in missing:
+                source_id, digest = RETAINED_MESHES[relative]
+                data = archive.read(source_id)
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError("Original retained mesh differs from its pin: " + relative)
+                source = sources[relative]
+                source.parent.mkdir(parents=True, exist_ok=True)
+                pending = source.with_suffix(".nif.tmp")
+                pending.write_bytes(data)
+                pending.replace(source)
+    for relative, source in sources.items():
+        if hashlib.sha256(source.read_bytes()).hexdigest() != RETAINED_MESHES[relative][1]:
+            raise ValueError("Staged retained mesh differs from its pin: " + relative)
+    return [(source, CORE_MOD + "/" + relative) for relative, source in sources.items()]
+
+
+def verify_model_plan(plugin: Path, artifacts: list[tuple[Path, str]]) -> None:
+    planned = {relative.casefold() for _, relative in artifacts}
+    for record in Plugin(plugin).records():
+        for tag, data in record.subs:
+            if tag not in (b"MODL", b"MOD2", b"MOD3", b"MOD4", b"MOD5"):
+                continue
+            model = data.rstrip(b"\0").decode("cp1252").replace("\\", "/")
+            if model.casefold().startswith("eldersoulsdeath/"):
+                destination = CORE_MOD + "/meshes/" + model
+                if destination.casefold() not in planned:
+                    raise ValueError("Record-referenced mesh is missing from the installer plan: " + model)
 
 
 def stale_packs(installed: Path, planned: list[str]) -> list[str]:
@@ -69,6 +113,7 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.ini", "SKSE/Plugins/ElderSoulsDeath.ini")]
     artifacts = [(source, CORE_MOD + "/" + relative) for source, relative in artifacts]
     artifacts += pack_plan()
+    artifacts += retained_plan(stage)
     statue = json.loads((stage / "plugin/plugin.json").read_text())["statue"]
     statue_packs = dict(zip(STATUES, ("lal", "new-beginnings")))
     for name in statue["plugins"]:
@@ -84,7 +129,8 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarncell_00000801_1.fuz",
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarnhere_00000803_1.fuz",
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathhelgen_00000805_1.fuz",
-               "meshes/ElderSoulsDeath/DeathMarker.new.nif"]
+               "meshes/ElderSoulsDeath/DeathMarker.new.nif",
+               "meshes/ElderSoulsDeath/DeathMarker.nif"]
     for name in ("GoldGrantToken", "Immortality", "Resurrection", "Delay"):
         retired += ["Scripts/ElderSouls_Death_" + name + "Script.pex",
                     "Scripts/Source/ElderSouls_Death_" + name + "Script.psc"]
@@ -110,6 +156,7 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
         artifacts.append((stage / "compiled" / (source.stem + ".pex"), destination + "/" + pex))
         if pack != "core":
             retired += [CORE_MOD + "/" + psc, CORE_MOD + "/" + pex]
+    verify_model_plan(stage / "plugin/Elder Souls - Death.esp", artifacts)
     return artifacts, retired
 
 
