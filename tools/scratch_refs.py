@@ -80,8 +80,8 @@ def references(source: str, content: str) -> list[Reference]:
     return sorted(found)
 
 
-def overlaps(pattern: str, folder: str) -> bool:
-    """Match only templates anchored to a literal top-level scratch folder."""
+def overlaps(pattern: str, folder: str, *, file: bool = False) -> bool:
+    """Match anchored templates, requiring a complete path match in file mode."""
     if pattern == ".scratch":
         return folder == pattern
     parts, target = pattern.split("/"), folder.split("/")
@@ -90,6 +90,8 @@ def overlaps(pattern: str, folder: str) -> bool:
 
     def match(left: list[str], right: list[str]) -> bool:
         if not left or not right:
+            if file:
+                return not right and all(part == "**" for part in left)
             return True
         if left[0] == "**":
             return match(left[1:], right) or match(left, right[1:])
@@ -129,7 +131,10 @@ def scan(root: Path) -> list[Reference]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", metavar="FOLDER", help="refuse a referenced folder; a bare name means .scratch/NAME")
+    parser.add_argument("--file", action="store_true", help="with --check, retain exact-file and filename-glob references, not bare ancestor-directory references")
     args = parser.parse_args(argv)
+    if args.file and not args.check:
+        parser.error("--file requires --check")
     folder = None
     if args.check:
         target = Path(args.check)
@@ -147,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, subprocess.CalledProcessError) as error:
         print(f"scratch_refs: {error}", file=sys.stderr)
         return 2
-    rows = [row for row in rows if folder is None or overlaps(row.pattern, folder)]
+    rows = [row for row in rows if folder is None or overlaps(row.pattern, folder, file=args.file)]
     for row in rows:
         print(f"{row.source}:{row.line}: {row.pattern}")
     print(f"{len(rows)} scratch references" + (f" overlapping {folder}" if folder else ""))

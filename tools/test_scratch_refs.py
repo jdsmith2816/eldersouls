@@ -37,11 +37,23 @@ ROOT / ".scratch" / f"batch-{name}" / "out"
         self.assertTrue(scratch_refs.overlaps(".scratch/save/file", ".scratch"))
         self.assertFalse(scratch_refs.overlaps(".scratch", ".scratch/unmentioned"))
 
+    def test_file_mode_matches_named_files_without_holding_all_directory_children(self):
+        target = ".scratch/cache/deep/result.sqlite"
+        self.assertTrue(scratch_refs.overlaps(target, target, file=True))
+        self.assertTrue(scratch_refs.overlaps(".scratch/cache/deep/*.sqlite", target, file=True))
+        self.assertTrue(scratch_refs.overlaps(".scratch/cache/**/result.*", target, file=True))
+        self.assertTrue(scratch_refs.overlaps(".scratch/cache/**", target, file=True))
+        self.assertFalse(scratch_refs.overlaps(".scratch/cache/deep/other.sqlite", target, file=True))
+        self.assertFalse(scratch_refs.overlaps(".scratch/cache", target, file=True))
+        self.assertFalse(scratch_refs.overlaps(".scratch/cache/*", target, file=True))
+        self.assertTrue(scratch_refs.overlaps(".scratch/cache", target))
+        self.assertTrue(scratch_refs.overlaps(target, ".scratch/cache"))
+
     def test_cli_scans_tracked_files_and_live_scripts_but_not_repository_copies(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
-            (root / "guide.md").write_text("Keep `.scratch/preserve/in.bin`.\n")
+            (root / "guide.md").write_text("Keep `.scratch/preserve/in.bin`.\nDirectory `.scratch/cache`. Named `.scratch/cache/keep.bin`. Pattern `.scratch/cache/*.json`.\n")
             subprocess.run(["git", "add", "guide.md"], cwd=root, check=True)
             scratch = root / ".scratch"
             scratch.mkdir()
@@ -58,6 +70,10 @@ ROOT / ".scratch" / f"batch-{name}" / "out"
             with patch.object(scratch_refs, "ROOT", root), redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(scratch_refs.main(["--check", "preserve"]), 1)
                 self.assertIn("guide.md:1:", out.getvalue())
+                self.assertEqual(scratch_refs.main(["--check", "cache/keep.bin", "--file"]), 1)
+                self.assertEqual(scratch_refs.main(["--check", "cache/result.json", "--file"]), 1)
+                self.assertEqual(scratch_refs.main(["--check", "cache/unnamed.bin", "--file"]), 0)
+                self.assertEqual(scratch_refs.main(["--check", "cache"]), 1)
                 self.assertEqual(scratch_refs.main(["--check", ".scratch/source-new"]), 0)
                 self.assertEqual(scratch_refs.main(["--check", ".scratch/live-input"]), 1)
                 self.assertEqual(scratch_refs.main(["--check", ".scratch/copy-only"]), 0)
