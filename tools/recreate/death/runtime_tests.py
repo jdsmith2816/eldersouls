@@ -847,6 +847,8 @@ class Row:
                 self.until("Training did not withdraw recovery", lambda: self.papyrus(CONTROLLER, "IsRecoverySuspended", [owner], QUEST) is True)
             self.check("training boundary has not accepted death", self.query("GetRespawnPhase"), 0)
             player_base = reference(self.papyrus("Actor", "GetActorBase", target=PLAYER))
+            self.until("Training did not release its base essential flag",
+                       lambda: self.papyrus("ActorBase", "IsEssential", target=player_base) is False, 15)
             self.check("training releases its base essential flag", self.papyrus("ActorBase", "IsEssential", target=player_base), False)
             before = self.state("training-boundary-before")
         if family in {"death", "grave", "second", "recovery", "ini"}:
