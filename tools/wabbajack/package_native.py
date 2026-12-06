@@ -77,7 +77,7 @@ def dependency_notices(root: Path, build: Path, plugin: Plugin) -> tuple[str, di
                  (root / license_path).read_text(encoding="utf-8")]
     ninja = (build / "build.ninja").read_text(encoding="utf-8")
     block = next((block for block in ninja.split("\n\n")
-                  if block.startswith(f"build {plugin.target}\\{plugin.dll} ")), None)
+                  if block.startswith(f"build {plugin.target}\\{plugin.dll.replace(' ', '$ ')} ")), None)
     if block is None:
         raise ValueError("Missing " + plugin.name + " DLL link inputs in build.ninja")
     evidence["link_inputs"] = next(line.strip() for line in block.splitlines() if "LINK_LIBRARIES =" in line)

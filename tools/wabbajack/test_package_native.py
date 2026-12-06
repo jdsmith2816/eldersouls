@@ -94,6 +94,13 @@ class NativeSourceTests(unittest.TestCase):
                 "  LINK_LIBRARIES = CommonLibSSE.lib\n")
             notices, _ = native.dependency_notices(root, build, spid)
             self.assertIn("SPID upstream MIT fixture", notices)
+            spaced = plugins.PLUGINS["zxlice-backstab-parry"]
+            (build / "build.ninja").write_text(
+                "build zxlice-backstab-parry\\zxlice$ backstab$ and$ parry.dll other: LINK input\n"
+                "  LINK_LIBRARIES = CommonLibSSE.lib\n")
+            notices, evidence = native.dependency_notices(root, build, spaced)
+            self.assertIn(spaced.name, notices)
+            self.assertEqual(evidence["target"], "zxlice-backstab-parry")
             (build / "build.ninja").write_text("")
             with self.assertRaisesRegex(ValueError, "UI DLL link inputs"):
                 native.dependency_notices(root, build, ui.NATIVE)
