@@ -70,6 +70,11 @@ class LogoScaleTests(unittest.TestCase):
         patched = list(self.image.md.disasm(b"\xEB" + self.offset_expected[1:], self.offset_site))
         self.assertEqual((patched[0].mnemonic, patched[0].operands[0].imm), ("jmp", self.setup + 0xE9))
 
+    def test_mist_post_display_slot_matches_audited_function(self):
+        table = self.image.ids[215848]
+        target = struct.unpack_from("<Q", self.image.mem, table + 6 * 8)[0]
+        self.assertEqual(target, 0x140000000 + self.image.ids[52308])
+
 
 if __name__ == "__main__":
     unittest.main()

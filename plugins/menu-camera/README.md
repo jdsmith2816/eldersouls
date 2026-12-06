@@ -14,9 +14,11 @@ It removes MistMenu's extra wide-aspect model scale and position-offset multipli
 
 Loading screens also use MistMenu and receive these changes. The list's illustration planes were captured unclipped at 32:9. Expansion of vanilla 3D loading models is inferred from the hook scope, not a captured example. Inventory, map, and world cameras are outside these hooks.
 
+During main-menu entry, a MistMenu `PostDisplay` hook clears the window's render target to black after the scene draws normally. The plugin hands that cover to the start-menu movie through `_root.ESMenuPending()`. In `auto` mode, it invokes `_root.ESMenuReady()` 250 milliseconds after the later of the first movie update and the detected ENB's first EndFrame with valid render information. The movie owns the fade and its failure timeout. These function names do not depend on a renderer. No scene node, material, or culling flag is changed.
+
 ## Configuration
 
-The DLL reads no configuration file and has no settings. The 16:9 reference aspect is compiled into the source.
+`Data/SKSE/Plugins/ElderSoulsMenuCamera.ini` selects `[MenuFade] Mode`. The default is `auto`, which detects ENB through its runtime exports without linking it. Without compatible ENB exports, the hold is 250 milliseconds. `timed` always uses that fixed hold. `off` signals ready on the first menu update. Unknown mode values use `auto`. These settings do not change the camera hooks.
 
 ## Differences and fixes
 
@@ -30,13 +32,17 @@ Other plugins that replace the same MistMenu calls or instructions conflict. The
 
 ## Maintainer reference
 
-[src/main.cpp](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/menu-camera/src/main.cpp) contains the complete DLL. Installation runs at SKSE load. The callbacks execute inline on MistMenu's UI camera path, not through an SKSE task or a worker created by this plugin.
+[src/main.cpp](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/menu-camera/src/main.cpp) contains the DLL hooks. Installation runs at SKSE load. The camera callbacks execute inline on MistMenu's UI camera path. A main-menu `PostCreate` hook resets fade state and re-arms the cover for each movie. Its `AdvanceMovie` hook invokes the movie functions on the UI thread. The ENB callback passes only an atomic timestamp to that thread. The startup cover ends on movie handoff or a direct load/new-game message. Legacy movies without the handoff method end the native cover after the 250-millisecond hold.
+
+The log records cover arm/disarm ticks and the released state at pre-load/new-game messages. A loaded player does not imply that the game's loading fade has finished.
 
 | Address Library site on 1.6.1170 | Patch |
 |---|---|
 | `52310 + 0x99`, `52311 + 0x7F`, `52323 + 0xA2`, `52325 + 0x35` | Wrap calls to FOV setter `52742` for thumbstick, mouse, setup, and adjustment. |
 | `52322 + 0x3CA` | Replace `mulss xmm6, xmm7` with four NOPs. |
 | `52322 + 0xBC` | Skip the aspect-dependent offset multipliers with an unconditional jump. |
+| `RE::MainMenu::VTABLE[0]`, slots `0x02` and `0x05` | Reset fade state at `PostCreate` and signal the movie from `AdvanceMovie`. |
+| `RE::MistMenu::VTABLE[0]`, slot `0x06` | Clear the window render target after normal startup drawing until the movie takes over. |
 
 From an x64 Visual Studio 2022 developer prompt at the repository root:
 
@@ -53,3 +59,5 @@ Do not run `plugins/build.cmd`. Serialize builds with `plugins/.build.lock`. Wit
 ```
 
 Run `python -m unittest discover -s plugins/menu-camera/tests` to check both aspect branches against the local 1.6.1170 image. Verify the main menu and loading screens at 16:9, 16:10, 21:9, and 32:9. Compare vertical framing, logo placement, and clipping, then check that world and inventory cameras remain unchanged. Inspect `ElderSoulsMenuCamera.log` for refusal messages.
+
+Build `menu-camera-readiness-test` and run `plugins/build/menu-camera/menu-camera-readiness-test.exe` for the fade-mode and deadline checks. The ENB SDK header and example are not vendored. The DLL uses original declarations for the required runtime ABI.
