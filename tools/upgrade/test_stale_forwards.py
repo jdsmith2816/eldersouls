@@ -312,6 +312,59 @@ class ThreeWayPlugins(unittest.TestCase):
         self.assertEqual({row["prior_verdict"] for row in report["mods"][0]["findings"]},
                          {"stale forward", "base reversion, provenance unknown"})
 
+    def test_ledger_fix_without_manifest_replacement_and_list_patch_winner(self):
+        source = self.root / "overlays/fix-source/Fixed.esp"
+        old_source = self.root / "overlays/fix-old/Fixed.esp"
+        late = self.root / "overlays/fix-late/Elder Souls - General Patch.esp"
+        plugin(old_source, [glob(0x800, 2, "Fixed")], ["Skyrim.esm"])
+        plugin(source, [glob(0x800, 3, "Fixed")], ["Skyrim.esm"])
+        plugin(late, [glob(0x800, 2, "Fixed")], ["Skyrim.esm"])
+        ledger = {"fix": [{"id": "record-fix", "mod": source.parent.name,
+                           "affected": ["Skyrim.esm:000800 Data"]}]}
+        items, targets, fixes = audit.fix_inventory(ledger, [source, late], [old_source], [])
+        self.assertEqual(fixes, {"000800:skyrim.esm": ["record-fix"]})
+        self.assertIn("000800:skyrim.esm", targets)
+        item = next(item for item in items if item["new_plugins"] == [source])
+        records, _ = audit.export([old_source, source, late], None, self.root, "ledger-fix")
+        result = audit.audit_mod(item, records, records, records, [source, late], [old_source, late])
+        rows = [r for r in result["findings"] if r["field"] == "Data"]
+        self.assertEqual([(r["plugin"], r["new"], r["later"], r["winning"]) for r in rows],
+                         [("Elder Souls - General Patch.esp", 3, 2, True)])
+
+    def test_ledger_record_identity_accepts_both_notations(self):
+        paths = [self.root / "source/Skyrim.esm"]
+        ledger = {"fix": [{"id": "fix", "mod": "source",
+                           "affected": ["Skyrim.esm:000800 Data", "000801:Skyrim.esm / field"]}]}
+        _, targets, fixes = audit.fix_inventory(ledger, paths, [], [])
+        self.assertEqual(targets, {"000800:skyrim.esm", "000801:skyrim.esm"})
+        self.assertEqual(set(fixes), targets)
+
+    def test_list_owned_sources_are_audited_without_manifest_or_ledger_membership(self):
+        patch = self.root / "mods/Elder Souls - Patches/Repair.esp"
+        synthesis = patch.with_name("Synthesis.esp")
+        occlusion = self.root / "mods/Elder Souls - LOD Output/Occlusion.esp"
+        items, _, _ = audit.fix_inventory({}, [patch, synthesis, occlusion], [], [])
+        self.assertEqual([item["new_plugins"] for item in items], [[patch]])
+        self.assertNotIn("targets", items[0])
+
+    def test_changed_records_without_explicit_ledger_formids_are_selected(self):
+        old = self.root / "overlays/unlisted-old/Mod.esp"
+        new = self.root / "overlays/unlisted-new/Mod.esp"
+        plugin(old, [glob(0x800, 1), glob(0x801, 2)], ["Skyrim.esm"])
+        plugin(new, [glob(0x800, 3), glob(0x801, 2)], ["Skyrim.esm"])
+        self.assertEqual(audit.changed_record_targets(old, new), {"000800:skyrim.esm"})
+
+    def test_cli_failure_preserves_traceback(self):
+        manifest = self.root / "nameless.toml"
+        manifest.write_text('[[mod]]\nreplaces=["Upgrade"]\n')
+        command = [__import__("sys").executable, str(audit.ROOT / "tools/upgrade/stale_forwards.py"),
+                   "--current", str(self.root / "current"), "--original", str(self.root / "original"),
+                   "--manifest", str(manifest), "--out", str(self.root / "error-trace")]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Traceback (most recent call last)", result.stderr)
+        self.assertIn("KeyError: 'name'", result.stderr)
+
 
 class ElementComparisons(unittest.TestCase):
     def test_added_spell_does_not_shift_existing_elements(self):

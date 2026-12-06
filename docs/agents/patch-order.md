@@ -47,7 +47,7 @@ Regenerate behaviors: run the MO2 executable `Pandora`. It runs unattended with 
 
 ## Audit stale forwards
 
-Audit later overrides against every manifest replacement's old and new plugin fields without changing either instance: `python tools\upgrade\stale_forwards.py`.
+Audit later overrides against manifest replacements, installed list-owned fix plugins, and explicit fix-ledger record identities without changing either instance: `python tools\upgrade\stale_forwards.py`. Every active plugin can be a later overrider, including generated outputs and merges. The report separates winning changed-field disagreements from stale copies restored by the final winner. Independent edits require review and are not automatically bugs.
 
 - Verify staged repairs with `--overlay-dir ".scratch/groupb/combined/first/out/Elder Souls - Patches" --out ".scratch/stale-forwards/staged"`; repeat `--overlay-dir` or `--overlay <plugin>` for other active replacements, and use `--insert-after <plugin>` or `--overlay-manifest <json>` for new active plugins.
 - Overlay mirrored merges, not inactive merge-input fixes.

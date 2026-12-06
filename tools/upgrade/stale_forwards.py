@@ -13,6 +13,8 @@ import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import re
+import traceback
 import tomllib
 import zipfile
 
@@ -150,6 +152,56 @@ def inventory(manifest, original, current, preserved):
                                                          if path.is_file() and path.suffix.lower() in EXTENSIONS))
         result.append(row)
     return result
+
+
+def changed_record_targets(old, new):
+    sys.path.insert(0, str(ROOT / "tools/fix/serana"))
+    from esp_raw import records
+
+    def keyed(path):
+        if path is None:
+            return {}
+        _, rows = records(str(path))
+        return {f"{fid:06x}:{path.name.casefold() if owner == '<self>' else owner}": value
+                for (owner, fid), value in rows.items()}
+
+    before, after = keyed(old), keyed(new)
+    return {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+
+
+def fix_inventory(ledger, current_paths, historic_paths, existing):
+    """Add installed fix sources, including list-owned patches and stable merges."""
+    historic = {p.name.casefold(): p for p in historic_paths}
+    covered = {p for item in existing if not item.get("excluded_reason") for p in item["new_plugins"]}
+    targets, fixes = set(), defaultdict(set)
+    names = {p.name.casefold() for p in current_paths + historic_paths} | {name.casefold() for name in BASE_MASTERS}
+    for entry in ledger.get("fix", []):
+        for affected in entry.get("affected", []):
+            for name in names:
+                patterns = (rf"{re.escape(name)}:([0-9a-f]{{6,8}})\b",
+                            rf"\b([0-9a-f]{{6,8}}):{re.escape(name)}")
+                for pattern in patterns:
+                    for match in re.finditer(pattern, affected, re.IGNORECASE):
+                        key = f"{int(match[1], 16):06x}:{name}"
+                        targets.add(key)
+                        fixes[key].add(entry["id"])
+    mods = {entry["mod"].casefold() for entry in ledger.get("fix", [])}
+    items = []
+    for path in current_paths:
+        owned = path.parent.name.startswith("Elder Souls - ")
+        generated = path.stem.casefold() in {"synthesis", "occlusion", "dyndolod"}
+        if path in covered or generated or not (owned or path.parent.name.casefold() in mods or "merged" in path.stem.casefold()):
+            continue
+        item = {"mod": path.parent.name + " / " + path.name, "replaces": [path.parent.name],
+                "old_plugins": [historic[path.name.casefold()]] if path.name.casefold() in historic else [],
+                "new_plugins": [path], "fix_source": True}
+        if not owned:
+            item["targets"] = targets.copy()
+            if path.name.casefold() not in {name.casefold() for name in BASE_MASTERS}:
+                item["targets"].update(changed_record_targets(historic.get(path.name.casefold()), path))
+            targets.update(item["targets"])
+        items.append(item)
+    return items, targets, {key: sorted(ids) for key, ids in fixes.items()}
 
 
 def merge_provenance(instance, paths):
@@ -532,6 +584,9 @@ def audit_mod(item, source_records, current_records, historic_records, current_p
                 "new_plugins": [relative(p) for p in item["new_plugins"]],
                 "added_plugins": [], "removed_plugins": [], "renamed_plugins": [], "coverage": {},
                 "counts": {}, "record_changes": [], "findings": []}
+    if "targets" in item:
+        source_records = defaultdict(dict, {path: {key: row for key, row in rows.items() if key in item["targets"]}
+                                           for path, rows in source_records.items()})
     old = {p.name.casefold(): p for p in item["old_plugins"]}
     new = {p.name.casefold(): p for p in item["new_plugins"]}
     old_definitions = {key: row for path in item["old_plugins"] for key, row in source_records[str(path)].items()
@@ -557,6 +612,8 @@ def audit_mod(item, source_records, current_records, historic_records, current_p
         subset = {**item, "old_plugins": [a] if a else [], "new_plugins": [b] if b else [], "relocations": relocations}
         result = audit_pair(subset, source_records, current_records, historic_records, current_paths, historic_paths)
         findings.extend(result["findings"])
+        if item.get("fix_source"):
+            findings[:] = [row for row in findings if row.get("old") != row.get("new")]
         changes.extend(result["record_changes"])
         coverage.update(result["coverage"])
     findings.sort(key=lambda r: (r["relevance"], r["plugin"].casefold(), r["record"], r["field"]))
@@ -579,6 +636,24 @@ def render(report):
              "Inactive optional plugins have no downstream load-order slot unless an active merge carries their records.", ""]
     lines += ["A stale or reverting field is shadowed (not effective) when the final winning plugin restores NEW. "
               "Shadowed findings remain listed but do not contribute to stale/possible counts or a failing exit code.", ""]
+    lines += ["## Fixed records and list-owned patch coverage", "",
+              "Every active plugin is a possible downstream overrider, regardless of its manifest or ledger membership.",
+              "Additional source comparisons cover installed list-owned plugins and ledger record identities in other installed providers.",
+              "Generated Synthesis, DynDOLOD and Occlusion plugins are downstream evidence, not authoritative fix sources.", ""]
+    for path in report.get("list_owned_plugins", []):
+        lines.append(f"- `{path}`")
+    lines += ["", "### Pending or inactive list-owned plugins", ""]
+    for path in report.get("inactive_list_owned_plugins", []):
+        lines.append(f"- `{path}` is not active and cannot currently win. Use a staged overlay to audit its proposed load-order slot.")
+    lines += ["", "### Winning disagreements on changed fields", "",
+              "Independent edits remain disagreements, not proven bugs. Fix IDs identify ledger records where available; manifest-only changes have no fix ID.", "",
+              "| Fix IDs | Source | Winning plugin | Record | Field | Expected | Winning | Assessment |",
+              "|---|---|---|---|---|---|---|---|"]
+    for row in report.get("winning_disagreements", []):
+        lines.append("| " + " | ".join(cell(value) for value in (
+            ", ".join(row["fix_ids"]) or "manifest/source delta", row["mod"], row["plugin"], row["record"],
+            row["field"], brief(row["new"]), brief(row["later"]), row["verdict"])) + " |")
+    lines.append("")
     lines += ["## Staged overlays", ""]
     for entry in report.get("overlays", []):
         lines.append(f"- `{entry['name']}`: {entry['action']} at zero-based slot {entry['position']}; "
@@ -773,15 +848,30 @@ def run(args):
                                       for side in ("old_plugins", "new_plugins") for p in item[side]))
     ledger_path = getattr(args, "ledger", ROOT / "tools/upgrade/fixes.toml")
     ledger = tomllib.loads(ledger_path.read_text(encoding="utf-8"))
+    record_fixes = {}
+    if not ad_hoc:
+        additional, fix_targets, record_fixes = fix_inventory(ledger, current_paths, historic_paths, items)
+        items.extend(additional)
+        extra_sources = list(dict.fromkeys(p for item in additional for side in ("old_plugins", "new_plugins")
+                                          for p in item[side]))
+        owned_sources = {p for item in additional if "targets" not in item
+                         for side in ("old_plugins", "new_plugins") for p in item[side]}
+        source_paths = list(dict.fromkeys([*source_paths, *owned_sources]))
+    else:
+        extra_sources, fix_targets = [], set()
     extra_inputs.append(ledger_path)
     extra_inputs.extend(instance / "profiles" / args.profile / name
                         for instance in {current, original} for name in ("modlist.txt", "plugins.txt", "loadorder.txt"))
-    paths = list(dict.fromkeys([*source_paths, *current_paths, *historic_paths, *extra_inputs]))
+    paths = list(dict.fromkeys([*source_paths, *extra_sources, *current_paths, *historic_paths, *extra_inputs]))
     before = {str(p): digest(p) for p in paths}
     with (work / "build.log").open("w", encoding="utf-8") as log:
         subprocess.run(["dotnet", "build", str(PROJECT), "--nologo", "--verbosity", "quiet"], check=True,
                        stdout=log, stderr=subprocess.STDOUT)
     sources, source_headers = export(source_paths, None, work, "sources")
+    targeted_sources, targeted_headers = export([p for p in extra_sources if p not in source_paths],
+                                                fix_targets, work, "fix-sources")
+    sources.update(targeted_sources)
+    source_headers.update(targeted_headers)
     targets = {key for records in sources.values() for key in records}
     edids = {row["edid"] for records in sources.values() for row in records.values() if row.get("edid")}
     carrier_names = {name for sources in (current_merges, historic_merges) for names in sources.values() for name in names}
@@ -797,6 +887,12 @@ def run(args):
     for item, mod in zip(items, mods):
         mod["ledger"] = ledger_entries(item, ledger)
     all_findings = [{"mod": mod["mod"], **row} for mod in mods for row in mod["findings"]]
+    for row in all_findings:
+        row["fix_ids"] = record_fixes.get(row.get("source_record", row["record"]), [])
+    disagreements = sorted((row for row in all_findings
+                            if row["winning"] and row["old"] != row["new"]),
+                           key=lambda row: (row["relevance"], row["verdict"] == "intentional",
+                                            row["record"], row["plugin"], row["field"]))
     type_priority = {name: index for index, name in enumerate(("Npc", "Package", "Spell", "Perk", "Faction", "Quest", "MagicEffect", "LeveledItem", "LeveledNpc", "LeveledSpell"))}
     ordered = sorted((r for r in all_findings if r["verdict"] not in {"intentional", "shadowed (not effective)"}),
                      key=lambda r: (r["relevance"], type_priority.get(r["type"], 20), r["verdict"] != "stale forward",
@@ -860,6 +956,14 @@ def run(args):
               "input_sha256": {relative(p): before[str(p)] for p in paths},
               "total_mods": len(mods), "plugin_mods": sum(bool(m["old_plugins"] or m["new_plugins"]) for m in mods),
               "counts": counts, "reference_audit": reference, "top_findings": top, "mods": mods}
+    report["winning_disagreements"] = disagreements
+    report["list_owned_plugins"] = [relative(p) for p in current_paths
+                                    if p.parent.name.startswith("Elder Souls - ") or "merged" in p.stem.casefold()
+                                    or p.stem.casefold() in {"synthesis", "occlusion"}]
+    active_names = {p.name.casefold() for p in current_paths}
+    report["inactive_list_owned_plugins"] = sorted(relative(p) for folder in (current / "mods").glob("Elder Souls - *")
+                                                   for p in folder.glob("*") if p.suffix.lower() in EXTENSIONS
+                                                   and p.name.casefold() not in active_names)
     report["exit_code"] = 1 if any(value for key, value in counts.items() if key not in {"intentional", "shadowed (not effective)"}) or reference.get("problems") or reference.get("exit_code", 0) else 0
     dump(work / "report.json", report)
     (work / "report.md").write_text(render(report), encoding="utf-8")
@@ -913,6 +1017,7 @@ always audited. No instance, profile, plugin or fix-ledger file is changed.''')
     try:
         report = run(args)
     except Exception as error:
+        traceback.print_exc(file=sys.stderr)
         if args.json:
             print(json.dumps({"error": str(error), "exit_code": 2}))
         else:
