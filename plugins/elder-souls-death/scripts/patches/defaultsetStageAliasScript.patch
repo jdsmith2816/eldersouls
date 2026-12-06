@@ -1,13 +1,11 @@
 --- defaultsetStageAliasScript.psc
 +++ defaultsetStageAliasScript.psc
-@@ -93,6 +93,11 @@
+@@ -93,6 +93,9 @@
  		if triggerRef == getPlayer()
  			if prereqStageOPT == -1 || GetOwningQuest().getStageDone(prereqStageOPT) == 1
  ; 				debug.trace(self + " testforTrigger SUCCEEDED")
-+				If GetOwningQuest() == Game.GetFormFromFile(0x02AC68, "Skyrim.esm") as Quest && stage == 55
-+					If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x085C53, "Skyrim.esm") as ObjectReference)
-+						Return
-+					EndIf
++				If !ESDeathEntry.ConfirmStage(GetReference(), GetOwningQuest(), stage)
++					Return
 +				EndIf
  				GetOwningQuest().setStage(stage)
  				gotoState("hasBeenTriggered")

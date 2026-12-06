@@ -450,15 +450,15 @@
       "script": "defaultsetStageTrigSCRIPT",
       "function": "onTriggerEnter",
       "domain": "boethiah-plane",
-      "status": "pre-entry",
-      "reason": "The exact ArtifactsOfBoethiah.esp:0387FD trigger confirms the plane before quest startup/stage 40, one-shot state, or disable. Winning USSEP prerequisites and already-done checks remain unchanged; unrelated triggers are untouched."
+      "status": "internal",
+      "reason": "Trigger 0387FD and its destination are both inside FFAOBBoethiahPlane. The world is already guarded there, so the shared confirmation deliberately skips it. The first-entry warning belongs to the outside-world TombPortal 0387F9, not this stage-40 transition."
     },
     {
       "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
       "function": "Fragment_4",
       "domain": "boethiah-plane",
-      "status": "pre-entry",
-      "reason": "The exact stage-40 trigger confirms before this fragment spawns effects, completes objectives, disables the tomb portal, or activates BoethiahEntrance."
+      "status": "internal",
+      "reason": "Stage 40 runs after entering FFAOBBoethiahPlane. The outside-world TombPortal owns the first-entry confirmation; this fragment preserves the original tournament setup without another warning."
     },
     {
       "script": "FFAO_QF_FFAOBMainQuest_03003DFB",
@@ -592,19 +592,9 @@
       "quest": "ArtifactsOfBoethiah.esp:003DFB",
       "first_stage": 30,
       "end_stage": 40,
-      "intercept": false,
+      "intercept": true,
       "kind": "door",
-      "evidence": "Visible FFAOBTombPortal leads into the tomb. Its invisible entrance trigger 0387FD, not the portal activation, confirms the actual tournament commitment before stage 40."
-    },
-    {
-      "trigger": "ArtifactsOfBoethiah.esp:0387FD",
-      "destination": "ArtifactsOfBoethiah.esp:00DD52",
-      "quest": "ArtifactsOfBoethiah.esp:003DFB",
-      "first_stage": 30,
-      "end_stage": 40,
-      "intercept": false,
-      "kind": "precursor",
-      "evidence": "FFAOBTournamentEntrance uses defaultsetStageTrigSCRIPT. Its override confirms before stage 40 and preserves the trigger on cancellation. This trigger volume has no visible 3D; use the tomb portal for the visible shader."
+      "evidence": "XTEL crosses from Tamriel to FFAOBBoethiahPlane through portal 0387F9. Intercept the activation before that first world entry. Stage trigger 0387FD is already inside the same guarded world and is not an entry guard."
     },
     {
       "trigger": "quest_pitfighter.esp:0088BA",
@@ -695,8 +685,8 @@
     },
     {
       "id": "coverage-b-boethiah",
-      "entry": "Boethiah tomb tournament trigger ArtifactsOfBoethiah.esp:0387FD",
-      "steps": "At quest 003DFB stage 30, enter the tomb portal and approach its tournament trigger. Turn back must leave stage 40 undone, the trigger enabled and reusable, the tomb portal enabled, objectives unchanged, and no summon effect or teleport. Leave the volume and re-enter. Enter must run the original stage 40 once. Opponent round teleports must not prompt."
+      "entry": "Boethiah TombPortal ArtifactsOfBoethiah.esp:0387F9 from Tamriel",
+      "steps": "At quest 003DFB stage 30, activate the enabled TombPortal from outside FFAOBBoethiahPlane. Turn back must preserve stage, cell and position, with stage 40 undone. Enter must cross into the world once. Later trigger 0387FD must run its original stage 40 without another entry prompt."
     },
     {
       "id": "coverage-b-skuldafn",

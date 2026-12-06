@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -18,6 +19,11 @@ from verify import verify
 
 PACKS = ROOT / "plugins/elder-souls-death/packs"
 PACK_DIR = "SKSE/Plugins/ElderSoulsDeath"
+CORE_MOD = "Elder Souls - Death"
+
+
+def pack_mod(pack: str) -> str:
+    return CORE_MOD if pack == "core" else CORE_MOD + " - " + pack
 
 
 def pack_plan() -> list[tuple[Path, str]]:
@@ -26,7 +32,7 @@ def pack_plan() -> list[tuple[Path, str]]:
     packs = sorted(path for path in PACKS.glob("*.json") if path.is_file())
     if not packs:
         raise ValueError("Missing realm packs: " + str(PACKS))
-    return [(path, PACK_DIR + "/" + path.name) for path in packs]
+    return [(path, pack_mod(path.stem) + "/" + PACK_DIR + "/" + path.name) for path in packs]
 
 
 def stale_packs(installed: Path, planned: list[str]) -> list[str]:
@@ -49,21 +55,27 @@ def replace_file(source: Path, destination: Path):
 def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
     """Return the staged artifacts with their mod-relative destinations, and the mod-relative files to retire."""
     compiled = json.loads((stage / "compiled/compile.json").read_text())
+    overrides = json.loads((ROOT / compiled["override_manifest"]).read_text(encoding="utf-8"))
+    script_packs = {row["source"]: row["pack"] for row in overrides["scripts"]}
     artifacts = [(stage / "plugin/Elder Souls - Death.esp", "Elder Souls - Death.esp"),
                  (stage / "menu/eldersouls_training.swf", "interface/eldersouls_training.swf"),
                  (stage / "screen/Interface/ElderSouls/DeathScreen.swf", "interface/ElderSouls/DeathScreen.swf"),
                  (stage / "screen/textures/ElderSoulsDeath/youdied.dds", "textures/ElderSoulsDeath/youdied.dds"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.dll", "SKSE/Plugins/ElderSoulsDeath.dll"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.ini", "SKSE/Plugins/ElderSoulsDeath.ini")]
+    artifacts = [(source, CORE_MOD + "/" + relative) for source, relative in artifacts]
     artifacts += pack_plan()
-    # The Statue of Mara's warning plugins and their silent voice files ship in the same mod.
     statue = json.loads((stage / "plugin/plugin.json").read_text())["statue"]
+    statue_packs = dict(zip(STATUES, ("lal", "new-beginnings")))
     for name in statue["plugins"]:
-        if name not in STATUES:
+        if name not in statue_packs:
             raise ValueError("Unexpected statue plugin: " + name)
-        artifacts.append((stage / "plugin" / name, name))
-    artifacts += [(stage / "plugin" / row["path"], row["path"]) for row in statue["voice"]]
-    artifacts.append((stage / "plugin" / VIGILANT, VIGILANT))
+        artifacts.append((stage / "plugin" / name, pack_mod(statue_packs[name]) + "/" + name))
+    for row in statue["voice"]:
+        name = row["path"].split("/")[2]
+        owner = next(plugin for plugin in statue_packs if plugin.casefold() == name.casefold())
+        artifacts.append((stage / "plugin" / row["path"], pack_mod(statue_packs[owner]) + "/" + row["path"]))
+    artifacts.append((stage / "plugin" / VIGILANT, pack_mod("vigilant") + "/" + VIGILANT))
     retired = [OLD_STATUE,
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarncell_00000801_1.fuz",
                "sound/voice/elder souls - statue warning.esp/femaleuniqueazura/arthlalcha_esdeathwarnhere_00000803_1.fuz",
@@ -75,15 +87,25 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
     retired += ["Scripts/DA01PortalofSoulsScript.pex", "Scripts/Source/DA01PortalofSoulsScript.psc"]
     for name in ("TIF__0004C437", "TIF__0004C425", "TIF__0004C428"):
         retired += ["Scripts/" + name + ".pex", "Scripts/Source/" + name + ".psc"]
+    retired += [*STATUES, VIGILANT, *(row["path"] for row in statue["voice"])]
+    retired = [CORE_MOD + "/" + relative for relative in retired]
     for row in compiled["scripts"]:
         if not isinstance(row.get("ship_source"), bool):
             raise ValueError("compile.json row has no ship_source rule: " + row["source"])
         source = ROOT / row["source"]
+        pack = script_packs.get(row["source"], "core")
+        if not (PACKS / (pack + ".json")).is_file():
+            raise ValueError("Compiled script names an unknown pack: " + pack)
+        destination = pack_mod(pack)
+        psc = "Scripts/Source/" + source.name
+        pex = "Scripts/" + source.stem + ".pex"
         if row["ship_source"]:
-            artifacts.append((source, "Scripts/Source/" + source.name))
+            artifacts.append((source, destination + "/" + psc))
         else:
-            retired.append("Scripts/Source/" + source.name)
-        artifacts.append((stage / "compiled" / (source.stem + ".pex"), "Scripts/" + source.stem + ".pex"))
+            retired.append(destination + "/" + psc)
+        artifacts.append((stage / "compiled" / (source.stem + ".pex"), destination + "/" + pex))
+        if pack != "core":
+            retired += [CORE_MOD + "/" + psc, CORE_MOD + "/" + pex]
     return artifacts, retired
 
 
@@ -91,29 +113,47 @@ def install(stage: Path):
     if instance_processes(MO2):
         raise ValueError("Close this MO2 instance and its Skyrim before installing the Death update")
     verify(stage)
-    target = MO2 / "mods/Elder Souls - Death"
+    target = MO2 / "mods"
     artifacts, retired = plan(stage)
-    retired += stale_packs(target, [relative for _, relative in artifacts if relative.startswith(PACK_DIR + "/")])
+    core = target / CORE_MOD
+    planned = [relative.removeprefix(CORE_MOD + "/") for _, relative in artifacts
+               if relative.startswith(CORE_MOD + "/" + PACK_DIR + "/")]
+    retired += [CORE_MOD + "/" + relative for relative in stale_packs(core, planned)]
     missing = [str(source) for source, _ in artifacts if not source.is_file()]
     if missing:
         raise ValueError("Missing artifacts: " + ", ".join(missing))
+    names = {relative.split("/")[0] for _, relative in artifacts} - {CORE_MOD}
+    sys.path.insert(0, str(ROOT / "tools/upgrade"))
+    from apply import update_modlist
+    manifest = tomllib.loads((ROOT / "tools/upgrade/manifest.toml").read_text(encoding="utf-8"))
+    entries = [entry for entry in manifest["mod"] if entry["name"] in names]
+    if {entry["name"] for entry in entries} != names:
+        raise ValueError("Death pack mods are missing from the upgrade manifest")
     backup = stage / "original"
     for relative in [relative for _, relative in artifacts] + retired:
         old = target / relative
-        saved = backup / relative
+        saved = backup / relative.removeprefix(CORE_MOD + "/")
         if old.is_file() and not saved.exists():
             saved.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(old, saved)
     rows = []
     for source, relative in artifacts:
+        packaged = stage / "mods" / relative
+        packaged.parent.mkdir(parents=True, exist_ok=True)
+        replace_file(source, packaged)
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.suffix.casefold() != ".ini" or not destination.exists():
-            replace_file(source, destination)
+            replace_file(packaged, destination)
         rows.append({"path": destination.relative_to(ROOT).as_posix(),
                      "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()})
     for relative in retired:
         (target / relative).unlink(missing_ok=True)
+        (stage / "mods" / relative).unlink(missing_ok=True)
+    for profile in (MO2 / "profiles").iterdir():
+        modlist = profile / "modlist.txt"
+        if modlist.is_file() and ("+" + CORE_MOD) in modlist.read_text(encoding="utf-8").splitlines():
+            update_modlist(modlist, entries, set(), False)
     (stage / "installed.json").write_text(json.dumps({"files": rows, "removed": retired}, indent=2), encoding="utf-8")
     print(f"Installed {len(rows)} artifacts; retired {len(retired)} unused files")
 

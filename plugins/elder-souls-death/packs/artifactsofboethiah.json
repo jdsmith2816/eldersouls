@@ -33,17 +33,7 @@
       "prospective": true,
       "first_stage": 30,
       "end_stage": 40,
-      "intercept": false,
-      "quest": "ArtifactsOfBoethiah.esp:003DFB"
-    },
-    {
-      "trigger": "ArtifactsOfBoethiah.esp:0387FD",
-      "destination": "ArtifactsOfBoethiah.esp:00DD52",
-      "kind": "precursor",
-      "prospective": true,
-      "first_stage": 30,
-      "end_stage": 40,
-      "intercept": false,
+      "intercept": true,
       "quest": "ArtifactsOfBoethiah.esp:003DFB"
     }
   ],

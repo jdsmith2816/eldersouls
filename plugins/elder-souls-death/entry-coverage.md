@@ -13,10 +13,10 @@ Whistling King's foundry encounter
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `WheelsOfLull.esp:18580D` to `WheelsOfLull.esp:18AB3E` (E0235) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:18AB54` to `WheelsOfLull.esp:18AB39` (E0236) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:2FB6F4` to `WheelsOfLull.esp:18AB39` (E0237) | First-entry door or player precursor | Pre-entry confirmation. Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry. |
-| `WheelsOfLull.esp:49E1B1` to `WheelsOfLull.esp:49E1A0` (E0238) | First-entry door or player precursor | Pre-entry confirmation. _Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:18580D` to `WheelsOfLull.esp:18AB3E` (E0234) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:18AB54` to `WheelsOfLull.esp:18AB39` (E0235) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:2FB6F4` to `WheelsOfLull.esp:18AB39` (E0236) | First-entry door or player precursor | Pre-entry confirmation. Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry. |
+| `WheelsOfLull.esp:49E1B1` to `WheelsOfLull.esp:49E1A0` (E0237) | First-entry door or player precursor | Pre-entry confirmation. _Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding. |
 | `_Lull_IdiotScript.OnEquipped` on `WheelsOfLull.esp:49E199` to `WheelsOfLull.esp:49E1A0` | Scripted first-entry path | pre-entry. The lantern is MISC, not slotted equipment. Each branch confirms before adding equipment, teleporting, or changing usage globals. |
 
 ## zzzchmemoryquest01
@@ -33,7 +33,7 @@ zzzCHMemoryQuest02 The Mad King
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:106679` to `Vigilant.esm:13712A` (E0325) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0 |
+| `Vigilant.esm:106679` to `Vigilant.esm:13712A` (E0324) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0 |
 | `QF_zzzCHMemoryQuest02_0213712B.Fragment_0` on `Vigilant.esm:13712B` to `Vigilant.esm:13712A` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:106678 precedes the quest stage and its teleport. |
 
 ## zzzchmemoryquest03
@@ -42,7 +42,7 @@ zzzCHMemoryQuest03 The Knight of Hounds
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:0E6A49` to `Vigilant.esm:137E61` (E0326) | First-entry door or player precursor | Pre-entry confirmation. Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse. |
+| `Vigilant.esm:0E6A49` to `Vigilant.esm:137E61` (E0325) | First-entry door or player precursor | Pre-entry confirmation. Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse. |
 | `QF_zzzCHMemoryQuest03_0213965A.Fragment_13` on `Vigilant.esm:13965A` to `Vigilant.esm:139645` | Internal or return move | internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings. |
 | `QF_zzzCHMemoryQuest03_0213965A.Fragment_0` on `Vigilant.esm:13965A` to `Vigilant.esm:137E61` | Scripted first-entry path | pre-entry. Native confirmation before opening the Knight corpse precedes acquisition of the created Enola skull and stage 10. |
 
@@ -52,7 +52,7 @@ zzzCHMemoryQuest04 Johan the Fool
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:0CAAAD` to `Vigilant.esm:13FC5D` (E0327) | First-entry door or player precursor | Pre-entry confirmation. CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0 |
+| `Vigilant.esm:0CAAAD` to `Vigilant.esm:13FC5D` (E0326) | First-entry door or player precursor | Pre-entry confirmation. CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0 |
 | `QF_zzzCHMemoryQuest04_02140225.Fragment_0` on `Vigilant.esm:140225` to `Vigilant.esm:13FC5D` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:0CAA73 precedes the quest stage and its teleport. |
 
 ## zzzchmemoryquest05
@@ -61,7 +61,7 @@ zzzCHMemoryQuest05 Ada Bal
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:05AE06` to `Vigilant.esm:05ADFE` (E0328) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2 |
+| `Vigilant.esm:05AE06` to `Vigilant.esm:05ADFE` (E0327) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2 |
 | `QF_zzzCHMemoryQuest05_0205AE03.Fragment_2` on `Vigilant.esm:05AE03` to `Vigilant.esm:05ADFE` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:05AE05 precedes the quest stage and its teleport. |
 
 ## zzzchmemoryquest06
@@ -70,7 +70,7 @@ zzzCHMemoryQuest06 Remains of the Miracle
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:06B546` to `Vigilant.esm:06B549` (E0329) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0 |
+| `Vigilant.esm:06B546` to `Vigilant.esm:06B549` (E0328) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0 |
 | `QF_zzzCHMemoryQuest06_0206A23B.Fragment_0` on `Vigilant.esm:06A23B` to `Vigilant.esm:06B549` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:06B546 precedes the quest stage and its teleport. |
 
 ## zzzchmemoryquest07
@@ -79,7 +79,7 @@ zzzCHMemoryQuest07 Temptation of Marukh
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:06F53A` to `Vigilant.esm:06CA17` (E0330) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0 |
+| `Vigilant.esm:06F53A` to `Vigilant.esm:06CA17` (E0329) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0 |
 | `QF_zzzCHMemoryQuest07_0206F53C.Fragment_0` on `Vigilant.esm:06F53C` to `Vigilant.esm:06CA17` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:06F53A precedes the quest stage and its teleport. |
 
 ## zzzchmemoryquest08
@@ -88,8 +88,8 @@ zzzCHMemoryQuest08 The Nameless Bard
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:08220D` to `Vigilant.esm:07FA2D` (E0331) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0 |
-| `Vigilant.esm:366594` to `Vigilant.esm:366596` (E0332) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:08220D` to `Vigilant.esm:07FA2D` (E0330) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0 |
+| `Vigilant.esm:366594` to `Vigilant.esm:366596` (E0331) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_zzzCHMemoryQuest08_02080E91.Fragment_0` on `Vigilant.esm:080E91` to `Vigilant.esm:07FA2D` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:08220D precedes the quest stage and its teleport. |
 | `QF_zzzCHMemoryQuest08_02080E91.Fragment_8` on `Vigilant.esm:080E91` to `Vigilant.esm:080E95` | Internal or return move | internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings. |
 
@@ -99,7 +99,7 @@ zzzCHMemoryQuest09 Beyond the Madness
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:2CC218` to `Vigilant.esm:2C9AF5` (E0333) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene. |
+| `Vigilant.esm:2CC218` to `Vigilant.esm:2C9AF5` (E0332) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene. |
 | `QF_zzzCHMemoryQuest09_022CAE30.Fragment_25` on `Vigilant.esm:2CAE30` to `Vigilant.esm:2DD383` | Internal or return move | internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings. |
 | `QF_zzzCHMemoryQuest09_022CAE30.Fragment_17` on `Vigilant.esm:2CAE30` to `Vigilant.esm:2DAB55` | Internal or return move | internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings. |
 | `QF_zzzCHMemoryQuest09_022CAE30.Fragment_5` on `Vigilant.esm:2CAE30` to `Vigilant.esm:2C9AF5` | Scripted first-entry path | pre-entry. Native activation confirmation on corpse2C9AE8 precedes memory09 stage10 and its Bard scene; the stage20 move is already accepted. |
@@ -110,7 +110,7 @@ zzzCHMemoryQuest10 Pelinal the Bloody
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:2A5332` to `Vigilant.esm:292EAB` (E0334) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| `Vigilant.esm:2A5332` to `Vigilant.esm:292EAB` (E0333) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
 | `QF_zzzCHMemoryQuest10_022A532E.Fragment_6` on `Vigilant.esm:2A532E` to `Vigilant.esm:292EAB` | Scripted first-entry path | pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself. |
 
 ## zzzchmemoryquest11
@@ -119,7 +119,7 @@ zzzCHMemoryQuest11 After the Storm
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:2B9BB1` to `Vigilant.esm:2B8836` (E0335) | First-entry door or player precursor | Pre-entry confirmation. CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| `Vigilant.esm:2B9BB1` to `Vigilant.esm:2B8836` (E0334) | First-entry door or player precursor | Pre-entry confirmation. CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
 | `QF_zzzCHMemoryQuest11_022B9BAB.Fragment_0` on `Vigilant.esm:2B9BAB` to `Vigilant.esm:2B8836` | Scripted first-entry path | pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself. |
 
 ## zzzchmemoryquest12
@@ -128,7 +128,7 @@ zzzCHMemoryQuest12 The Last Night
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:2BC399` to `Vigilant.esm:2BC385` (E0336) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| `Vigilant.esm:2BC399` to `Vigilant.esm:2BC385` (E0335) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
 | `QF_zzzCHMemoryQuest12_022BC395.Fragment_2` on `Vigilant.esm:2BC395` to `Vigilant.esm:2BC385` | Scripted first-entry path | pre-entry. The owning memory trigger confirms after the original Yes choice but before starting or advancing its quest or disabling itself. |
 
 ## apocrypha
@@ -402,9 +402,8 @@ Artifacts of Boethiah plane and arena
 | Path | Entry role | Handling and evidence |
 |---|---|---|
 | `ArtifactsOfBoethiah.esp:0387F9` to `ArtifactsOfBoethiah.esp:0387FB` (E0194) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `ArtifactsOfBoethiah.esp:0387F9` to `ArtifactsOfBoethiah.esp:00DD52` (E0195) | First-entry door or player precursor | Pre-entry confirmation. Visible FFAOBTombPortal leads into the tomb. Its invisible entrance trigger 0387FD, not the portal activation, confirms the actual tournament commitment before stage 40. |
-| `ArtifactsOfBoethiah.esp:0387FD` to `ArtifactsOfBoethiah.esp:00DD52` (E0196) | First-entry door or player precursor | Pre-entry confirmation. FFAOBTournamentEntrance uses defaultsetStageTrigSCRIPT. Its override confirms before stage 40 and preserves the trigger on cancellation. This trigger volume has no visible 3D; use the tomb portal for the visible shader. |
-| `ArtifactsOfBoethiah.esp:03AFC0` to `ArtifactsOfBoethiah.esp:03AFBE` (E0197) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `ArtifactsOfBoethiah.esp:0387F9` to `ArtifactsOfBoethiah.esp:00DD52` (E0195) | First-entry door or player precursor | Pre-entry confirmation. XTEL crosses from Tamriel to FFAOBBoethiahPlane through portal 0387F9. Intercept the activation before that first world entry. Stage trigger 0387FD is already inside the same guarded world and is not an entry guard. |
+| `ArtifactsOfBoethiah.esp:03AFC0` to `ArtifactsOfBoethiah.esp:03AFBE` (E0196) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `FFAO_QF_FFAOBMainQuest_03003DFB.Fragment_16` on `ArtifactsOfBoethiah.esp:003DFB` to `ArtifactsOfBoethiah.esp:00795E` | Internal or return move | internal. This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer. |
 | `FFAO_QF_FFAOBMainQuest_03003DFB.Fragment_20` on `ArtifactsOfBoethiah.esp:003DFB` to `ArtifactsOfBoethiah.esp:00795E` | Internal or return move | internal. This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer. |
 | `FFAO_QF_FFAOBMainQuest_03003DFB.Fragment_11` on `ArtifactsOfBoethiah.esp:003DFB` to `ArtifactsOfBoethiah.esp:00795E` | Internal or return move | internal. This MoveTo targets ChosenActorArray[GetCombatant(...)], an opponent, not the player. It runs tournament rounds after first entry; the audit destination alone is not evidence of a player transfer. |
@@ -420,9 +419,9 @@ Cidhna Mine during No One Escapes Cidhna Mine
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:03D4E3` to `Skyrim.esm:0505BE` (E0198) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:03EF57` to `Skyrim.esm:03EF04` (E0199) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:04E9A2` to `Skyrim.esm:04E9A3` (E0200) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:03D4E3` to `Skyrim.esm:0505BE` (E0197) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:03EF57` to `Skyrim.esm:03EF04` (E0198) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:04E9A2` to `Skyrim.esm:04E9A3` (E0199) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | Forced MS01 arrest after resisting the guards | Forced first entry | Forced-on-entry. A resisted arrest can finish through quest or combat events rather than the surrender topic. At that point the crime/jail transition owns confiscation and quest startup. The voluntary surrender topic is covered separately; do not cancel MS02 after forced arrest has begun. |
 | TIF__000871B1 surrender dialogue | Player-chosen first entry | Pre-entry acknowledgement with Continue only. Surrender is already the player's choice and the dialogue offers resisting as its alternative. A second Turn back strands the quest: the completed forcegreet switches to generic crime dialogue, whose jail route does not start MS02. Fragment_0 shows the warning, then owns SetupCidhnaMine and guard-ambush stage100 in order. Fragment_1 no longer changes jail state. |
 
@@ -432,18 +431,18 @@ Glenmoril, Lalanoah's realm and hunter headquarters
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Glenmoril.esm:0073D4` to `Glenmoril.esm:0073ED` (E0201) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:0077AA` to `Glenmoril.esm:008401` (E0202) | First-entry door or player precursor | Pre-entry confirmation. defaultsetStageActSCRIPT sets zzzLrhMq01 stage70. Confirmation precedes the stage-owned guarded hub sequence. |
-| `Glenmoril.esm:007B91` to `Glenmoril.esm:007B8E` (E0203) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00D5FB` to `Glenmoril.esm:00DCEF` (E0204) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCF4` to `Glenmoril.esm:00DCF0` (E0205) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCFA` to `Glenmoril.esm:00DCF1` (E0206) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCFB` to `Glenmoril.esm:00DCF2` (E0207) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DD16` to `Glenmoril.esm:00DCF3` (E0208) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DE26` to `Glenmoril.esm:00DE25` (E0209) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:01719B` to `Glenmoril.esm:017198` (E0210) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:017737` to `Glenmoril.esm:017738` (E0211) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:0552B6` to `Glenmoril.esm:009B43` (E0212) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:0073D4` to `Glenmoril.esm:0073ED` (E0200) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:0077AA` to `Glenmoril.esm:008401` (E0201) | First-entry door or player precursor | Pre-entry confirmation. defaultsetStageActSCRIPT sets zzzLrhMq01 stage70. Confirmation precedes the stage-owned guarded hub sequence. |
+| `Glenmoril.esm:007B91` to `Glenmoril.esm:007B8E` (E0202) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00D5FB` to `Glenmoril.esm:00DCEF` (E0203) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCF4` to `Glenmoril.esm:00DCF0` (E0204) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCFA` to `Glenmoril.esm:00DCF1` (E0205) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCFB` to `Glenmoril.esm:00DCF2` (E0206) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DD16` to `Glenmoril.esm:00DCF3` (E0207) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DE26` to `Glenmoril.esm:00DE25` (E0208) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:01719B` to `Glenmoril.esm:017198` (E0209) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:017737` to `Glenmoril.esm:017738` (E0210) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:0552B6` to `Glenmoril.esm:009B43` (E0211) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_zzzGHEndingOwl_04B8DFBE.Fragment_22` on `Glenmoril.esm:014DDD` to `Glenmoril.esm:014E98` | Outside the guarded interval | unguarded-phase. This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows. |
 | `QF_zzzGHEndingOwl_04B8DFBE.Fragment_6` on `Glenmoril.esm:014DDD` to `Glenmoril.esm:014DCF` | Outside the guarded interval | unguarded-phase. This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows. |
 | `QF_zzzGHMq01_0468DC59.Fragment_48` on `Glenmoril.esm:009B59` to `Glenmoril.esm:009CDC` | Outside the guarded interval | unguarded-phase. This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows. |
@@ -470,14 +469,14 @@ Glenmoril mission and dream realms
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Glenmoril.esm:009810` to `Glenmoril.esm:009752` (E0213) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCEF` to `Glenmoril.esm:00D5FB` (E0214) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCF0` to `Glenmoril.esm:00DCF4` (E0215) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCF1` to `Glenmoril.esm:00DCFA` (E0216) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCF2` to `Glenmoril.esm:00DCFB` (E0217) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DCF3` to `Glenmoril.esm:00DD16` (E0218) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:00DE25` to `Glenmoril.esm:00DE26` (E0219) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Glenmoril.esm:017198` to `Glenmoril.esm:01719B` (E0220) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:009810` to `Glenmoril.esm:009752` (E0212) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCEF` to `Glenmoril.esm:00D5FB` (E0213) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCF0` to `Glenmoril.esm:00DCF4` (E0214) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCF1` to `Glenmoril.esm:00DCFA` (E0215) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCF2` to `Glenmoril.esm:00DCFB` (E0216) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DCF3` to `Glenmoril.esm:00DD16` (E0217) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:00DE25` to `Glenmoril.esm:00DE26` (E0218) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:017198` to `Glenmoril.esm:01719B` (E0219) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_zzzGHMq01_0468DC59.Fragment_40` on `Glenmoril.esm:009B59` to `Glenmoril.esm:009CCA` | Outside the guarded interval | unguarded-phase. This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows. |
 | `QF_zzzGHMq05_04F345DC.Fragment_51` on `Glenmoril.esm:01719C` to `Glenmoril.esm:0172B7` | Outside the guarded interval | unguarded-phase. This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows. |
 | `QF_zzzGHMq05_04F345DC.Fragment_65` on `Glenmoril.esm:01719C` to `Glenmoril.esm:0172EC` | Outside the guarded interval | unguarded-phase. This story, recovery, or hub-return fragment is outside the guarded replay-quest windows and the early hub stage70-80 window. It does not create a new guarded entry; the replay chalices and prospective hub entrance cover those windows. |
@@ -503,7 +502,7 @@ Glenmoril, Scuttling Void
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Glenmoril.esm:007B8E` to `Glenmoril.esm:007B91` (E0221) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Glenmoril.esm:007B8E` to `Glenmoril.esm:007B91` (E0220) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_zzzGHMq02Infection_049A5019.Fragment_0` on `Glenmoril.esm:012C78` to `Glenmoril.esm:012C30` | Scripted first-entry path | pre-entry. The last clean mission dialogue confirms the Scuttling Void before the mission-resolution dream starts. The stage handler itself is not paused. |
 | `QF_zzzGHMq03BO_049A5034.Fragment_0` on `Glenmoril.esm:012C8D` to `Glenmoril.esm:012C30` | Scripted first-entry path | pre-entry. The last clean mission dialogue confirms the Scuttling Void before the mission-resolution dream starts. The stage handler itself is not paused. |
 | `QF_zzzGHMq04BO_04B369C2.Fragment_0` on `Glenmoril.esm:0149C9` to `Glenmoril.esm:012C30` | Scripted first-entry path | pre-entry. The last clean mission dialogue confirms the Scuttling Void before the mission-resolution dream starts. The stage handler itself is not paused. |
@@ -514,7 +513,7 @@ G.R.I.M, Reaper world
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `GrimmerReaper.esp:1DE65B` to `GrimmerReaper.esp:1DE65E` (E0222) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `GrimmerReaper.esp:1DE65B` to `GrimmerReaper.esp:1DE65E` (E0221) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `_Reaper_DeathTeleport.ondying` on `GrimmerReaper.esp:127057` to `GrimmerReaper.esp:06B399` | Scripted first-entry path | forced-on-entry. An OnDying combat event transports the player after the Reaper encounter death. There is no cancellable travel interaction before this event; stopping it would strand the encounter after its lethal hit. |
 | `_Reaper_DeathTeleport.ondying` on `GrimmerReaper.esp:16DF98` to `GrimmerReaper.esp:06B399` | Scripted first-entry path | forced-on-entry. An OnDying combat event transports the player after the Reaper encounter death. There is no cancellable travel interaction before this event; stopping it would strand the encounter after its lethal hit. |
 | `_Reaper_DeathTeleport.ondying` on `GrimmerReaper.esp:06B36D` to `GrimmerReaper.esp:06B399` | Scripted first-entry path | forced-on-entry. An OnDying combat event transports the player after the Reaper encounter death. There is no cancellable travel interaction before this event; stopping it would strand the encounter after its lethal hit. |
@@ -525,8 +524,8 @@ Irkngthand Sanctuary, Mercer and flooding sequence
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:05423B` to `Skyrim.esm:054239` (E0223) | First-entry door or player precursor | Pre-entry confirmation. XTEL; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
-| `Skyrim.esm:10DE05` to `Skyrim.esm:0B647C` (E0224) | First-entry door or player precursor | Pre-entry confirmation. TG08BLastDoorScript; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
+| `Skyrim.esm:05423B` to `Skyrim.esm:054239` (E0222) | First-entry door or player precursor | Pre-entry confirmation. XTEL; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
+| `Skyrim.esm:10DE05` to `Skyrim.esm:0B647C` (E0223) | First-entry door or player precursor | Pre-entry confirmation. TG08BLastDoorScript; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
 | `TG08BLastDoorScript.onActivate` on `Skyrim.esm:10DE04` to `Skyrim.esm:0B647C` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 
 ## japhets-folly
@@ -535,7 +534,7 @@ Japhet's Folly during Rise in the East
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:052280` to `Skyrim.esm:05227E` (E0225) | First-entry door or player precursor | Pre-entry confirmation. MS10 TransitMerc alias 11, MS10StartAssaultMercREF. Sailor topic TIF__0006BC16 calls SetSail directly; the override confirms before any ship, quest, follower, or player changes. |
+| `Skyrim.esm:052280` to `Skyrim.esm:05227E` (E0224) | First-entry door or player precursor | Pre-entry confirmation. MS10 TransitMerc alias 11, MS10StartAssaultMercREF. Sailor topic TIF__0006BC16 calls SetSail directly; the override confirms before any ship, quest, follower, or player changes. |
 | `MS10QuestScript.SetSail` on `Skyrim.esm:01DBFC` to `Skyrim.esm:05227E` | Scripted first-entry path | pre-entry. The owning function confirms RemotePlayerTarget before enabling Haldyn/the island ship, disabling the Windhelm ship, moving anyone, or setting stage 42. Both the sailor topic and ship-door choice call it without prior side effects. |
 
 ## kagrenac-chamber
@@ -544,9 +543,9 @@ Tools of Kagrenac, Silent Chamber
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Tools of Kagrenac.esp:32BC0A` to `Tools of Kagrenac.esp:330D0E` (E0226) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Tools of Kagrenac.esp:8A59ED` to `Tools of Kagrenac.esp:8AAC36` (E0227) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Tools of Kagrenac.esp:8A5A14` to `Tools of Kagrenac.esp:8A5A16` (E0228) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Tools of Kagrenac.esp:32BC0A` to `Tools of Kagrenac.esp:330D0E` (E0225) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Tools of Kagrenac.esp:8A59ED` to `Tools of Kagrenac.esp:8AAC36` (E0226) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Tools of Kagrenac.esp:8A5A14` to `Tools of Kagrenac.esp:8A5A16` (E0227) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 
 ## kagrenac-pass
 
@@ -554,9 +553,9 @@ Tools of Kagrenac mountain pass
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Tools of Kagrenac.esp:32BC01` to `Tools of Kagrenac.esp:83ED9A` (E0229) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Tools of Kagrenac.esp:8A5A16` to `Tools of Kagrenac.esp:8A5A14` (E0230) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Tools of Kagrenac.esp:8AAC36` to `Tools of Kagrenac.esp:8A59ED` (E0231) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Tools of Kagrenac.esp:32BC01` to `Tools of Kagrenac.esp:83ED9A` (E0228) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Tools of Kagrenac.esp:8A5A16` to `Tools of Kagrenac.esp:8A5A14` (E0229) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Tools of Kagrenac.esp:8AAC36` to `Tools of Kagrenac.esp:8A59ED` (E0230) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 
 ## lucien-oblivion
 
@@ -564,9 +563,9 @@ Lucien, Oblivion Engine pocket realm
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Lucien.esp:26D7C1` to `Lucien.esp:26D7C0` (E0232) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Lucien.esp:29736D` to `Lucien.esp:297342` (E0233) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Lucien.esp:2C0D6F` to `Lucien.esp:2972B0` (E0234) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Lucien.esp:26D7C1` to `Lucien.esp:26D7C0` (E0231) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Lucien.esp:29736D` to `Lucien.esp:297342` (E0232) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Lucien.esp:2C0D6F` to `Lucien.esp:2972B0` (E0233) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 
 ## lull-hub
 
@@ -574,26 +573,26 @@ Wheels of Lull, Lull-Mor and mission interiors
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `WheelsOfLull.esp:18580D` to `WheelsOfLull.esp:18AB3E` (E0235) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:18AB54` to `WheelsOfLull.esp:18AB39` (E0236) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:2FB6F4` to `WheelsOfLull.esp:18AB39` (E0237) | First-entry door or player precursor | Pre-entry confirmation. Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry. |
-| `WheelsOfLull.esp:49E1B1` to `WheelsOfLull.esp:49E1A0` (E0238) | First-entry door or player precursor | Pre-entry confirmation. _Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding. |
-| `WheelsOfLull.esp:000899` to `WheelsOfLull.esp:3571F9` (E0239) | First-entry door or player precursor | Pre-entry confirmation. MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
-| `WheelsOfLull.esp:00089A` to `WheelsOfLull.esp:3571F9` (E0240) | First-entry door or player precursor | Pre-entry confirmation. MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
-| `WheelsOfLull.esp:0BE75C` to `WheelsOfLull.esp:048B50` (E0241) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:18AB39` to `WheelsOfLull.esp:18AB54` (E0242) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:18AB3E` to `WheelsOfLull.esp:18580D` (E0243) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:247F86` to `WheelsOfLull.esp:247F84` (E0244) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:2C3745` to `WheelsOfLull.esp:37154A` (E0245) | First-entry door or player precursor | Pre-entry confirmation. _lull_returnGateScript |
-| `WheelsOfLull.esp:2C3747` to `WheelsOfLull.esp:37154A` (E0246) | First-entry door or player precursor | Pre-entry confirmation. _lull_returnGateScript |
-| `WheelsOfLull.esp:2C88D7` to `WheelsOfLull.esp:2C374A` (E0247) | First-entry door or player precursor | Pre-entry confirmation. _lull_UpgateMainScript, _lull_UpgateMainScript confirms the selected destination in its owning script; shader-only binding. |
-| `WheelsOfLull.esp:300999` to `WheelsOfLull.esp:30099E` (E0248) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| `WheelsOfLull.esp:30099A` to `WheelsOfLull.esp:30099E` (E0249) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| `WheelsOfLull.esp:352077` to `WheelsOfLull.esp:048B4F` (E0250) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `WheelsOfLull.esp:361DCF` to `WheelsOfLull.esp:37154A` (E0251) | First-entry door or player precursor | Pre-entry confirmation. _Lull_ReturnToSea |
-| `WheelsOfLull.esp:36C34D` to `WheelsOfLull.esp:30099E` (E0252) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| `WheelsOfLull.esp:36C34E` to `WheelsOfLull.esp:30099E` (E0253) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| `WheelsOfLull.esp:5217E7` to `WheelsOfLull.esp:5217E0` (E0254) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:18580D` to `WheelsOfLull.esp:18AB3E` (E0234) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:18AB54` to `WheelsOfLull.esp:18AB39` (E0235) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:2FB6F4` to `WheelsOfLull.esp:18AB39` (E0236) | First-entry door or player precursor | Pre-entry confirmation. Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry. |
+| `WheelsOfLull.esp:49E1B1` to `WheelsOfLull.esp:49E1A0` (E0237) | First-entry door or player precursor | Pre-entry confirmation. _Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:000899` to `WheelsOfLull.esp:3571F9` (E0238) | First-entry door or player precursor | Pre-entry confirmation. MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
+| `WheelsOfLull.esp:00089A` to `WheelsOfLull.esp:3571F9` (E0239) | First-entry door or player precursor | Pre-entry confirmation. MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
+| `WheelsOfLull.esp:0BE75C` to `WheelsOfLull.esp:048B50` (E0240) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:18AB39` to `WheelsOfLull.esp:18AB54` (E0241) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:18AB3E` to `WheelsOfLull.esp:18580D` (E0242) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:247F86` to `WheelsOfLull.esp:247F84` (E0243) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:2C3745` to `WheelsOfLull.esp:37154A` (E0244) | First-entry door or player precursor | Pre-entry confirmation. _lull_returnGateScript |
+| `WheelsOfLull.esp:2C3747` to `WheelsOfLull.esp:37154A` (E0245) | First-entry door or player precursor | Pre-entry confirmation. _lull_returnGateScript |
+| `WheelsOfLull.esp:2C88D7` to `WheelsOfLull.esp:2C374A` (E0246) | First-entry door or player precursor | Pre-entry confirmation. _lull_UpgateMainScript, _lull_UpgateMainScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:300999` to `WheelsOfLull.esp:30099E` (E0247) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:30099A` to `WheelsOfLull.esp:30099E` (E0248) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:352077` to `WheelsOfLull.esp:048B4F` (E0249) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `WheelsOfLull.esp:361DCF` to `WheelsOfLull.esp:37154A` (E0250) | First-entry door or player precursor | Pre-entry confirmation. _Lull_ReturnToSea |
+| `WheelsOfLull.esp:36C34D` to `WheelsOfLull.esp:30099E` (E0251) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:36C34E` to `WheelsOfLull.esp:30099E` (E0252) | First-entry door or player precursor | Pre-entry confirmation. _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| `WheelsOfLull.esp:5217E7` to `WheelsOfLull.esp:5217E0` (E0253) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `_Lull_ArcheronTeleportBall.OnEquipped` on `WheelsOfLull.esp:36718E` to `WheelsOfLull.esp:59186A` | Scripted first-entry path | pre-entry. This MISC teleport ball has no equipment slot. Confirmation precedes effects and all objective or quest-stage changes in each eligible branch. |
 | `_Lull_Bottom_Masspit.OnTriggerEnter` on `WheelsOfLull.esp:45FE85` to `WheelsOfLull.esp:05C21F` | Internal or return move | internal. This safety/reset trigger moves within the Lull mission already entered, usually within the same CELL. It is not an entrance and must retain its original fall/death behavior. |
 | `_Lull_DarkmerPitAdd.OnTriggerEnter` on `WheelsOfLull.esp:3EBCBB` to `WheelsOfLull.esp:413851` | Not a player move | not-player. The source explicitly requires the entering actor base to equal Darkmer. akActionRef is not the player in this branch; this was a player-identity false positive in the original inventory. |
@@ -666,7 +665,7 @@ Pelagius's mind
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:085C55` to `Skyrim.esm:085C53` (E0255) | First-entry door or player precursor | Pre-entry confirmation. DA15 alias 8 defaultsetStageAliasScript trigger; no visible 3D is expected on this trigger volume |
+| `Skyrim.esm:085C55` to `Skyrim.esm:085C53` (E0254) | First-entry door or player precursor | Pre-entry confirmation. DA15 alias 8 defaultsetStageAliasScript trigger; no visible 3D is expected on this trigger volume |
 | `QF_DA15_0002AC68.Fragment_31` on `Skyrim.esm:02AC68` to `Skyrim.esm:085C53` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 
 ## pit-fighter-arenas
@@ -675,8 +674,8 @@ Pit Fighter and Travels arenas
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `quest_pitfighter.esp:0088BA` to `quest_pitfighter.esp:001519` (E0256) | First-entry door or player precursor | Pre-entry confirmation. Gerich, base 007005 with voice 00945D, supplies the five base-game arena travel topics. Each topic confirms before starting its arena quest. The shared domain representative is used only for warning policy, never travel. |
-| `quest_pitfighter.esp:0197A0` to `quest_pitfighter.esp:001519` (E0257) | First-entry door or player precursor | Pre-entry confirmation. Windhelm Doorman, base 018CA5 with voice 018CA6, supplies wager topics 019229/01922B/01922D. Confirm before the wager global, spectator quest startup, or gold debit. |
+| `quest_pitfighter.esp:0088BA` to `quest_pitfighter.esp:001519` (E0255) | First-entry door or player precursor | Pre-entry confirmation. Gerich, base 007005 with voice 00945D, supplies the five base-game arena travel topics. Each topic confirms before starting its arena quest. The shared domain representative is used only for warning policy, never travel. |
+| `quest_pitfighter.esp:0197A0` to `quest_pitfighter.esp:001519` (E0256) | First-entry door or player precursor | Pre-entry confirmation. Windhelm Doorman, base 018CA5 with voice 018CA6, supplies wager topics 019229/01922B/01922D. Confirm before the wager global, spectator quest startup, or gold debit. |
 | `tos_ArenaQuestScript.ReturnToBase` on `quest_pitfighter.esp:00E6B4` to `quest_pitfighter.esp:00C04C` | Internal or return move | internal. This is a fight-to-preparation or return/quit-to-base move after the guarded first-entry decision. It is not a new domain entry. |
 | `tos_ArenaQuestScript.StartArena` on `quest_pitfighter.esp:00E6B4` to `None` | Internal or return move | internal. The fight topic is spoken in the preparation room, so this moves the player from a preparation cell to its fight cell inside the same guarded domain. The quest-start topic already confirmed first entry. |
 | `tos_ArenaQuestScript.TravelToArena` on `quest_pitfighter.esp:00E6B4` to `None` | Scripted first-entry path | pre-entry. Every installed caller that starts these quests confirms before Quest.Start: five base travel topics and the base champion topic TIF__02010418. The stage-zero fragment and TravelToArena run only after acceptance. |
@@ -729,35 +728,35 @@ Relics of Hyrule, Ruptured Towers and boss pockets
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `RelicsofHyruleDragonborn.esp:165768` to `RelicsofHyruleDragonborn.esp:F16AF5` (E0258) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:1CFC0F` to `RelicsofHyruleDragonborn.esp:1CFA3D` (E0259) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:61A0FD` to `RelicsofHyruleDragonborn.esp:0FDD29` (E0260) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:62E674` to `RelicsofHyruleDragonborn.esp:684AF7` (E0261) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:62E675` to `RelicsofHyruleDragonborn.esp:684AF6` (E0262) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:62E6B4` to `RelicsofHyruleDragonborn.esp:694FE8` (E0263) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:64CEEB` to `RelicsofHyruleDragonborn.esp:684CC3` (E0264) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6571EB` to `RelicsofHyruleDragonborn.esp:684CD3` (E0265) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:684CBC` to `RelicsofHyruleDragonborn.esp:684C14` (E0266) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:694287` to `RelicsofHyruleDragonborn.esp:6C2562` (E0267) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:694288` to `RelicsofHyruleDragonborn.esp:6C25E8` (E0268) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:69975F` to `RelicsofHyruleDragonborn.esp:69978C` (E0269) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:69976F` to `RelicsofHyruleDragonborn.esp:694359` (E0270) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6A57FB` to `RelicsofHyruleDragonborn.esp:64CE91` (E0271) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6B5330` to `RelicsofHyruleDragonborn.esp:6BFC0B` (E0272) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6B5331` to `RelicsofHyruleDragonborn.esp:6DF089` (E0273) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6BA838` to `RelicsofHyruleDragonborn.esp:64CEB2` (E0274) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6F5993` to `RelicsofHyruleDragonborn.esp:6BFD33` (E0275) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6F5A41` to `RelicsofHyruleDragonborn.esp:7793FD` (E0276) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:6FADB0` to `RelicsofHyruleDragonborn.esp:7057E7` (E0277) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:718AD4` to `RelicsofHyruleDragonborn.esp:64CEB1` (E0278) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:72D9B7` to `RelicsofHyruleDragonborn.esp:666914` (E0279) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:730B97` to `RelicsofHyruleDragonborn.esp:73B7FC` (E0280) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:73D279` to `RelicsofHyruleDragonborn.esp:73D27C` (E0281) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:740ACE` to `RelicsofHyruleDragonborn.esp:73B806` (E0282) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:7793BF` to `RelicsofHyruleDragonborn.esp:7793E7` (E0283) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:C5084E` to `RelicsofHyruleDragonborn.esp:C40DE2` (E0284) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:E75DC1` to `RelicsofHyruleDragonborn.esp:E7614B` (E0285) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `RelicsofHyruleDragonborn.esp:E75DC2` to `RelicsofHyruleDragonborn.esp:E75F85` (E0286) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:165768` to `RelicsofHyruleDragonborn.esp:F16AF5` (E0257) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:1CFC0F` to `RelicsofHyruleDragonborn.esp:1CFA3D` (E0258) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:61A0FD` to `RelicsofHyruleDragonborn.esp:0FDD29` (E0259) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:62E674` to `RelicsofHyruleDragonborn.esp:684AF7` (E0260) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:62E675` to `RelicsofHyruleDragonborn.esp:684AF6` (E0261) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:62E6B4` to `RelicsofHyruleDragonborn.esp:694FE8` (E0262) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:64CEEB` to `RelicsofHyruleDragonborn.esp:684CC3` (E0263) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6571EB` to `RelicsofHyruleDragonborn.esp:684CD3` (E0264) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:684CBC` to `RelicsofHyruleDragonborn.esp:684C14` (E0265) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:694287` to `RelicsofHyruleDragonborn.esp:6C2562` (E0266) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:694288` to `RelicsofHyruleDragonborn.esp:6C25E8` (E0267) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:69975F` to `RelicsofHyruleDragonborn.esp:69978C` (E0268) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:69976F` to `RelicsofHyruleDragonborn.esp:694359` (E0269) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6A57FB` to `RelicsofHyruleDragonborn.esp:64CE91` (E0270) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6B5330` to `RelicsofHyruleDragonborn.esp:6BFC0B` (E0271) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6B5331` to `RelicsofHyruleDragonborn.esp:6DF089` (E0272) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6BA838` to `RelicsofHyruleDragonborn.esp:64CEB2` (E0273) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6F5993` to `RelicsofHyruleDragonborn.esp:6BFD33` (E0274) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6F5A41` to `RelicsofHyruleDragonborn.esp:7793FD` (E0275) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:6FADB0` to `RelicsofHyruleDragonborn.esp:7057E7` (E0276) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:718AD4` to `RelicsofHyruleDragonborn.esp:64CEB1` (E0277) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:72D9B7` to `RelicsofHyruleDragonborn.esp:666914` (E0278) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:730B97` to `RelicsofHyruleDragonborn.esp:73B7FC` (E0279) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:73D279` to `RelicsofHyruleDragonborn.esp:73D27C` (E0280) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:740ACE` to `RelicsofHyruleDragonborn.esp:73B806` (E0281) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:7793BF` to `RelicsofHyruleDragonborn.esp:7793E7` (E0282) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:C5084E` to `RelicsofHyruleDragonborn.esp:C40DE2` (E0283) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:E75DC1` to `RelicsofHyruleDragonborn.esp:E7614B` (E0284) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `RelicsofHyruleDragonborn.esp:E75DC2` to `RelicsofHyruleDragonborn.esp:E75F85` (E0285) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `HyliasDenialSpell.onEffectStart` on `RelicsofHyruleDragonborn.esp:2C419C` to `RelicsofHyruleDragonborn.esp:2C4190` | Scripted first-entry path | pre-entry. The Tune of Ages effect has its own player travel menu. Its entry branch confirms before its global, return marker, explosions, or player position change. |
 
 ## skuldafn
@@ -766,8 +765,8 @@ Skuldafn and its temple
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:045921` to `Skyrim.esm:04DE49` (E0287) | First-entry door or player precursor | Pre-entry confirmation. OdahviingREF. TIF__0004DE3C confirms before stage 50 disables controls or starts flight. The shader does not veto ordinary dialogue with the dragon. |
-| `Skyrim.esm:04DE5A` to `Skyrim.esm:0E2D48` (E0288) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:045921` to `Skyrim.esm:04DE49` (E0286) | First-entry door or player precursor | Pre-entry confirmation. OdahviingREF. TIF__0004DE3C confirms before stage 50 disables controls or starts flight. The shader does not veto ordinary dialogue with the dragon. |
+| `Skyrim.esm:04DE5A` to `Skyrim.esm:0E2D48` (E0287) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_MQ303_00046EF0.Fragment_10` on `Skyrim.esm:046EF0` to `Skyrim.esm:04DE49` | Scripted first-entry path | pre-entry. The flight is forced only after the player accepts TIF__0004DE3C; that topic warns before stage 50, before the paired mount and this stage-60 MoveTo. |
 
 ## soul-cairn
@@ -776,9 +775,9 @@ Soul Cairn, Boneyard, and Reaper's Lair
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Dawnguard.esm:00289B` to `Dawnguard.esm:002922` (E0289) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `GrimmerReaper.esp:1DE65E` to `GrimmerReaper.esp:1DE65B` (E0290) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `GrimmerReaper.esp:29F27E` to `Dawnguard.esm:0066E0` (E0291) | First-entry door or player precursor | Pre-entry confirmation. _00_Reaper_TPDoorScript |
+| `Dawnguard.esm:00289B` to `Dawnguard.esm:002922` (E0288) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `GrimmerReaper.esp:1DE65E` to `GrimmerReaper.esp:1DE65B` (E0289) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `GrimmerReaper.esp:29F27E` to `Dawnguard.esm:0066E0` (E0290) | First-entry door or player precursor | Pre-entry confirmation. _00_Reaper_TPDoorScript |
 | `_00_Reaper_TPDoorScript.onactivate` on `GrimmerReaper.esp:29F27D` to `Dawnguard.esm:0066E0` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 | `DLC1_QF_DLC1VQ05_01002850.Fragment_0` on `Dawnguard.esm:002850` to `Dawnguard.esm:008391` | Internal or return move | internal. DLC1VQ05 starts after Soul Cairn admission and relocates the player inside the already-entered domain. |
 | `DLC1VQ05TempMoverScript.OnActivate` on `Dawnguard.esm:0088EE` to `Dawnguard.esm:003B92` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
@@ -789,7 +788,7 @@ Sovngarde and Hall of Valor
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:0E2D48` to `Skyrim.esm:04DE5A` (E0292) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:0E2D48` to `Skyrim.esm:04DE5A` (E0291) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 
 ## teldryn-realms
 
@@ -797,10 +796,10 @@ Teldryn Serious ship, rest, and vampire pocket worlds
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `TSR_TeldrynSerious.esp:02F8C5` to `TSR_TeldrynSerious.esp:02F690` (E0293) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `TSR_TeldrynSerious.esp:0A4A70` to `TSR_TeldrynSerious.esp:09F96A` (E0294) | First-entry door or player precursor | Pre-entry confirmation. TSR_TeleBoatScript |
-| `TSR_TeldrynSerious.esp:949579` to `TSR_TeldrynSerious.esp:94E6FF` (E0295) | First-entry door or player precursor | Pre-entry confirmation. TSRVampireBoxTeleportScript |
-| `TSR_TeldrynSerious.esp:94E706` to `TSR_TeldrynSerious.esp:94955E` (E0296) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `TSR_TeldrynSerious.esp:02F8C5` to `TSR_TeldrynSerious.esp:02F690` (E0292) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `TSR_TeldrynSerious.esp:0A4A70` to `TSR_TeldrynSerious.esp:09F96A` (E0293) | First-entry door or player precursor | Pre-entry confirmation. TSR_TeleBoatScript |
+| `TSR_TeldrynSerious.esp:949579` to `TSR_TeldrynSerious.esp:94E6FF` (E0294) | First-entry door or player precursor | Pre-entry confirmation. TSRVampireBoxTeleportScript |
+| `TSR_TeldrynSerious.esp:94E706` to `TSR_TeldrynSerious.esp:94955E` (E0295) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `TSR_TeleBoatScript.OnActivate` on `TSR_TeldrynSerious.esp:0A4A70` to `TSR_TeldrynSerious.esp:09F96A` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 | `TSRQuest_05015038.Fragment_120` on `TSR_TeldrynSerious.esp:015038` to `TSR_TeldrynSerious.esp:5C785C` | Internal or return move | internal. This story relocation follows entry into the shared Teldryn ship/rest/vampire domain. Its boat and box first-entry activators already confirm. |
 | `TSRteleshipscript.OnActivate` on `TSR_TeldrynSerious.esp:08B366` to `TSR_TeldrynSerious.esp:076D4A` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
@@ -812,15 +811,15 @@ Thalmor Embassy infiltration
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Alternate Start - Live Another Life.esp:052B42` to `Alternate Start - Live Another Life.esp:052B41` (E0297) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:013485` to `Skyrim.esm:0368C6` (E0298) | First-entry door or player precursor | Pre-entry confirmation. DelphineREF. The ready-to-leave topic TIF__000361DC confirms before stage 95; the shader does not interrupt unrelated dialogue. |
-| `Skyrim.esm:0361EE` to `Skyrim.esm:07C98F` (E0299) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:036320` to `Skyrim.esm:07C98E` (E0300) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:036329` to `Skyrim.esm:02FB8E` (E0301) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:036516` to `Skyrim.esm:07CB74` (E0302) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:03654A` to `Skyrim.esm:07DD00` (E0303) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:074069` to `Skyrim.esm:075A4B` (E0304) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:1070EA` to `Skyrim.esm:0368C6` (E0305) | First-entry door or player precursor | Pre-entry confirmation. MQ201 PlayerCarriageMarker alias 117. Veto picked-reference activation before furniture boarding and MQ201CarriageMarker sets stage 95. Delphine topic TIF__000361DC separately confirms before starting the same scene. |
+| `Alternate Start - Live Another Life.esp:052B42` to `Alternate Start - Live Another Life.esp:052B41` (E0296) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:013485` to `Skyrim.esm:0368C6` (E0297) | First-entry door or player precursor | Pre-entry confirmation. DelphineREF. The ready-to-leave topic TIF__000361DC confirms before stage 95; the shader does not interrupt unrelated dialogue. |
+| `Skyrim.esm:0361EE` to `Skyrim.esm:07C98F` (E0298) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:036320` to `Skyrim.esm:07C98E` (E0299) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:036329` to `Skyrim.esm:02FB8E` (E0300) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:036516` to `Skyrim.esm:07CB74` (E0301) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:03654A` to `Skyrim.esm:07DD00` (E0302) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:074069` to `Skyrim.esm:075A4B` (E0303) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:1070EA` to `Skyrim.esm:0368C6` (E0304) | First-entry door or player precursor | Pre-entry confirmation. MQ201 PlayerCarriageMarker alias 117. Veto picked-reference activation before furniture boarding and MQ201CarriageMarker sets stage 95. Delphine topic TIF__000361DC separately confirms before starting the same scene. |
 | `ARTH_QF_LALRumorsOfWarQuest_0207A334.Fragment_35` on `Alternate Start - Live Another Life.esp:07A334` to `Alternate Start - Live Another Life.esp:052B3E` | Internal or return move | internal. Alternate Start Thalmor residency is not MQ201 infiltration. This branch does not set MQ201 stage 100, unlocks exits, and joins the player to the Thalmor faction. The guarded-domain quest interval is inactive; no final-death warning is due. |
 
 ## unslaad
@@ -829,7 +828,7 @@ Unslaad main, Lost Unslaad, Northern Sanctuary, Dragon Peak
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Unslaad.esm:020129` to `Unslaad.esm:020128` (E0306) | First-entry door or player precursor | Pre-entry confirmation. XTEL; CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval. |
+| `Unslaad.esm:020129` to `Unslaad.esm:020128` (E0305) | First-entry door or player precursor | Pre-entry confirmation. XTEL; CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval. |
 | `CrbActSafetyFallingScript.OnTriggerEnter` on `Unslaad.esm:04ACF0` to `Unslaad.esm:04ACEF` | Internal or return move | internal. This is a safety reset, battle relocation, or ending within Unslaad after its exterior first entrance. The prospective exterior door confirms before the initial locked interval. |
 | `CrbActSafetyFallingScript.OnTriggerEnter` on `Unslaad.esm:33495A` to `Unslaad.esm:3441A0` | Internal or return move | internal. This is a safety reset, battle relocation, or ending within Unslaad after its exterior first entrance. The prospective exterior door confirms before the initial locked interval. |
 | `QF_zzzCrbMq05_03117B3F.Fragment_10` on `Unslaad.esm:117B3F` to `Unslaad.esm:138790` | Internal or return move | internal. Stage30 relocates a distant player to Kedama for the Jacobee scene inside the already-entered Unslaad domain. |
@@ -843,8 +842,8 @@ Nightcaller Temple, Vaermina's Torpor memory
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:017081` to `Skyrim.esm:09AE7D` (E0307) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Skyrim.esm:09DD91` to `Skyrim.esm:09DDE1` (E0308) | First-entry door or player precursor | Pre-entry confirmation. Vaermina's Torpor potion; DA16TorporEffectScript confirms before stage 145 and refunds on cancellation |
+| `Skyrim.esm:017081` to `Skyrim.esm:09AE7D` (E0306) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Skyrim.esm:09DD91` to `Skyrim.esm:09DDE1` (E0307) | First-entry door or player precursor | Pre-entry confirmation. Vaermina's Torpor potion; DA16TorporEffectScript confirms before stage 145 and refunds on cancellation |
 | `qf_da16_000242af.Fragment_118` on `Skyrim.esm:0242AF` to `Skyrim.esm:09DDE1` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 | `qf_da16_000242af.Fragment_120` on `Skyrim.esm:0242AF` to `Skyrim.esm:09DDE0` | Internal or return move | internal. This is the Torpor memory return; the potion effect confirms before starting stage145 and the outward transfer. |
 
@@ -854,7 +853,7 @@ VIGILANT act II, Lamae's dream
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:03B67B` to `Vigilant.esm:036E5D` (E0309) | First-entry door or player precursor | Pre-entry confirmation. Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader. |
+| `Vigilant.esm:03B67B` to `Vigilant.esm:036E5D` (E0308) | First-entry door or player precursor | Pre-entry confirmation. Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader. |
 | `QF_zzzBMMq03_01038526.Fragment_2` on `Vigilant.esm:038526` to `Vigilant.esm:036E5D` | Scripted first-entry path | pre-entry. The exact Vigilant.esm:03B67B trigger confirms 036E5D before quest 038526 stage 20, one-shot state, or disable in the winning defaultsetStageTrigSCRIPT. |
 
 ## vigilant-act2-matron
@@ -863,7 +862,7 @@ VIGILANT act II, Matron's Chamber during its scripted sequence
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:033C55` to `Vigilant.esm:034E6B` (E0310) | First-entry door or player precursor | Pre-entry confirmation. XTEL; Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber. |
+| `Vigilant.esm:033C55` to `Vigilant.esm:034E6B` (E0309) | First-entry door or player precursor | Pre-entry confirmation. XTEL; Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber. |
 | `QF_zzzBMMq03_01038526.Fragment_18` on `Vigilant.esm:038526` to `Vigilant.esm:03748C` | Internal or return move | internal. This returns from Lamae dream to the Matron Chamber already entered through its prospective doorway; it is not the chamber first entry. |
 
 ## vigilant-act3
@@ -872,7 +871,7 @@ VIGILANT act III, Bruiant estate and cursed rooms
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:049730` to `Vigilant.esm:048B7C` (E0311) | First-entry door or player precursor | Pre-entry confirmation. XTEL; Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2 |
+| `Vigilant.esm:049730` to `Vigilant.esm:048B7C` (E0310) | First-entry door or player precursor | Pre-entry confirmation. XTEL; Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2 |
 | `CODispelActivatorScript.OnActivate` on `Vigilant.esm:05823A` to `Vigilant.esm:05823F` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 | `CODispelActivatorScript.OnActivate` on `Vigilant.esm:05BBF4` to `Vigilant.esm:05BBF5` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 | `CODispelActivatorScript.OnActivate` on `Vigilant.esm:05DBC2` to `Vigilant.esm:05DBC3` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
@@ -885,23 +884,23 @@ VIGILANT act IV, Coldharbour and its detached end realms
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:0B2BD6` to `Vigilant.esm:093F35` (E0312) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Vigilant.esm:13C072` to `Vigilant.esm:13C06F` (E0313) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Vigilant.esm:1435CB` to `Vigilant.esm:08F2F3` (E0314) | First-entry door or player precursor | Pre-entry confirmation. CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0 |
-| `Vigilant.esm:32622D` to `Vigilant.esm:081E4C` (E0315) | First-entry door or player precursor | Pre-entry confirmation. defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state. |
-| `Vigilant.esm:365229` to `Vigilant.esm:081E4C` (E0316) | First-entry door or player precursor | Pre-entry confirmation. AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects. |
-| `Vigilant.esm:36522E` to `Vigilant.esm:36522F` (E0317) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Vigilant.esm:442D8C` to `Vigilant.esm:081E4C` (E0318) | First-entry door or player precursor | Pre-entry confirmation. Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
-| `Vigilant.esm:4454B8` to `Vigilant.esm:081E4C` (E0319) | First-entry door or player precursor | Pre-entry confirmation. Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
-| `Vigilant.esm:4D039F` to `Vigilant.esm:081E4C` (E0320) | First-entry door or player precursor | Pre-entry confirmation. Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
-| `Vigilant.esm:106679` to `Vigilant.esm:13712A` (E0325) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0 |
-| `Vigilant.esm:0E6A49` to `Vigilant.esm:137E61` (E0326) | First-entry door or player precursor | Pre-entry confirmation. Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse. |
-| `Vigilant.esm:0CAAAD` to `Vigilant.esm:13FC5D` (E0327) | First-entry door or player precursor | Pre-entry confirmation. CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0 |
-| `Vigilant.esm:05AE06` to `Vigilant.esm:05ADFE` (E0328) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2 |
-| `Vigilant.esm:06B546` to `Vigilant.esm:06B549` (E0329) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0 |
-| `Vigilant.esm:2A5332` to `Vigilant.esm:292EAB` (E0334) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
-| `Vigilant.esm:2B9BB1` to `Vigilant.esm:2B8836` (E0335) | First-entry door or player precursor | Pre-entry confirmation. CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
-| `Vigilant.esm:2BC399` to `Vigilant.esm:2BC385` (E0336) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| `Vigilant.esm:0B2BD6` to `Vigilant.esm:093F35` (E0311) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:13C072` to `Vigilant.esm:13C06F` (E0312) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:1435CB` to `Vigilant.esm:08F2F3` (E0313) | First-entry door or player precursor | Pre-entry confirmation. CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0 |
+| `Vigilant.esm:32622D` to `Vigilant.esm:081E4C` (E0314) | First-entry door or player precursor | Pre-entry confirmation. defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state. |
+| `Vigilant.esm:365229` to `Vigilant.esm:081E4C` (E0315) | First-entry door or player precursor | Pre-entry confirmation. AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects. |
+| `Vigilant.esm:36522E` to `Vigilant.esm:36522F` (E0316) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:442D8C` to `Vigilant.esm:081E4C` (E0317) | First-entry door or player precursor | Pre-entry confirmation. Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
+| `Vigilant.esm:4454B8` to `Vigilant.esm:081E4C` (E0318) | First-entry door or player precursor | Pre-entry confirmation. Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
+| `Vigilant.esm:4D039F` to `Vigilant.esm:081E4C` (E0319) | First-entry door or player precursor | Pre-entry confirmation. Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
+| `Vigilant.esm:106679` to `Vigilant.esm:13712A` (E0324) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0 |
+| `Vigilant.esm:0E6A49` to `Vigilant.esm:137E61` (E0325) | First-entry door or player precursor | Pre-entry confirmation. Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse. |
+| `Vigilant.esm:0CAAAD` to `Vigilant.esm:13FC5D` (E0326) | First-entry door or player precursor | Pre-entry confirmation. CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0 |
+| `Vigilant.esm:05AE06` to `Vigilant.esm:05ADFE` (E0327) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2 |
+| `Vigilant.esm:06B546` to `Vigilant.esm:06B549` (E0328) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0 |
+| `Vigilant.esm:2A5332` to `Vigilant.esm:292EAB` (E0333) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| `Vigilant.esm:2B9BB1` to `Vigilant.esm:2B8836` (E0334) | First-entry door or player precursor | Pre-entry confirmation. CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| `Vigilant.esm:2BC399` to `Vigilant.esm:2BC385` (E0335) | First-entry door or player precursor | Pre-entry confirmation. CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
 | `QF_zzzCHMemoryQuest01_0212C4F4.Fragment_0` on `Vigilant.esm:12C4F4` to `Vigilant.esm:12BF4C` | Scripted first-entry path | forced-on-entry. The Inquisitor/Mara alias OnDeath sets memory stage10. The killing hit has already happened, so no cancellable travel choice remains. Pausing the quest fragment would leave the resolved combat encounter half-executed. |
 | `QF_zzzCHMemoryQuest01_0212C4F4.Fragment_4` on `Vigilant.esm:12C4F4` to `Vigilant.esm:0F964C` | Internal or return move | internal. Stage30 returns to Mara in Coldharbour after the stage10 memory entry. |
 | `QF_zzzCHMemoryQuest01_0212C4F4.Fragment_6` on `Vigilant.esm:12C4F4` to `Vigilant.esm:0F964C` | Internal or return move | internal. Stage110 returns to Mara in Coldharbour after the memory ending. |
@@ -969,7 +968,7 @@ zCHWasteland
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:06F53A` to `Vigilant.esm:06CA17` (E0330) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0 |
+| `Vigilant.esm:06F53A` to `Vigilant.esm:06CA17` (E0329) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0 |
 | `QF_zzzCHMemoryQuest07_0206F53C.Fragment_0` on `Vigilant.esm:06F53C` to `Vigilant.esm:06CA17` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:06F53A precedes the quest stage and its teleport. |
 
 ## vigilant-segment-078779
@@ -978,8 +977,8 @@ zCHTrueEndWorld
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:08220D` to `Vigilant.esm:07FA2D` (E0331) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0 |
-| `Vigilant.esm:366594` to `Vigilant.esm:366596` (E0332) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:08220D` to `Vigilant.esm:07FA2D` (E0330) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0 |
+| `Vigilant.esm:366594` to `Vigilant.esm:366596` (E0331) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_zzzCHMemoryQuest08_02080E91.Fragment_0` on `Vigilant.esm:080E91` to `Vigilant.esm:07FA2D` | Scripted first-entry path | pre-entry. Native activation confirmation on Vigilant.esm:08220D precedes the quest stage and its teleport. |
 | `QF_zzzCHMemoryQuest08_02080E91.Fragment_8` on `Vigilant.esm:080E91` to `Vigilant.esm:080E95` | Internal or return move | internal. This is a later memory repositioning or return to Coldharbour. Its owning memory first-entry interaction and the original Coldharbour entry already supply their domain warnings. |
 
@@ -989,7 +988,7 @@ zCHColosseumWorld
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:093F35` to `Vigilant.esm:0B2BD6` (E0321) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:093F35` to `Vigilant.esm:0B2BD6` (E0320) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 
 ## vigilant-segment-2c5db1
 
@@ -997,7 +996,7 @@ zCHOldForestWorld
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:2CC218` to `Vigilant.esm:2C9AF5` (E0333) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene. |
+| `Vigilant.esm:2CC218` to `Vigilant.esm:2C9AF5` (E0332) | First-entry door or player precursor | Pre-entry confirmation. CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene. |
 | `QF_zzzCHMemoryQuest09_022CAE30.Fragment_5` on `Vigilant.esm:2CAE30` to `Vigilant.esm:2C9AF5` | Scripted first-entry path | pre-entry. Native activation confirmation on corpse2C9AE8 precedes memory09 stage10 and its Bard scene; the stage20 move is already accepted. |
 
 ## vigilant-segment-2da92a
@@ -1015,7 +1014,7 @@ Unclassified detached Coldharbour cell
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Vigilant.esm:025053` to `Vigilant.esm:0255F4` (E0322) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Vigilant.esm:025055` to `Vigilant.esm:026806` (E0323) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `Vigilant.esm:13C06F` to `Vigilant.esm:13C072` (E0324) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:025053` to `Vigilant.esm:0255F4` (E0321) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:025055` to `Vigilant.esm:026806` (E0322) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
+| `Vigilant.esm:13C06F` to `Vigilant.esm:13C072` (E0323) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `QF_zzzCOSubQ01_02324E7E.Fragment_0` on `Vigilant.esm:324E7E` to `Vigilant.esm:324E7F` | Scripted first-entry path | pre-entry. The martyr-branch dialogue CO_TIF__01066A38 confirms before stage80 enables the martyr trigger, fire, horn removal, or the forced NewLife move. |

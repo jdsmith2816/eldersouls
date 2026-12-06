@@ -13,6 +13,26 @@ PLUGIN = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from wjlib import BsaReader
 
+SCRIPT_PACKS = {
+    "Unofficial Skyrim Special Edition Patch": "core",
+    "VIGILANT": "vigilant",
+    "Beyond Reach": "arnima",
+    "The Wheels of Lull": "wheelsoflull",
+    "Obscure's College of Winterhold": "college",
+    "GLENMORIL": "glenmoril",
+    "Relics of Hyrule": "relicsofhyruledragonborn",
+    "Faction - Pit Fighter": "pit-fighter",
+}
+
+
+def script_pack(provider: dict) -> str:
+    parts = provider["path"].replace("\\", "/").split("/")
+    if "mods" in parts:
+        return SCRIPT_PACKS[parts[parts.index("mods") + 1]]
+    if "Stock Game" in parts:
+        return "core"
+    raise ValueError("Unknown script provider: " + provider["path"])
+
 
 def read_input(source: str) -> bytes:
     if "::" not in source:
@@ -73,9 +93,11 @@ def apply_patch(source: str, patch: str) -> str:
 def build() -> dict:
     output = ROOT / ".scratch/death-entry/source"
     output.mkdir(parents=True, exist_ok=True)
+    for source in output.glob("*.psc"):
+        source.unlink()
     pins = json.loads((PLUGIN / "scripts/patches/manifest.json").read_text())
     rows = [{"source": "plugins/elder-souls-death/scripts/Source/ESDeathEntry.psc", "output": "Scripts/ESDeathEntry.pex",
-             "ship_source": True}]
+             "ship_source": True, "pack": "core"}]
     metadata = load_metadata(PLUGIN)
     for declaration in metadata["declarations"]:
         data = checked_input(declaration["upstream_source"], declaration["upstream_source_sha256"])
@@ -99,7 +121,7 @@ def build() -> dict:
         source.write_text(patched, encoding="utf-8", newline="\n")
         rows.append({**pin, "source": source.relative_to(ROOT).as_posix(),
                      "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                     "ship_source": not pin.get("upstream_export", False)})
+                     "ship_source": not pin.get("upstream_export", False), "pack": script_pack(provider)})
     manifest = {"schema_version": 1, "declaration_roots": [output.relative_to(ROOT).as_posix(),
                 "plugins/elder-souls-death/scripts/Source", "tools/recreate/death/src",
                 ".scratch/stock-1170/Data/Source/Scripts"], "scripts": rows}

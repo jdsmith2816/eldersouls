@@ -6,6 +6,7 @@
 #include "PolicyEval.h"
 #include "DungeonKeywords.h"
 #include "QuestRunning.h"
+#include "StageConfirms.h"
 
 #include <SimpleIni.h>
 #include <algorithm>
@@ -774,6 +775,7 @@ namespace EntryWarnings
 			if (notice.error) logger::error("{}", notice.text);
 			else logger::info("{}", notice.text);
 		}
+		StageConfirms::DataLoaded(loaded.stageConfirms);
 		for (const auto& binding : loaded.gates) {
 			auto trigger = data->LookupForm(binding.trigger.local, binding.trigger.plugin.c_str());
 			auto destination = data->LookupForm<RE::TESObjectREFR>(binding.destination.local, binding.destination.plugin.c_str());

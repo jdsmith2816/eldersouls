@@ -193,5 +193,62 @@
   "recovery_owners": [],
   "unsafe_cells": [
     "WheelsOfLull.esp:052FA4"
+  ],
+  "scripts": [
+    {
+      "pex": "Scripts/TIF__04038EB8.pex",
+      "upstream_pex_sha256": "5a7a0a1be8010ede9e90f6f7d7c965f72cd09116a4c3b94c6d467b789a0c7200",
+      "patch_sha256": "14088333c483d1951365aba8d4859220b0628b6c7581ab2f6b1406db5357acd7"
+    },
+    {
+      "pex": "Scripts/TIF__0403E185.pex",
+      "upstream_pex_sha256": "9e980c0daaacfb8b77b320b4c0f0fd180c8a7edbe0609e3715a20003b491d9de",
+      "patch_sha256": "ae72aa2e900c4712c8275de67c32bd71c9c739158f012331860ae77561224e96"
+    },
+    {
+      "pex": "Scripts/TIF__0429596E.pex",
+      "upstream_pex_sha256": "35550a6d3d3aeb4c6bec17e36c097b4d85b1e0c42bb3ccf2b4f9d3adeed7c91c",
+      "patch_sha256": "5e83cffa5ce5e9d2fc7f408bdd07a4d4d6d9ad4f341149617dbd92e7800844d3"
+    },
+    {
+      "pex": "Scripts/TIF__0429596F.pex",
+      "upstream_pex_sha256": "77b26948fe8ba1da041ed683b8e0df0b4882be08348ff7dddfa4a37a8192ad43",
+      "patch_sha256": "79fc76d9ed028f890c2e98514f34837a4371495e6cfd8a9bdce3d68f00c7f135"
+    },
+    {
+      "pex": "Scripts/_Lull_SQ_LullMorTeleportScript.pex",
+      "upstream_pex_sha256": "f79babcecf0c558d8ec22938e44e2bd28bb2be74862b8085338d34ff041f470c",
+      "patch_sha256": "d352374d8889c8baa2b2e12dc66465e973be48a35ba88c216ea023319c1df48a"
+    },
+    {
+      "pex": "Scripts/_Lull_ArcheronTeleportBall.pex",
+      "upstream_pex_sha256": "51c8c48532c7efc3289ed6226c834f17af3819b2808ff77d53b75a29bbc06908",
+      "patch_sha256": "99d4c116a039177b1091da8e118dcd4fa1c9f39c1442850544cc6ff09a59f7f6"
+    },
+    {
+      "pex": "Scripts/_Lull_IdiotScript.pex",
+      "upstream_pex_sha256": "eafb536ddb29a02d552fd0f01e66f9733db870bd253a0e2a44aabfc8cea82870",
+      "patch_sha256": "245ddc0ddbcbaae95da2c74577765bc2da2d81dec42659c8195e68d792afc010"
+    },
+    {
+      "pex": "Scripts/_Lull_TramScript.pex",
+      "upstream_pex_sha256": "1011fff00ecfd4fb27544b9ce20b47834b2bbb0263bd9c13df4f25cb1ae13105",
+      "patch_sha256": "2dc1c61a470d18cf6fb8ebd8c0ae50c8016002d29cb159df1e60f6aaaa6f841b"
+    },
+    {
+      "pex": "Scripts/_lull_UpgateMainScript.pex",
+      "upstream_pex_sha256": "9725eca94b24bf16d861ac33d8f043b80d089d2945f2da9e0eb90652eacebdf7",
+      "patch_sha256": "276a16c4ba6232b22cb82a3996442b2ab99cf259607e52cfd8be1b87399f4b5e"
+    },
+    {
+      "pex": "Scripts/TIF__0403E17F.pex",
+      "upstream_pex_sha256": "9bf89129a49d9993f441d56e2c5422372264413a59e92f8e68e64249df7aba67",
+      "patch_sha256": "cb7d8dd143d1d0fb4862f8bccf0ad6f6cdb8216bf450db871caa3add7b71d2c1"
+    },
+    {
+      "pex": "Scripts/_Lull_Boiling_WhistlingKingFight.pex",
+      "upstream_pex_sha256": "dfa7ab16afb1c8a6ccd667773fd5442d9f53694ee10f61ebe38a7f022f2748a7",
+      "patch_sha256": "4a6c1a8545e8eb13010efc1755370515ffe15bad0831100dd96da1c6fd4d2f2a"
+    }
   ]
 }

@@ -248,20 +248,20 @@ repo_paths = ["tools/fix/dyndolod_messages.py", "tools/fix/DynDOLODMessages/Prog
 evidence = ["tools/fix/dyndolod_messages.py", "https://dyndolod.info/Messages/Property-Not-Found-In-Scripts", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
-id = "death-shared-stage-trigger-artifacts-the-tournament-of-the-ten-bloods"
+id = "death-boethiah-world-entry"
 mod = "Artifacts - The Tournament of the Ten Bloods"
 nexus = { mod = 15264, file = 51382 }
 version = "2.1.0.0"
-affected = ["defaultsetStageTrigSCRIPT.pex / exact self, quest and stage gates in patch"]
-problem = "These mod-specific uses of the shared stage trigger can advance to a guarded death domain without confirmation."
-symptom = "[INFERENCE] A shared trigger entry bypasses the pre-entry cancellation warning."
-fix = "Gate only the exact mod reference/quest/stage tuples through ESDeathEntry.Confirm; leave other shared-script users unchanged."
-apply = "plugins/elder-souls-death/scripts/patches/defaultsetStageTrigSCRIPT.patch"
+affected = ["ArtifactsOfBoethiah.esp:0387F9", "SKSE/Plugins/ElderSoulsDeath/artifactsofboethiah.json"]
+problem = "The TombPortal enters the guarded Boethiah world from Tamriel. The previous stage-40 guard ran only after the player was already inside that same guarded world."
+symptom = "The real portal offered an acknowledgement instead of the pre-entry Enter or Turn back choice."
+fix = "Intercept the outside-world TombPortal before activation. Remove the redundant stage-40 tuple; the original tournament transition remains unchanged inside the warned world."
+apply = "plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json"
 classification = "polish"
-status = "applied"
-recheck = "Diff all referenced FormIDs, quest stages and source trigger control flow in the updated mod and the USSEP winner. If a tuple or precursor changes, this shared guard no longer covers the entry. Rebase only after tracing the new entry and cancellation branch."
-repo_paths = ["plugins/elder-souls-death/scripts/patches/defaultsetStageTrigSCRIPT.patch", "plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json", "tools/recreate/death/compile_scripts.py"]
-evidence = ["plugins/elder-souls-death/scripts/patches/defaultsetStageTrigSCRIPT.patch", "plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json", "tools/recreate/death/compile_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+status = "pending"
+recheck = "At quest stage30, activate TombPortal 0387F9 from Tamriel. Turn back must preserve stage, cell and position; Enter must cross into FFAOBBoethiahPlane once. Verify the later 0387FD stage40 transition does not show another warning."
+repo_paths = ["plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json", "plugins/elder-souls-death/tools/write_packs.py", "plugins/elder-souls-death/packs/artifactsofboethiah.json"]
+evidence = ["plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json", "https://github.com/jdsmith2816/eldersouls/issues/228"]
 
 [[fix]]
 id = "beast-absent-morph-bindings"
@@ -4877,7 +4877,7 @@ version = "4.2.4.0b"
 affected = ["Scripts/defaultsetStageAliasScript.pex", "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.bsa :: scripts\\defaultsetstagealiasscript.pex"]
 problem = "The original scripted entry runs its quest stage or teleport without consulting the Classic death-system guarded-domain warning. Winning upstream PEX SHA-256: 9d797628b2c7fd2d46290ef5558f4445e91f5778a0b991e88dec3a6de9c893c3."
 symptom = "[INFERENCE] The player can enter a restricted recovery domain through this scripted route without the pre-entry warning or cancellation opportunity."
-fix = "Call ESDeathEntry.Confirm before the original transition and return on cancellation. Guard arguments: Game.GetFormFromFile(0x085C53, \"Skyrim.esm\") as ObjectReference. Preserve upstream work outside the exact patch hunks."
+fix = "Call ESDeathEntry.ConfirmStage with the alias reference, owning quest and requested stage before the original transition. The core pack binds DA15 stage 55 to Skyrim.esm:085C53."
 apply = "plugins/elder-souls-death/scripts/patches/defaultsetStageAliasScript.patch"
 classification = "polish"
 status = "applied"
@@ -4893,7 +4893,7 @@ version = "4.2.4.0b"
 affected = ["Scripts/defaultsetStageTrigSCRIPT.pex", "MO2/mods/Unofficial Skyrim Special Edition Patch/Unofficial Skyrim Special Edition Patch.bsa :: scripts\\defaultsetstagetrigscript.pex"]
 problem = "The original scripted entry runs its quest stage or teleport without consulting the Classic death-system guarded-domain warning. Winning upstream PEX SHA-256: 1273e86a6f3dcbef05c29876db0ceadaee215783285e497dc335bae829557391."
 symptom = "[INFERENCE] The player can enter a restricted recovery domain through this scripted route without the pre-entry warning or cancellation opportunity."
-fix = "Call ESDeathEntry.Confirm before the original transition and return on cancellation. Guard arguments: Game.GetFormFromFile(0x00DD52, \"ArtifactsOfBoethiah.esp\") as ObjectReference; Game.GetFormFromFile(0x036E5D, \"Vigilant.esm\") as ObjectReference; Game.GetFormFromFile(0x081E4C, \"Vigilant.esm\") as ObjectReference; Game.GetFormFromFile(0x1DD65A, \"arnima.esm\") as ObjectReference. Preserve upstream work outside the exact patch hunks."
+fix = "Call ESDeathEntry.ConfirmStage with the trigger, quest and stage before the original transition. Per-mod stage_confirms rows select destinations for VIGILANT and Beyond Reach. Return on cancellation without changing the upstream prerequisites or one-shot state."
 apply = "plugins/elder-souls-death/scripts/patches/defaultsetStageTrigSCRIPT.patch"
 classification = "polish"
 status = "applied"
@@ -5245,7 +5245,7 @@ version = "1.6.2.0"
 affected = ["defaultsetStageTrigSCRIPT.pex / exact self, quest and stage gates in patch"]
 problem = "These mod-specific uses of the shared stage trigger can advance to a guarded death domain without confirmation."
 symptom = "[INFERENCE] A shared trigger entry bypasses the pre-entry cancellation warning."
-fix = "Gate only the exact mod reference/quest/stage tuples through ESDeathEntry.Confirm; leave other shared-script users unchanged."
+fix = "Call ESDeathEntry.ConfirmStage before the original stage change. The vigilant pack lists the exact trigger, quest, stage and destination. Other shared-script users remain unchanged."
 apply = "plugins/elder-souls-death/scripts/patches/defaultsetStageTrigSCRIPT.patch"
 classification = "polish"
 status = "applied"

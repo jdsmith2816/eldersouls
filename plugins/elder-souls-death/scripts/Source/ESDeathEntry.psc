@@ -13,6 +13,16 @@ Bool Function Confirm(ObjectReference destination) Global
 	Return controller.ConfirmScriptedEntry(destination)
 EndFunction
 
+Bool Function ConfirmStage(ObjectReference akTrigger, Quest akQuest, Int aiStage) Global
+	ObjectReference destination = StageConfirmDestination(akTrigger, akQuest, aiStage)
+	If !destination
+		Return True
+	EndIf
+	Return Confirm(destination)
+EndFunction
+
+ObjectReference Function StageConfirmDestination(ObjectReference akTrigger, Quest akQuest, Int aiStage) Global Native
+
 Function Notify(ObjectReference destination) Global
 	ElderSouls_DeathScript controller = GetController()
 	If controller != None && destination != None

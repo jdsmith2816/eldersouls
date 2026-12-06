@@ -7,6 +7,7 @@ already on disk when only the policy changed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -41,6 +42,14 @@ START_GATES = {
          "end_until_completed": True},
     ],
 }
+STAGE_CONFIRMS = [
+    {"trigger": "Vigilant.esm:03B67B", "quest": "Vigilant.esm:038526", "stage": 20, "destination": "Vigilant.esm:036E5D"},
+    {"trigger": "Vigilant.esm:4D039F", "quest": "Vigilant.esm:4D0376", "stage": 70, "destination": "Vigilant.esm:081E4C"},
+    {"trigger": "Vigilant.esm:442D8C", "quest": "Vigilant.esm:4419E5", "stage": 40, "destination": "Vigilant.esm:081E4C"},
+    {"trigger": "Vigilant.esm:4454B8", "quest": "Vigilant.esm:444115", "stage": 40, "destination": "Vigilant.esm:081E4C"},
+    {"trigger": "arnima.esm:6BD4E2", "quest": "arnima.esm:3B67E6", "stage": 70, "destination": "arnima.esm:1DD65A"},
+    {"quest": "Skyrim.esm:02AC68", "stage": 55, "destination": "Skyrim.esm:085C53"},
+]
 
 
 def plugin_of(form: str) -> str:
@@ -155,8 +164,22 @@ def documents(policy: dict, gates: list[dict]) -> dict[str, dict]:
         pack(pack_of(forms))["gates"].append(gate)
     for name, rows in START_GATES.items():
         pack(name)["start_gates"] = rows
+    for row in STAGE_CONFIRMS:
+        forms = [row["quest"], row["destination"], *([row["trigger"]] if "trigger" in row else [])]
+        pack(pack_of(forms)).setdefault("stage_confirms", []).append(row)
+    pack("new-beginnings")["requires"] = [LAL, "Alternate Start - Live Another Life - New Beginnings.esp"]
+    from build_script_overrides import script_pack
+    from entry_metadata import load_metadata
+    scripts = json.loads((PLUGIN / "scripts/patches/manifest.json").read_text(encoding="utf-8"))["scripts"]
+    scripts += load_metadata(PLUGIN)["scripts"]
+    for script in scripts:
+        pack(script_pack(script["winning_pex"])).setdefault("scripts", []).append({
+            "pex": script["output"],
+            "upstream_pex_sha256": script["winning_pex_sha256"],
+            "patch_sha256": hashlib.sha256((PLUGIN / script["patch"]).read_bytes()).hexdigest(),
+        })
     for name, document in packs.items():
-        document["requires"] = ["Skyrim.esm"] if name == "core" else REQUIRES.get(name) or _requires(name, document)
+        document["requires"] = document["requires"] or (["Skyrim.esm"] if name == "core" else REQUIRES.get(name) or _requires(name, document))
         document["domains"].sort(key=lambda row: row["index"])
         document["gates"].sort(key=lambda row: row["trigger"])
         document["flag_allowlist"].sort()
@@ -173,6 +196,8 @@ def _requires(name: str, document: dict) -> list[str]:
         plugins.update(plugin_of(form) for form in [*domain["worlds"], *domain["locations"], *domain["cells"]])
     for gate in document["gates"]:
         plugins.update(plugin_of(form) for form in (gate["trigger"], gate["destination"], gate.get("quest")) if form)
+    for row in document.get("stage_confirms", []):
+        plugins.update(plugin_of(form) for form in (row["quest"], row["destination"], row.get("trigger")) if form)
     plugins.update(plugin_of(form) for form in document["flag_allowlist"])
     plugins.update(plugin_of(form) for form in document.get("unsafe_cells", []))
     plugins.update(plugin_of(form) for form in document.get("ignored_targets", []))

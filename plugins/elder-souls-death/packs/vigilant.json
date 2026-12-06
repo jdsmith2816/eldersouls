@@ -995,5 +995,108 @@
     "Vigilant.esm:0F9C21",
     "Vigilant.esm:12BE8C",
     "Vigilant.esm:4E7F2E"
+  ],
+  "stage_confirms": [
+    {
+      "trigger": "Vigilant.esm:03B67B",
+      "quest": "Vigilant.esm:038526",
+      "stage": 20,
+      "destination": "Vigilant.esm:036E5D"
+    },
+    {
+      "trigger": "Vigilant.esm:4D039F",
+      "quest": "Vigilant.esm:4D0376",
+      "stage": 70,
+      "destination": "Vigilant.esm:081E4C"
+    },
+    {
+      "trigger": "Vigilant.esm:442D8C",
+      "quest": "Vigilant.esm:4419E5",
+      "stage": 40,
+      "destination": "Vigilant.esm:081E4C"
+    },
+    {
+      "trigger": "Vigilant.esm:4454B8",
+      "quest": "Vigilant.esm:444115",
+      "stage": 40,
+      "destination": "Vigilant.esm:081E4C"
+    }
+  ],
+  "scripts": [
+    {
+      "pex": "Scripts/CHPelinalMemoryTriggerScript.pex",
+      "upstream_pex_sha256": "e41c0a10b572c35da2b369b7fd7ffa3309a296a21819ce9652746fb9a53cf697",
+      "patch_sha256": "eebcf664f8655f4d37d44d9a41f9886c71186c4ef90f7c267e1a6e65ee34b4a2"
+    },
+    {
+      "pex": "Scripts/CHMorihausMemoryTriggerScript.pex",
+      "upstream_pex_sha256": "04d9e00d501b47e21c2358dcfdf92ae5625a34976a045cb98c6b336a4ea0b35d",
+      "patch_sha256": "1e07d77304fdf510665c48968ade53e0860c3658fce49b559710fc2eea39e00d"
+    },
+    {
+      "pex": "Scripts/AoM06_TIF__0100A3DA.pex",
+      "upstream_pex_sha256": "925d9b9a6eee49bd673921d342ba51859d04c1d2646a8f5d7f9003b354b2882f",
+      "patch_sha256": "36215a0122855afffec1b3a9f197c5a4980a6256d0ced6485534cf6cc9e42a64"
+    },
+    {
+      "pex": "Scripts/AoMqOwl_TIF__02442D7D.pex",
+      "upstream_pex_sha256": "3516c1e0936033724b0a6a9081f92e33e244514b0896e8c1a189af4f7c170a73",
+      "patch_sha256": "ef61d824993b94dd9a357a9b6003fbd40d6032d2c4c07f70357fdeac40c3e0e2"
+    },
+    {
+      "pex": "Scripts/COqOwl_TIF__02444129.pex",
+      "upstream_pex_sha256": "da75e544f24c1394ab446fd2807b1356b0c9a4c7209e279536d958651ba4f24b",
+      "patch_sha256": "2168db61b7c8161a06154d0b661ef3e497126d9f2351a1c084c1d84af3e38563"
+    },
+    {
+      "pex": "Scripts/AoMEp04StartPaintingScript.pex",
+      "upstream_pex_sha256": "fae0678921d3e7db30393161a6170cf85637ecf124abfba6d8b2353399922a21",
+      "patch_sha256": "6359a12c192338724dce845819e7bb4d6e1bebd78ae2c8d26fed3ef8e229c399"
+    },
+    {
+      "pex": "Scripts/BM03_TIF__0103BC24.pex",
+      "upstream_pex_sha256": "785e8b83575d72198d4a98b1119d7b6b714da1c8c5c292d6e1bafb760e9482f7",
+      "patch_sha256": "9411bb4aeff97ed19ed408bef768b0a7b6dbc1c7529e857567c8c6cfd751336c"
+    },
+    {
+      "pex": "Scripts/CO_TIF__01066A3F.pex",
+      "upstream_pex_sha256": "3a40528c8ee6fb719bd6a699b61611d3f15d69803581926287c5a90f601f193f",
+      "patch_sha256": "9ad761fe01d12625fe3169beac8784f5c3c9326c5c19d8378370f36442efae97"
+    },
+    {
+      "pex": "Scripts/CO_TIF__01066A38.pex",
+      "upstream_pex_sha256": "e4c9271b0bf86552dfce364d65ef67691096dfd04b02ab1e8bc33fc996224d74",
+      "patch_sha256": "f9c39e1ada990954ce9a19ca612d27aafaf344a4c939a08c4142017965e8688b"
+    },
+    {
+      "pex": "Scripts/AoM09_TIF__01011B53.pex",
+      "upstream_pex_sha256": "90cfdfc6a747c721a516948d93178c1c4e883ec1fbde1755f876d668d19d25d2",
+      "patch_sha256": "88cbc79157931a03786026f4b7ebde3ad7ad935c6757ceb6cce2765f8bfbb861"
+    },
+    {
+      "pex": "Scripts/AoMqGE_TIF__024D0386.pex",
+      "upstream_pex_sha256": "580ad05d9a37fcf40576c0c0a354710c4c226deca88f704b5b89903fda6c5ade",
+      "patch_sha256": "20a57c51b0de731c3cd6bcb1143b60ee7075b1d1e3cb96e4af0d97f7fca4bc55"
+    },
+    {
+      "pex": "Scripts/AoMqGE_TIF__024D0388.pex",
+      "upstream_pex_sha256": "e918f52b18b2c56ccd89dc77f507236c59afa421c6a2775742d4da7462b9127b",
+      "patch_sha256": "7a3a1f400f0e8d111c0cfc00e4c64c2ed67e0bcb4c3c1f9d3217d1b8bd9798b7"
+    },
+    {
+      "pex": "Scripts/AoMqGE_TIF__024D038A.pex",
+      "upstream_pex_sha256": "43ed2fdb9ff69fccdca4d6e4833f2c7c7278c682952b7392568cf5d794882fec",
+      "patch_sha256": "7318389d57c0c4577c8483860740e7cea39787b00febf3dc314ca36da7b40dce"
+    },
+    {
+      "pex": "Scripts/AoMqGE_TIF__024D038C.pex",
+      "upstream_pex_sha256": "e1582ea4562ce110936225db634d2f4cde5ce12a877f54b05cf59d61c06aa2b9",
+      "patch_sha256": "648a1c49a5bccc787ce66c7a8001f85eaccf1dc5b206e41f7be7e21ef9507eb1"
+    },
+    {
+      "pex": "Scripts/AoMqGE_TIF__024D038E.pex",
+      "upstream_pex_sha256": "a464afa2de07d41dc732408a43bc095f5bad7cd09c8f82226a59863e6e1848f8",
+      "patch_sha256": "d8c65ad2b250b06b3d9660bb2c579173264d281bc728c5a85dab22b97d50f003"
+    }
   ]
 }

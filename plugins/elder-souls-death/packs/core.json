@@ -569,5 +569,64 @@
     "Skyrim.esm:10EE46",
     "Skyrim.esm:10EE47",
     "Skyrim.esm:10FC15"
+  ],
+  "stage_confirms": [
+    {
+      "quest": "Skyrim.esm:02AC68",
+      "stage": 55,
+      "destination": "Skyrim.esm:085C53"
+    }
+  ],
+  "scripts": [
+    {
+      "pex": "Scripts/DLC2BlackBookScript.pex",
+      "upstream_pex_sha256": "9b8f74d603df031de3bea575e369bf04bd975202b09c69dead72a0a2280ed3b3",
+      "patch_sha256": "289e59df445a302a0d32a0a90b0cf6323faccb51c9601de47813d925a8fbbb50"
+    },
+    {
+      "pex": "Scripts/DA16TorporEffectScript.pex",
+      "upstream_pex_sha256": "6b58e622669f601690d457c07911e0b5a78884391c1b34a62c03f09f70a9688b",
+      "patch_sha256": "a6d533d85bf0649c5ef0efdf9e6148bfd21f401f813c114d0b488e2d3202063c"
+    },
+    {
+      "pex": "Scripts/defaultsetStageAliasScript.pex",
+      "upstream_pex_sha256": "9d797628b2c7fd2d46290ef5558f4445e91f5778a0b991e88dec3a6de9c893c3",
+      "patch_sha256": "026e41ba220f5afc7dd7666364d1861438770c60ab3b0be279d341cc0e431b16"
+    },
+    {
+      "pex": "Scripts/TIF__00092E0C.pex",
+      "upstream_pex_sha256": "5ce79668991dbb4dbb2fa5c01ac93d94b6bcb4a63f1d793873b89431da9ffc5e",
+      "patch_sha256": "8fbadadfe4721ba33ccb52ee30a7cc7a4532b26b0d0d5338b8a4005a9522e281"
+    },
+    {
+      "pex": "Scripts/TIF__00093775.pex",
+      "upstream_pex_sha256": "d90aee3d7fd4483dc0d771faeacb913f4d07e98b508723a2d1411325a80a325e",
+      "patch_sha256": "551acaa6786944a65709f455e4c131340ed5a1ab06d32c45998739ad60b6ed37"
+    },
+    {
+      "pex": "Scripts/TIF__000871B1.pex",
+      "upstream_pex_sha256": "ca52aabe9ff3b37826717bdb583268ab67f97f64dbb7dc2517421260dff6e652",
+      "patch_sha256": "f857bf88aab644aac8d6e34a2804ef6ed2764a84bcf158e77241c3d8c2ebfbaa"
+    },
+    {
+      "pex": "Scripts/MS10QuestScript.pex",
+      "upstream_pex_sha256": "6dd8f0d68d1fb556623b911c70f66fb5834e09989090f219d824d646e8f0d40a",
+      "patch_sha256": "5c3669e4c2a34406134f950837fc30ca20ef768e6553ab6377a9a58f13cdff48"
+    },
+    {
+      "pex": "Scripts/TIF__0004DE3C.pex",
+      "upstream_pex_sha256": "4d9efadaf0fde4de6cd8616eb7ea443bafb3a31c4ba6ee8256101a85dca2a8b8",
+      "patch_sha256": "77a151b0ffd2c77c729991ed038774eaf2b8efa21e993f7a1f53454b0c03d98b"
+    },
+    {
+      "pex": "Scripts/TIF__000361DC.pex",
+      "upstream_pex_sha256": "aaf92aa8f14d9406a8e3b5b37f352679c46a033ee3832c64dcf3171ca520930f",
+      "patch_sha256": "f198a25c7d47469bc96196fa658d0ba3b0af7d56ed60417cbdf363b6a9a4ae69"
+    },
+    {
+      "pex": "Scripts/defaultsetStageTrigSCRIPT.pex",
+      "upstream_pex_sha256": "1273e86a6f3dcbef05c29876db0ceadaee215783285e497dc335bae829557391",
+      "patch_sha256": "cf74178c44000a9d79b89ab503363d2e32b547f22bd52112986ce72063bd45cd"
+    }
   ]
 }

@@ -1,4 +1,5 @@
 """Artifact replacement must not change a separately deployed hardlink."""
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -78,11 +79,39 @@ def test_pack_plan_ships_current_json_and_names_stale_files(tmp_path):
     planned = installer.pack_plan()
     names = [Path(relative).name for _, relative in planned]
     assert "core.json" in names
-    assert all(relative.startswith("SKSE/Plugins/ElderSoulsDeath/") for _, relative in planned)
+    assert all("/SKSE/Plugins/ElderSoulsDeath/" in relative for _, relative in planned)
     installed = tmp_path / "SKSE/Plugins/ElderSoulsDeath"
     installed.mkdir(parents=True)
     (installed / "core.json").write_text("{}", encoding="utf-8")
     (installed / "gone.json").write_text("{}", encoding="utf-8")
     (installed / "ElderSoulsDeath.dll").write_bytes(b"dll")
-    stale = installer.stale_packs(tmp_path, [relative for _, relative in planned])
+    core = installer.CORE_MOD + "/"
+    stale = installer.stale_packs(tmp_path, [relative.removeprefix(core) for _, relative in planned if relative.startswith(core)])
     assert stale == ["SKSE/Plugins/ElderSoulsDeath/gone.json"]
+
+
+def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path):
+    compiled = tmp_path / "compiled"
+    plugin = tmp_path / "plugin"
+    compiled.mkdir()
+    plugin.mkdir()
+    overrides = tmp_path / "script-overrides.json"
+    overrides.write_text(json.dumps({"scripts": [{"source": "scripts/Memory.psc", "pack": "vigilant"}]}))
+    (compiled / "compile.json").write_text(json.dumps({"override_manifest": str(overrides), "scripts": [
+        {"source": "scripts/Core.psc", "ship_source": True},
+        {"source": "scripts/Memory.psc", "ship_source": False},
+    ]}))
+    voice = "sound/voice/" + installer.STATUES[0].lower() + "/voice/test.fuz"
+    (plugin / "plugin.json").write_text(json.dumps({"statue": {
+        "plugins": list(installer.STATUES), "voice": [{"path": voice}],
+    }}))
+    artifacts, retired = installer.plan(tmp_path)
+    destinations = {relative for _, relative in artifacts}
+    assert installer.CORE_MOD + "/Scripts/Core.pex" in destinations
+    assert installer.pack_mod("vigilant") + "/Scripts/Memory.pex" in destinations
+    assert installer.CORE_MOD + "/Scripts/Memory.pex" not in destinations
+    assert installer.CORE_MOD + "/Scripts/Memory.pex" in retired
+    assert installer.pack_mod("vigilant") + "/Scripts/Source/Memory.psc" in retired
+    assert installer.pack_mod("vigilant") + "/" + installer.VIGILANT in destinations
+    assert installer.pack_mod("lal") + "/" + voice in destinations
+    assert installer.CORE_MOD + "/" + voice in retired

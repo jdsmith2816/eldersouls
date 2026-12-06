@@ -2147,22 +2147,11 @@
       "destination": "ArtifactsOfBoethiah.esp:00DD52",
       "domain": "boethiah-plane",
       "kind": "door",
-      "source": "Visible FFAOBTombPortal leads into the tomb. Its invisible entrance trigger 0387FD, not the portal activation, confirms the actual tournament commitment before stage 40.",
+      "source": "XTEL crosses from Tamriel to FFAOBBoethiahPlane through portal 0387F9. Intercept the activation before that first world entry. Stage trigger 0387FD is already inside the same guarded world and is not an entry guard.",
       "capture": "E0195",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": true
-    },
-    {
-      "reference": "ArtifactsOfBoethiah.esp:0387FD",
-      "destination": "ArtifactsOfBoethiah.esp:00DD52",
-      "domain": "boethiah-plane",
-      "kind": "precursor",
-      "source": "FFAOBTournamentEntrance uses defaultsetStageTrigSCRIPT. Its override confirms before stage 40 and preserves the trigger on cancellation. This trigger volume has no visible 3D; use the tomb portal for the visible shader.",
-      "capture": "E0196",
-      "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
-      "cell": "ArtifactsOfBoethiah.esp:0060F0",
-      "initially_disabled": false
     },
     {
       "reference": "ArtifactsOfBoethiah.esp:03AFC0",
@@ -2170,7 +2159,7 @@
       "domain": "boethiah-plane",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0197",
+      "capture": "E0196",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -2181,7 +2170,7 @@
       "domain": "cidhna-mine",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0198",
+      "capture": "E0197",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:016E02",
       "initially_disabled": false
@@ -2192,7 +2181,7 @@
       "domain": "cidhna-mine",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0199",
+      "capture": "E0198",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:016E02",
       "initially_disabled": false
@@ -2203,7 +2192,7 @@
       "domain": "cidhna-mine",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0200",
+      "capture": "E0199",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:016E02",
       "initially_disabled": false
@@ -2214,7 +2203,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0201",
+      "capture": "E0200",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -2225,7 +2214,7 @@
       "domain": "glenmoril-hubs",
       "kind": "precursor",
       "source": "defaultsetStageActSCRIPT sets zzzLrhMq01 stage70. Confirmation precedes the stage-owned guarded hub sequence.",
-      "capture": "E0202",
+      "capture": "E0201",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": true
@@ -2236,7 +2225,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0203",
+      "capture": "E0202",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00437A",
       "initially_disabled": false
@@ -2247,7 +2236,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0204",
+      "capture": "E0203",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00A013",
       "initially_disabled": false
@@ -2258,7 +2247,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0205",
+      "capture": "E0204",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00AA54",
       "initially_disabled": false
@@ -2269,7 +2258,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0206",
+      "capture": "E0205",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00BF51",
       "initially_disabled": false
@@ -2280,7 +2269,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0207",
+      "capture": "E0206",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00E1F2",
       "initially_disabled": false
@@ -2291,7 +2280,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0208",
+      "capture": "E0207",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00CB50",
       "initially_disabled": false
@@ -2302,7 +2291,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0209",
+      "capture": "E0208",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00F629",
       "initially_disabled": false
@@ -2313,7 +2302,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0210",
+      "capture": "E0209",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:01507A",
       "initially_disabled": false
@@ -2324,7 +2313,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0211",
+      "capture": "E0210",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -2335,7 +2324,7 @@
       "domain": "glenmoril-hubs",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0212",
+      "capture": "E0211",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -2346,7 +2335,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0213",
+      "capture": "E0212",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:009086",
       "initially_disabled": false
@@ -2357,7 +2346,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0214",
+      "capture": "E0213",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00D9C7",
       "initially_disabled": true
@@ -2368,7 +2357,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0215",
+      "capture": "E0214",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00D9C7",
       "initially_disabled": true
@@ -2379,7 +2368,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0216",
+      "capture": "E0215",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00D9C7",
       "initially_disabled": true
@@ -2390,7 +2379,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0217",
+      "capture": "E0216",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00D9C7",
       "initially_disabled": true
@@ -2401,7 +2390,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0218",
+      "capture": "E0217",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:00D9C7",
       "initially_disabled": true
@@ -2412,7 +2401,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0219",
+      "capture": "E0218",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:0099F2",
       "initially_disabled": true
@@ -2423,7 +2412,7 @@
       "domain": "glenmoril-missions",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0220",
+      "capture": "E0219",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:014FC8",
       "initially_disabled": true
@@ -2434,7 +2423,7 @@
       "domain": "glenmoril-void",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0221",
+      "capture": "E0220",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Glenmoril.esm:007A50",
       "initially_disabled": false
@@ -2445,7 +2434,7 @@
       "domain": "grim-reaper-realm",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0222",
+      "capture": "E0221",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "GrimmerReaper.esp:0756F0",
       "initially_disabled": false
@@ -2456,7 +2445,7 @@
       "domain": "irkngthand-flood",
       "kind": "door",
       "source": "XTEL; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard.",
-      "capture": "E0223",
+      "capture": "E0222",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:054226",
       "initially_disabled": false
@@ -2467,7 +2456,7 @@
       "domain": "irkngthand-flood",
       "kind": "door",
       "source": "TG08BLastDoorScript; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard.",
-      "capture": "E0224",
+      "capture": "E0223",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:0527F2",
       "initially_disabled": false
@@ -2478,7 +2467,7 @@
       "domain": "japhets-folly",
       "kind": "precursor",
       "source": "MS10 TransitMerc alias 11, MS10StartAssaultMercREF. Sailor topic TIF__0006BC16 calls SetSail directly; the override confirms before any ship, quest, follower, or player changes.",
-      "capture": "E0225",
+      "capture": "E0224",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": true
@@ -2489,7 +2478,7 @@
       "domain": "kagrenac-chamber",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0226",
+      "capture": "E0225",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:07BEF7",
       "initially_disabled": true
@@ -2500,7 +2489,7 @@
       "domain": "kagrenac-chamber",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0227",
+      "capture": "E0226",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Tools of Kagrenac.esp:7F0C86",
       "initially_disabled": false
@@ -2511,7 +2500,7 @@
       "domain": "kagrenac-chamber",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0228",
+      "capture": "E0227",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Tools of Kagrenac.esp:7F0C86",
       "initially_disabled": false
@@ -2522,7 +2511,7 @@
       "domain": "kagrenac-pass",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0229",
+      "capture": "E0228",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:07BEF7",
       "initially_disabled": true
@@ -2533,7 +2522,7 @@
       "domain": "kagrenac-pass",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0230",
+      "capture": "E0229",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Tools of Kagrenac.esp:83EDC8",
       "initially_disabled": false
@@ -2544,7 +2533,7 @@
       "domain": "kagrenac-pass",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0231",
+      "capture": "E0230",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Tools of Kagrenac.esp:83EDBB",
       "initially_disabled": false
@@ -2555,7 +2544,7 @@
       "domain": "lucien-oblivion",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0232",
+      "capture": "E0231",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Lucien.esp:1A668B",
       "initially_disabled": true
@@ -2566,7 +2555,7 @@
       "domain": "lucien-oblivion",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0233",
+      "capture": "E0232",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Lucien.esp:297343",
       "initially_disabled": false
@@ -2577,7 +2566,7 @@
       "domain": "lucien-oblivion",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0234",
+      "capture": "E0233",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Lucien.esp:2B6323",
       "initially_disabled": false
@@ -2588,7 +2577,7 @@
       "domain": "lull-foundry-encounter",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0235",
+      "capture": "E0234",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:152224",
       "initially_disabled": false
@@ -2599,7 +2588,7 @@
       "domain": "lull-foundry-encounter",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0236",
+      "capture": "E0235",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:0488A0",
       "initially_disabled": false
@@ -2610,7 +2599,7 @@
       "domain": "lull-foundry-encounter",
       "kind": "precursor",
       "source": "Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry.",
-      "capture": "E0237",
+      "capture": "E0236",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:152225",
       "initially_disabled": false
@@ -2621,7 +2610,7 @@
       "domain": "lull-foundry-encounter",
       "kind": "precursor",
       "source": "_Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding.",
-      "capture": "E0238",
+      "capture": "E0237",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:052FA0",
       "initially_disabled": false
@@ -2632,7 +2621,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator.",
-      "capture": "E0239",
+      "capture": "E0238",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:014F17",
       "initially_disabled": false
@@ -2643,7 +2632,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator.",
-      "capture": "E0240",
+      "capture": "E0239",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:014F17",
       "initially_disabled": false
@@ -2654,7 +2643,7 @@
       "domain": "lull-hub",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0241",
+      "capture": "E0240",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:080DBE",
       "initially_disabled": false
@@ -2665,7 +2654,7 @@
       "domain": "lull-hub",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0242",
+      "capture": "E0241",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:152225",
       "initially_disabled": false
@@ -2676,7 +2665,7 @@
       "domain": "lull-hub",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0243",
+      "capture": "E0242",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:152225",
       "initially_disabled": false
@@ -2687,7 +2676,7 @@
       "domain": "lull-hub",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0244",
+      "capture": "E0243",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:1F0EC2",
       "initially_disabled": false
@@ -2698,7 +2687,7 @@
       "domain": "lull-hub",
       "kind": "portal",
       "source": "_lull_returnGateScript",
-      "capture": "E0245",
+      "capture": "E0244",
       "shader": "Skyrim.esm:01C858 WardFXShader",
       "cell": "WheelsOfLull.esp:24814F",
       "initially_disabled": false
@@ -2709,7 +2698,7 @@
       "domain": "lull-hub",
       "kind": "portal",
       "source": "_lull_returnGateScript",
-      "capture": "E0246",
+      "capture": "E0245",
       "shader": "Skyrim.esm:01C858 WardFXShader",
       "cell": "WheelsOfLull.esp:24814D",
       "initially_disabled": false
@@ -2720,7 +2709,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "_lull_UpgateMainScript, _lull_UpgateMainScript confirms the selected destination in its owning script; shader-only binding.",
-      "capture": "E0247",
+      "capture": "E0246",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:03E1B4",
       "initially_disabled": true
@@ -2731,7 +2720,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "_Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding.",
-      "capture": "E0248",
+      "capture": "E0247",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:00AA4E",
       "initially_disabled": true
@@ -2742,7 +2731,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "_Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding.",
-      "capture": "E0249",
+      "capture": "E0248",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:00AA4E",
       "initially_disabled": false
@@ -2753,7 +2742,7 @@
       "domain": "lull-hub",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0250",
+      "capture": "E0249",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -2764,7 +2753,7 @@
       "domain": "lull-hub",
       "kind": "portal",
       "source": "_Lull_ReturnToSea",
-      "capture": "E0251",
+      "capture": "E0250",
       "shader": "Skyrim.esm:01C858 WardFXShader",
       "cell": "WheelsOfLull.esp:32477B",
       "initially_disabled": false
@@ -2775,7 +2764,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "_Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding.",
-      "capture": "E0252",
+      "capture": "E0251",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:248147",
       "initially_disabled": false
@@ -2786,7 +2775,7 @@
       "domain": "lull-hub",
       "kind": "precursor",
       "source": "_Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding.",
-      "capture": "E0253",
+      "capture": "E0252",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "WheelsOfLull.esp:248147",
       "initially_disabled": false
@@ -2797,7 +2786,7 @@
       "domain": "lull-hub",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0254",
+      "capture": "E0253",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "WheelsOfLull.esp:0C8A4D",
       "initially_disabled": false
@@ -2808,7 +2797,7 @@
       "domain": "pelagius-mind",
       "kind": "precursor",
       "source": "DA15 alias 8 defaultsetStageAliasScript trigger; no visible 3D is expected on this trigger volume",
-      "capture": "E0255",
+      "capture": "E0254",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:09B238",
       "initially_disabled": false
@@ -2819,7 +2808,7 @@
       "domain": "pit-fighter-arenas",
       "kind": "precursor",
       "source": "Gerich, base 007005 with voice 00945D, supplies the five base-game arena travel topics. Each topic confirms before starting its arena quest. The shared domain representative is used only for warning policy, never travel.",
-      "capture": "E0256",
+      "capture": "E0255",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "quest_pitfighter.esp:007B07",
       "initially_disabled": false
@@ -2830,7 +2819,7 @@
       "domain": "pit-fighter-arenas",
       "kind": "precursor",
       "source": "Windhelm Doorman, base 018CA5 with voice 018CA6, supplies wager topics 019229/01922B/01922D. Confirm before the wager global, spectator quest startup, or gold debit.",
-      "capture": "E0257",
+      "capture": "E0256",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:00B4B9",
       "initially_disabled": false
@@ -2841,7 +2830,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0258",
+      "capture": "E0257",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:1656F5",
       "initially_disabled": false
@@ -2852,7 +2841,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0259",
+      "capture": "E0258",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:1CFA43",
       "initially_disabled": false
@@ -2863,7 +2852,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0260",
+      "capture": "E0259",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:4A6A80",
       "initially_disabled": true
@@ -2874,7 +2863,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0261",
+      "capture": "E0260",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E648",
       "initially_disabled": false
@@ -2885,7 +2874,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0262",
+      "capture": "E0261",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E648",
       "initially_disabled": false
@@ -2896,7 +2885,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0263",
+      "capture": "E0262",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E648",
       "initially_disabled": false
@@ -2907,7 +2896,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0264",
+      "capture": "E0263",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E666",
       "initially_disabled": false
@@ -2918,7 +2907,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0265",
+      "capture": "E0264",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E666",
       "initially_disabled": false
@@ -2929,7 +2918,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0266",
+      "capture": "E0265",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E664",
       "initially_disabled": false
@@ -2940,7 +2929,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0267",
+      "capture": "E0266",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E664",
       "initially_disabled": false
@@ -2951,7 +2940,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0268",
+      "capture": "E0267",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E664",
       "initially_disabled": false
@@ -2962,7 +2951,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0269",
+      "capture": "E0268",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E664",
       "initially_disabled": false
@@ -2973,7 +2962,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0270",
+      "capture": "E0269",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E664",
       "initially_disabled": false
@@ -2984,7 +2973,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0271",
+      "capture": "E0270",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E668",
       "initially_disabled": false
@@ -2995,7 +2984,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0272",
+      "capture": "E0271",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E668",
       "initially_disabled": false
@@ -3006,7 +2995,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0273",
+      "capture": "E0272",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E668",
       "initially_disabled": false
@@ -3017,7 +3006,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0274",
+      "capture": "E0273",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66A",
       "initially_disabled": false
@@ -3028,7 +3017,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0275",
+      "capture": "E0274",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66C",
       "initially_disabled": false
@@ -3039,7 +3028,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0276",
+      "capture": "E0275",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66E",
       "initially_disabled": false
@@ -3050,7 +3039,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0277",
+      "capture": "E0276",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66C",
       "initially_disabled": false
@@ -3061,7 +3050,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0278",
+      "capture": "E0277",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66A",
       "initially_disabled": false
@@ -3072,7 +3061,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0279",
+      "capture": "E0278",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E666",
       "initially_disabled": false
@@ -3083,7 +3072,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0280",
+      "capture": "E0279",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66E",
       "initially_disabled": false
@@ -3094,7 +3083,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0281",
+      "capture": "E0280",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:62E66A",
       "initially_disabled": false
@@ -3105,7 +3094,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0282",
+      "capture": "E0281",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:740AB5",
       "initially_disabled": false
@@ -3116,7 +3105,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0283",
+      "capture": "E0282",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:779322",
       "initially_disabled": false
@@ -3127,7 +3116,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0284",
+      "capture": "E0283",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:C506AD",
       "initially_disabled": false
@@ -3138,7 +3127,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0285",
+      "capture": "E0284",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:E75DB3",
       "initially_disabled": false
@@ -3149,7 +3138,7 @@
       "domain": "ruptured-towers",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0286",
+      "capture": "E0285",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "RelicsofHyruleDragonborn.esp:E75DB3",
       "initially_disabled": false
@@ -3160,7 +3149,7 @@
       "domain": "skuldafn",
       "kind": "precursor",
       "source": "OdahviingREF. TIF__0004DE3C confirms before stage 50 disables controls or starts flight. The shader does not veto ordinary dialogue with the dragon.",
-      "capture": "E0287",
+      "capture": "E0286",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:046034",
       "initially_disabled": true
@@ -3171,7 +3160,7 @@
       "domain": "skuldafn",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0288",
+      "capture": "E0287",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:04DE20",
       "initially_disabled": true
@@ -3182,7 +3171,7 @@
       "domain": "soul-cairn",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0289",
+      "capture": "E0288",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Dawnguard.esm:00285A",
       "initially_disabled": true
@@ -3193,7 +3182,7 @@
       "domain": "soul-cairn",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0290",
+      "capture": "E0289",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "GrimmerReaper.esp:03D7BE",
       "initially_disabled": false
@@ -3204,7 +3193,7 @@
       "domain": "soul-cairn",
       "kind": "portal",
       "source": "_00_Reaper_TPDoorScript",
-      "capture": "E0291",
+      "capture": "E0290",
       "shader": "Skyrim.esm:01C858 WardFXShader",
       "cell": "GrimmerReaper.esp:03D7BE",
       "initially_disabled": true
@@ -3215,7 +3204,7 @@
       "domain": "sovngarde",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0292",
+      "capture": "E0291",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:027953",
       "initially_disabled": false
@@ -3226,7 +3215,7 @@
       "domain": "teldryn-realms",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0293",
+      "capture": "E0292",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "TSR_TeldrynSerious.esp:02F692",
       "initially_disabled": false
@@ -3237,7 +3226,7 @@
       "domain": "teldryn-realms",
       "kind": "portal",
       "source": "TSR_TeleBoatScript",
-      "capture": "E0294",
+      "capture": "E0293",
       "shader": "Skyrim.esm:01C858 WardFXShader",
       "cell": "Dragonborn.esm:0142EC",
       "initially_disabled": true
@@ -3248,7 +3237,7 @@
       "domain": "teldryn-realms",
       "kind": "portal",
       "source": "TSRVampireBoxTeleportScript",
-      "capture": "E0295",
+      "capture": "E0294",
       "shader": "Skyrim.esm:01C858 WardFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": true
@@ -3259,7 +3248,7 @@
       "domain": "teldryn-realms",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0296",
+      "capture": "E0295",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3270,7 +3259,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0297",
+      "capture": "E0296",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3281,7 +3270,7 @@
       "domain": "thalmor-embassy",
       "kind": "precursor",
       "source": "DelphineREF. The ready-to-leave topic TIF__000361DC confirms before stage 95; the shader does not interrupt unrelated dialogue.",
-      "capture": "E0298",
+      "capture": "E0297",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:0133C6",
       "initially_disabled": false
@@ -3292,7 +3281,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0299",
+      "capture": "E0298",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3303,7 +3292,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0300",
+      "capture": "E0299",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3314,7 +3303,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0301",
+      "capture": "E0300",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3325,7 +3314,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0302",
+      "capture": "E0301",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3336,7 +3325,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0303",
+      "capture": "E0302",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3347,7 +3336,7 @@
       "domain": "thalmor-embassy",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0304",
+      "capture": "E0303",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3358,7 +3347,7 @@
       "domain": "thalmor-embassy",
       "kind": "precursor",
       "source": "MQ201 PlayerCarriageMarker alias 117. Veto picked-reference activation before furniture boarding and MQ201CarriageMarker sets stage 95. Delphine topic TIF__000361DC separately confirms before starting the same scene.",
-      "capture": "E0305",
+      "capture": "E0304",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": true
@@ -3369,7 +3358,7 @@
       "domain": "unslaad",
       "kind": "door",
       "source": "XTEL; CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval.",
-      "capture": "E0306",
+      "capture": "E0305",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3380,7 +3369,7 @@
       "domain": "vaermina-torpor",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0307",
+      "capture": "E0306",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Skyrim.esm:000D74",
       "initially_disabled": false
@@ -3391,7 +3380,7 @@
       "domain": "vaermina-torpor",
       "kind": "precursor",
       "source": "Vaermina's Torpor potion; DA16TorporEffectScript confirms before stage 145 and refunds on cancellation",
-      "capture": "E0308",
+      "capture": "E0307",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:09AA4A",
       "initially_disabled": false
@@ -3402,7 +3391,7 @@
       "domain": "vigilant-act2-dream",
       "kind": "precursor",
       "source": "Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader.",
-      "capture": "E0309",
+      "capture": "E0308",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:034E12",
       "initially_disabled": false
@@ -3413,7 +3402,7 @@
       "domain": "vigilant-act2-matron",
       "kind": "door",
       "source": "XTEL; Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber.",
-      "capture": "E0310",
+      "capture": "E0309",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:033B80",
       "initially_disabled": false
@@ -3424,7 +3413,7 @@
       "domain": "vigilant-act3",
       "kind": "door",
       "source": "XTEL; Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2",
-      "capture": "E0311",
+      "capture": "E0310",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:024515",
       "initially_disabled": false
@@ -3435,7 +3424,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0312",
+      "capture": "E0311",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:0B2BDA",
       "initially_disabled": false
@@ -3446,7 +3435,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0313",
+      "capture": "E0312",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:025091",
       "initially_disabled": false
@@ -3457,7 +3446,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "precursor",
       "source": "CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0",
-      "capture": "E0314",
+      "capture": "E0313",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:1353E4",
       "initially_disabled": false
@@ -3468,7 +3457,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "precursor",
       "source": "defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state.",
-      "capture": "E0315",
+      "capture": "E0314",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:3239B1",
       "initially_disabled": true
@@ -3479,7 +3468,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "precursor",
       "source": "AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects.",
-      "capture": "E0316",
+      "capture": "E0315",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:35DCAF",
       "initially_disabled": false
@@ -3490,7 +3479,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0317",
+      "capture": "E0316",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:35DCAF",
       "initially_disabled": false
@@ -3501,7 +3490,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "precursor",
       "source": "Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back.",
-      "capture": "E0318",
+      "capture": "E0317",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:4419CE",
       "initially_disabled": false
@@ -3512,7 +3501,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "precursor",
       "source": "Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back.",
-      "capture": "E0319",
+      "capture": "E0318",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:4419CE",
       "initially_disabled": false
@@ -3523,7 +3512,7 @@
       "domain": "vigilant-coldharbour",
       "kind": "precursor",
       "source": "Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back.",
-      "capture": "E0320",
+      "capture": "E0319",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:4419CE",
       "initially_disabled": false
@@ -3534,7 +3523,7 @@
       "domain": "vigilant-segment-0b2aee",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0321",
+      "capture": "E0320",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:072985",
       "initially_disabled": false
@@ -3545,7 +3534,7 @@
       "domain": "vigilant-unclassified-segment",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0322",
+      "capture": "E0321",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:024515",
       "initially_disabled": false
@@ -3556,7 +3545,7 @@
       "domain": "vigilant-unclassified-segment",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0323",
+      "capture": "E0322",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:024515",
       "initially_disabled": false
@@ -3567,7 +3556,7 @@
       "domain": "vigilant-unclassified-segment",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0324",
+      "capture": "E0323",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:07FB11",
       "initially_disabled": false
@@ -3578,7 +3567,7 @@
       "domain": "zzzchmemoryquest02",
       "kind": "precursor",
       "source": "CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0",
-      "capture": "E0325",
+      "capture": "E0324",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:1038CB",
       "initially_disabled": false
@@ -3589,7 +3578,7 @@
       "domain": "zzzchmemoryquest03",
       "kind": "precursor",
       "source": "Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse.",
-      "capture": "E0326",
+      "capture": "E0325",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:0E63D8",
       "initially_disabled": false
@@ -3600,7 +3589,7 @@
       "domain": "zzzchmemoryquest04",
       "kind": "precursor",
       "source": "CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0",
-      "capture": "E0327",
+      "capture": "E0326",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:0C8FCF",
       "initially_disabled": false
@@ -3611,7 +3600,7 @@
       "domain": "zzzchmemoryquest05",
       "kind": "precursor",
       "source": "CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2",
-      "capture": "E0328",
+      "capture": "E0327",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:04C45B",
       "initially_disabled": false
@@ -3622,7 +3611,7 @@
       "domain": "zzzchmemoryquest06",
       "kind": "precursor",
       "source": "CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0",
-      "capture": "E0329",
+      "capture": "E0328",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:064F28",
       "initially_disabled": false
@@ -3633,7 +3622,7 @@
       "domain": "zzzchmemoryquest07",
       "kind": "precursor",
       "source": "CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0",
-      "capture": "E0330",
+      "capture": "E0329",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:064F28",
       "initially_disabled": false
@@ -3644,7 +3633,7 @@
       "domain": "zzzchmemoryquest08",
       "kind": "precursor",
       "source": "CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0",
-      "capture": "E0331",
+      "capture": "E0330",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:064F28",
       "initially_disabled": false
@@ -3655,7 +3644,7 @@
       "domain": "zzzchmemoryquest08",
       "kind": "door",
       "source": "XTEL",
-      "capture": "E0332",
+      "capture": "E0331",
       "shader": "Skyrim.esm:03B6CB GhostFXShader",
       "cell": "Vigilant.esm:35DCAF",
       "initially_disabled": false
@@ -3666,7 +3655,7 @@
       "domain": "zzzchmemoryquest09",
       "kind": "precursor",
       "source": "CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene.",
-      "capture": "E0333",
+      "capture": "E0332",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:07877B",
       "initially_disabled": false
@@ -3677,7 +3666,7 @@
       "domain": "zzzchmemoryquest10",
       "kind": "precursor",
       "source": "CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.",
-      "capture": "E0334",
+      "capture": "E0333",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:072985",
       "initially_disabled": true
@@ -3688,7 +3677,7 @@
       "domain": "zzzchmemoryquest11",
       "kind": "precursor",
       "source": "CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.",
-      "capture": "E0335",
+      "capture": "E0334",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:06DDF5",
       "initially_disabled": false
@@ -3699,7 +3688,7 @@
       "domain": "zzzchmemoryquest12",
       "kind": "precursor",
       "source": "CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry.",
-      "capture": "E0336",
+      "capture": "E0335",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Vigilant.esm:072985",
       "initially_disabled": true

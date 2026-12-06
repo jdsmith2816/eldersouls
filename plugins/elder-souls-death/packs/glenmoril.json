@@ -177,5 +177,27 @@
   ],
   "flag_allowlist": [],
   "recovery_owners": [],
-  "unsafe_cells": []
+  "unsafe_cells": [],
+  "scripts": [
+    {
+      "pex": "Scripts/GHReplayChaliceScript.pex",
+      "upstream_pex_sha256": "e9d51400e53ef669bc2dd773419d550e2e8e809530b5a3b13d4f5b8b17956773",
+      "patch_sha256": "6095c2ca2f597286ac66e75db888b5d1953d06aac588a22c866624159f8fb90b"
+    },
+    {
+      "pex": "Scripts/GhMq02_TIF__0484A21E.pex",
+      "upstream_pex_sha256": "444794e76ba46b1b3bc3b77b578f63a06462e5f3c02cac98dca15e5e0147f47e",
+      "patch_sha256": "ee0640e81f508840264d29eb9b31c4b7837267ff8647a3825c2be238e681bbad"
+    },
+    {
+      "pex": "Scripts/GHMq03_TIF__0494D5B5.pex",
+      "upstream_pex_sha256": "29a6a755ecbe0485a91de33bfef5c49316485ce96bb1d194721c81e5bb3255ce",
+      "patch_sha256": "75d24eeea4c6cfc95407ffce4de92a5aa6f68c3b26bd67b02a213396c0a7b2d5"
+    },
+    {
+      "pex": "Scripts/GHMq04_TIF__04B0D831.pex",
+      "upstream_pex_sha256": "2c7ed1b793bd1be1aaa081c4292f7aee8d20f1f5bffeeb0801a910bc44160bf3",
+      "patch_sha256": "fea269f67edf614d15c84eed0b4dc1c49cef946f9d7d1d35c553f4507911b057"
+    }
+  ]
 }

@@ -187,5 +187,70 @@
   "recovery_owners": [],
   "unsafe_cells": [
     "arnima.esm:12738A"
+  ],
+  "stage_confirms": [
+    {
+      "trigger": "arnima.esm:6BD4E2",
+      "quest": "arnima.esm:3B67E6",
+      "stage": 70,
+      "destination": "arnima.esm:1DD65A"
+    }
+  ],
+  "scripts": [
+    {
+      "pex": "Scripts/Teleportarnima.pex",
+      "upstream_pex_sha256": "13821948d685ef8e38a1c80bc2a96994c032061fa963cc2f940b7f418ac89cf5",
+      "patch_sha256": "4057bc896fa9f6ef3897f555cc4fa8ad08d2de2080aad913495da96f9973b506"
+    },
+    {
+      "pex": "Scripts/lowerlaketeleport.pex",
+      "upstream_pex_sha256": "63b586c30ef5dd02b549da7008b67d05a7d33e6960a878ffc4c5173360557099",
+      "patch_sha256": "7d7d19f8e05870517c39e91dde1beb9950371e3851d61604a9851f507bb5d920"
+    },
+    {
+      "pex": "Scripts/outpostteleport.pex",
+      "upstream_pex_sha256": "1e0ce8e1f0a41ce8990ccae4d267c5e52d01a430ff0eb979af53c7b5609e002e",
+      "patch_sha256": "e9a169fadbe42048716f98c3af1726cd9fd6e66612ca779289cbcd7191d4aad4"
+    },
+    {
+      "pex": "Scripts/teleportdividearnima.pex",
+      "upstream_pex_sha256": "88f14aa4464f9f17c1a5f1dfd59ed59cd947723492b28e26e4ce73d08b9ec2c4",
+      "patch_sha256": "bb8f372c53d6398fa418be3190000315c593629d0ff9353749bbd3754f953156"
+    },
+    {
+      "pex": "Scripts/teleportvalleyarnima.pex",
+      "upstream_pex_sha256": "66cd821f24fc86fbd09c52d8e78e19a6064520f6813937198a2fa29fdf81494c",
+      "patch_sha256": "e9ba4fb0bba7d4375d79cc62ff31598ef371dab8f5a01d45f31b559e847acf8e"
+    },
+    {
+      "pex": "Scripts/ARNA_TIF__042D3143.pex",
+      "upstream_pex_sha256": "7e3be602028d0c009cccc4f69d6a23ca07485df05f71492eb6137d58659822c6",
+      "patch_sha256": "1d1d97e01364820d3a7bcbb3d0239acff1cedbc363d07a57ab8a84d785cdb0a3"
+    },
+    {
+      "pex": "Scripts/ARNA_TIF__04142E5F.pex",
+      "upstream_pex_sha256": "6adf6c52e93a4f67cf698aadf901c0c9d46fa7b2156c88b53ac0c94e75c28064",
+      "patch_sha256": "60208e11d36f912589b6fec80e3377cb897a5ee634aa75f46c56de81034a3d9c"
+    },
+    {
+      "pex": "Scripts/ARNA_TIF__04076CCC.pex",
+      "upstream_pex_sha256": "ffad419113bc8a598226240dd929132ed472249a63d74942c195fa183adafb87",
+      "patch_sha256": "a6a934ac7de6a0f71231a7e6d5e331abef4866a6840b8f688171fccf20c51a25"
+    },
+    {
+      "pex": "Scripts/TIF__04092260.pex",
+      "upstream_pex_sha256": "b3caae88f516f2298c98cde249e4889b96c6bb06e401f1a7191632dbd7ac1975",
+      "patch_sha256": "7a09599e40cb26dc4eefdeec80b2ee6f71c660be044959ea9e27424d11c2af6d"
+    },
+    {
+      "pex": "Scripts/ARNA_TIF__042D312F.pex",
+      "upstream_pex_sha256": "8a4ee5ab889dc848b08fe664393e7062fb6415c2dffc0dc2379592a73e834bfc",
+      "patch_sha256": "2c2a9eb3171cb91bac7c35a5d56b7278f22971f2a1536db9df9c212450f091a6"
+    },
+    {
+      "pex": "Scripts/ARNA_TIF__0403BA04.pex",
+      "upstream_pex_sha256": "138f8728a2826a8b04cad140a6c99b98eba828834b5190d15505e6fef6506884",
+      "patch_sha256": "e914ef849bda861d71744b67d685f8fe2f41b8e911d4cdc04b41cc1948676a54"
+    }
   ]
 }

@@ -33,5 +33,12 @@
   "gates": [],
   "flag_allowlist": [],
   "recovery_owners": [],
-  "unsafe_cells": []
+  "unsafe_cells": [],
+  "scripts": [
+    {
+      "pex": "Scripts/HyliasDenialSpell.pex",
+      "upstream_pex_sha256": "0c45e74226dd5df5f2f3165253f2bbd9757535fe88efde17858728bb9f458bfe",
+      "patch_sha256": "f7e4ad040168d1e3ab12549fe8b7ae4b53a9799d34073daa0fe77c7d3c2c5dfd"
+    }
+  ]
 }

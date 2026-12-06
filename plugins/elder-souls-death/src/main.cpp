@@ -8,6 +8,7 @@
 #include "DeathPresentation.h"
 #include "EntryWarnings.h"
 #include "QuestRunning.h"
+#include "StageConfirms.h"
 #include <SimpleIni.h>
 #include <array>
 #include <atomic>
@@ -1180,6 +1181,7 @@ namespace
 		vm->RegisterFunction("LoadGeneration", kScript, LoadGeneration);
 		vm->RegisterFunction("IsReferenceAvailable", kScript, IsReferenceAvailable);
 		EntryWarnings::Register(vm);
+		StageConfirms::Register(vm);
 		return true;
 	}
 }

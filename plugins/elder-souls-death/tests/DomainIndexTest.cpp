@@ -1,9 +1,7 @@
-// Builds the realm domain index from the pack JSON, as the plugin does at data load, and checks that
-// the door filter (DomainIndex::Contains) and ESDeathNative.DomainsAt (DomainIndex::At) agree on every generated entry
-// and on representative places. Every build of elder-souls-death runs it first; a failure stops the build.
 #include "DomainIndex.h"
 #include "PackLoader.h"
 
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <map>
@@ -125,6 +123,43 @@ namespace
 			ExpectAgreement(index, test.place, test.name);
 		}
 	}
+
+	void StageConfirmPacks()
+	{
+		const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+		const auto directory = std::filesystem::temp_directory_path() / ("esd-stage-confirms-" + std::to_string(stamp));
+		std::filesystem::create_directory(directory);
+		const auto path = directory / "stage.json";
+		const auto write = [&](std::string_view rows) {
+			std::ofstream stream(path);
+			stream << R"({"schema":1,"id":"test","requires":["Test.esp"],"domains":[],"gates":[],"flag_allowlist":[],"stage_confirms":)"
+				<< rows << "}";
+		};
+		write(R"([{"quest":"Test.esp:000123","stage":40,"destination":"Test.esp:000456"}])");
+		const auto missing = PackLoader::Load(directory, [](const std::string&) { return false; });
+		Expect(missing.stageConfirms.empty(), "A missing required plugin skips its stage confirms");
+		const auto present = PackLoader::Load(directory, [](const std::string&) { return true; });
+		Expect(present.notices.empty() && present.stageConfirms.size() == 1, "A loaded pack supplies its stage confirm");
+		if (!present.stageConfirms.empty()) {
+			const auto& row = present.stageConfirms[0];
+			Expect(row.trigger.plugin.empty() && row.quest.local == 0x123 && row.stage == 40 && row.destination.local == 0x456,
+				"A quest-only stage confirm keeps its wildcard trigger and target");
+		}
+		write(R"([{"trigger":"Test.esp:000789","quest":"Test.esp:000123","stage":40,"destination":"Test.esp:000456"}])");
+		const auto exact = PackLoader::Load(directory, [](const std::string&) { return true; });
+		Expect(exact.stageConfirms.size() == 1 && exact.stageConfirms[0].trigger.local == 0x789, "An exact trigger is preserved");
+		for (const auto stage : { "-1", "65536", "\"40\"" }) {
+			write(std::string(R"([{"quest":"Test.esp:000123","stage":)") + stage + R"(,"destination":"Test.esp:000456"}])");
+			const auto invalid = PackLoader::Load(directory, [](const std::string&) { return true; });
+			Expect(invalid.stageConfirms.empty() && !invalid.notices.empty(), "Invalid stage rejects the pack");
+		}
+		for (const auto form : { "Test.esp:000123xyz", "Test.esp:0x000123" }) {
+			write(std::string(R"([{"quest":")") + form + R"(","stage":40,"destination":"Test.esp:000456"}])");
+			const auto invalid = PackLoader::Load(directory, [](const std::string&) { return true; });
+			Expect(invalid.stageConfirms.empty() && !invalid.notices.empty(), "A form reference must contain only local hex digits");
+		}
+		std::filesystem::remove_all(directory);
+	}
 }
 
 int main()
@@ -137,6 +172,8 @@ int main()
 	const auto index = Build();
 	EveryGeneratedEntry(index);
 	Representative(index);
+	StageConfirmPacks();
+	Expect(loaded.stageConfirms.size() == 6, "All six outside-domain stage confirms are in generated packs");
 	if (failures) {
 		std::fprintf(stderr, "%d realm domain index checks failed\n", failures);
 		return 1;

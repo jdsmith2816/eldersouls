@@ -30,6 +30,146 @@ name = "Elder Souls - Death"
 above = "Relics of Hyrule"
 why = "The rebuilt entry-warning PEX must win over Relics of Hyrule, GLENMORIL and Pit Fighter. Hyrule's compatibility patches retain their higher priority."
 
+[[mod]]
+name = "Elder Souls - Death - akskyrimunderground"
+source = ".scratch/death-fix/mods/Elder Souls - Death - akskyrimunderground"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional akskyrimunderground realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - arnima"
+source = ".scratch/death-fix/mods/Elder Souls - Death - arnima"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional arnima realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - artifactsofboethiah"
+source = ".scratch/death-fix/mods/Elder Souls - Death - artifactsofboethiah"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional artifactsofboethiah realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - college"
+source = ".scratch/death-fix/mods/Elder Souls - Death - college"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional college realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - forgotten-dungeonssse"
+source = ".scratch/death-fix/mods/Elder Souls - Death - forgotten-dungeonssse"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional forgotten-dungeonssse realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - glenmoril"
+source = ".scratch/death-fix/mods/Elder Souls - Death - glenmoril"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional glenmoril realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - grimmerreaper"
+source = ".scratch/death-fix/mods/Elder Souls - Death - grimmerreaper"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional grimmerreaper realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - hammetdungeons"
+source = ".scratch/death-fix/mods/Elder Souls - Death - hammetdungeons"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional hammetdungeons realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - lal"
+source = ".scratch/death-fix/mods/Elder Souls - Death - lal"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional lal realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - lucien"
+source = ".scratch/death-fix/mods/Elder Souls - Death - lucien"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional lucien realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - new-beginnings"
+source = ".scratch/death-fix/mods/Elder Souls - Death - new-beginnings"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional new-beginnings realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - pit-fighter"
+source = ".scratch/death-fix/mods/Elder Souls - Death - pit-fighter"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional pit-fighter realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - relicsofhyruledragonborn"
+source = ".scratch/death-fix/mods/Elder Souls - Death - relicsofhyruledragonborn"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional relicsofhyruledragonborn realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - tools-of-kagrenac"
+source = ".scratch/death-fix/mods/Elder Souls - Death - tools-of-kagrenac"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional tools-of-kagrenac realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - tsr-teldrynserious"
+source = ".scratch/death-fix/mods/Elder Souls - Death - tsr-teldrynserious"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional tsr-teldrynserious realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - unslaad"
+source = ".scratch/death-fix/mods/Elder Souls - Death - unslaad"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional unslaad realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - vigilant"
+source = ".scratch/death-fix/mods/Elder Souls - Death - vigilant"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional vigilant realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - vominheim"
+source = ".scratch/death-fix/mods/Elder Souls - Death - vominheim"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional vominheim realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - wheelsoflull"
+source = ".scratch/death-fix/mods/Elder Souls - Death - wheelsoflull"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional wheelsoflull realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
+[[mod]]
+name = "Elder Souls - Death - wyrmstooth"
+source = ".scratch/death-fix/mods/Elder Souls - Death - wyrmstooth"
+above = "Elder Souls - Death"
+profiles = ["1. Elder Souls", "Dev - *"]
+why = "Optional wyrmstooth realm data and entry scripts, built by tools/recreate/death/install.py (#233)."
+
 # Behaviors and animation replacement ------------------------------------------------------------------
 
 [[mod]]

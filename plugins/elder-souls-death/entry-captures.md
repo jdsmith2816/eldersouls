@@ -202,148 +202,147 @@ Record the capture ID, reference, chosen shader, and any per-object exception. C
 | E0192 | `arnima.esm:3476CA` | `arnima.esm:3476C9` | beyond-reach-pockets | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
 | E0193 | `arnima.esm:6D7809` | `arnima.esm:6CED61` | beyond-reach-pockets | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
 | E0194 | `ArtifactsOfBoethiah.esp:0387F9` | `ArtifactsOfBoethiah.esp:0387FB` | boethiah-plane | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0195 | `ArtifactsOfBoethiah.esp:0387F9` | `ArtifactsOfBoethiah.esp:00DD52` | boethiah-plane | `Skyrim.esm:03B6CB GhostFXShader` | Visible FFAOBTombPortal leads into the tomb. Its invisible entrance trigger 0387FD, not the portal activation, confirms the actual tournament commitment before stage 40. |
-| E0196 | `ArtifactsOfBoethiah.esp:0387FD` | `ArtifactsOfBoethiah.esp:00DD52` | boethiah-plane | `Skyrim.esm:054223 SoulTrapTargetActFXS` | FFAOBTournamentEntrance uses defaultsetStageTrigSCRIPT. Its override confirms before stage 40 and preserves the trigger on cancellation. This trigger volume has no visible 3D; use the tomb portal for the visible shader. |
-| E0197 | `ArtifactsOfBoethiah.esp:03AFC0` | `ArtifactsOfBoethiah.esp:03AFBE` | boethiah-plane | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0198 | `Skyrim.esm:03D4E3` | `Skyrim.esm:0505BE` | cidhna-mine | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0199 | `Skyrim.esm:03EF57` | `Skyrim.esm:03EF04` | cidhna-mine | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0200 | `Skyrim.esm:04E9A2` | `Skyrim.esm:04E9A3` | cidhna-mine | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0201 | `Glenmoril.esm:0073D4` | `Glenmoril.esm:0073ED` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0202 | `Glenmoril.esm:0077AA` | `Glenmoril.esm:008401` | glenmoril-hubs | `Skyrim.esm:054223 SoulTrapTargetActFXS` | defaultsetStageActSCRIPT sets zzzLrhMq01 stage70. Confirmation precedes the stage-owned guarded hub sequence. |
-| E0203 | `Glenmoril.esm:007B91` | `Glenmoril.esm:007B8E` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0204 | `Glenmoril.esm:00D5FB` | `Glenmoril.esm:00DCEF` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0205 | `Glenmoril.esm:00DCF4` | `Glenmoril.esm:00DCF0` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0206 | `Glenmoril.esm:00DCFA` | `Glenmoril.esm:00DCF1` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0207 | `Glenmoril.esm:00DCFB` | `Glenmoril.esm:00DCF2` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0208 | `Glenmoril.esm:00DD16` | `Glenmoril.esm:00DCF3` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0209 | `Glenmoril.esm:00DE26` | `Glenmoril.esm:00DE25` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0210 | `Glenmoril.esm:01719B` | `Glenmoril.esm:017198` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0211 | `Glenmoril.esm:017737` | `Glenmoril.esm:017738` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0212 | `Glenmoril.esm:0552B6` | `Glenmoril.esm:009B43` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0213 | `Glenmoril.esm:009810` | `Glenmoril.esm:009752` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0214 | `Glenmoril.esm:00DCEF` | `Glenmoril.esm:00D5FB` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0215 | `Glenmoril.esm:00DCF0` | `Glenmoril.esm:00DCF4` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0216 | `Glenmoril.esm:00DCF1` | `Glenmoril.esm:00DCFA` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0217 | `Glenmoril.esm:00DCF2` | `Glenmoril.esm:00DCFB` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0218 | `Glenmoril.esm:00DCF3` | `Glenmoril.esm:00DD16` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0219 | `Glenmoril.esm:00DE25` | `Glenmoril.esm:00DE26` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0220 | `Glenmoril.esm:017198` | `Glenmoril.esm:01719B` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0221 | `Glenmoril.esm:007B8E` | `Glenmoril.esm:007B91` | glenmoril-void | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0222 | `GrimmerReaper.esp:1DE65B` | `GrimmerReaper.esp:1DE65E` | grim-reaper-realm | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0223 | `Skyrim.esm:05423B` | `Skyrim.esm:054239` | irkngthand-flood | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
-| E0224 | `Skyrim.esm:10DE05` | `Skyrim.esm:0B647C` | irkngthand-flood | `Skyrim.esm:03B6CB GhostFXShader` | TG08BLastDoorScript; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
-| E0225 | `Skyrim.esm:052280` | `Skyrim.esm:05227E` | japhets-folly | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MS10 TransitMerc alias 11, MS10StartAssaultMercREF. Sailor topic TIF__0006BC16 calls SetSail directly; the override confirms before any ship, quest, follower, or player changes. |
-| E0226 | `Tools of Kagrenac.esp:32BC0A` | `Tools of Kagrenac.esp:330D0E` | kagrenac-chamber | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0227 | `Tools of Kagrenac.esp:8A59ED` | `Tools of Kagrenac.esp:8AAC36` | kagrenac-chamber | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0228 | `Tools of Kagrenac.esp:8A5A14` | `Tools of Kagrenac.esp:8A5A16` | kagrenac-chamber | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0229 | `Tools of Kagrenac.esp:32BC01` | `Tools of Kagrenac.esp:83ED9A` | kagrenac-pass | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0230 | `Tools of Kagrenac.esp:8A5A16` | `Tools of Kagrenac.esp:8A5A14` | kagrenac-pass | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0231 | `Tools of Kagrenac.esp:8AAC36` | `Tools of Kagrenac.esp:8A59ED` | kagrenac-pass | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0232 | `Lucien.esp:26D7C1` | `Lucien.esp:26D7C0` | lucien-oblivion | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0233 | `Lucien.esp:29736D` | `Lucien.esp:297342` | lucien-oblivion | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0234 | `Lucien.esp:2C0D6F` | `Lucien.esp:2972B0` | lucien-oblivion | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0235 | `WheelsOfLull.esp:18580D` | `WheelsOfLull.esp:18AB3E` | lull-foundry-encounter | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0236 | `WheelsOfLull.esp:18AB54` | `WheelsOfLull.esp:18AB39` | lull-foundry-encounter | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0237 | `WheelsOfLull.esp:2FB6F4` | `WheelsOfLull.esp:18AB39` | lull-foundry-encounter | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry. |
-| E0238 | `WheelsOfLull.esp:49E1B1` | `WheelsOfLull.esp:49E1A0` | lull-foundry-encounter | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding. |
-| E0239 | `WheelsOfLull.esp:000899` | `WheelsOfLull.esp:3571F9` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
-| E0240 | `WheelsOfLull.esp:00089A` | `WheelsOfLull.esp:3571F9` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
-| E0241 | `WheelsOfLull.esp:0BE75C` | `WheelsOfLull.esp:048B50` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0242 | `WheelsOfLull.esp:18AB39` | `WheelsOfLull.esp:18AB54` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0243 | `WheelsOfLull.esp:18AB3E` | `WheelsOfLull.esp:18580D` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0244 | `WheelsOfLull.esp:247F86` | `WheelsOfLull.esp:247F84` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0245 | `WheelsOfLull.esp:2C3745` | `WheelsOfLull.esp:37154A` | lull-hub | `Skyrim.esm:01C858 WardFXShader` | _lull_returnGateScript |
-| E0246 | `WheelsOfLull.esp:2C3747` | `WheelsOfLull.esp:37154A` | lull-hub | `Skyrim.esm:01C858 WardFXShader` | _lull_returnGateScript |
-| E0247 | `WheelsOfLull.esp:2C88D7` | `WheelsOfLull.esp:2C374A` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _lull_UpgateMainScript, _lull_UpgateMainScript confirms the selected destination in its owning script; shader-only binding. |
-| E0248 | `WheelsOfLull.esp:300999` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| E0249 | `WheelsOfLull.esp:30099A` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| E0250 | `WheelsOfLull.esp:352077` | `WheelsOfLull.esp:048B4F` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0251 | `WheelsOfLull.esp:361DCF` | `WheelsOfLull.esp:37154A` | lull-hub | `Skyrim.esm:01C858 WardFXShader` | _Lull_ReturnToSea |
-| E0252 | `WheelsOfLull.esp:36C34D` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| E0253 | `WheelsOfLull.esp:36C34E` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
-| E0254 | `WheelsOfLull.esp:5217E7` | `WheelsOfLull.esp:5217E0` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0255 | `Skyrim.esm:085C55` | `Skyrim.esm:085C53` | pelagius-mind | `Skyrim.esm:054223 SoulTrapTargetActFXS` | DA15 alias 8 defaultsetStageAliasScript trigger; no visible 3D is expected on this trigger volume |
-| E0256 | `quest_pitfighter.esp:0088BA` | `quest_pitfighter.esp:001519` | pit-fighter-arenas | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Gerich, base 007005 with voice 00945D, supplies the five base-game arena travel topics. Each topic confirms before starting its arena quest. The shared domain representative is used only for warning policy, never travel. |
-| E0257 | `quest_pitfighter.esp:0197A0` | `quest_pitfighter.esp:001519` | pit-fighter-arenas | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Windhelm Doorman, base 018CA5 with voice 018CA6, supplies wager topics 019229/01922B/01922D. Confirm before the wager global, spectator quest startup, or gold debit. |
-| E0258 | `RelicsofHyruleDragonborn.esp:165768` | `RelicsofHyruleDragonborn.esp:F16AF5` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0259 | `RelicsofHyruleDragonborn.esp:1CFC0F` | `RelicsofHyruleDragonborn.esp:1CFA3D` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0260 | `RelicsofHyruleDragonborn.esp:61A0FD` | `RelicsofHyruleDragonborn.esp:0FDD29` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0261 | `RelicsofHyruleDragonborn.esp:62E674` | `RelicsofHyruleDragonborn.esp:684AF7` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0262 | `RelicsofHyruleDragonborn.esp:62E675` | `RelicsofHyruleDragonborn.esp:684AF6` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0263 | `RelicsofHyruleDragonborn.esp:62E6B4` | `RelicsofHyruleDragonborn.esp:694FE8` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0264 | `RelicsofHyruleDragonborn.esp:64CEEB` | `RelicsofHyruleDragonborn.esp:684CC3` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0265 | `RelicsofHyruleDragonborn.esp:6571EB` | `RelicsofHyruleDragonborn.esp:684CD3` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0266 | `RelicsofHyruleDragonborn.esp:684CBC` | `RelicsofHyruleDragonborn.esp:684C14` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0267 | `RelicsofHyruleDragonborn.esp:694287` | `RelicsofHyruleDragonborn.esp:6C2562` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0268 | `RelicsofHyruleDragonborn.esp:694288` | `RelicsofHyruleDragonborn.esp:6C25E8` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0269 | `RelicsofHyruleDragonborn.esp:69975F` | `RelicsofHyruleDragonborn.esp:69978C` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0270 | `RelicsofHyruleDragonborn.esp:69976F` | `RelicsofHyruleDragonborn.esp:694359` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0271 | `RelicsofHyruleDragonborn.esp:6A57FB` | `RelicsofHyruleDragonborn.esp:64CE91` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0272 | `RelicsofHyruleDragonborn.esp:6B5330` | `RelicsofHyruleDragonborn.esp:6BFC0B` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0273 | `RelicsofHyruleDragonborn.esp:6B5331` | `RelicsofHyruleDragonborn.esp:6DF089` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0274 | `RelicsofHyruleDragonborn.esp:6BA838` | `RelicsofHyruleDragonborn.esp:64CEB2` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0275 | `RelicsofHyruleDragonborn.esp:6F5993` | `RelicsofHyruleDragonborn.esp:6BFD33` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0276 | `RelicsofHyruleDragonborn.esp:6F5A41` | `RelicsofHyruleDragonborn.esp:7793FD` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0277 | `RelicsofHyruleDragonborn.esp:6FADB0` | `RelicsofHyruleDragonborn.esp:7057E7` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0278 | `RelicsofHyruleDragonborn.esp:718AD4` | `RelicsofHyruleDragonborn.esp:64CEB1` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0279 | `RelicsofHyruleDragonborn.esp:72D9B7` | `RelicsofHyruleDragonborn.esp:666914` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0280 | `RelicsofHyruleDragonborn.esp:730B97` | `RelicsofHyruleDragonborn.esp:73B7FC` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0281 | `RelicsofHyruleDragonborn.esp:73D279` | `RelicsofHyruleDragonborn.esp:73D27C` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0282 | `RelicsofHyruleDragonborn.esp:740ACE` | `RelicsofHyruleDragonborn.esp:73B806` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0283 | `RelicsofHyruleDragonborn.esp:7793BF` | `RelicsofHyruleDragonborn.esp:7793E7` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0284 | `RelicsofHyruleDragonborn.esp:C5084E` | `RelicsofHyruleDragonborn.esp:C40DE2` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0285 | `RelicsofHyruleDragonborn.esp:E75DC1` | `RelicsofHyruleDragonborn.esp:E7614B` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0286 | `RelicsofHyruleDragonborn.esp:E75DC2` | `RelicsofHyruleDragonborn.esp:E75F85` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0287 | `Skyrim.esm:045921` | `Skyrim.esm:04DE49` | skuldafn | `Skyrim.esm:054223 SoulTrapTargetActFXS` | OdahviingREF. TIF__0004DE3C confirms before stage 50 disables controls or starts flight. The shader does not veto ordinary dialogue with the dragon. |
-| E0288 | `Skyrim.esm:04DE5A` | `Skyrim.esm:0E2D48` | skuldafn | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0289 | `Dawnguard.esm:00289B` | `Dawnguard.esm:002922` | soul-cairn | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0290 | `GrimmerReaper.esp:1DE65E` | `GrimmerReaper.esp:1DE65B` | soul-cairn | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0291 | `GrimmerReaper.esp:29F27E` | `Dawnguard.esm:0066E0` | soul-cairn | `Skyrim.esm:01C858 WardFXShader` | _00_Reaper_TPDoorScript |
-| E0292 | `Skyrim.esm:0E2D48` | `Skyrim.esm:04DE5A` | sovngarde | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0293 | `TSR_TeldrynSerious.esp:02F8C5` | `TSR_TeldrynSerious.esp:02F690` | teldryn-realms | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0294 | `TSR_TeldrynSerious.esp:0A4A70` | `TSR_TeldrynSerious.esp:09F96A` | teldryn-realms | `Skyrim.esm:01C858 WardFXShader` | TSR_TeleBoatScript |
-| E0295 | `TSR_TeldrynSerious.esp:949579` | `TSR_TeldrynSerious.esp:94E6FF` | teldryn-realms | `Skyrim.esm:01C858 WardFXShader` | TSRVampireBoxTeleportScript |
-| E0296 | `TSR_TeldrynSerious.esp:94E706` | `TSR_TeldrynSerious.esp:94955E` | teldryn-realms | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0297 | `Alternate Start - Live Another Life.esp:052B42` | `Alternate Start - Live Another Life.esp:052B41` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0298 | `Skyrim.esm:013485` | `Skyrim.esm:0368C6` | thalmor-embassy | `Skyrim.esm:054223 SoulTrapTargetActFXS` | DelphineREF. The ready-to-leave topic TIF__000361DC confirms before stage 95; the shader does not interrupt unrelated dialogue. |
-| E0299 | `Skyrim.esm:0361EE` | `Skyrim.esm:07C98F` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0300 | `Skyrim.esm:036320` | `Skyrim.esm:07C98E` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0301 | `Skyrim.esm:036329` | `Skyrim.esm:02FB8E` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0302 | `Skyrim.esm:036516` | `Skyrim.esm:07CB74` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0303 | `Skyrim.esm:03654A` | `Skyrim.esm:07DD00` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0304 | `Skyrim.esm:074069` | `Skyrim.esm:075A4B` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0305 | `Skyrim.esm:1070EA` | `Skyrim.esm:0368C6` | thalmor-embassy | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MQ201 PlayerCarriageMarker alias 117. Veto picked-reference activation before furniture boarding and MQ201CarriageMarker sets stage 95. Delphine topic TIF__000361DC separately confirms before starting the same scene. |
-| E0306 | `Unslaad.esm:020129` | `Unslaad.esm:020128` | unslaad | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval. |
-| E0307 | `Skyrim.esm:017081` | `Skyrim.esm:09AE7D` | vaermina-torpor | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0308 | `Skyrim.esm:09DD91` | `Skyrim.esm:09DDE1` | vaermina-torpor | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Vaermina's Torpor potion; DA16TorporEffectScript confirms before stage 145 and refunds on cancellation |
-| E0309 | `Vigilant.esm:03B67B` | `Vigilant.esm:036E5D` | vigilant-act2-dream | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader. |
-| E0310 | `Vigilant.esm:033C55` | `Vigilant.esm:034E6B` | vigilant-act2-matron | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber. |
-| E0311 | `Vigilant.esm:049730` | `Vigilant.esm:048B7C` | vigilant-act3 | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2 |
-| E0312 | `Vigilant.esm:0B2BD6` | `Vigilant.esm:093F35` | vigilant-coldharbour | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0313 | `Vigilant.esm:13C072` | `Vigilant.esm:13C06F` | vigilant-coldharbour | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0314 | `Vigilant.esm:1435CB` | `Vigilant.esm:08F2F3` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0 |
-| E0315 | `Vigilant.esm:32622D` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state. |
-| E0316 | `Vigilant.esm:365229` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects. |
-| E0317 | `Vigilant.esm:36522E` | `Vigilant.esm:36522F` | vigilant-coldharbour | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0318 | `Vigilant.esm:442D8C` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
-| E0319 | `Vigilant.esm:4454B8` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
-| E0320 | `Vigilant.esm:4D039F` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
-| E0321 | `Vigilant.esm:093F35` | `Vigilant.esm:0B2BD6` | vigilant-segment-0b2aee | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0322 | `Vigilant.esm:025053` | `Vigilant.esm:0255F4` | vigilant-unclassified-segment | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0323 | `Vigilant.esm:025055` | `Vigilant.esm:026806` | vigilant-unclassified-segment | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0324 | `Vigilant.esm:13C06F` | `Vigilant.esm:13C072` | vigilant-unclassified-segment | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0325 | `Vigilant.esm:106679` | `Vigilant.esm:13712A` | zzzchmemoryquest02 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0 |
-| E0326 | `Vigilant.esm:0E6A49` | `Vigilant.esm:137E61` | zzzchmemoryquest03 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse. |
-| E0327 | `Vigilant.esm:0CAAAD` | `Vigilant.esm:13FC5D` | zzzchmemoryquest04 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0 |
-| E0328 | `Vigilant.esm:05AE06` | `Vigilant.esm:05ADFE` | zzzchmemoryquest05 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2 |
-| E0329 | `Vigilant.esm:06B546` | `Vigilant.esm:06B549` | zzzchmemoryquest06 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0 |
-| E0330 | `Vigilant.esm:06F53A` | `Vigilant.esm:06CA17` | zzzchmemoryquest07 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0 |
-| E0331 | `Vigilant.esm:08220D` | `Vigilant.esm:07FA2D` | zzzchmemoryquest08 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0 |
-| E0332 | `Vigilant.esm:366594` | `Vigilant.esm:366596` | zzzchmemoryquest08 | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
-| E0333 | `Vigilant.esm:2CC218` | `Vigilant.esm:2C9AF5` | zzzchmemoryquest09 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene. |
-| E0334 | `Vigilant.esm:2A5332` | `Vigilant.esm:292EAB` | zzzchmemoryquest10 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
-| E0335 | `Vigilant.esm:2B9BB1` | `Vigilant.esm:2B8836` | zzzchmemoryquest11 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
-| E0336 | `Vigilant.esm:2BC399` | `Vigilant.esm:2BC385` | zzzchmemoryquest12 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| E0195 | `ArtifactsOfBoethiah.esp:0387F9` | `ArtifactsOfBoethiah.esp:00DD52` | boethiah-plane | `Skyrim.esm:03B6CB GhostFXShader` | XTEL crosses from Tamriel to FFAOBBoethiahPlane through portal 0387F9. Intercept the activation before that first world entry. Stage trigger 0387FD is already inside the same guarded world and is not an entry guard. |
+| E0196 | `ArtifactsOfBoethiah.esp:03AFC0` | `ArtifactsOfBoethiah.esp:03AFBE` | boethiah-plane | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0197 | `Skyrim.esm:03D4E3` | `Skyrim.esm:0505BE` | cidhna-mine | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0198 | `Skyrim.esm:03EF57` | `Skyrim.esm:03EF04` | cidhna-mine | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0199 | `Skyrim.esm:04E9A2` | `Skyrim.esm:04E9A3` | cidhna-mine | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0200 | `Glenmoril.esm:0073D4` | `Glenmoril.esm:0073ED` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0201 | `Glenmoril.esm:0077AA` | `Glenmoril.esm:008401` | glenmoril-hubs | `Skyrim.esm:054223 SoulTrapTargetActFXS` | defaultsetStageActSCRIPT sets zzzLrhMq01 stage70. Confirmation precedes the stage-owned guarded hub sequence. |
+| E0202 | `Glenmoril.esm:007B91` | `Glenmoril.esm:007B8E` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0203 | `Glenmoril.esm:00D5FB` | `Glenmoril.esm:00DCEF` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0204 | `Glenmoril.esm:00DCF4` | `Glenmoril.esm:00DCF0` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0205 | `Glenmoril.esm:00DCFA` | `Glenmoril.esm:00DCF1` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0206 | `Glenmoril.esm:00DCFB` | `Glenmoril.esm:00DCF2` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0207 | `Glenmoril.esm:00DD16` | `Glenmoril.esm:00DCF3` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0208 | `Glenmoril.esm:00DE26` | `Glenmoril.esm:00DE25` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0209 | `Glenmoril.esm:01719B` | `Glenmoril.esm:017198` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0210 | `Glenmoril.esm:017737` | `Glenmoril.esm:017738` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0211 | `Glenmoril.esm:0552B6` | `Glenmoril.esm:009B43` | glenmoril-hubs | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0212 | `Glenmoril.esm:009810` | `Glenmoril.esm:009752` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0213 | `Glenmoril.esm:00DCEF` | `Glenmoril.esm:00D5FB` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0214 | `Glenmoril.esm:00DCF0` | `Glenmoril.esm:00DCF4` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0215 | `Glenmoril.esm:00DCF1` | `Glenmoril.esm:00DCFA` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0216 | `Glenmoril.esm:00DCF2` | `Glenmoril.esm:00DCFB` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0217 | `Glenmoril.esm:00DCF3` | `Glenmoril.esm:00DD16` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0218 | `Glenmoril.esm:00DE25` | `Glenmoril.esm:00DE26` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0219 | `Glenmoril.esm:017198` | `Glenmoril.esm:01719B` | glenmoril-missions | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0220 | `Glenmoril.esm:007B8E` | `Glenmoril.esm:007B91` | glenmoril-void | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0221 | `GrimmerReaper.esp:1DE65B` | `GrimmerReaper.esp:1DE65E` | grim-reaper-realm | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0222 | `Skyrim.esm:05423B` | `Skyrim.esm:054239` | irkngthand-flood | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
+| E0223 | `Skyrim.esm:10DE05` | `Skyrim.esm:0B647C` | irkngthand-flood | `Skyrim.esm:03B6CB GhostFXShader` | TG08BLastDoorScript; Prospective TG08B Sanctuary entrance. Confirm before the stage45 Mercer/flood sequence; stage60 releases this guard. |
+| E0224 | `Skyrim.esm:052280` | `Skyrim.esm:05227E` | japhets-folly | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MS10 TransitMerc alias 11, MS10StartAssaultMercREF. Sailor topic TIF__0006BC16 calls SetSail directly; the override confirms before any ship, quest, follower, or player changes. |
+| E0225 | `Tools of Kagrenac.esp:32BC0A` | `Tools of Kagrenac.esp:330D0E` | kagrenac-chamber | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0226 | `Tools of Kagrenac.esp:8A59ED` | `Tools of Kagrenac.esp:8AAC36` | kagrenac-chamber | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0227 | `Tools of Kagrenac.esp:8A5A14` | `Tools of Kagrenac.esp:8A5A16` | kagrenac-chamber | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0228 | `Tools of Kagrenac.esp:32BC01` | `Tools of Kagrenac.esp:83ED9A` | kagrenac-pass | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0229 | `Tools of Kagrenac.esp:8A5A16` | `Tools of Kagrenac.esp:8A5A14` | kagrenac-pass | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0230 | `Tools of Kagrenac.esp:8AAC36` | `Tools of Kagrenac.esp:8A59ED` | kagrenac-pass | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0231 | `Lucien.esp:26D7C1` | `Lucien.esp:26D7C0` | lucien-oblivion | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0232 | `Lucien.esp:29736D` | `Lucien.esp:297342` | lucien-oblivion | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0233 | `Lucien.esp:2C0D6F` | `Lucien.esp:2972B0` | lucien-oblivion | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0234 | `WheelsOfLull.esp:18580D` | `WheelsOfLull.esp:18AB3E` | lull-foundry-encounter | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0235 | `WheelsOfLull.esp:18AB54` | `WheelsOfLull.esp:18AB39` | lull-foundry-encounter | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0236 | `WheelsOfLull.esp:2FB6F4` | `WheelsOfLull.esp:18AB39` | lull-foundry-encounter | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Whistling King trigger confirms before either door locks, controls disable, the boss moves, or doOnce changes. The trigger volume can have no visible geometry. |
+| E0237 | `WheelsOfLull.esp:49E1B1` | `WheelsOfLull.esp:49E1A0` | lull-foundry-encounter | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_IdiotScript confirms the selected destination in its owning script; shader-only binding. |
+| E0238 | `WheelsOfLull.esp:000899` | `WheelsOfLull.esp:3571F9` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
+| E0239 | `WheelsOfLull.esp:00089A` | `WheelsOfLull.esp:3571F9` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MQ06 portal dialogue TIF__0403E17F confirms before stage10 and siege setup. Shader on the moving portal or talk activator. |
+| E0240 | `WheelsOfLull.esp:0BE75C` | `WheelsOfLull.esp:048B50` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0241 | `WheelsOfLull.esp:18AB39` | `WheelsOfLull.esp:18AB54` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0242 | `WheelsOfLull.esp:18AB3E` | `WheelsOfLull.esp:18580D` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0243 | `WheelsOfLull.esp:247F86` | `WheelsOfLull.esp:247F84` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0244 | `WheelsOfLull.esp:2C3745` | `WheelsOfLull.esp:37154A` | lull-hub | `Skyrim.esm:01C858 WardFXShader` | _lull_returnGateScript |
+| E0245 | `WheelsOfLull.esp:2C3747` | `WheelsOfLull.esp:37154A` | lull-hub | `Skyrim.esm:01C858 WardFXShader` | _lull_returnGateScript |
+| E0246 | `WheelsOfLull.esp:2C88D7` | `WheelsOfLull.esp:2C374A` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _lull_UpgateMainScript, _lull_UpgateMainScript confirms the selected destination in its owning script; shader-only binding. |
+| E0247 | `WheelsOfLull.esp:300999` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| E0248 | `WheelsOfLull.esp:30099A` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| E0249 | `WheelsOfLull.esp:352077` | `WheelsOfLull.esp:048B4F` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0250 | `WheelsOfLull.esp:361DCF` | `WheelsOfLull.esp:37154A` | lull-hub | `Skyrim.esm:01C858 WardFXShader` | _Lull_ReturnToSea |
+| E0251 | `WheelsOfLull.esp:36C34D` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| E0252 | `WheelsOfLull.esp:36C34E` | `WheelsOfLull.esp:30099E` | lull-hub | `Skyrim.esm:054223 SoulTrapTargetActFXS` | _Lull_TramScript, _Lull_TramScript confirms the selected destination in its owning script; shader-only binding. |
+| E0253 | `WheelsOfLull.esp:5217E7` | `WheelsOfLull.esp:5217E0` | lull-hub | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0254 | `Skyrim.esm:085C55` | `Skyrim.esm:085C53` | pelagius-mind | `Skyrim.esm:054223 SoulTrapTargetActFXS` | DA15 alias 8 defaultsetStageAliasScript trigger; no visible 3D is expected on this trigger volume |
+| E0255 | `quest_pitfighter.esp:0088BA` | `quest_pitfighter.esp:001519` | pit-fighter-arenas | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Gerich, base 007005 with voice 00945D, supplies the five base-game arena travel topics. Each topic confirms before starting its arena quest. The shared domain representative is used only for warning policy, never travel. |
+| E0256 | `quest_pitfighter.esp:0197A0` | `quest_pitfighter.esp:001519` | pit-fighter-arenas | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Windhelm Doorman, base 018CA5 with voice 018CA6, supplies wager topics 019229/01922B/01922D. Confirm before the wager global, spectator quest startup, or gold debit. |
+| E0257 | `RelicsofHyruleDragonborn.esp:165768` | `RelicsofHyruleDragonborn.esp:F16AF5` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0258 | `RelicsofHyruleDragonborn.esp:1CFC0F` | `RelicsofHyruleDragonborn.esp:1CFA3D` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0259 | `RelicsofHyruleDragonborn.esp:61A0FD` | `RelicsofHyruleDragonborn.esp:0FDD29` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0260 | `RelicsofHyruleDragonborn.esp:62E674` | `RelicsofHyruleDragonborn.esp:684AF7` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0261 | `RelicsofHyruleDragonborn.esp:62E675` | `RelicsofHyruleDragonborn.esp:684AF6` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0262 | `RelicsofHyruleDragonborn.esp:62E6B4` | `RelicsofHyruleDragonborn.esp:694FE8` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0263 | `RelicsofHyruleDragonborn.esp:64CEEB` | `RelicsofHyruleDragonborn.esp:684CC3` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0264 | `RelicsofHyruleDragonborn.esp:6571EB` | `RelicsofHyruleDragonborn.esp:684CD3` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0265 | `RelicsofHyruleDragonborn.esp:684CBC` | `RelicsofHyruleDragonborn.esp:684C14` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0266 | `RelicsofHyruleDragonborn.esp:694287` | `RelicsofHyruleDragonborn.esp:6C2562` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0267 | `RelicsofHyruleDragonborn.esp:694288` | `RelicsofHyruleDragonborn.esp:6C25E8` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0268 | `RelicsofHyruleDragonborn.esp:69975F` | `RelicsofHyruleDragonborn.esp:69978C` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0269 | `RelicsofHyruleDragonborn.esp:69976F` | `RelicsofHyruleDragonborn.esp:694359` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0270 | `RelicsofHyruleDragonborn.esp:6A57FB` | `RelicsofHyruleDragonborn.esp:64CE91` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0271 | `RelicsofHyruleDragonborn.esp:6B5330` | `RelicsofHyruleDragonborn.esp:6BFC0B` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0272 | `RelicsofHyruleDragonborn.esp:6B5331` | `RelicsofHyruleDragonborn.esp:6DF089` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0273 | `RelicsofHyruleDragonborn.esp:6BA838` | `RelicsofHyruleDragonborn.esp:64CEB2` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0274 | `RelicsofHyruleDragonborn.esp:6F5993` | `RelicsofHyruleDragonborn.esp:6BFD33` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0275 | `RelicsofHyruleDragonborn.esp:6F5A41` | `RelicsofHyruleDragonborn.esp:7793FD` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0276 | `RelicsofHyruleDragonborn.esp:6FADB0` | `RelicsofHyruleDragonborn.esp:7057E7` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0277 | `RelicsofHyruleDragonborn.esp:718AD4` | `RelicsofHyruleDragonborn.esp:64CEB1` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0278 | `RelicsofHyruleDragonborn.esp:72D9B7` | `RelicsofHyruleDragonborn.esp:666914` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0279 | `RelicsofHyruleDragonborn.esp:730B97` | `RelicsofHyruleDragonborn.esp:73B7FC` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0280 | `RelicsofHyruleDragonborn.esp:73D279` | `RelicsofHyruleDragonborn.esp:73D27C` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0281 | `RelicsofHyruleDragonborn.esp:740ACE` | `RelicsofHyruleDragonborn.esp:73B806` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0282 | `RelicsofHyruleDragonborn.esp:7793BF` | `RelicsofHyruleDragonborn.esp:7793E7` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0283 | `RelicsofHyruleDragonborn.esp:C5084E` | `RelicsofHyruleDragonborn.esp:C40DE2` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0284 | `RelicsofHyruleDragonborn.esp:E75DC1` | `RelicsofHyruleDragonborn.esp:E7614B` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0285 | `RelicsofHyruleDragonborn.esp:E75DC2` | `RelicsofHyruleDragonborn.esp:E75F85` | ruptured-towers | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0286 | `Skyrim.esm:045921` | `Skyrim.esm:04DE49` | skuldafn | `Skyrim.esm:054223 SoulTrapTargetActFXS` | OdahviingREF. TIF__0004DE3C confirms before stage 50 disables controls or starts flight. The shader does not veto ordinary dialogue with the dragon. |
+| E0287 | `Skyrim.esm:04DE5A` | `Skyrim.esm:0E2D48` | skuldafn | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0288 | `Dawnguard.esm:00289B` | `Dawnguard.esm:002922` | soul-cairn | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0289 | `GrimmerReaper.esp:1DE65E` | `GrimmerReaper.esp:1DE65B` | soul-cairn | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0290 | `GrimmerReaper.esp:29F27E` | `Dawnguard.esm:0066E0` | soul-cairn | `Skyrim.esm:01C858 WardFXShader` | _00_Reaper_TPDoorScript |
+| E0291 | `Skyrim.esm:0E2D48` | `Skyrim.esm:04DE5A` | sovngarde | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0292 | `TSR_TeldrynSerious.esp:02F8C5` | `TSR_TeldrynSerious.esp:02F690` | teldryn-realms | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0293 | `TSR_TeldrynSerious.esp:0A4A70` | `TSR_TeldrynSerious.esp:09F96A` | teldryn-realms | `Skyrim.esm:01C858 WardFXShader` | TSR_TeleBoatScript |
+| E0294 | `TSR_TeldrynSerious.esp:949579` | `TSR_TeldrynSerious.esp:94E6FF` | teldryn-realms | `Skyrim.esm:01C858 WardFXShader` | TSRVampireBoxTeleportScript |
+| E0295 | `TSR_TeldrynSerious.esp:94E706` | `TSR_TeldrynSerious.esp:94955E` | teldryn-realms | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0296 | `Alternate Start - Live Another Life.esp:052B42` | `Alternate Start - Live Another Life.esp:052B41` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0297 | `Skyrim.esm:013485` | `Skyrim.esm:0368C6` | thalmor-embassy | `Skyrim.esm:054223 SoulTrapTargetActFXS` | DelphineREF. The ready-to-leave topic TIF__000361DC confirms before stage 95; the shader does not interrupt unrelated dialogue. |
+| E0298 | `Skyrim.esm:0361EE` | `Skyrim.esm:07C98F` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0299 | `Skyrim.esm:036320` | `Skyrim.esm:07C98E` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0300 | `Skyrim.esm:036329` | `Skyrim.esm:02FB8E` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0301 | `Skyrim.esm:036516` | `Skyrim.esm:07CB74` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0302 | `Skyrim.esm:03654A` | `Skyrim.esm:07DD00` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0303 | `Skyrim.esm:074069` | `Skyrim.esm:075A4B` | thalmor-embassy | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0304 | `Skyrim.esm:1070EA` | `Skyrim.esm:0368C6` | thalmor-embassy | `Skyrim.esm:054223 SoulTrapTargetActFXS` | MQ201 PlayerCarriageMarker alias 117. Veto picked-reference activation before furniture boarding and MQ201CarriageMarker sets stage 95. Delphine topic TIF__000361DC separately confirms before starting the same scene. |
+| E0305 | `Unslaad.esm:020129` | `Unslaad.esm:020128` | unslaad | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; CrbMq01 stage15 enables entrance marker020131. Exterior XTEL020129 enters020128 before the stage30 locked interval. |
+| E0306 | `Skyrim.esm:017081` | `Skyrim.esm:09AE7D` | vaermina-torpor | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0307 | `Skyrim.esm:09DD91` | `Skyrim.esm:09DDE1` | vaermina-torpor | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Vaermina's Torpor potion; DA16TorporEffectScript confirms before stage 145 and refunds on cancellation |
+| E0308 | `Vigilant.esm:03B67B` | `Vigilant.esm:036E5D` | vigilant-act2-dream | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact Lamae dream trigger requested by DeathEntryCoverage. Owning defaultsetStageTrigSCRIPT confirms before quest stage 20, one-shot state, or disable. Trigger volumes without visible 3D cannot display a shader. |
+| E0309 | `Vigilant.esm:033C55` | `Vigilant.esm:034E6B` | vigilant-act2-matron | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; Matron Chamber doorway confirms before the stage20 Lamae capture and dream; its later landing is a return to this chamber. |
+| E0310 | `Vigilant.esm:049730` | `Vigilant.esm:048B7C` | vigilant-act3 | `Skyrim.esm:03B6CB GhostFXShader` | XTEL; Estate exterior XTEL; interior trigger 066A20 sets stage 30 and disables Mansion01IntDoor 04C5C2 |
+| E0311 | `Vigilant.esm:0B2BD6` | `Vigilant.esm:093F35` | vigilant-coldharbour | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0312 | `Vigilant.esm:13C072` | `Vigilant.esm:13C06F` | vigilant-coldharbour | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0313 | `Vigilant.esm:1435CB` | `Vigilant.esm:08F2F3` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHImapaledMolagBalScript activation sets Vigilant.esm:08F2F4 stage 10 before QF_zzzCHMQ02_0208F2F4.Fragment_0 |
+| E0314 | `Vigilant.esm:32622D` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | defaultsetStageActSCRIPT sets COSubQ01 stage50, whose fragment starts Coldharbour before changing rescue/curse state. |
+| E0315 | `Vigilant.esm:365229` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | AoMEp04StartPaintingScript owning-script confirmation precedes StartEp4 side effects. |
+| E0316 | `Vigilant.esm:36522E` | `Vigilant.esm:36522F` | vigilant-coldharbour | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0317 | `Vigilant.esm:442D8C` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
+| E0318 | `Vigilant.esm:4454B8` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact owl-dream walk-in choice requested by DeathEntryCoverage. Confirm before stage 40 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
+| E0319 | `Vigilant.esm:4D039F` | `Vigilant.esm:081E4C` | vigilant-coldharbour | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Exact final walk-in choice requested by DeathEntryCoverage. Confirm before stage 70 starts Coldharbour quest stage 0; preserve trigger state on Turn back. |
+| E0320 | `Vigilant.esm:093F35` | `Vigilant.esm:0B2BD6` | vigilant-segment-0b2aee | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0321 | `Vigilant.esm:025053` | `Vigilant.esm:0255F4` | vigilant-unclassified-segment | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0322 | `Vigilant.esm:025055` | `Vigilant.esm:026806` | vigilant-unclassified-segment | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0323 | `Vigilant.esm:13C06F` | `Vigilant.esm:13C072` | vigilant-unclassified-segment | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0324 | `Vigilant.esm:106679` | `Vigilant.esm:13712A` | zzzchmemoryquest02 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:13712B stage 10 before QF_zzzCHMemoryQuest02_0213712B.Fragment_0 |
+| E0325 | `Vigilant.esm:0E6A49` | `Vigilant.esm:137E61` | zzzchmemoryquest03 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | Enola skull is created in Knight alias 6 (unique actor 0E6A48, placed 0E6A49); alias 7 defaultSetStageOnPlayerAcquire starts memory stage 10. Confirm before opening the corpse. |
+| E0326 | `Vigilant.esm:0CAAAD` | `Vigilant.esm:13FC5D` | zzzchmemoryquest04 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHJohanTombScript activation sets Vigilant.esm:140225 stage 10 before QF_zzzCHMemoryQuest04_02140225.Fragment_0 |
+| E0327 | `Vigilant.esm:05AE06` | `Vigilant.esm:05ADFE` | zzzchmemoryquest05 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:05AE03 stage 10 before QF_zzzCHMemoryQuest05_0205AE03.Fragment_2 |
+| E0328 | `Vigilant.esm:06B546` | `Vigilant.esm:06B549` | zzzchmemoryquest06 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:06A23B stage 10 before QF_zzzCHMemoryQuest06_0206A23B.Fragment_0 |
+| E0329 | `Vigilant.esm:06F53A` | `Vigilant.esm:06CA17` | zzzchmemoryquest07 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:06F53C stage 10 before QF_zzzCHMemoryQuest07_0206F53C.Fragment_0 |
+| E0330 | `Vigilant.esm:08220D` | `Vigilant.esm:07FA2D` | zzzchmemoryquest08 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript activation sets Vigilant.esm:080E91 stage 10 before QF_zzzCHMemoryQuest08_02080E91.Fragment_0 |
+| E0331 | `Vigilant.esm:366594` | `Vigilant.esm:366596` | zzzchmemoryquest08 | `Skyrim.esm:03B6CB GhostFXShader` | XTEL |
+| E0332 | `Vigilant.esm:2CC218` | `Vigilant.esm:2C9AF5` | zzzchmemoryquest09 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHHasaamaCorpseScript starts memory09 stage10; its Bard scene reaches stage20 and moves the player to StartMarker. Confirm before starting that scene. |
+| E0333 | `Vigilant.esm:2A5332` | `Vigilant.esm:292EAB` | zzzchmemoryquest10 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| E0334 | `Vigilant.esm:2B9BB1` | `Vigilant.esm:2B8836` | zzzchmemoryquest11 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHMorihausMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
+| E0335 | `Vigilant.esm:2BC399` | `Vigilant.esm:2BC385` | zzzchmemoryquest12 | `Skyrim.esm:054223 SoulTrapTargetActFXS` | CHPelinalMemoryTriggerScript confirms before quest start, stage change, and trigger disable. Trigger volumes may have no visible geometry. |
 
 ## Owning-script test cases
 
@@ -396,7 +395,7 @@ For every case, start from an unwarned save. Record the script pin, quest stage,
 | coverage-b-pit-travel | Pit Fighter and Travels, all eleven arena quest-start choices | Start unwarned at each quest-start topic: travel topics TIF__02009A03/05/07/09, 020114DB, 04012409/0B/0D, 0403CDB5 and champion topics TIF__02010418 and 0403CDB7. Choose Turn back. Verify the arena quest stays stopped, tos_ChampionRunning and other globals are unchanged, and the player and NPCs stay in place. Repeat and choose Enter. Verify preparation travel runs once. Then start a fight in another arena and verify no second warning for this shared domain. |
 | coverage-b-pit-start | Pit Fighter and Travels, fights after first entry | From the preparation room after an accepted first entry, choose the normal or champion fight topic. StartArena must not prompt. EndArena, ReturnToBase, and QuitArena must not prompt. Load a pre-mod save already standing in a preparation room and confirm that the fight starts without a prompt, because the player is already inside the domain. |
 | coverage-b-pit-spectator | Windhelm spectator wagers of 50, 100, and 300 gold | Start unwarned at Doorman reference quest_pitfighter.esp:0197A0. Test all three wager topics. Turn back must preserve the wager global, gold, stopped spectator quest, and player location. Enter must start the original spectator match and debit gold once. Match-end payout and return must not prompt. |
-| coverage-b-boethiah | Boethiah tomb tournament trigger ArtifactsOfBoethiah.esp:0387FD | At quest 003DFB stage 30, enter the tomb portal and approach its tournament trigger. Turn back must leave stage 40 undone, the trigger enabled and reusable, the tomb portal enabled, objectives unchanged, and no summon effect or teleport. Leave the volume and re-enter. Enter must run the original stage 40 once. Opponent round teleports must not prompt. |
+| coverage-b-boethiah | Boethiah TombPortal ArtifactsOfBoethiah.esp:0387F9 from Tamriel | At quest 003DFB stage 30, activate the enabled TombPortal from outside FFAOBBoethiahPlane. Turn back must preserve stage, cell and position, with stage 40 undone. Enter must cross into the world once. Later trigger 0387FD must run its original stage 40 without another entry prompt. |
 | coverage-b-skuldafn | Odahviing ready-to-leave topic Skyrim.esm:04DE3C | At MQ303 stage 40 or 45, choose the final flight dialogue. Turn back must leave stage 50 undone, controls enabled, the player unmounted, and Odahviing unchanged. The dialogue must remain available. Enter must mount and fly once. The stage-60 teleport must not show a second warning. |
 | coverage-b-japhet | Rise in the East sailor topic Skyrim.esm:06BC16 | At MS10 stage 40 or 41, speak to TransitMerc Skyrim.esm:052280 and choose departure. Turn back must preserve the quest stage, player and follower positions, Haldyn, and both ships. Enter must perform the original SetSail once and set stage 42. Return travel must not prompt. |
 | coverage-b-embassy | Delphine ready-to-leave topic Skyrim.esm:0361DC and carriage seat 1070EA | At MQ201 stage 90, test Delphine's ready dialogue and direct seat activation separately. Turn back must leave stage 95 undone, preserve inventory and player controls, and not start the scene or board the carriage. Repeat both choices. Enter must take the original transport once. Confirm that Skyrim Souls' winning stage-100 script still owns inventory transfer and transport. A later released embassy visit and Alternate Start Thalmor residency must not warn. |
@@ -441,7 +440,6 @@ For every case, start from an unwarned save. Record the script pin, quest stage,
 | P-Skyrim.esm:045921 | Skyrim.esm:045921 to Skyrim.esm:04DE49 | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
 | P-Skyrim.esm:052280 | Skyrim.esm:052280 to Skyrim.esm:05227E | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
 | P-ArtifactsOfBoethiah.esp:0387F9 | ArtifactsOfBoethiah.esp:0387F9 to ArtifactsOfBoethiah.esp:00DD52 | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
-| P-ArtifactsOfBoethiah.esp:0387FD | ArtifactsOfBoethiah.esp:0387FD to ArtifactsOfBoethiah.esp:00DD52 | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
 | P-quest_pitfighter.esp:0088BA | quest_pitfighter.esp:0088BA to quest_pitfighter.esp:001519 | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
 | P-quest_pitfighter.esp:0197A0 | quest_pitfighter.esp:0197A0 to quest_pitfighter.esp:001519 | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
 | P-Vigilant.esm:03B67B | Vigilant.esm:03B67B to Vigilant.esm:036E5D | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |

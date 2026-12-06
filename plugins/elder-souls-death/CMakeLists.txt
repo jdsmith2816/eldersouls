@@ -2,7 +2,7 @@ es_add_plugin(elder-souls-death
 	NAME "ElderSoulsDeath"
 	OUTPUT "ElderSoulsDeath"
 	VERSION 1.0.0
-	SOURCES src/main.cpp src/EntryWarnings.cpp src/DeathPresentation.cpp)
+	SOURCES src/main.cpp src/EntryWarnings.cpp src/DeathPresentation.cpp src/StageConfirms.cpp)
 
 option(ES_DEATH_DIAGNOSTICS "Build the dev-only RecoverySnapshot Papyrus probe" OFF)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/scripts/Source/ESDeathNative.psc" ES_DEATH_NATIVE_SOURCE)

@@ -44,6 +44,14 @@ namespace PackLoader
 		std::uint8_t shader{};
 	};
 
+	struct StageConfirm
+	{
+		FormRef trigger;
+		FormRef quest;
+		std::int32_t stage{};
+		FormRef destination;
+	};
+
 	struct StartGate
 	{
 		FormRef quest;
@@ -99,6 +107,7 @@ namespace PackLoader
 		std::vector<FormRef> allowlist;
 		std::vector<Gate> gates;
 		std::vector<StartGate> startGates;
+		std::vector<StageConfirm> stageConfirms;
 		std::vector<DomainPolicy> policies;
 		std::vector<RecoveryOwner> owners;
 		std::vector<FormRef> unsafeCells;
@@ -351,7 +360,8 @@ namespace PackLoader
 			std::uint32_t local = 0;
 			const auto* begin = text.data() + split + 1;
 			const auto* end = text.data() + text.size();
-			if (std::from_chars(begin, end, local, 16).ec != std::errc{} || local > 0xFFFFFF) return false;
+			const auto parsed = std::from_chars(begin, end, local, 16);
+			if (parsed.ec != std::errc{} || parsed.ptr != end || local > 0xFFFFFF) return false;
 			out.plugin = text.substr(0, split);
 			out.local = local;
 			return !out.plugin.empty();
@@ -434,6 +444,7 @@ namespace PackLoader
 			std::vector<Domain> domains;
 			std::vector<Gate> gates;
 			std::vector<StartGate> startGates;
+			std::vector<StageConfirm> stageConfirms;
 			std::vector<RecoveryOwner> owners;
 			std::vector<FormRef> unsafeCells;
 			std::vector<FormRef> ignoredTargets;
@@ -624,6 +635,32 @@ namespace PackLoader
 					pack.startGates.push_back(std::move(gate));
 				}
 			}
+			if (const auto* confirms = root.find("stage_confirms")) {
+				if (confirms->type != Json::Type::Array) {
+					error = "Invalid stage_confirms";
+					return false;
+				}
+				for (const auto& item : confirms->array) {
+					const auto* quest = require(item, "quest", Json::Type::String, error);
+					const auto* stage = quest ? require(item, "stage", Json::Type::Number, error) : nullptr;
+					const auto* destination = stage ? require(item, "destination", Json::Type::String, error) : nullptr;
+					if (!destination) return false;
+					StageConfirm row;
+					if (stage->number < 0 || stage->number > 0xFFFF ||
+						!formRef(quest->text, row.quest) || !formRef(destination->text, row.destination)) {
+						error = "Invalid stage confirm";
+						return false;
+					}
+					row.stage = static_cast<std::int32_t>(stage->number);
+					if (const auto* trigger = item.find("trigger")) {
+						if (trigger->type != Json::Type::String || !formRef(trigger->text, row.trigger)) {
+							error = "Invalid stage confirm trigger";
+							return false;
+						}
+					}
+					pack.stageConfirms.push_back(std::move(row));
+				}
+			}
 			if (const auto* owners = root.find("recovery_owners")) {
 				if (owners->type != Json::Type::Array) {
 					error = "Invalid recovery_owners";
@@ -708,6 +745,7 @@ namespace PackLoader
 			domains.insert(domains.end(), pack.domains.begin(), pack.domains.end());
 			tables.gates.insert(tables.gates.end(), pack.gates.begin(), pack.gates.end());
 			tables.startGates.insert(tables.startGates.end(), pack.startGates.begin(), pack.startGates.end());
+			tables.stageConfirms.insert(tables.stageConfirms.end(), pack.stageConfirms.begin(), pack.stageConfirms.end());
 			tables.unsafeCells.insert(tables.unsafeCells.end(), pack.unsafeCells.begin(), pack.unsafeCells.end());
 			tables.ignoredTargets.insert(tables.ignoredTargets.end(), pack.ignoredTargets.begin(), pack.ignoredTargets.end());
 			tables.allowlist.insert(tables.allowlist.end(), pack.allowlist.begin(), pack.allowlist.end());

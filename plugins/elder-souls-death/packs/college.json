@@ -16,5 +16,17 @@
       "alias": 1
     }
   ],
-  "unsafe_cells": []
+  "unsafe_cells": [],
+  "scripts": [
+    {
+      "pex": "Scripts/OCW_Training_Begin.pex",
+      "upstream_pex_sha256": "99ec48eaf3b895ac113451dc147fd42549216c3808a85c2ad987cd6e9f004a49",
+      "patch_sha256": "11c4487d4487bc451a45c10b14e061d0812c870f2b809e334ac7025d33b46047"
+    },
+    {
+      "pex": "Scripts/OCW_Training_Player.pex",
+      "upstream_pex_sha256": "91c3fb68db6c71ca2e16e8c9e626fbb223b4b4c9db29090fce319a93a87e8620",
+      "patch_sha256": "290c54406b0c329b17b1fe363d18594fd268aeff8c841e2533ae7c5f77a3b6b5"
+    }
+  ]
 }
