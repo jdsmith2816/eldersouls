@@ -44,6 +44,10 @@ namespace DeathPresentation
 		public:
 			Menu()
 			{
+				{
+					std::lock_guard lock(mutex);
+					for (auto& layer : layers) layer.displayed = 0;
+				}
 				depthPriority = RE::UI_DEPTH_PRIORITY::kMessage;
 				menuFlags.set(RE::UI_MENU_FLAGS::kRequiresUpdate, RE::UI_MENU_FLAGS::kAdvancesUnderPauseMenu,
 					RE::UI_MENU_FLAGS::kRendersUnderPauseMenu);

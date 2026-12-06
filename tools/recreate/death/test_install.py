@@ -144,6 +144,7 @@ def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path
     assert installer.pack_mod("vigilant") + "/" + installer.VIGILANT in destinations
     assert installer.pack_mod("lal") + "/" + voice in destinations
     assert installer.CORE_MOD + "/" + voice in retired
+    assert not any("OpenAnimationReplacer" in relative or "Recovery Animations/" in relative for relative in destinations)
 
 
 def test_install_replaces_a_stale_release_ini(tmp_path, monkeypatch):

@@ -820,16 +820,16 @@ Function RunRespawn(Int token)
         EndIf
     EndIf
     If RespawnPhase == 2
-        If !WaitDeathLayer("youDied", 1.0, 0.267, token)
+        If !WaitDeathLayer("youDied", 1.0, 0.15, token)
             Return
         EndIf
-        If !WaitOwned(5.167, token)
+        If !WaitOwned(1.0, token)
             Return
         EndIf
-        If !WaitDeathLayer("youDied", 0.0, 2.533, token)
+        If !WaitDeathLayer("youDied", 0.0, 0.2, token)
             Return
         EndIf
-        If !WaitDeathLayer("black", 1.0, 1.0, token)
+        If !WaitDeathLayer("black", 1.0, 0.2, token)
             Return
         EndIf
         RespawnPhase = 3
@@ -884,10 +884,8 @@ Function RunRespawn(Int token)
             result = AwaitReady(2, 6.0, token)
         EndIf
         If result > 0
-            result = AwaitReady(3, 3.0, token)
-        EndIf
-        If result > 0
             Heal()
+            result = AwaitReady(3, 3.0, token)
         EndIf
         If result > 0
             result = AwaitReady(4, 2.0, token)
@@ -900,7 +898,7 @@ Function RunRespawn(Int token)
         EndIf
         Game.DisablePlayerControls(controls[0], controls[1], controls[2], controls[3], controls[4], controls[5], controls[6], controls[7])
         PlayerRef.MoveTo(TeleportMarker)
-        result = AwaitStanding(token)
+        result = AwaitStanding(token, TeleportMarker)
         If result < 0
             ForceArrival(token)
         EndIf
@@ -918,7 +916,7 @@ Function RunRespawn(Int token)
             Return
         EndIf
         PlayerRef.MoveTo(PlayerMarker)
-        result = AwaitStanding(token)
+        result = AwaitStanding(token, PlayerMarker)
         If result > 0
             result = AwaitReady(6, 3.0, token)
         EndIf
@@ -926,7 +924,7 @@ Function RunRespawn(Int token)
             ForceArrival(token)
             Return
         EndIf
-        If result == 0 || !WaitOwned(1.0, token)
+        If result == 0
             Return
         EndIf
         FinishRespawn(token)
@@ -995,8 +993,16 @@ Int Function AwaitReady(Int check, Float seconds, Int token)
     Return 1
 EndFunction
 
-Int Function AwaitStanding(Int token)
-    If !WaitOwned(0.5, token)
+Int Function AwaitStanding(Int token, ObjectReference destination)
+    Float deadline = ESDeathNative.RecoverySeconds() + 20.0
+    While token == generation && (!PlayerRef.Is3DLoaded() || PlayerRef.GetWorldSpace() != destination.GetWorldSpace() || (destination.IsInInterior() && PlayerRef.GetParentCell() != destination.GetParentCell()) || PlayerRef.GetDistance(destination) > 128.0)
+        If ESDeathNative.RecoverySeconds() >= deadline || ESDeathNative.RecoverySeconds() >= respawnDeadline
+            Debug.Trace("[Elder Souls Death] Respawn wait timed out: destination arrival", 1)
+            Return -1
+        EndIf
+        Utility.Wait(0.1)
+    EndWhile
+    If token != generation
         Return 0
     EndIf
     Return AwaitReady(5, 20.0, token)
@@ -1019,7 +1025,7 @@ Function ForceArrival(Int token)
             Utility.Wait(0.1)
         Else
             respawnDeadline = ESDeathNative.RecoverySeconds() + 20.0
-            If AwaitStanding(token) > 0 && ESDeathNative.FinishPlayerArrival()
+            If AwaitStanding(token, PlayerMarker) > 0 && ESDeathNative.FinishPlayerArrival()
                 FinishRespawn(token)
                 Return
             EndIf
@@ -1092,7 +1098,7 @@ Function FinishRespawn(Int token)
     While token == generation
         If !ESDeathNative.FinishPlayerArrival()
             Utility.Wait(0.1)
-        ElseIf WaitDeathLayer("black", 0.0, 1.0, token) && CompleteRespawn(token)
+        ElseIf WaitDeathLayer("black", 0.0, 0.2, token) && CompleteRespawn(token)
             Return
         ElseIf token == generation
             ESDeathNative.SetDeathLayer("black", 1.0, 0.0)

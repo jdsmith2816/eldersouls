@@ -120,7 +120,7 @@ Edit `Data/SKSE/Plugins/ElderSoulsDeath.ini` in the winning mod, then restart Sk
 | `[EntryShaders] Precursor` | `0` | Other entry shaders default to off. |
 | `[EntryShaderOverrides]` | Empty | Optional placed-reference overrides. Use `Plugin.esp:LOCALID=ShaderPlugin.esm:LOCALID`, or `=0` to exclude that reference. |
 
-The six boolean switches default to `1` when absent. Shader values accept an effect shader's `plugin:local-ID` or `0`. The shipped shader values are all `0`.
+The boolean switches default to `1` when absent. Shader values accept an effect shader's `plugin:local-ID` or `0`. The shipped shader values are all `0`.
 
 Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.
 
@@ -234,7 +234,7 @@ The audit uses `1. Elder Souls` in the selected instance, not the profile curren
 
 Papyrus declarations live in [ESDeathNative.psc](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/scripts/Source/ESDeathNative.psc). They are ordinary non-tasklet natives, but confirmation callbacks can still arrive on workers. Request natives lock their state and queue engine work. No native call waits synchronously for Papyrus.
 
-The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. It waits for get-up before the checkpoint move. Destination cell, distance, loaded 3D, `GetUpEnd`, standing state, and camera checks gate reveal. The fast OAR get-up condition runs only under acknowledged opaque black. Load, cancellation, and timeout clear that condition. The controller does not change the game's time multiplier. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.
+The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. Destination cell, distance, loaded 3D, standing state, and camera checks gate reveal. The controller does not change the game's time multiplier. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.
 
 Entry requests move through Querying, Confirming, PromptClaimed, Accepted, and Resuming. Unanswered queries and unclaimed prompts fail open after three unpaused seconds. A claimed prompt never times out into travel. Load generations and request IDs reject stale callbacks. Save loading and death cancel pending native travel. Consent is stored per domain and becomes a saved warning only on arrival.
 
@@ -312,11 +312,9 @@ The [runtime test guide](https://github.com/jdsmith2816/eldersouls/blob/main/too
 
 The YOU DIED lettering comes from [You Died SE](https://www.nexusmods.com/skyrimspecialedition/mods/22463) by PhysicsFish, optional Soulsborne Replacer file 77757, with lettering by butidigress. The movie embeds the pinned transparent art. Wabbajack still acquires its source archive. Original art is not stored in this public source tree.
 
-The death-only get-up clips are retimed from [D13 Faster GET UP STAND UP animation](https://www.nexusmods.com/skyrimspecialedition/mods/5890) by DarkAngel13, with the Skyrim Special Edition conversion by Argonil. Wabbajack downloads the original archive and creates binary patches for `Elder Souls - Death - Recovery Animations`. Modified clips are not stored in this public source tree or uploaded as release assets.
-
 DavidJCobb's [ESO Death and Resurrection](https://github.com/DavidJCobb/tesv-eso-death) informed the death-interception, killmove, ragdoll, swimming-recovery, and cleanup techniques. Its README places most plugin code under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), with separate terms for SKSE components and engine-data notes. This plugin independently implements the techniques without copying its LE source, assembly, or addresses. Third-party script patches retain the owning mods' behavior outside the reviewed entry changes.
 
-Current behavior is defined by the source and [fix registry](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml). [Issue #228](https://github.com/jdsmith2816/eldersouls/issues/228) records decisions and corrections, including faster recovery, death-only get-up clips, entry shaders defaulting to off, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. New entry effects remain proposals.
+Current behavior is defined by the source and [fix registry](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml). [Issue #228](https://github.com/jdsmith2816/eldersouls/issues/228) records decisions and corrections, including faster recovery, entry shaders defaulting to off, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. New entry effects remain proposals.
 
 ### Generated entry test appendix
 
