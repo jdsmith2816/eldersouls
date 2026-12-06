@@ -6964,3 +6964,51 @@ status = "applied"
 recheck = "Rebase the three None guards if Beyond Reach changes the source or its winning PEX code hash. Retire them when upstream handles empty properties. Do not change ArnimaTeleportAbility's marker search."
 repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
 evidence = ["tools/fix/creature_scripts.py", "https://www.nexusmods.com/skyrimspecialedition/mods/3008", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
+id = "dark-forests-reviewed-tree-disables"
+mod = "Dark Forests of Skyrim"
+nexus = { mod = 87139, file = 1000297610 }
+version = "3.0.0.0D-1"
+affected = ["Dark_Forests_FULL.esp / 37 reviewed source-reference placements, including Skyrim.esm-origin references"]
+problem = "The curator reviewed trees clipping into nearby geometry or blocking paths and dungeon approaches, including Case 50 at Forgotten Lair and Case 57 at Desolate Crypt."
+symptom = "Tree trunks obstruct the reviewed paths and entrances."
+fix = "Set Initially Disabled on only the 37 reviewed source references in Elder Souls - Tree Placement. Preserve every other reference field and CELL and WRLD metadata. Never override DynDOLOD output. The 12 navcut choices remain outside this build."
+apply = "Build with python tools/audit/tree_clipping.py build --out .scratch/tree-build2/current-audit, then python tools/upgrade/apply.py --only \"Elder Souls - Tree Placement\" with the MO2 slot held and no game running. Installed in 1. Elder Souls and Dev - Classic. Matched flat-lane frames confirm the trees in Cases 50, 57 and 59 are absent; the typed comparison permits only the 42 disable flags."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run python tools/audit/tree_review_gate.py .scratch/tree-build2/current-audit/approvals.json --require-installed before the release compile. Re-review any changed approved reference, base, model or cell content. Regenerate LOD in the release batch."
+repo_paths = ["tools/audit/tree_clipping.py", "tools/audit/tree_review_gate.py", "tools/audit/TreePlacementPatch/Program.cs", "tools/upgrade/manifest.toml"]
+evidence = ["https://github.com/jdsmith2816/eldersouls/issues/234", "https://github.com/jdsmith2816/eldersouls/issues/234#issuecomment-7448047269"]
+
+[[fix]]
+id = "dark-forests-beyond-reach-reviewed-tree-disables"
+mod = "Dark Forests of Skyrim - Beyond Reach Edition"
+nexus = { mod = 81618, file = 1000297744 }
+version = "3.0.0.0D-1"
+affected = ["Dark_Forests_Arnima.esp:2019B5", "Dark_Forests_Arnima.esp:21B7A6", "Dark_Forests_Arnima.esp:224361", "Dark_Forests_Arnima.esp:224572"]
+problem = "The curator selected four Beyond Reach tree placements for removal after the clipping review."
+symptom = "[INFERENCE] The selected trunks intersect nearby objects or obstruct walking routes."
+fix = "Set Initially Disabled on the four source references in Elder Souls - Tree Placement. Preserve all other fields and do not touch DynDOLOD output."
+apply = "Build and install the Elder Souls - Tree Placement manifest output with the scoped approvals. Installed in 1. Elder Souls and Dev - Classic. Typed readback confirms all four source-reference disables; Beyond Reach visual checks remain unperformed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run the scoped tree review gate before the release compile. Re-review changed approved references, models or cell contents and regenerate LOD in the release batch."
+repo_paths = ["tools/audit/tree_clipping.py", "tools/audit/tree_review_gate.py", "tools/audit/TreePlacementPatch/Program.cs", "tools/upgrade/manifest.toml"]
+evidence = ["https://github.com/jdsmith2816/eldersouls/issues/234"]
+
+[[fix]]
+id = "dark-forests-solstheim-reviewed-tree-disable"
+mod = "Dark Forests of Skyrim - Solstheim Apocalypse"
+nexus = { mod = 84511, file = 1000299163 }
+version = "3.0.0.0D-1"
+affected = ["Dark_Forests_Solstheim.esp:20356E"]
+problem = "The curator selected this Solstheim tree placement for removal after the clipping review."
+symptom = "[INFERENCE] The selected trunk intersects nearby objects or obstructs a walking route."
+fix = "Set Initially Disabled on the source reference in Elder Souls - Tree Placement. Preserve all other fields and do not touch DynDOLOD output."
+apply = "Build and install the Elder Souls - Tree Placement manifest output with the scoped approvals. Installed in 1. Elder Souls and Dev - Classic. Typed readback confirms the source-reference disable; this Solstheim placement has not been visually checked."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run the scoped tree review gate before the release compile. Re-review a changed reference, model or cell content and regenerate LOD in the release batch."
+repo_paths = ["tools/audit/tree_clipping.py", "tools/audit/tree_review_gate.py", "tools/audit/TreePlacementPatch/Program.cs", "tools/upgrade/manifest.toml"]
+evidence = ["https://github.com/jdsmith2816/eldersouls/issues/234"]

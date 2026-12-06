@@ -1088,14 +1088,23 @@ def apply_approvals(lists, overlay):
             row["approved"] = row["tree"] in chosen_set
 
 def build(args):
+    from tree_review_gate import PATCH, model_path
     out = args.out.resolve()
     paths = release(args.instance, args.profile)
+    assets = Assets(args.instance, args.profile, paths)
+    paths = [path for path in paths if path.name.casefold() != PATCH]
     stamp = fingerprint(paths, args.instance, args.profile)
+    overlay_path = out / "approvals.json"
+    overlay = json.loads(overlay_path.read_text(encoding="utf-8")) if overlay_path.is_file() else None
+    scoped = overlay is not None and "review_scope" in overlay
+    if scoped:
+        from tree_review_gate import validate
+        validate(paths, overlay["review_scope"], overlay.get("disable", []) + overlay.get("navcut", []), assets=assets)
     with gzip.open(out / "record-snapshot.json.gz", "rt", encoding="utf-8") as stream:
         state = json.load(stream)
     lists = [json.loads((out / name).read_text(encoding="utf-8")) for name in ("disable-list.json", "navcut-list.json")]
     for selected in lists:
-        if selected["inputs"] != stamp:
+        if not scoped and selected["inputs"] != stamp:
             raise ValueError("Approval input hashes are stale; rerun audit and review again")
         if len({r["tree"] for r in selected["references"]}) != len(selected["references"]):
             raise ValueError("Duplicate approved reference")
@@ -1103,16 +1112,18 @@ def build(args):
             raise ValueError("Only audited Dark Forests references can be approved")
     report = json.loads((out / "report.json").read_text(encoding="utf-8"))
     safety = disable_safety(state, paths, report["findings"], stamp, out, args.instance, args.profile)
-    overlay_path = out / "approvals.json"
-    overlay = json.loads(overlay_path.read_text(encoding="utf-8")) if overlay_path.is_file() else None
     selected_disables = [{"tree": tree} for tree in overlay.get("disable", [])] if overlay else [row for row in lists[0]["references"] if row.get("approved")]
     selected_navcuts = [{"tree": tree} for tree in overlay.get("navcut", [])] if overlay else [row for row in lists[1]["references"] if row.get("approved")]
     validate_disables(selected_disables, safety)
     validate_navcuts(selected_navcuts, report["findings"])
     apply_approvals(lists, overlay)
     source_placements(state, paths)
-    assets = Assets(args.instance, args.profile, paths)
+    reviewed_trees = {r["tree"] for r in selected_disables + selected_navcuts}
+    reviewed_models = {model_path(row[field]) for row in report["findings"] if row["tree"] in reviewed_trees
+                       for field in ("model", "object_model") if row.get(field)}
     for model, expected in report["asset_inputs"].items():
+        if scoped and model not in reviewed_models:
+            continue
         provider, data = assets.asset(model)
         if data is None or hashlib.sha256(data).hexdigest() != expected["sha256"] or provider != expected["provider"]:
             raise ValueError(f"Asset changed since review: {model}")
