@@ -6932,6 +6932,22 @@ repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.
 evidence = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
+id = "tok-ayleid-lich-optional-eye-glow"
+mod = "The Tools of Kagrenac"
+nexus = { mod = 14168, file = 190382 }
+version = "1.58"
+affected = ["Scripts/DragonPriestActorScript.pex", "Tools of Kagrenac.esp:40B094", "Tools of Kagrenac.esp:40B09A"]
+problem = "The Ayleid Lich ability effect fills every DragonPriestActorScript form property except DragonPriestEyeGlowFX. USSEP 4.2.4b wins the shared script in Classic and 1.5.3, with identical PEX SHA-256 87e302d16d19bffd821d2dac80cbab3b2335fec09f20ed7d24bfebc511a91ff9. Its OnEffectStart line 41 plays the unfilled eye glow."
+symptom = "Spawning the Ayleid Lich logs Cannot call Play() on a None object in DragonPriestActorScript.OnEffectStart."
+fix = "Guard only the two eye-glow Play calls and the eye-glow Stop call when DragonPriestEyeGlowFX is None. Preserve filled vanilla eye glow, all other visuals, the animation registrations and the death sequence. Do not add vanilla eye effects to the custom Lich."
+apply = "Build with python tools/fix/creature_scripts.py, then install through python tools/upgrade/apply.py --only \"Elder Souls - Creature Script Fixes\" with MO2 and Skyrim closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Recheck the winning script and TOK ability properties after updating either mod. Retire the guards if upstream handles an absent eye glow. If TOK fills the property, verify its authored visual instead of removing it."
+repo_paths = ["tools/fix/creature_scripts.py", "tools/fix/test_creature_scripts.py", "tools/upgrade/manifest.toml"]
+evidence = ["tools/fix/test_creature_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+
+[[fix]]
 id = "ussep-sovengarde-optional-shader"
 mod = "Unofficial Skyrim Special Edition Patch"
 nexus = { mod = 266, file = 175218 }

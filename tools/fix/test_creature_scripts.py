@@ -1,12 +1,14 @@
 """The creature script guards match the pinned sources and keep filled calls."""
 from __future__ import annotations
 
+from pathlib import Path
+import tomllib
 import unittest
 from unittest.mock import patch
 
 from creature_scripts import (
-    ARNIMA_EDITS, DAEDRA_EDITS, DRAGON_EDITS, GHOST_EDITS, NECRO_EDITS, SOV_EDITS, SPRIGGAN_EDITS,
-    base_winners, load_arnima, load_sources, patch_arnima, patch_daedra, patch_dragon, patch_ghost, patch_necro, patch_sovengarde, patch_spriggan,
+    ARNIMA_EDITS, DAEDRA_EDITS, DRAGON_EDITS, GHOST_EDITS, NECRO_EDITS, PRIEST_EDITS, SOV_EDITS, SPRIGGAN_EDITS,
+    base_winners, build, load_arnima, load_priest, load_sources, patch_arnima, patch_daedra, patch_dragon, patch_ghost, patch_necro, patch_priest, patch_sovengarde, patch_spriggan,
 )
 
 
@@ -84,6 +86,35 @@ class CreatureScriptGuards(unittest.TestCase):
         ):
             self.assertEqual(patched.count(call), source.count(call))
         self.assertEqual(patched.count("Utility.Wait(0.5)"), 2)
+
+    def test_priest_guard_keeps_filled_fx_and_death_path(self):
+        source = load_priest()
+        patched = patch_priest(source)
+        for old, new in PRIEST_EDITS:
+            self.assertIn(new, patched)
+        for call in (
+            "DragonPriestEyeGlowFX.play(selfRef, -1)",
+            "DragonPriestEyeGlowFX.Stop(selfRef)",
+            "DragonPriestParticlesFX.play(selfRef, -1)",
+            "DragonPriestParticlesFX.Stop(selfRef)",
+            "selfRef.equipitem(DragonPriestArmor01)",
+            "selfRef.AttachAshPile(AshPileObject)",
+            'selfRef.PlaySubGraphAnimation( "stage2" )',
+            'selfRef.PlaySubGraphAnimation( "stage3" )',
+            "USSEP_RegisterForAnimationEvents (selfRef)",
+        ):
+            self.assertEqual(patched.count(call), source.count(call))
+        restored = patched
+        for old, new in PRIEST_EDITS:
+            restored = restored.replace(new, old, 1)
+        self.assertEqual(restored, source)
+
+    def test_manifest_installs_every_built_script(self):
+        manifest = Path(__file__).resolve().parents[1] / "upgrade/manifest.toml"
+        mods = tomllib.loads(manifest.read_text(encoding="utf-8"))["mod"]
+        entry = next(mod for mod in mods if mod["name"] == "Elder Souls - Creature Script Fixes")
+        built = {"Scripts/" + row["script"] for row in build()["scripts"]}
+        self.assertEqual(set(entry["files"]), built)
 
     def test_build_refuses_a_different_base_winner(self):
         self.assertEqual(base_winners()["dragonActorSCRIPT"]["mod"], "Fixed Dragon Stalking Fix")

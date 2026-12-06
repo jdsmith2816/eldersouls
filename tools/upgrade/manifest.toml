@@ -759,8 +759,8 @@ name = "Elder Souls - Creature Script Fixes"
 source = ".scratch/creature-fixes/mod"
 above = "Fixed Dragon Stalking Fix"
 hook = "tools/fix/creature_scripts.py"
-files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts", "Scripts/FXSkeletonNecroScript.pex" = "Scripts", "Scripts/DLC2HMDaedraDeathScript.pex" = "Scripts", "Scripts/dragonActorSCRIPT.pex" = "Scripts", "Scripts/FXSovengardeSCRIPT.pex" = "Scripts", "Scripts/ArnimaTeleportTestScript.pex" = "Scripts" }
-why = "Skip empty SprigganFXSCRIPT, defaultGhostScript, FXSkeletonNecroScript, DLC2HMDaedraDeathScript, dragonActorSCRIPT, FXSovengardeSCRIPT and ArnimaTeleportTestScript properties. Effects and actors fill only the property they use, so the unguarded calls abort. Filled calls, the combat wait, KillFX, the authored death fades, teleport movement and the Miraak sequence stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
+files = { "Scripts/SprigganFXSCRIPT.pex" = "Scripts", "Scripts/defaultGhostScript.pex" = "Scripts", "Scripts/FXSkeletonNecroScript.pex" = "Scripts", "Scripts/DLC2HMDaedraDeathScript.pex" = "Scripts", "Scripts/dragonActorSCRIPT.pex" = "Scripts", "Scripts/FXSovengardeSCRIPT.pex" = "Scripts", "Scripts/ArnimaTeleportTestScript.pex" = "Scripts", "Scripts/DragonPriestActorScript.pex" = "Scripts" }
+why = "Skip empty SprigganFXSCRIPT, defaultGhostScript, FXSkeletonNecroScript, DLC2HMDaedraDeathScript, dragonActorSCRIPT, FXSovengardeSCRIPT, ArnimaTeleportTestScript and DragonPriestActorScript properties. Effects and actors fill only the property they use, so the unguarded calls abort. Filled calls, the combat wait, KillFX, the authored death fades, teleport movement and the Miraak sequence stay. Build with python tools/fix/creature_scripts.py. Ships PEX only."
 
 [[mod]]
 name = "Elder Souls - Winter King Body"

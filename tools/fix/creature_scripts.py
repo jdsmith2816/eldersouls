@@ -8,6 +8,7 @@ the death shader and AttachAshPile on properties other effects leave empty.
 Those empty properties are legitimate. The dragon guard preserves Fixed Dragon
 Stalking Fix's winning PEX, including its cleanup functions and update registrations.
 FXSovengardeSCRIPT and ArnimaTeleportTestScript also leave optional visuals empty.
+The Ayleid Lich effect leaves DragonPriestActorScript's eye glow empty.
 
 The builder reads hash-pinned inputs and writes only PEX under .scratch/creature-fixes/mod.
 It does not install. python tools/upgrade/apply.py installs the mod after this build.
@@ -48,6 +49,8 @@ ARNIMA_BSA = MO2 / "mods/Beyond Reach/arnima.bsa"
 ARNIMA_BSA_SHA256 = "14ac8f707bf02e3615802080cdd27fc03af3ae7a90f295a2f7e9577211a03b21"
 ARNIMA_MEMBER = "scripts\\source\\arnimateleporttestscript.psc"
 ARNIMA_SHA256 = "1e2be9ad60e2cbd234238a784bcce75f3ed570016664614194e06b434dc64152"
+PRIEST_MEMBER = "scripts\\source\\dragonpriestactorscript.psc"
+PRIEST_SHA256 = "5c3a78a54d2883664b16209cd0794a9e0b09fc8c95a89748bee02c4061fb3b1b"
 BASE_CODES = {
     "SprigganFXSCRIPT": "0954cf83f9f9da2c70ab8dcbd4ed26678cd37f776c0f16c9694ed51c3692ef10",
     "defaultGhostScript": "0051b8c85abc64923f0ea3a87009a745a07c9cc4d9477ec542e179b9520eab15",
@@ -56,6 +59,7 @@ BASE_CODES = {
     "dragonActorSCRIPT": "8453e9b75e68a3967b1611d11cd48dd52c0782aaa4f6ebdecc5eec5db418bf66",
     "FXSovengardeSCRIPT": "d1fd357377418c9c86ed3f09b0896cde011cd9b0e30d54d1e10309511a33acf8",
     "ArnimaTeleportTestScript": "a6ccecda03581096aa7cd62850d1769a3602182eaca3dbed622b8cbcfa1f3f40",
+    "DragonPriestActorScript": "969f27fcf25ac8812b390dd88bc2d3c1b326291a3cc8039186258760f9b83046",
 }
 
 SPRIGGAN_EDITS = (
@@ -240,6 +244,26 @@ ARNIMA_EDITS = (
         "\tendif\n",
     ),
 )
+PRIEST_EDITS = (
+    (
+        "\t\tDragonPriestEyeGlowFX.play(selfRef, -1)\n\tendIf",
+        "\t\tif DragonPriestEyeGlowFX != None\n"
+        "\t\t\tDragonPriestEyeGlowFX.play(selfRef, -1)\n"
+        "\t\tendif\n\tendIf",
+    ),
+    (
+        "\t\tDragonPriestEyeGlowFX.play(selfRef, -1)\n\tendEvent",
+        "\t\tif DragonPriestEyeGlowFX != None\n"
+        "\t\t\tDragonPriestEyeGlowFX.play(selfRef, -1)\n"
+        "\t\tendif\n\tendEvent",
+    ),
+    (
+        "\tDragonPriestEyeGlowFX.Stop(selfRef)\n",
+        "\tif DragonPriestEyeGlowFX != None\n"
+        "\t\tDragonPriestEyeGlowFX.Stop(selfRef)\n"
+        "\tendif\n",
+    ),
+)
 
 
 def sha256(data: bytes) -> str:
@@ -297,6 +321,23 @@ def load_arnima() -> str:
 
 def patch_arnima(text: str) -> str:
     return apply_edits(text, ARNIMA_EDITS, "ArnimaTeleportTestScript")
+
+
+def load_priest() -> str:
+    if sha256(USSEP_BSA.read_bytes()) != USSEP_BSA_SHA256:
+        raise ValueError("USSEP BSA hash changed")
+    reader = BsaReader(USSEP_BSA)
+    try:
+        source = reader.read(PRIEST_MEMBER)
+    finally:
+        reader.close()
+    if sha256(source) != PRIEST_SHA256:
+        raise ValueError("USSEP DragonPriestActorScript.psc hash changed")
+    return text_of(source)
+
+
+def patch_priest(text: str) -> str:
+    return apply_edits(text, PRIEST_EDITS, "DragonPriestActorScript")
 
 
 def load_dragon() -> str:
@@ -411,6 +452,7 @@ def build() -> dict:
         "dragonActorSCRIPT.psc": patch_dragon(dragon),
         "FXSovengardeSCRIPT.psc": patch_sovengarde(sovengarde),
         "ArnimaTeleportTestScript.psc": patch_arnima(load_arnima()),
+        "DragonPriestActorScript.psc": patch_priest(load_priest()),
     }
     if "SprigganFXAttachEffect.Play(selfRef, -1)" not in patched["SprigganFXSCRIPT.psc"]:
         raise ValueError("Spriggan guard dropped the filled Play call")
@@ -468,6 +510,7 @@ def build() -> dict:
     report = {"scripts": rows, "ussep_bsa": USSEP_BSA_SHA256, "spriggan_source": SPRIGGAN_SHA256,
               "ghost_source": GHOST_SHA256, "necro_source": NECRO_SHA256, "daedra_source": DAEDRA_SHA256,
               "dragon_pex": DRAGON_SHA256, "dragon_export": DRAGON_EXPORT_SHA256, "sovengarde_source": SOV_SHA256,
+              "priest_source": PRIEST_SHA256,
               "arnima_bsa": ARNIMA_BSA_SHA256, "arnima_source": ARNIMA_SHA256, "base_winners": winners}
     (OUT / "build.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
