@@ -9,6 +9,7 @@ Read this guide before you compile or test-install the list, write download meta
 - The ENB download needs `directURLHeaders=Referer:http://enbdev.com/download_mod_tesskyrimse.htm`; enbdev.com answers only with its download page as Referer.
 - `[General] matchAll=<archive>` in a mod's `meta.ini` makes Wabbajack patch that mod's renamed or edited files from that archive.
 - Read the Nexus OAuth token only through `nexus_token()` in `tools\reconstruct\download.py`. It refreshes the token 300 s early under the lock file `nexus-oauth-refresh.lock` beside the Wabbajack CLI. The refresh token rotates on use, so every process that shares Wabbajack's token store must hold that lock while it refreshes. The token backup is `.scratch\wj-token-backup\nexus-oauth-info`.
+- Runtime dependency updates keep the Nexus file ID in `tools/upgrade/manifest.toml` and the archive's `.meta` together. The manifest pins archive SHA-256 hashes. Select runtime-specific payloads explicitly; Papyrus Extender's `AE1170` payload supports Classic, while its `AE` payload targets a newer runtime.
 
 ## Compile
 

@@ -209,23 +209,23 @@ set = { "General.bFreebiesSeen" = 1 }
 why = "The 1.6 first-run Creations/Download prompt has been seen; do not ask to download and activate content outside Classic."
 
 [[root]]
-nexus = { mod = 30379, file = 462377 }    # SKSE64 2.2.6 (Steam 1.6.1170)
-files = { "skse64_2_02_06/skse64_1_6_1170.dll" = "", "skse64_2_02_06/skse64_loader.exe" = "" }
+nexus = { mod = 30379, file = 792256, sha256 = "ada6a771e18245cd0a6106b7e019b3b2bdf7a6bee390bc069c6e0a35f89544fa" } # SKSE64 2.2.8 (Steam 1.6.1170)
+files = { "skse64_2_02_08/skse64_1_6_1170.dll" = "", "skse64_2_02_08/skse64_loader.exe" = "" }
 remove = ["skse64_1_5_97.dll", "skse64_steam_loader.dll"]
-why = "SKSE for 1.6.1170. Pinned at 2.2.6 for the 1.5.3-to-Classic choice. 2.2.8 is a candidate pending the curator."
+why = "Newest SKSE for 1.6.1170. The curator approved the move after the death and fix-set runs (#229); 2.3.1 requires 1.7.104."
 
 [[mod]]
 name = "SKSE Scripts (1.6.1170)"
-nexus = { mod = 30379, file = 462377 }    # SKSE64 2.2.6
-files = { "skse64_2_02_06/Data" = "" }
+nexus = { mod = 30379, file = 792256, sha256 = "ada6a771e18245cd0a6106b7e019b3b2bdf7a6bee390bc069c6e0a35f89544fa" } # SKSE64 2.2.8
+files = { "skse64_2_02_08/Data" = "" }
 replaces = ["SKSE Scripts"]
-why = "The Papyrus scripts that match the SKSE 2.2.6 loader."
+why = "The Papyrus scripts that match the SKSE 2.2.8 loader."
 
 [[mod]]
 name = "Address Library for SKSE Plugins (1.6.1170)"
-nexus = { mod = 32444, file = 795954 }    # All in One v13
+nexus = { mod = 32444, file = 795954, sha256 = "be0c7c07fb63fd1c1403690d4797c7a8fdf8799118acceb605f285d7b0ee055f" } # All in One v13
 replaces = ["Address Library for SKSE Plugins"]
-why = "All-in-one database; includes versionlib-1-6-1170-0.bin, which every AE plugin below needs."
+why = "Newest all-in-one database. Its versionlib-1-6-1170-0.bin matches the installed database and the tools/re audit input byte for byte."
 
 [[root]]
 nexus = { mod = 17230, file = 725261 }    # Engine Fixes 7 SKSE64 Preloader
@@ -433,10 +433,10 @@ why = "Same author, all-runtime build."
 
 [[mod]]
 name = "Papyrus Extender (1.6.1170)"
-nexus = { mod = 22854, file = 800720 }    # 6.5.2, FOMOD option AE1170
+nexus = { mod = 22854, file = 800720, sha256 = "2ba01d7ea67826f4207cc667bbfb94f2787f0e02114cca4cda8c22c8750513e7" } # 6.5.2, FOMOD option AE1170
 files = { "powerofthree's Papyrus Extender FOMOD Installer/Required" = "", "powerofthree's Papyrus Extender FOMOD Installer/AE1170" = "" }
 replaces = ["Papyrus Extender"]
-why = "Same author, 1.6.1170 build."
+why = "Newest same-author 1.6.1170 build. The AE1170 DLL is unchanged and still has the known DumpAnimationVariables hang; do not call that function."
 
 [[mod]]
 name = "PapyrusUtil (1.6.1170)"

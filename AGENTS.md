@@ -79,7 +79,7 @@ Bugs: fix easy, safe bugs that 1.5.3 already had (scripted fixes, no gameplay re
 ## Runtime
 
 - Target 1.6.1170. `MO2\Stock Game` holds real 1.6.1170 files, built from the current Steam install (1.7.104) with binary patches that Wabbajack ships as game-file patches, so installers need only a current Steam Skyrim and every tool reads the same files. 1.6.1170 leaves the fewest native plugins without a build.
-- SKSE stays at 2.2.6 for the 1.5.3-to-Classic choice. 2.2.8 targets the same 1.6.1170 runtime and is a candidate pending the curator.
+- Use SKSE 2.2.8 for 1.6.1170, with matching scripts. Newer SKSE 2.3.1 targets 1.7.104.
 - "Cleaned Vanilla ESMs" holds Quick Auto Clean output of the 1.6.1170 masters, produced by patch rather than by an xEdit run.
 - USSEP stays at 4.2.4b (the 1.5.3 version) for Classic; moving to a current release is post-Classic work.
 
