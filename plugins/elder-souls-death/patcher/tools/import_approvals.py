@@ -153,9 +153,9 @@ def main():
         previous = load(args.previous)['approvals']
         def identity(row):
             return row['kind'], row['id'], json.dumps(row.get('route'), sort_keys=True)
-        prior_realms = {row['id']: row for row in previous if row['kind'] == 'realm'}
-        rows = [prior_realms[row['id']] if row['kind'] == 'realm' and row['id'] in prior_realms
-                and row['legacy_fingerprint'] == prior_realms[row['id']]['legacy_fingerprint'] else row for row in rows]
+        prior_by_key = {row['legacy_review_key']: row for row in previous}
+        rows = [prior_by_key[row['legacy_review_key']] if row['legacy_review_key'] in prior_by_key
+                and row['legacy_fingerprint'] == prior_by_key[row['legacy_review_key']]['legacy_fingerprint'] else row for row in rows]
         current_keys = {identity(row) for row in rows}
         rows.extend(row for row in previous if identity(row) not in current_keys)
         registered = {(row['kind'], row['id']) for row in rows}
