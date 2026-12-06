@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Elder Souls - Death player guide and maintainer reference for Classic.">
+<title>Elder Souls - Death guide</title>
+<style>
+:root { color-scheme: light dark; --bg: #f8f6f1; --paper: #fffefa; --text: #252a2b; --muted: #526163; --line: #d8ddd8; --link: #205c68; --accent: #7a3f24; --soft: #eaf0eb; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--link); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .15em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+.skip { position: absolute; top: -6rem; left: 1rem; padding: .5rem 1rem; background: var(--paper); z-index: 2; }
+.skip:focus { top: 1rem; }
+.layout { display: grid; grid-template-columns: 15rem minmax(0, 56rem); gap: 3rem; max-width: 80rem; margin: auto; padding: 3rem 2rem 5rem; }
+nav { align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: .88rem; line-height: 1.5; }
+nav p { color: var(--muted); font-weight: 650; margin-top: 0; }
+nav ul { list-style: none; padding-left: 0; }
+nav ul ul { padding-left: .9rem; font-size: .95em; border-left: 1px solid var(--line); margin-left: .2rem; }
+nav li { margin: .65rem 0; }
+nav a { text-decoration: none; }
+main { min-width: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); line-height: 1.13; letter-spacing: -.035em; margin: 0 0 1.2rem; }
+h2 { font-size: 1.65rem; line-height: 1.25; margin: 3rem 0 1.2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1.2rem; line-height: 1.4; margin: 2rem 0 1rem; }
+p, ul, ol { margin: 1rem 0; }
+li { margin: .5rem 0; }
+main > p:first-of-type { font-size: 1.2rem; color: var(--muted); }
+blockquote { margin: 1.5rem 0; padding: .6rem 1.4rem; border-left: 4px solid var(--accent); background: var(--soft); font-size: 1.2rem; }
+code, pre { font-family: ui-monospace, Consolas, monospace; font-size: .88em; }
+code { background: var(--soft); padding: .1rem .25rem; border-radius: .2rem; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 1rem 1.2rem; overflow-x: auto; line-height: 1.6; border: 1px solid var(--line); border-radius: .35rem; }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.6; margin: 1.3rem 0; table-layout: fixed; }
+th, td { text-align: left; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { background: var(--soft); font-weight: 650; }
+th:first-child, td:first-child { width: 30%; }
+#settings + p + table th:first-child, #settings + p + table td:first-child { width: 38%; }
+#settings + p + table th:nth-child(2), #settings + p + table td:nth-child(2) { width: 18%; }
+tr:nth-child(even) td { background: var(--paper); }
+details { border: 1px solid var(--line); border-radius: .35rem; padding: 1rem; background: var(--paper); }
+summary { cursor: pointer; color: var(--link); font-weight: 600; }
+footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161b1c; --paper: #1b2324; --text: #e1e7e1; --muted: #aabdb9; --line: #3a4947; --link: #93cfd1; --accent: #e5ad80; --soft: #25312f; } }
+@media (max-width: 850px) { .layout { display: block; padding: 2rem 1.2rem 3rem; } nav { position: static; max-height: none; margin-bottom: 2.5rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; } nav ul ul { display: none; } nav > .toc > ul { columns: 2; column-gap: 1.5rem; } nav li { break-inside: avoid; } th, td { padding: .65rem .45rem; } table { font-size: .88rem; } }
+@media (max-width: 450px) { nav > .toc > ul { columns: 1; } body { font-size: 1rem; } }
+@media print { :root { --bg: white; --paper: white; --text: black; --muted: #333; --line: #bbb; --link: black; --soft: #eee; } .layout { display: block; max-width: none; padding: 0; } nav, .skip { display: none; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#guide">Skip to the guide</a>
+<div class="layout">
+<nav aria-label="Contents"><p>Elder Souls Classic</p><div class="toc">
+<ul>
+<li><a href="#when-you-die">When you die</a></li>
+<li><a href="#guarded-realms-and-entry-warnings">Guarded realms and entry warnings</a><ul>
+<li><a href="#which-places-are-guarded">Which places are guarded</a></li>
+<li><a href="#enter-or-turn-back">Enter or Turn back</a></li>
+<li><a href="#acknowledgements-without-turn-back">Acknowledgements without Turn back</a></li>
+</ul>
+</li>
+<li><a href="#training-and-saving">Training and saving</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#requirements-and-compatibility">Requirements and compatibility</a></li>
+<li><a href="#known-hypothetical-problems">Known hypothetical problems</a></li>
+<li><a href="#maintainer-reference">Maintainer reference</a><ul>
+<li><a href="#architecture-and-thread-ownership">Architecture and thread ownership</a></li>
+<li><a href="#packs-and-script-generation">Packs and script generation</a></li>
+<li><a href="#build-only-the-death-target">Build only the death target</a></li>
+<li><a href="#install-and-verify">Install and verify</a></li>
+<li><a href="#credits-and-evidence">Credits and evidence</a></li>
+<li><a href="#generated-entry-test-appendix">Generated entry test appendix</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+<main id="guide">
+<h1 id="elder-souls-death">Elder Souls - Death</h1>
+<p>Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.</p>
+<p>This guide also has a <a href="../README.md">README text reference</a>. Save this HTML file for offline reading. Supporting source links need the repository or an internet connection.</p>
+<h2 id="when-you-die">When you die</h2>
+<ol>
+<li>Your character collapses and the <strong>YOU DIED</strong> title appears over the scene.</li>
+<li>The screen turns black while the mod places your grave, restores health, and returns you to your checkpoint.</li>
+<li>The world returns only after your character is standing and the camera is ready. Saving, the Journal, and the Tween menu stay blocked during recovery. The console remains available.</li>
+</ol>
+<p>The grave holds the gold you carried at death. Follow its compass or map marker and the <strong>Recover your lost gold</strong> objective. Activate the grave to recover the gold once. A second ordinary death moves the same grave and replaces its recoverable gold. The old amount is lost.</p>
+<p>The tombstone has a pale, soul-tinted fire and a matching 200-unit point light. There is no sky beam. The grave uses nearby navmesh. If water or a large height correction makes that position unsuitable, the mod can use your last dry, grounded position in the same area. A notification identifies that fallback.</p>
+<p>An uninterrupted sleep in an owned, rented, or qualifying faction bed sets your checkpoint. Unowned beds and dungeon beds do not qualify, unless the location is also a player home. Ownership is recorded when sleep starts, so a rental that expires during sleep does not invalidate that checkpoint.</p>
+<p>A safe character start supplies the first checkpoint. Jail, camp, dungeon, and vanilla Helgen starts defer it until you reach safety. Until a checkpoint exists, death reloads a save. The Statue of Mara warns about deferred starts. Helgen initialization waits until you escape Helgen.</p>
+<p>Werewolf and vampire lord deaths use their owning transformation scripts to return you to normal form under black. Learned powers and perks remain. A reversion failure does not deliberately kill you. Recovery attempts arrival in the current form instead.</p>
+<h2 id="guarded-realms-and-entry-warnings">Guarded realms and entry warnings</h2>
+<p>Some places cannot safely return you to an outside bed. In a guarded place, death uses Skyrim's ordinary death and reload without replacing your previous grave. A quest's temporary fast-travel block can also prevent respawn. The transformation quests' own fast-travel block is excluded.</p>
+<h3 id="which-places-are-guarded">Which places are guarded</h3>
+<p>The policy checks individual worlds, cells, locations, quest stages, and locked exits. A mod's entire map is not necessarily guarded at every stage.</p>
+<table>
+<thead>
+<tr>
+<th>Content</th>
+<th>Guarded places or intervals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skyrim and its expansions</td>
+<td>Azura's Star, Pelagius's mind, the Vaermina's Torpor memory, Skuldafn, Sovngarde and the Hall of Valor, the Soul Cairn and its boss pockets, Japhet's Folly during its quest, the Thalmor Embassy infiltration, Irkngthand's Mercer and flooding sequence, and Cidhna Mine before release.</td>
+</tr>
+<tr>
+<td>Beyond Reach</td>
+<td>Dagon's arena, the Hollow and Void, and quest-locked intervals in the main province and towns.</td>
+</tr>
+<tr>
+<td>VIGILANT</td>
+<td>Jo'vanni's dream, Lamae's dream and Matron's Chamber sequence, the Bruiant estate and cursed rooms, the owl dream, Coldharbour and its detached realms, and the twelve memory quests.</td>
+</tr>
+<tr>
+<td>Glenmoril</td>
+<td>Mission and dream realms, the Scuttling Void, and the locked interval in Lalanoah's realm and hunter headquarters.</td>
+</tr>
+<tr>
+<td>Other integrations</td>
+<td>Artifacts of Boethiah's plane and arena; G.R.I.M's Reaper world; the Tools of Kagrenac pass and Silent Chamber; Lucien's Oblivion Engine; Wheels of Lull's locked hub, missions, and foundry encounter; Pit Fighter and Travels arenas; Relics of Hyrule's Ruptured Towers and boss pockets; Teldryn Serious pocket worlds; and Unslaad's quest-locked regions.</td>
+</tr>
+<tr>
+<td>Jails and fallback guards</td>
+<td>Jail locations and reviewed prison cells, plus worlds with the no-fast-travel flag unless explicitly allowed.</td>
+</tr>
+</tbody>
+</table>
+<p>Apocrypha is a special case. Black Book entry warns, but the Black Book quest keeps its own death recovery. Brawls, the Companions rampage, and supported College training sessions also retain their own recovery where applicable.</p>
+<p>Sovngarde has no local respawn. The Coldharbour brazier exists in the generated integration, but its placement verification flags remain false. It is disabled and cannot currently earn a checkpoint.</p>
+<p>The exact conditions are in <a href="../../../tools/recreate/death/realm_policy.json">realm_policy.json</a> and <a href="../../../tools/recreate/death/guard_policy.json">guard_policy.json</a>. The <a href="../entry-coverage.md">entry coverage table</a> distinguishes first entries, internal travel, released quest intervals, and false positives.</p>
+<h3 id="enter-or-turn-back">Enter or Turn back</h3>
+<p>Before an unwarned guarded door or audited portal takes you through, the mod asks:</p>
+<blockquote>
+<p>Death here is final. No fire will call you back.</p>
+</blockquote>
+<p>Choose <strong>Enter</strong> to continue the original interaction once. Choose <strong>Turn back</strong> to stay outside. Cancellation preserves the quest stage, inventory, equipment, linked references, and one-shot trigger state. The Nightcaller potion is refunded if you turn back. Patched dialogue remains available for another attempt.</p>
+<p>Automatic doors show the same choice before travel. After <strong>Turn back</strong>, walk out of the door's activation range and approach again. Standing on its threshold does not repeat the prompt.</p>
+<p>Scripted trips warn at the player decision that starts the trip. These include dialogue, Black Book reads, potions, transport menus, and reviewed walk-in triggers. The patches stop before the original quest or travel changes, not merely before the final teleport.</p>
+<p>Warnings are remembered per domain after you actually arrive, not merely after you press <strong>Enter</strong>. A locked door or cancelled continuation does not consume the warning. Nested domains retain separate confirmations. Returning within an already warned domain does not repeat its warning.</p>
+<h3 id="acknowledgements-without-turn-back">Acknowledgements without Turn back</h3>
+<p>Forced travel still needs a notice where there is no safe cancellation point. Arrival-only notices remain for G.R.I.M's lethal Reaper transition and VIGILANT's Grand Inquisitor memory.</p>
+<p>Cidhna Mine's surrender route shows <strong>Continue</strong> before jail setup, not <strong>Turn back</strong>. The dialogue already offers resistance instead of surrender. Cancelling after surrender would lose the quest's special arrest route, so the acknowledgement lets that route finish. Two Beyond Reach scene commitments also use <strong>Continue</strong> because their scenes cannot replay safely. Accepted acknowledgements do not add another notice on arrival.</p>
+<p>Classic disables entrance effect shaders. Doors and portals do not need a glow to show their warning. The grave's fire and light are separate and remain enabled.</p>
+<h2 id="training-and-saving">Training and saving</h2>
+<p>After uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, review the gold total, then choose <strong>Confirm</strong> or <strong>Cancel</strong>. Each rank increases the next price. Only ranks actually gained cost gold. Cancel and Escape spend nothing.</p>
+<p>With the default save restriction, sleep saves after updating the checkpoint. Interrupted sleep does neither. The Elder Scroll (Break) saves where you stand and is consumed only after a successful save. Combat, jumping or falling, and another script's save block prevent its use and leave the scroll intact. A failed save also leaves the scroll intact and shows a notice.</p>
+<p>A missing scroll returns about every 15 minutes of play and after uninterrupted sleep. The mod also saves at character initialization, at the first safe checkpoint after a deferred start, and at a successfully lit checkpoint brazier. These are numbered saves, not quicksaves. Loading a sleep save reopens training, which you can dismiss without buying anything.</p>
+<h2 id="settings">Settings</h2>
+<p>Edit <code>Data/SKSE/Plugins/ElderSoulsDeath.ini</code> in the winning mod, then restart Skyrim. The tracked defaults are in <a href="../ElderSoulsDeath.ini">ElderSoulsDeath.ini</a>. The installer replaces stale settings with that file.</p>
+<table>
+<thead>
+<tr>
+<th>Section and key</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[Gold] bGoldOnKill</code></td>
+<td><code>1</code></td>
+<td>Award gold for qualifying kills. Set <code>0</code> to stop these rewards.</td>
+</tr>
+<tr>
+<td><code>[Gold] bSkillTraining</code></td>
+<td><code>1</code></td>
+<td>Use gold-based training after sleep. Set <code>0</code> to hide the panel and leave skill-use gains and trainer limits to the winning load-order records.</td>
+</tr>
+<tr>
+<td><code>[Gold] bGraveHoldsGold</code></td>
+<td><code>1</code></td>
+<td>Lose carried gold on ordinary death and recover it at the grave. Set <code>0</code> to keep the gold.</td>
+</tr>
+<tr>
+<td><code>[Saving] bRestrictSaving</code></td>
+<td><code>1</code></td>
+<td>Limit saving to the mod's save routes. Set <code>0</code> for vanilla saving outside recovery. Sleep and bonfires still set checkpoints but do not save, and the scroll is removed.</td>
+</tr>
+<tr>
+<td><code>[Death] bBlockPlayerKillmoves</code></td>
+<td><code>1</code></td>
+<td>Block player decapitation while the death system is armed. This does not block your killmoves against NPCs or hostile paired idles against a healthy player. Accepted deaths still reject paired idles involving you.</td>
+</tr>
+<tr>
+<td><code>[Death] bQuestReloadDeaths</code></td>
+<td><code>1</code></td>
+<td>Preserve the Breton Paladin's failed Mercy and Wisdom trials and VIGILANT's stage-999 reload deaths. Each requires the matching recent stage event and a null attacker.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Door</code></td>
+<td><code>0</code></td>
+<td>No load-door shader in Classic.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Portal</code></td>
+<td><code>0</code></td>
+<td>No portal shader in Classic.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Book</code></td>
+<td><code>0</code></td>
+<td>No Black Book shader in Classic.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Precursor</code></td>
+<td><code>0</code></td>
+<td>No other entry shader in Classic.</td>
+</tr>
+<tr>
+<td><code>[EntryShaderOverrides]</code></td>
+<td>Empty</td>
+<td>Optional placed-reference overrides. Use <code>Plugin.esp:LOCALID=ShaderPlugin.esm:LOCALID</code>, or <code>=0</code> to exclude that reference.</td>
+</tr>
+</tbody>
+</table>
+<p>The six boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. Keep the shipped zeros for Classic.</p>
+<p>Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.</p>
+<h2 id="requirements-and-compatibility">Requirements and compatibility</h2>
+<p>Elder Souls Classic uses Skyrim runtime <strong>1.6.1170</strong> and <strong>SKSE 2.2.8</strong>, with matching SKSE scripts and Address Library data. The plugin rejects runtimes older than 1.6.1170. Later runtimes are not tested. Skyrim 1.5.x and VR are not supported.</p>
+<p>Install the complete generated Death mod, not the DLL alone. The controller needs SKSE and Papyrus Extender declarations at compile time and their matching installed scripts at runtime. The training movie uses the list's Dear Diary resources. Optional record packs need their masters. Missing-mod packs are skipped by their <code>requires</code> rules.</p>
+<p>Essential and protected recovery owners keep the engine's recovery path. Transformations from other mods must keep the corresponding vanilla transformation quest and recorded normal-race contract. The plugin does not assume a default race.</p>
+<p>Death protection temporarily suppresses the global KillMove selector, which also prevents ordinary NPC-on-NPC killmoves during recovery. It restores the prior value afterward. An idle save retains its own VioLens setting. Unsupported native death records from unreleased builds are discarded, not migrated.</p>
+<p>Each hook validates its own address and instruction boundary. A rejected hook disables its feature and logs the failure. Core hook failures produce an <strong>Elder Souls - Death:</strong> safety message after the HUD opens. If death interception is unavailable, deaths use Skyrim's normal reload. The automatic-door hook has separate validation and logging; its failure does not remove picked-door interception.</p>
+<h2 id="known-hypothetical-problems">Known hypothetical problems</h2>
+<p>These are accepted Classic warning edge cases, not observed crash or save-corruption reports. They require split-second overlap, unusual action during a pending warning, or a broken installation. None of these findings crashes the game, blocks a quest, or damages a save.</p>
+<table>
+<thead>
+<tr>
+<th>What you could see</th>
+<th>Trigger and why it is accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An arrival warning is skipped after a save or load at the moment of confirmation.</td>
+<td>A suspended script can publish consent after its native request was cancelled. Old travel is still rejected. The warning state can change, not the quest or destination.</td>
+</tr>
+<tr>
+<td>A restored warning interferes with a newer warning.</td>
+<td>A save made mid-script can resume an old message stack while a new box owns the prompt lock. This needs an overlap around the message boundary and affects warning coordination only.</td>
+</tr>
+<tr>
+<td>An automatic door shows an after-arrival <strong>Continue</strong> notice instead of <strong>Enter</strong> or <strong>Turn back</strong>.</td>
+<td>Crossing while a worker-thread cell reattachment is still waiting for its cache update can miss the pre-entry check. The existing arrival notice remains. This was not observed on the four tested automatic routes.</td>
+</tr>
+<tr>
+<td>Two warning boxes appear.</td>
+<td>A scripted realm warning and a door warning can acquire the script prompt state at the same instant. This needs a few-frame overlap between different entry paths.</td>
+</tr>
+<tr>
+<td>A late warning appears for a door you already left, but accepting it does not move you.</td>
+<td>Moving or fast travelling during the picked-door policy query can abandon the source before the answer returns. Replay checks discard the old travel.</td>
+</tr>
+<tr>
+<td>Pressing a second guarded door does nothing until the first warning closes.</td>
+<td>One automatic query or warning already owns the shared pending slot. This is the single-prompt policy. Retry when it closes.</td>
+</tr>
+<tr>
+<td>A guarded door cancels silently.</td>
+<td>A damaged or mismatched installation lacks the domain's warning token. The generated core normally supplies every token. Cancellation is safer than inventing consent.</td>
+</tr>
+<tr>
+<td>An extra arrival notice appears for an unrecognized destination.</td>
+<td>The unknown-domain fallback uses the location or cell when no domain token is available. An incomplete integration can therefore warn separately after entry. The fallback retains the safety warning rather than guessing a domain.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="maintainer-reference">Maintainer reference</h2>
+<h3 id="architecture-and-thread-ownership">Architecture and thread ownership</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility and execution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/main.cpp</code></td>
+<td>Player <code>KillImpl</code> vtable interception before death or bleedout, paralysis contribution, decapitation and paired-idle guards, bed activation records, save ownership, recovery-menu input blocking, transformation recovery, and SKSE serialization. The kill hook chains the previous virtual target.</td>
+</tr>
+<tr>
+<td><code>src/DeathPresentation.cpp</code></td>
+<td>Independent noninteractive Scaleform death menu, title and black layers, and completion acknowledgement.</td>
+</tr>
+<tr>
+<td><code>src/EntryWarnings.cpp</code></td>
+<td>Picked activation veto before <code>ActivateRef</code>, automatic-door veto after travel eligibility but before fade/travel, request identities, cache, policy callbacks, and optional shaders. The automatic distance callback runs on a worker thread and reads a locked main-thread-built door cache.</td>
+</tr>
+<tr>
+<td><code>../common/include/MainThreadQueue.h</code></td>
+<td>Locked task handoff drained by the hooked main update. Policy callbacks and worker attach events queue engine work here. Continuations run on the main thread after pausing menus close, not in SKSE worker tasks.</td>
+</tr>
+<tr>
+<td><code>src/StageConfirms.cpp</code> and <code>PackLoader.h</code></td>
+<td>Pack-owned bindings for shared stage scripts and native policy loading. <code>DomainIndex.h</code> gives entry filtering and <code>DomainsAt</code> the same FormID index.</td>
+</tr>
+<tr>
+<td><code>../../tools/recreate/death/src/ElderSouls_DeathScript.psc</code></td>
+<td>Gold ledger, grave claim, checkpoint stack, training, save rules, warning persistence, and respawn phases. The forced player alias forwards load and location events.</td>
+</tr>
+</tbody>
+</table>
+<p>Papyrus declarations live in <a href="../scripts/Source/ESDeathNative.psc">ESDeathNative.psc</a>. They are ordinary non-tasklet natives, but confirmation callbacks can still arrive on workers. Request natives lock their state and queue engine work. No native call waits synchronously for Papyrus.</p>
+<p>The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. It waits for get-up before the checkpoint move. <code>GetUpEnd</code>, standing state, and camera checks gate reveal. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.</p>
+<p>Entry requests move through Querying, Confirming, PromptClaimed, Accepted, and Resuming. Unanswered queries and unclaimed prompts fail open after three unpaused seconds. A claimed prompt never times out into travel. Load generations and request IDs reject stale callbacks. Save loading and death cancel pending native travel. Consent is stored per domain and becomes a saved warning only on arrival.</p>
+<p>Key 1.6.1170 hook sites are the player KillImpl virtual at vtable ID <code>208040</code>, slot <code>0x10E</code>, expected target <code>40733</code>; decapitation ID <code>37639</code>; paired-idle ID <code>39256</code>; picked activation ID <code>40548 + 0x10D</code>, calling <code>19796</code>; and automatic travel ID <code>17933 + 0x117</code>, with its checked call to <code>19846</code>. The shared update hook uses <code>36564 + 0x3E</code>. Consult the actual signature checks before a runtime update.</p>
+<p>The implementation review also recorded concerns about unaligned instruction reads, secondary logging failures, and additional signature coverage. They have no normal player trigger on the supported runtime. The proposed automatic-door distance defect was rejected against the audited distance controller; it is not an accepted problem.</p>
+<h3 id="packs-and-script-generation">Packs and script generation</h3>
+<p>The canonical inputs are <code>realm_policy.json</code>, <code>guard_policy.json</code>, and the append-only <code>domain_slots.json</code> under <code>tools/recreate/death</code>. Do not reorder or reuse saved domain slots. Reviewed entry inputs include <code>entry-precursors.json</code>, patch-fragment metadata, and the audit inventory under <code>.scratch/death-audit</code>.</p>
+<p><code>packs/*.json</code> carries per-mod domains, requirements, start gates, entry bindings, stage confirmations, ignored kill targets, script pins, and flag exceptions. At data load the native loader reads <code>Data/SKSE/Plugins/ElderSoulsDeath/*.json</code> in filename order. Missing requirements skip a pack; duplicate domain keys are rejected.</p>
+<p>Run these generators from the repository root:</p>
+<pre><code class="language-text">    python plugins/elder-souls-death/tools/write_packs.py
+    python plugins/elder-souls-death/tools/build_entries.py
+    python plugins/elder-souls-death/tools/build_script_overrides.py
+</code></pre>
+<p><code>write_packs.py</code> regenerates policy rows. <code>build_entries.py</code> also regenerates entry bindings, inventories, and the test appendix below. Script patches live under <code>scripts/patches</code>, not as full third-party sources. Their manifests pin original sources and winning PEX files by SHA-256. The override builder verifies inputs and stages patched sources under <code>.scratch/death-entry</code>. The compiler prioritizes each selected source and rejects PEX files missing required entry calls.</p>
+<p>The installer puts the core DLL, plugin, owned scripts, vanilla guards, movies, and repaired grave mesh in <code>Elder Souls - Death</code>. Each integration gets <code>Elder Souls - Death - &lt;pack-id&gt;</code> with its JSON, patched PEX, and applicable records or voices. A PSC ships only when the original mod or Creation Kit shipped its source. PEX-only source exports remain private build inputs. The installer stages the same folders under <code>.scratch/death-fix/mods</code> and enables matching packs above the core.</p>
+<h3 id="build-only-the-death-target">Build only the death target</h3>
+<p>Use an x64 Visual Studio 2022 developer command prompt with CMake, Ninja, and <code>VCPKG_ROOT</code> configured. Run from the repository root:</p>
+<pre><code class="language-bat">    cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=OFF
+    cmake --build plugins/build --target elder-souls-death
+    cmake --install plugins/build/elder-souls-death --prefix plugins/dist
+</code></pre>
+<p>Do not use <code>plugins/build.cmd</code>. Its install step processes all plugins. If another native build is running, serialize access with the repository's <code>plugins/.build.lock</code>.</p>
+<p>The scoped install writes <code>plugins/dist/ElderSoulsDeath</code>, including the DLL, default INI, and generated native declaration. Diagnostic builds add mutable development probes and must not ship.</p>
+<p>For the generated scripts, records, and movies, configure <code>steam_game</code> in <code>tools/local.toml</code> and provide the required pinned input archives. Follow the <a href="../../../tools/recreate/death/README.md#build-and-install">death build and install guide</a>. The normal sequence is:</p>
+<pre><code class="language-text">    python tools/recreate/death/compile_scripts.py
+    python tools/recreate/death/build_plugin.py
+    python tools/recreate/death/build_menu.py --ffdec &lt;ffdec.jar&gt; --export .scratch/death-fix/menu-export
+    node tools/recreate/death/verify_menu.cjs .scratch/death-fix/menu-export/scripts/frame_1/DoAction.as
+    python tools/recreate/death/build_screen.py --ffdec &lt;ffdec.jar&gt; --stage .scratch/death-fix/screen
+    python tools/recreate/death/verify.py
+</code></pre>
+<h3 id="install-and-verify">Install and verify</h3>
+<ol>
+<li>Close the selected MO2 instance and its Skyrim through the repository's lane tool. Do not replace files in a running instance.</li>
+<li>Run <code>python tools/recreate/death/install.py</code>. The installer verifies the stage before replacing files, backs up replaced files under <code>.scratch/death-fix/original</code>, and writes <code>.scratch/death-fix/installed.json</code> with hashes and retired paths. It replaces paths atomically rather than modifying shared hardlinks.</li>
+<li>Check that the intended profile enables the core and matching packs. Optional plugins must have their masters. Keep the DLL, compiled controller, pack JSON, and generated records from the same build.</li>
+<li>Run <code>python tools/recreate/death/verify.py</code> and <code>python tools/check_paths.py</code>. For changes to registered fixes, run <code>python tools/upgrade/fixes.py check</code>.</li>
+<li>In a coordinated disposable game session, verify actual death, black hold, standing reveal, grave recovery, and a second death. Test entry cancellation and acceptance through real interactions, including an automatic door. Check that cancellation preserves quest state and arrival does not repeat accepted warnings.</li>
+</ol>
+<p>The native log is <code>ElderSoulsDeath.log</code>. Compare its hook failures, recovery states, and fail-open entries with the controller's <code>[Elder Souls Death]</code> Papyrus lines. Static verification does not prove rendering, physics, or event timing.</p>
+<p>Tests live in <code>plugins/elder-souls-death/tests</code>, <code>plugins/elder-souls-death/tools/test_write_packs.py</code>, and <code>tools/recreate/death/test_*.py</code>. The death target runs its native domain, bed, quest, start-gate, and policy tests as build dependencies. The compiled-PEX regressions include <code>test_entry_acceptances.py</code> and <code>test_entry_prompt_claim.py</code>. <code>verify.py</code> checks records, bindings, source hashes, model paths, and repeatable regeneration.</p>
+<p>The <a href="../../../tools/recreate/death/README.md#runtime-evidence">runtime test guide</a> covers fixtures, one-row commands, retained logs, and screenshots. The <a href="../entry-captures.md">capture list</a> and <a href="../entry-scripted.md">scripted entry inventory</a> are test plans, not proof that every route passed. The <a href="../../../tools/recreate/death/README.md#integrating-a-new-mod">new-mod integration guide</a> explains the audit and policy review.</p>
+<h3 id="credits-and-evidence">Credits and evidence</h3>
+<p>The YOU DIED lettering comes from <a href="https://www.nexusmods.com/skyrimspecialedition/mods/22463">You Died SE</a> by PhysicsFish, optional Soulsborne Replacer file 77757, with lettering by butidigress. The movie embeds the pinned transparent art. Wabbajack still acquires its source archive. Original art is not stored in this public source tree.</p>
+<p>DavidJCobb's <a href="https://github.com/DavidJCobb/tesv-eso-death">ESO Death and Resurrection</a> informed the death-interception, killmove, ragdoll, swimming-recovery, and cleanup techniques. Its README places most plugin code under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, with separate terms for SKSE components and engine-data notes. This plugin independently implements the techniques without copying its LE source, assembly, or addresses. Third-party script patches retain the owning mods' behavior outside the reviewed entry changes.</p>
+<p>Current behavior is defined by the source and <a href="../../../tools/upgrade/fixes.toml">fix registry</a>. <a href="https://github.com/jdsmith2816/eldersouls/issues/228">Issue #228</a> records decisions and corrections, including disabled Classic entry shaders, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.</p>
+<h3 id="generated-entry-test-appendix">Generated entry test appendix</h3>
+<details>
+<summary>Expand the generated owning-script and precursor test cases</summary>
+<!-- BEGIN GENERATED ENTRY TESTS -->
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Entry</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S-TIF__04038EB8</td>
+<td>TIF__04038EB8</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-TIF__0403E185</td>
+<td>TIF__0403E185</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-TIF__0429596E</td>
+<td>TIF__0429596E</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-TIF__0429596F</td>
+<td>TIF__0429596F</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-_Lull_SQ_LullMorTeleportScript</td>
+<td>_Lull_SQ_LullMorTeleportScript</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-_Lull_ArcheronTeleportBall</td>
+<td>_Lull_ArcheronTeleportBall</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-_Lull_IdiotScript</td>
+<td>_Lull_IdiotScript</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-_Lull_TramScript</td>
+<td>_Lull_TramScript</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-_lull_UpgateMainScript</td>
+<td>_lull_UpgateMainScript</td>
+<td>Use an unwarned save. Choose Turn back, compare inventory, equipment, quest stage, objective state, and usage globals; repeat and choose Enter. Verify the original move runs once, and re-entry and save/reload do not repeat the warning.</td>
+</tr>
+<tr>
+<td>S-CHPelinalMemoryTriggerScript</td>
+<td>CHPelinalMemoryTriggerScript</td>
+<td>Walk into the memory trigger and accept its original menu. Choose Turn back at the death warning. Verify the quest is not started or advanced and the trigger stays enabled. Leave and re-enter, then accept both prompts and verify one teleport.</td>
+</tr>
+<tr>
+<td>S-CHMorihausMemoryTriggerScript</td>
+<td>CHMorihausMemoryTriggerScript</td>
+<td>Walk into the memory trigger and accept its original menu. Choose Turn back at the death warning. Verify the quest is not started or advanced and the trigger stays enabled. Leave and re-enter, then accept both prompts and verify one teleport.</td>
+</tr>
+<tr>
+<td>S-GHReplayChalice</td>
+<td>Glenmoril replay chalices for missions 2 through 6</td>
+<td>Use each completed-mission chalice from an unwarned save. Decline its original menu and verify no death warning. Then select Yes and Turn back at the warning. Verify the quest stays stopped and unreset, no sleep registration occurs, and the chalice leaves BUSY. Retry Yes and Enter, then complete its original sleep-driven travel.</td>
+</tr>
+<tr>
+<td>S-AoM06_TIF__0100A3DA</td>
+<td>AoM06_TIF__0100A3DA</td>
+<td>Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning.</td>
+</tr>
+<tr>
+<td>S-AoMqOwl_TIF__02442D7D</td>
+<td>AoMqOwl_TIF__02442D7D</td>
+<td>Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning.</td>
+</tr>
+<tr>
+<td>S-COqOwl_TIF__02444129</td>
+<td>COqOwl_TIF__02444129</td>
+<td>Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning.</td>
+</tr>
+<tr>
+<td>S-GhMq02_TIF__0484A21E</td>
+<td>GhMq02_TIF__0484A21E</td>
+<td>Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning.</td>
+</tr>
+<tr>
+<td>S-GHMq03_TIF__0494D5B5</td>
+<td>GHMq03_TIF__0494D5B5</td>
+<td>Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning.</td>
+</tr>
+<tr>
+<td>S-GHMq04_TIF__04B0D831</td>
+<td>GHMq04_TIF__04B0D831</td>
+<td>Choose the trip or mission dialogue from an unwarned save. Turn back must leave its quest stage and equipment unchanged. Repeat and Enter; continue the owning sequence and verify its dream arrival has no second warning.</td>
+</tr>
+<tr>
+<td>S-Teleportarnima</td>
+<td>Teleportarnima destination menu</td>
+<td>For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt.</td>
+</tr>
+<tr>
+<td>S-lowerlaketeleport</td>
+<td>lowerlaketeleport destination menu</td>
+<td>For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt.</td>
+</tr>
+<tr>
+<td>S-outpostteleport</td>
+<td>outpostteleport destination menu</td>
+<td>For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt.</td>
+</tr>
+<tr>
+<td>S-teleportdividearnima</td>
+<td>teleportdividearnima destination menu</td>
+<td>For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt.</td>
+</tr>
+<tr>
+<td>S-teleportvalleyarnima</td>
+<td>teleportvalleyarnima destination menu</td>
+<td>For every offered destination, select it then Turn back at the death warning. Verify the stone state, player position, inventory and quests are unchanged. Retry and Enter. Verify one original teleport and no repeated same-domain prompt.</td>
+</tr>
+<tr>
+<td>S-HyliasDenialSpell</td>
+<td>Tune of Ages entry choice</td>
+<td>Cast Tune of Ages outside its pocket cells and choose its travel option. Turn back must leave HyliasDenialGlobal and the return marker unchanged. Enter must run the original branch once. Test the return choice separately.</td>
+</tr>
+<tr>
+<td>S-BM03_TIF__0103BC24</td>
+<td>BM03_TIF__0103BC24</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-CO_TIF__01066A3F</td>
+<td>CO_TIF__01066A3F</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-CO_TIF__01066A38</td>
+<td>CO_TIF__01066A38</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-AoM09_TIF__01011B53</td>
+<td>AoM09_TIF__01011B53</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-AoMqGE_TIF__024D0386</td>
+<td>AoMqGE_TIF__024D0386</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-AoMqGE_TIF__024D0388</td>
+<td>AoMqGE_TIF__024D0388</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-AoMqGE_TIF__024D038A</td>
+<td>AoMqGE_TIF__024D038A</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-AoMqGE_TIF__024D038C</td>
+<td>AoMqGE_TIF__024D038C</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-AoMqGE_TIF__024D038E</td>
+<td>AoMqGE_TIF__024D038E</td>
+<td>Choose the dialogue in its owning quest fixture. Turn back must preserve its quest stage, items, and scene state. Repeat and Enter; follow the original ending and verify no second warning on arrival.</td>
+</tr>
+<tr>
+<td>S-UnslaadFirstDoor</td>
+<td>Unslaad.esm:020129 at CrbMq01 stage15 through49</td>
+<td>Enter through the enabled entrance from Skyrim. Turn back must retain the quest stage and exterior position. Enter must warn before loading Unslaad; subsequent falling safety resets and later quest relocation must not prompt again.</td>
+</tr>
+<tr>
+<td>S-LullSiege</td>
+<td>TIF__0403E17F starts MQ06 stage10</td>
+<td>Take the portal dialogue before the siege. Turn back must leave MQ06 below10, the portal and Thalmor markers unchanged, and the player outside. Enter must perform the original siege setup once.</td>
+</tr>
+<tr>
+<td>S-ARNA_TIF__042D3143</td>
+<td>ARNA_TIF__042D3143 quest dialogue</td>
+<td>Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning.</td>
+</tr>
+<tr>
+<td>S-ARNA_TIF__04142E5F</td>
+<td>ARNA_TIF__04142E5F quest dialogue</td>
+<td>This line belongs to a scene that does not replay, so it shows the no-respawn notice (Continue only) instead of a Turn back choice. Verify the notice appears once before stage 30, the scene and quest continue unchanged, and no second warning appears on arrival.</td>
+</tr>
+<tr>
+<td>S-ARNA_TIF__04076CCC</td>
+<td>ARNA_TIF__04076CCC quest dialogue</td>
+<td>This line belongs to a scene that does not replay, and the scene's own fragment also sets stage 140, so it shows the no-respawn notice (Continue only) instead of a Turn back choice. Verify the notice appears once before the Void transport, the transport runs once, and no second warning appears on arrival.</td>
+</tr>
+<tr>
+<td>S-TIF__04092260</td>
+<td>TIF__04092260 quest dialogue</td>
+<td>Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning.</td>
+</tr>
+<tr>
+<td>S-ARNA_TIF__042D312F</td>
+<td>ARNA_TIF__042D312F quest dialogue</td>
+<td>Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning.</td>
+</tr>
+<tr>
+<td>S-ARNA_TIF__0403BA04</td>
+<td>ARNA_TIF__0403BA04 quest dialogue</td>
+<td>Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning.</td>
+</tr>
+<tr>
+<td>S-CidhnaSurrender</td>
+<td>TIF__000871B1 surrender during the MS01 guard ambush</td>
+<td>Choose surrender while unwarned. Require the pre-entry warning to offer Continue only. While it is open, require ambush stage5, MS02 stopped and unchanged cell/position. Continue must run setup then stage100, start MS02 and reach Cidhna Mine with no repeated warning. Repeat with the acknowledgement open longer than ten seconds. The original resist branch remains the alternative to choosing surrender.</td>
+</tr>
+<tr>
+<td>coverage-b-pit-travel</td>
+<td>Pit Fighter and Travels, all eleven arena quest-start choices</td>
+<td>Start unwarned at each quest-start topic: travel topics TIF__02009A03/05/07/09, 020114DB, 04012409/0B/0D, 0403CDB5 and champion topics TIF__02010418 and 0403CDB7. Choose Turn back. Verify the arena quest stays stopped, tos_ChampionRunning and other globals are unchanged, and the player and NPCs stay in place. Repeat and choose Enter. Verify preparation travel runs once. Then start a fight in another arena and verify no second warning for this shared domain.</td>
+</tr>
+<tr>
+<td>coverage-b-pit-start</td>
+<td>Pit Fighter and Travels, fights after first entry</td>
+<td>From the preparation room after an accepted first entry, choose the normal or champion fight topic. StartArena must not prompt. EndArena, ReturnToBase, and QuitArena must not prompt. Load a pre-mod save already standing in a preparation room and confirm that the fight starts without a prompt, because the player is already inside the domain.</td>
+</tr>
+<tr>
+<td>coverage-b-pit-spectator</td>
+<td>Windhelm spectator wagers of 50, 100, and 300 gold</td>
+<td>Start unwarned at Doorman reference quest_pitfighter.esp:0197A0. Test all three wager topics. Turn back must preserve the wager global, gold, stopped spectator quest, and player location. Enter must start the original spectator match and debit gold once. Match-end payout and return must not prompt.</td>
+</tr>
+<tr>
+<td>coverage-b-boethiah</td>
+<td>Boethiah TombPortal ArtifactsOfBoethiah.esp:0387F9 from Tamriel</td>
+<td>At quest 003DFB stage 30, activate the enabled TombPortal from outside FFAOBBoethiahPlane. Turn back must preserve stage, cell and position, with stage 40 undone. Enter must cross into the world once. Later trigger 0387FD must run its original stage 40 without another entry prompt.</td>
+</tr>
+<tr>
+<td>coverage-b-skuldafn</td>
+<td>Odahviing ready-to-leave topic Skyrim.esm:04DE3C</td>
+<td>At MQ303 stage 40 or 45, choose the final flight dialogue. Turn back must leave stage 50 undone, controls enabled, the player unmounted, and Odahviing unchanged. The dialogue must remain available. Enter must mount and fly once. The stage-60 teleport must not show a second warning.</td>
+</tr>
+<tr>
+<td>coverage-b-japhet</td>
+<td>Rise in the East sailor topic Skyrim.esm:06BC16</td>
+<td>At MS10 stage 40 or 41, speak to TransitMerc Skyrim.esm:052280 and choose departure. Turn back must preserve the quest stage, player and follower positions, Haldyn, and both ships. Enter must perform the original SetSail once and set stage 42. Return travel must not prompt.</td>
+</tr>
+<tr>
+<td>coverage-b-embassy</td>
+<td>Delphine ready-to-leave topic Skyrim.esm:0361DC and carriage seat 1070EA</td>
+<td>At MQ201 stage 90, test Delphine's ready dialogue and direct seat activation separately. Turn back must leave stage 95 undone, preserve inventory and player controls, and not start the scene or board the carriage. Repeat both choices. Enter must take the original transport once. Confirm that Skyrim Souls' winning stage-100 script still owns inventory transfer and transport. A later released embassy visit and Alternate Start Thalmor residency must not warn.</td>
+</tr>
+<tr>
+<td>coverage-b-shared-triggers</td>
+<td>USSEP stage triggers, four VIGILANT triggers, and Beyond Reach quarry trigger</td>
+<td>Test Vigilant.esm:03B67B at quest 038526 stage 20, 4D039F at quest 4D0376 stage 70, 442D8C at quest 4419E5 stage 40, and 4454B8 at quest 444115 stage 40. Test arnima.esm:6BD4E2 before quest 3B67E6 stage 70. Turn back must preserve quest and trigger state before each target stage. Leave and re-enter, then accept. Verify one entry and no second warning downstream. Unrelated defaultsetStageTrigSCRIPT uses must retain USSEP's prerequisite and already-done checks.</td>
+</tr>
+<tr>
+<td>coverage-b-shaders</td>
+<td>New visible entry precursors in coverage-b.json</td>
+<td>Capture each visible precursor's fog shader before acceptance, after Turn back, and after Enter. Turn back must retain the shader and Enter must stop it. The tomb portal supplies Boethiah's visible shader; its trigger volume has no visible 3D. Review the carriage, dragon, sailor, Gerich, and Doorman independently. Keep shader exceptions only when a capture shows the shader looks wrong.</td>
+</tr>
+<tr>
+<td>S-FoundryLockTrigger</td>
+<td>_Lull_Boiling_WhistlingKingFight on WheelsOfLull.esp:2FB6F4</td>
+<td>Before the Whistling King trigger fires, send a follower into it first, unwarned. The warning must appear for that entry too. Turn back must leave doOnce false, both doors unlocked, controls enabled, and the boss unmoved. Walk the player in while the follower stands in the trigger and verify no second box stacks. Retry Enter; verify the original lock and boss sequence runs once.</td>
+</tr>
+<tr>
+<td>S-Painting</td>
+<td>VIGILANT act IV painting Yes choice</td>
+<td>Select Yes then Turn back. Verify karma, quests, player position, and the painting BUSY state return unchanged. Activate it again and accept. The original Coldharbour startup must execute once.</td>
+</tr>
+<tr>
+<td>S-Irkngthand</td>
+<td>Skyrim.esm:05423B and Skyrim.esm:10DE05 before TG08B stage60</td>
+<td>Use each Sanctuary entrance before the Mercer encounter starts. Turn back must leave the stage below45 and the doors and scene unchanged. Enter must run the original encounter. Revisit after stage60 and verify the released domain does not warn.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:08220D</td>
+<td>Vigilant.esm:08220D to Vigilant.esm:07FA2D</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:06F53A</td>
+<td>Vigilant.esm:06F53A to Vigilant.esm:06CA17</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:06B546</td>
+<td>Vigilant.esm:06B546 to Vigilant.esm:06B549</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:05AE05</td>
+<td>Vigilant.esm:05AE05 to Vigilant.esm:05ADFE</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:106678</td>
+<td>Vigilant.esm:106678 to Vigilant.esm:13712A</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:1435CA</td>
+<td>Vigilant.esm:1435CA to Vigilant.esm:08F2F3</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:0CAA73</td>
+<td>Vigilant.esm:0CAA73 to Vigilant.esm:13FC5D</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:0E6A49</td>
+<td>Vigilant.esm:0E6A49 to Vigilant.esm:137E61</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Glenmoril.esm:0077A9</td>
+<td>Glenmoril.esm:0077A9 to Glenmoril.esm:008401</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:363ED1</td>
+<td>Vigilant.esm:363ED1 to Vigilant.esm:081E4C</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:020E33</td>
+<td>arnima.esm:020E33 to arnima.esm:020E7E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:022D48</td>
+<td>arnima.esm:022D48 to arnima.esm:020E7E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:022D4A</td>
+<td>arnima.esm:022D4A to arnima.esm:020E7E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:022D47</td>
+<td>arnima.esm:022D47 to arnima.esm:022D46</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:022D43</td>
+<td>arnima.esm:022D43 to arnima.esm:020E7E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:36718E</td>
+<td>WheelsOfLull.esp:36718E to WheelsOfLull.esp:59186A</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:25D29A</td>
+<td>WheelsOfLull.esp:25D29A to WheelsOfLull.esp:59186A</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:49E199</td>
+<td>WheelsOfLull.esp:49E199 to WheelsOfLull.esp:49E1A0</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:300998</td>
+<td>WheelsOfLull.esp:300998 to WheelsOfLull.esp:30099E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:36C34C</td>
+<td>WheelsOfLull.esp:36C34C to WheelsOfLull.esp:30099E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:2C372C</td>
+<td>WheelsOfLull.esp:2C372C to WheelsOfLull.esp:2C374A</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:2B9BAF</td>
+<td>Vigilant.esm:2B9BAF to Vigilant.esm:2B8836</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:2A5330</td>
+<td>Vigilant.esm:2A5330 to Vigilant.esm:292EAB</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:2BC397</td>
+<td>Vigilant.esm:2BC397 to Vigilant.esm:2BC385</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:32622C</td>
+<td>Vigilant.esm:32622C to Vigilant.esm:081E4C</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Unslaad.esm:020129</td>
+<td>Unslaad.esm:020129 to Unslaad.esm:020128</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:2C9AE8</td>
+<td>Vigilant.esm:2C9AE8 to Vigilant.esm:2C9AF5</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:033C55</td>
+<td>Vigilant.esm:033C55 to Vigilant.esm:034E6B</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:0DB439</td>
+<td>arnima.esm:0DB439 to arnima.esm:1DD65A</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:000899</td>
+<td>WheelsOfLull.esp:000899 to WheelsOfLull.esp:3571F9</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:00089A</td>
+<td>WheelsOfLull.esp:00089A to WheelsOfLull.esp:3571F9</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Skyrim.esm:1070EA</td>
+<td>Skyrim.esm:1070EA to Skyrim.esm:0368C6</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Skyrim.esm:013485</td>
+<td>Skyrim.esm:013485 to Skyrim.esm:0368C6</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Skyrim.esm:045921</td>
+<td>Skyrim.esm:045921 to Skyrim.esm:04DE49</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Skyrim.esm:052280</td>
+<td>Skyrim.esm:052280 to Skyrim.esm:05227E</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-ArtifactsOfBoethiah.esp:0387F9</td>
+<td>ArtifactsOfBoethiah.esp:0387F9 to ArtifactsOfBoethiah.esp:00DD52</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-quest_pitfighter.esp:0088BA</td>
+<td>quest_pitfighter.esp:0088BA to quest_pitfighter.esp:001519</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-quest_pitfighter.esp:0197A0</td>
+<td>quest_pitfighter.esp:0197A0 to quest_pitfighter.esp:001519</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:03B67B</td>
+<td>Vigilant.esm:03B67B to Vigilant.esm:036E5D</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:4D039F</td>
+<td>Vigilant.esm:4D039F to Vigilant.esm:081E4C</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:442D8C</td>
+<td>Vigilant.esm:442D8C to Vigilant.esm:081E4C</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Vigilant.esm:4454B8</td>
+<td>Vigilant.esm:4454B8 to Vigilant.esm:081E4C</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-arnima.esm:6BD4E2</td>
+<td>arnima.esm:6BD4E2 to arnima.esm:1DD65A</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-WheelsOfLull.esp:2FB6F4</td>
+<td>WheelsOfLull.esp:2FB6F4 to WheelsOfLull.esp:18AB39</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Skyrim.esm:05423B</td>
+<td>Skyrim.esm:05423B to Skyrim.esm:054239</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+<tr>
+<td>P-Skyrim.esm:10DE05</td>
+<td>Skyrim.esm:10DE05 to Skyrim.esm:0B647C</td>
+<td>Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture.</td>
+</tr>
+</tbody>
+</table>
+<!-- END GENERATED ENTRY TESTS -->
+</details>
+<footer><a href="#guide">Back to the guide</a> &middot; <a href="../README.md">README text reference</a></footer>
+</main>
+</div>
+</body>
+</html>

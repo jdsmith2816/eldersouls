@@ -1,263 +1,219 @@
-# Elder Souls death native bridge
+# Elder Souls - Death
 
-`ElderSoulsDeath.dll` intercepts the player's kill virtual before death or bleedout. The controller owns the gold ledger, grave, respawn phases, realm policy and warnings. The bridge owns kill acceptance, collapse physics, the death presentation menu, paired-idle and decapitation guards, cancellable player activation, bed activation records and guarded-entry shaders. Ordinary respawns never set essential or deferred kill and never change the camera.
+Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.
 
-The target is runtime 1.6.1170 with SKSE 2.2.6. Skyrim 1.5.x and VR are not supported. A missing hook disables its feature and shows a notice. If death interception is unavailable, deaths reload the last save.
+[Read the HTML guide](docs/index.html) in a browser, or download it for offline reading. This README is the text reference.
 
-## Papyrus API
+## When you die
 
-The declaration is `scripts/Source/ESDeathNative.psc`. The entry-warning interface is shared with `ElderSouls_DeathScript`.
+1. Your character collapses and the **YOU DIED** title appears over the scene.
+2. The screen turns black while the mod places your grave, restores health, and returns you to your checkpoint.
+3. The world returns only after your character is standing and the camera is ready. Saving, the Journal, and the Tween menu stay blocked during recovery. The console remains available.
 
-```papyrus
-Bool Function BeginDeathProtection() Global Native
-Function EndDeathProtection() Global Native
-Function SetDeathArmed(Bool armed) Global Native
-Bool Function IsDeathPending() Global Native
-Bool Function WasDeathStateDiscarded() Global Native
-Function DeliverVanillaDeath(Int expectedLoadGeneration) Global Native
-Int Function SetDeathLayer(String layer, Float alpha, Float seconds) Global Native
-Bool Function IsDeathLayerDisplayed(Int request) Global Native
-Function ClearDeathPresentation() Global Native
-Bool Function IsPlayerRagdollSettled() Global Native
-Bool Function CanUseOwnedBed(ObjectReference bed) Global Native
-ObjectReference Function LastActivatedBed(Float sleepStartTime) Global Native
-Bool Function RevertPlayerTransformation() Global Native
-Bool Function IsPlayerTransformationReverted() Global Native
-Bool Function IsPlayerTransformationActive() Global Native
-Bool Function PreparePlayerForMove(Bool force) Global Native
-Bool Function FinishPlayerArrival() Global Native
-Bool Function RequestZeroForceGetUp() Global Native
-Float Function RecoverySeconds() Global Native
-String Function SaveGateSample() Global Native
-Bool Function IsGoldOnKillEnabled() Global Native
-Bool Function IsSkillTrainingEnabled() Global Native
-Bool Function IsGraveGoldEnabled() Global Native
-Bool Function IsSaveRestricted() Global Native
-Bool Function IsSavingBlocked() Global Native
-Bool Function IsWaitingBlocked() Global Native
-Function SetSavingBlocked(Bool blocked) Global Native
-Int Function SaveCount() Global Native
-Int Function LoadGeneration() Global Native
-Bool Function IsWorldFastTravelBlocked(WorldSpace world) Global Native
-Int[] Function DomainsAt(ObjectReference place) Global Native
-Form Function FormAt(FormList list, Int index) Global Native
-Bool Function IsReferenceAvailable(ObjectReference reference) Global Native
-Bool Function CompleteEntryConfirmation(Int request, Bool enter) Global Native
-Function ContinueEntryConfirmation(Int request) Global Native
-Bool Function IsEntryRequestPending(Int request) Global Native
-Bool Function ClaimEntryPrompt(Int request) Global Native
-Function RefreshEntryWarnings() Global Native
-Function SetEntryShaderCandidate(Int candidate) Global Native
+The grave holds the gold you carried at death. Follow its compass or map marker and the **Recover your lost gold** objective. Activate the grave to recover the gold once. A second ordinary death moves the same grave and replaces its recoverable gold. The old amount is lost.
+
+The tombstone has a pale, soul-tinted fire and a matching 200-unit point light. There is no sky beam. The grave uses nearby navmesh. If water or a large height correction makes that position unsuitable, the mod can use your last dry, grounded position in the same area. A notification identifies that fallback.
+
+An uninterrupted sleep in an owned, rented, or qualifying faction bed sets your checkpoint. Unowned beds and dungeon beds do not qualify, unless the location is also a player home. Ownership is recorded when sleep starts, so a rental that expires during sleep does not invalidate that checkpoint.
+
+A safe character start supplies the first checkpoint. Jail, camp, dungeon, and vanilla Helgen starts defer it until you reach safety. Until a checkpoint exists, death reloads a save. The Statue of Mara warns about deferred starts. Helgen initialization waits until you escape Helgen.
+
+Werewolf and vampire lord deaths use their owning transformation scripts to return you to normal form under black. Learned powers and perks remain. A reversion failure does not deliberately kill you. Recovery attempts arrival in the current form instead.
+
+## Guarded realms and entry warnings
+
+Some places cannot safely return you to an outside bed. In a guarded place, death uses Skyrim's ordinary death and reload without replacing your previous grave. A quest's temporary fast-travel block can also prevent respawn. The transformation quests' own fast-travel block is excluded.
+
+### Which places are guarded
+
+The policy checks individual worlds, cells, locations, quest stages, and locked exits. A mod's entire map is not necessarily guarded at every stage.
+
+| Content | Guarded places or intervals |
+|---|---|
+| Skyrim and its expansions | Azura's Star, Pelagius's mind, the Vaermina's Torpor memory, Skuldafn, Sovngarde and the Hall of Valor, the Soul Cairn and its boss pockets, Japhet's Folly during its quest, the Thalmor Embassy infiltration, Irkngthand's Mercer and flooding sequence, and Cidhna Mine before release. |
+| Beyond Reach | Dagon's arena, the Hollow and Void, and quest-locked intervals in the main province and towns. |
+| VIGILANT | Jo'vanni's dream, Lamae's dream and Matron's Chamber sequence, the Bruiant estate and cursed rooms, the owl dream, Coldharbour and its detached realms, and the twelve memory quests. |
+| Glenmoril | Mission and dream realms, the Scuttling Void, and the locked interval in Lalanoah's realm and hunter headquarters. |
+| Other integrations | Artifacts of Boethiah's plane and arena; G.R.I.M's Reaper world; the Tools of Kagrenac pass and Silent Chamber; Lucien's Oblivion Engine; Wheels of Lull's locked hub, missions, and foundry encounter; Pit Fighter and Travels arenas; Relics of Hyrule's Ruptured Towers and boss pockets; Teldryn Serious pocket worlds; and Unslaad's quest-locked regions. |
+| Jails and fallback guards | Jail locations and reviewed prison cells, plus worlds with the no-fast-travel flag unless explicitly allowed. |
+
+Apocrypha is a special case. Black Book entry warns, but the Black Book quest keeps its own death recovery. Brawls, the Companions rampage, and supported College training sessions also retain their own recovery where applicable.
+
+Sovngarde has no local respawn. The Coldharbour brazier exists in the generated integration, but its placement verification flags remain false. It is disabled and cannot currently earn a checkpoint.
+
+The exact conditions are in [realm_policy.json](../../tools/recreate/death/realm_policy.json) and [guard_policy.json](../../tools/recreate/death/guard_policy.json). The [entry coverage table](entry-coverage.md) distinguishes first entries, internal travel, released quest intervals, and false positives.
+
+### Enter or Turn back
+
+Before an unwarned guarded door or audited portal takes you through, the mod asks:
+
+> Death here is final. No fire will call you back.
+
+Choose **Enter** to continue the original interaction once. Choose **Turn back** to stay outside. Cancellation preserves the quest stage, inventory, equipment, linked references, and one-shot trigger state. The Nightcaller potion is refunded if you turn back. Patched dialogue remains available for another attempt.
+
+Automatic doors show the same choice before travel. After **Turn back**, walk out of the door's activation range and approach again. Standing on its threshold does not repeat the prompt.
+
+Scripted trips warn at the player decision that starts the trip. These include dialogue, Black Book reads, potions, transport menus, and reviewed walk-in triggers. The patches stop before the original quest or travel changes, not merely before the final teleport.
+
+Warnings are remembered per domain after you actually arrive, not merely after you press **Enter**. A locked door or cancelled continuation does not consume the warning. Nested domains retain separate confirmations. Returning within an already warned domain does not repeat its warning.
+
+### Acknowledgements without Turn back
+
+Forced travel still needs a notice where there is no safe cancellation point. Arrival-only notices remain for G.R.I.M's lethal Reaper transition and VIGILANT's Grand Inquisitor memory.
+
+Cidhna Mine's surrender route shows **Continue** before jail setup, not **Turn back**. The dialogue already offers resistance instead of surrender. Cancelling after surrender would lose the quest's special arrest route, so the acknowledgement lets that route finish. Two Beyond Reach scene commitments also use **Continue** because their scenes cannot replay safely. Accepted acknowledgements do not add another notice on arrival.
+
+Classic disables entrance effect shaders. Doors and portals do not need a glow to show their warning. The grave's fire and light are separate and remain enabled.
+
+## Training and saving
+
+After uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, review the gold total, then choose **Confirm** or **Cancel**. Each rank increases the next price. Only ranks actually gained cost gold. Cancel and Escape spend nothing.
+
+With the default save restriction, sleep saves after updating the checkpoint. Interrupted sleep does neither. The Elder Scroll (Break) saves where you stand and is consumed only after a successful save. Combat, jumping or falling, and another script's save block prevent its use and leave the scroll intact. A failed save also leaves the scroll intact and shows a notice.
+
+A missing scroll returns about every 15 minutes of play and after uninterrupted sleep. The mod also saves at character initialization, at the first safe checkpoint after a deferred start, and at a successfully lit checkpoint brazier. These are numbered saves, not quicksaves. Loading a sleep save reopens training, which you can dismiss without buying anything.
+
+## Settings
+
+Edit `Data/SKSE/Plugins/ElderSoulsDeath.ini` in the winning mod, then restart Skyrim. The tracked defaults are in [ElderSoulsDeath.ini](ElderSoulsDeath.ini). The installer replaces stale settings with that file.
+
+| Section and key | Default | Effect |
+|---|---|---|
+| `[Gold] bGoldOnKill` | `1` | Award gold for qualifying kills. Set `0` to stop these rewards. |
+| `[Gold] bSkillTraining` | `1` | Use gold-based training after sleep. Set `0` to hide the panel and leave skill-use gains and trainer limits to the winning load-order records. |
+| `[Gold] bGraveHoldsGold` | `1` | Lose carried gold on ordinary death and recover it at the grave. Set `0` to keep the gold. |
+| `[Saving] bRestrictSaving` | `1` | Limit saving to the mod's save routes. Set `0` for vanilla saving outside recovery. Sleep and bonfires still set checkpoints but do not save, and the scroll is removed. |
+| `[Death] bBlockPlayerKillmoves` | `1` | Block player decapitation while the death system is armed. This does not block your killmoves against NPCs or hostile paired idles against a healthy player. Accepted deaths still reject paired idles involving you. |
+| `[Death] bQuestReloadDeaths` | `1` | Preserve the Breton Paladin's failed Mercy and Wisdom trials and VIGILANT's stage-999 reload deaths. Each requires the matching recent stage event and a null attacker. |
+| `[EntryShaders] Door` | `0` | No load-door shader in Classic. |
+| `[EntryShaders] Portal` | `0` | No portal shader in Classic. |
+| `[EntryShaders] Book` | `0` | No Black Book shader in Classic. |
+| `[EntryShaders] Precursor` | `0` | No other entry shader in Classic. |
+| `[EntryShaderOverrides]` | Empty | Optional placed-reference overrides. Use `Plugin.esp:LOCALID=ShaderPlugin.esm:LOCALID`, or `=0` to exclude that reference. |
+
+The six boolean switches default to `1` when absent. Shader values accept an effect shader's `plugin:local-ID` or `0`. Keep the shipped zeros for Classic.
+
+Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.
+
+## Requirements and compatibility
+
+Elder Souls Classic uses Skyrim runtime **1.6.1170** and **SKSE 2.2.8**, with matching SKSE scripts and Address Library data. The plugin rejects runtimes older than 1.6.1170. Later runtimes are not tested. Skyrim 1.5.x and VR are not supported.
+
+Install the complete generated Death mod, not the DLL alone. The controller needs SKSE and Papyrus Extender declarations at compile time and their matching installed scripts at runtime. The training movie uses the list's Dear Diary resources. Optional record packs need their masters. Missing-mod packs are skipped by their `requires` rules.
+
+Essential and protected recovery owners keep the engine's recovery path. Transformations from other mods must keep the corresponding vanilla transformation quest and recorded normal-race contract. The plugin does not assume a default race.
+
+Death protection temporarily suppresses the global KillMove selector, which also prevents ordinary NPC-on-NPC killmoves during recovery. It restores the prior value afterward. An idle save retains its own VioLens setting. Unsupported native death records from unreleased builds are discarded, not migrated.
+
+Each hook validates its own address and instruction boundary. A rejected hook disables its feature and logs the failure. Core hook failures produce an **Elder Souls - Death:** safety message after the HUD opens. If death interception is unavailable, deaths use Skyrim's normal reload. The automatic-door hook has separate validation and logging; its failure does not remove picked-door interception.
+
+## Known hypothetical problems
+
+These are accepted Classic warning edge cases, not observed crash or save-corruption reports. They require split-second overlap, unusual action during a pending warning, or a broken installation. None of these findings crashes the game, blocks a quest, or damages a save.
+
+| What you could see | Trigger and why it is accepted |
+|---|---|
+| An arrival warning is skipped after a save or load at the moment of confirmation. | A suspended script can publish consent after its native request was cancelled. Old travel is still rejected. The warning state can change, not the quest or destination. |
+| A restored warning interferes with a newer warning. | A save made mid-script can resume an old message stack while a new box owns the prompt lock. This needs an overlap around the message boundary and affects warning coordination only. |
+| An automatic door shows an after-arrival **Continue** notice instead of **Enter** or **Turn back**. | Crossing while a worker-thread cell reattachment is still waiting for its cache update can miss the pre-entry check. The existing arrival notice remains. This was not observed on the four tested automatic routes. |
+| Two warning boxes appear. | A scripted realm warning and a door warning can acquire the script prompt state at the same instant. This needs a few-frame overlap between different entry paths. |
+| A late warning appears for a door you already left, but accepting it does not move you. | Moving or fast travelling during the picked-door policy query can abandon the source before the answer returns. Replay checks discard the old travel. |
+| Pressing a second guarded door does nothing until the first warning closes. | One automatic query or warning already owns the shared pending slot. This is the single-prompt policy. Retry when it closes. |
+| A guarded door cancels silently. | A damaged or mismatched installation lacks the domain's warning token. The generated core normally supplies every token. Cancellation is safer than inventing consent. |
+| An extra arrival notice appears for an unrecognized destination. | The unknown-domain fallback uses the location or cell when no domain token is available. An incomplete integration can therefore warn separately after entry. The fallback retains the safety warning rather than guessing a domain. |
+
+## Maintainer reference
+
+### Architecture and thread ownership
+
+| Component | Responsibility and execution |
+|---|---|
+| `src/main.cpp` | Player `KillImpl` vtable interception before death or bleedout, paralysis contribution, decapitation and paired-idle guards, bed activation records, save ownership, recovery-menu input blocking, transformation recovery, and SKSE serialization. The kill hook chains the previous virtual target. |
+| `src/DeathPresentation.cpp` | Independent noninteractive Scaleform death menu, title and black layers, and completion acknowledgement. |
+| `src/EntryWarnings.cpp` | Picked activation veto before `ActivateRef`, automatic-door veto after travel eligibility but before fade/travel, request identities, cache, policy callbacks, and optional shaders. The automatic distance callback runs on a worker thread and reads a locked main-thread-built door cache. |
+| `../common/include/MainThreadQueue.h` | Locked task handoff drained by the hooked main update. Policy callbacks and worker attach events queue engine work here. Continuations run on the main thread after pausing menus close, not in SKSE worker tasks. |
+| `src/StageConfirms.cpp` and `PackLoader.h` | Pack-owned bindings for shared stage scripts and native policy loading. `DomainIndex.h` gives entry filtering and `DomainsAt` the same FormID index. |
+| `../../tools/recreate/death/src/ElderSouls_DeathScript.psc` | Gold ledger, grave claim, checkpoint stack, training, save rules, warning persistence, and respawn phases. The forced player alias forwards load and location events. |
+
+Papyrus declarations live in [ESDeathNative.psc](scripts/Source/ESDeathNative.psc). They are ordinary non-tasklet natives, but confirmation callbacks can still arrive on workers. Request natives lock their state and queue engine work. No native call waits synchronously for Papyrus.
+
+The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. It waits for get-up before the checkpoint move. `GetUpEnd`, standing state, and camera checks gate reveal. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.
+
+Entry requests move through Querying, Confirming, PromptClaimed, Accepted, and Resuming. Unanswered queries and unclaimed prompts fail open after three unpaused seconds. A claimed prompt never times out into travel. Load generations and request IDs reject stale callbacks. Save loading and death cancel pending native travel. Consent is stored per domain and becomes a saved warning only on arrival.
+
+Key 1.6.1170 hook sites are the player KillImpl virtual at vtable ID `208040`, slot `0x10E`, expected target `40733`; decapitation ID `37639`; paired-idle ID `39256`; picked activation ID `40548 + 0x10D`, calling `19796`; and automatic travel ID `17933 + 0x117`, with its checked call to `19846`. The shared update hook uses `36564 + 0x3E`. Consult the actual signature checks before a runtime update.
+
+The implementation review also recorded concerns about unaligned instruction reads, secondary logging failures, and additional signature coverage. They have no normal player trigger on the supported runtime. The proposed automatic-door distance defect was rejected against the audited distance controller; it is not an accepted problem.
+
+### Packs and script generation
+
+The canonical inputs are `realm_policy.json`, `guard_policy.json`, and the append-only `domain_slots.json` under `tools/recreate/death`. Do not reorder or reuse saved domain slots. Reviewed entry inputs include `entry-precursors.json`, patch-fragment metadata, and the audit inventory under `.scratch/death-audit`.
+
+`packs/*.json` carries per-mod domains, requirements, start gates, entry bindings, stage confirmations, ignored kill targets, script pins, and flag exceptions. At data load the native loader reads `Data/SKSE/Plugins/ElderSoulsDeath/*.json` in filename order. Missing requirements skip a pack; duplicate domain keys are rejected.
+
+Run these generators from the repository root:
+
+```text
+	python plugins/elder-souls-death/tools/write_packs.py
+	python plugins/elder-souls-death/tools/build_entries.py
+	python plugins/elder-souls-death/tools/build_script_overrides.py
 ```
 
-| Function | Contract |
-|---|---|
-| `BeginDeathProtection` | Engage protection once. Wait for any existing synchronized animation to finish, then request a complete paralysis ragdoll. Add only the temporary Paralysis contribution needed to reach 1. Return false until the loaded actor can collapse. Retry before starting the overlay. Repeated calls do not add another contribution. A missing `KillMove` global leaves killmove selection unchanged and does not block protection. |
-| `EndDeathProtection` | Remove the bridge's remaining Paralysis contribution. Restore the previous `KillMove` global if arrival has not already restored it. Release native guards and the owned saving block only after clearing native death ownership. Restore an originally open save bit only when another script's waiting block is absent. Repeated calls do nothing. |
-| `SetDeathArmed` | Arm after controller initialization or recovery. Every load starts disarmed. Essential and protected recovery owners, console immortal mode and already-dead players pass through unchanged. |
-| `IsDeathPending` | Report a kill owned by Elder Souls. The hook dispatches `BeginDeath`; the controller poll also reads this result in case dispatch is lost. A kill unacknowledged for 10 seconds passes through as a vanilla death. |
-| `WasDeathStateDiscarded` | Report an unsupported native death-record version in this load. Its payload is not read or migrated. The controller discards its saved respawn phase, controls ownership and presentation. Unreleased-build active-save graph recovery is not supported. |
-| `DeliverVanillaDeath` | Reject a caller from another load generation. Release native protection and call the chained original kill with the stored attacker and damage. The controller uses this for guarded places without changing the grave. |
-| `SetDeathLayer` | Request `youDied` or `black`, alpha 0 to 1, over the given seconds. Layer tokens are case-insensitive because Papyrus can preserve a different interned spelling. Native code sends canonical names to the movie. Return a request ID. The independent, noninteractive menu stays above loading screens across both moves. |
-| `IsDeathLayerDisplayed` | Return true only after the matching movie completion callback and a native PostDisplay. Replaced requests cannot complete a newer request. |
-| `ClearDeathPresentation` | Cancel the death movie only after failed-presentation recovery has confirmed standing. A queued clear cannot clear a newly owned death. |
-| `IsPlayerRagdollSettled` | Reject killmoves, synchronized animations, get-up transitions, and unloaded 3D. Sample pelvis, head, hands, and foot motion. Require at least 0.5 seconds with maximum sampled bone speed at or below 3 game units per second. A player in water or swimming counts as settled 2 seconds after the first sample, because a floating body keeps drifting. If a race switch has already reset knock state to normal, preparation replaces the obsolete beast collapse with a human get-up rather than waiting for that old ragdoll to settle. |
-| `CanUseOwnedBed` | Require `IsReferenceAvailable` and a furniture base. Read the reference's owner before considering its CELL. Accept the Player ActorBase or a faction in which the player currently has the required ownership rank. An absent ownership rank is -1, as in the engine. Unowned furniture and another NPC's bed fail. Friendship does not confer ownership. |
-| `LastActivatedBed` | Return the bed whose activation opened the Sleep menu for the sleep that started at `sleepStartTime` (game days, as `OnSleepStart` passes it), then forget it. On 1.6.1170 a bed activation opens the Sleep menu without seating the player, so the bridge records every player `TESActivateEvent`: crosshair, Papyrus and console activations alike. A record is a bed when its base is furniture and the first furniture marker of its loaded 3D is a sleep marker, the engine's own test. Any later player activation replaces it, and loading a game clears it. Return None when there is no bed record, the reference no longer exists, the player is in another cell, or the sleep started more than 2 game minutes from the activation. The Sleep menu pauses game time, so a real sleep starts within frames. It does not check ownership; call `CanUseOwnedBed` on the result. |
-| `RevertPlayerTransformation` | Request the owning vanilla transformation script's `ActuallyShiftBackIfNecessary`. Return true when no reversion is needed or the request is accepted. False is not permission to kill the player or teleport. Retry under the black hold. |
-| `IsPlayerTransformationReverted` | Require loaded 3D, the recorded normal race, and the stopped transformation quest. The player alias calls `Shutdown` from `OnRaceSwitchComplete`; USSEP's reversion body can still be in its post-SetRace wait after that ownership ends. Do not wait for that body's callback when the owner has already stopped. If the body returns while the quest still runs, request its idempotent `Shutdown`. |
-| `IsPlayerTransformationActive` | Return whether `PlayerWerewolfQuest` (`Skyrim.esm:02BA16`, which also runs werebear forms) or `DLC1PlayerVampireQuest` (`Dawnguard.esm:0071D0`) is running. Their change scripts disable fast travel for the whole transformation, so the controller does not count that disable as a death veto. Manbeast and Scion use these vanilla quests and add no transformation quest of their own. "Running" means what Papyrus `Quest.IsRunning` means: the quest is enabled, is not waiting on its start-up stage, and has no queued promote task. The bridge's transformation checks all use this rule, not CommonLibSSE-NG's `TESQuest::IsRunning`, which is true for every stopped quest. |
-| `PreparePlayerForMove` | With `force` false, require settled physics, then release only the bridge's Paralysis contribution. With `force` true, skip the settle test and release the contribution. A race switch ends the beast knockdown without get-up, so preparation requests a zero-force human knockdown after releasing paralysis. Its normal get-up restores the engine camera. Keep ragdoll physics during both moves. |
-| `FinishPlayerArrival` | Require the graph's `GetUpEnd`, loaded standing state, no paralysis, a normal first- or third-person camera, and no ragdoll or swimming. Correct swimming get-up on land with a zero-force knockdown, then wait for actual completion. The controller uses this same readiness contract in the hidden recovery cell and at the checkpoint. |
-| `RequestZeroForceGetUp` | Release the bridge's Paralysis contribution and request a zero-force knockdown so the engine runs its own get-up. Clear the previous `GetUpEnd` latch first. Return false until the loaded actor can take the request. Forced arrival calls this again after a failed standing gate. It does not reveal the world or end protection. |
-| `RecoverySeconds` | Return seconds since the first sample, excluding time `UI.GameIsPaused` was true. Recovery deadlines use this clock. A console, journal, or other pausing menu does not consume them. |
-| `SaveGateSample` | Return `savingActive` and `savingBlocked` from one native call on the VM's current main-thread turn. A gate fails only when that sample shows ownership active and the save bit open. A later call can observe a completed reveal. |
-| `IsGoldOnKillEnabled` | Return the startup value of `[Gold] bGoldOnKill`. The controller uses this only to gate kill rewards. |
-| `IsIgnoredKillTarget` | Return whether the actor, its base, or its actor base is an `ignored_targets` form resolved at data load. A missing plugin skips its rows. The kill reward script pays nothing for a match. |
-| `IsSkillTrainingEnabled` | Return the startup value of `[Gold] bSkillTraining`. The controller uses this to gate the post-sleep training panel. The native plugin also applies it at data load. |
-| `IsStartBlocked` | Return whether controller initialization should keep waiting. A loaded start pack blocks while any of its gates is active. The Live Another Life pack waits until `ARTHLALCharGenQuest` completes, and also until MQ101 completes when that quest's stage 20 is done. With no start pack loaded, return true until MQ101 completes. A missing quest counts as not completed. |
-| `IsGraveGoldEnabled` | Return the startup value of `[Gold] bGraveHoldsGold`. The controller uses this only to gate death debit and the recoverable gold ledger. |
-| `IsSaveRestricted` | Return the startup value of `[Saving] bRestrictSaving`. The controller applies it at initialization and on every load. |
-| `IsSavingBlocked` | Return bit 0 (`kDisableSaving`) of the player's `byCharGenFlag`. Every engine save path refuses while it is set: the Journal, quicksave, autosaves, the console `save` and script saves. |
-| `IsWaitingBlocked` | Return bit 1 (`kDisableWaiting`). Every other script in the load order that blocks saving calls `Game.SetInChargen(true, true, ...)`, so this bit marks another script's save block. |
-| `SetSavingBlocked` | Write only bit 0 and refuse an unblock request while native death ownership is active. Unlike `Game.SetInChargen`, leave the waiting bit unchanged. Death acceptance sets this bit natively before returning, without waiting for the controller. Reveal, abort and load cleanup release only the native-owned saving block. |
-| `SaveCount` | Return how many saves this session wrote. SKSE runs the bridge's save callback only while the engine writes a save, so a refused save does not count. The controller confirms its requested saves with it. |
-| `LoadGeneration` | Return a value that changes on every load and new game. It starts at a random value each session, so a script stack resumed from a save can tell that a load replaced the game it was running in. |
-| `IsWorldFastTravelBlocked` | Return whether the supplied WRLD's DATA bit `0x02`, Cannot Fast Travel, is set and the world is not on the reviewed `flag_allowlist`. Return false for None. Do not inspect CELL flags or infer a block from CELL `0x04`. |
-| `DomainsAt` | Return every realm domain whose worlds, cells, or locations (the place's current location and its parents) contain the reference, in the generated policy's priority order. Return an empty array for None. The generated `DomainAt` takes the first entry; `GuardDomainAt` takes the first entry whose `DomainBlocked` is true. |
-| `FormAt` | Return the plugin-defined entry at an index of a FormList that no script changes, or None out of range. The generated realm policy reads its typed form pool through it instead of `FormList.GetAt`. |
-| `IsReferenceAvailable` | Return false for None, disabled or deleted references, missing or deleted enable parents, and an enable-parent state that disables the child. Respect XESP's opposite-state flag. Do not inspect ownership or require furniture. Use this for ordinary checkpoint availability, including established rentals and earned braziers. Realm-exit restoration of a bed must additionally recheck `CanUseOwnedBed`. |
-| `CompleteEntryConfirmation` | Validate the pending request identity and game generation. Return false for stale or duplicate responses. On Enter, retain the accepted activation without replaying it. On Turn back, discard it. |
-| `ContinueEntryConfirmation` | After an accepted Enter, retain the activation until the main update can resume it with no pausing menu open. Ignore stale, cancelled, or unaccepted requests. Pick activation requires the original cell and a position within 128 units of the original position. Automatic travel requires the original world or interior cell, proximity to the current door node, and the same teleport destination. Both require a living player and an enabled, existing reference. |
-| `IsEntryRequestPending` | Return whether the request is still waiting for its warning. The controller skips a late prompt for a request that already timed out. |
-| `ClaimEntryPrompt` | Atomically claim a still-confirming request immediately before showing its warning. Return false after a timeout, cancellation, or an earlier claim. A claimed request never fails open into travel. |
-| `RefreshEntryWarnings` | Requery attached entry references against the controller's current warning policy. Stop only this bridge's shaders when a domain has been warned or released. |
-| `SetEntryShaderCandidate` | Select candidate 0 through 3 for visual review. Use -1 to restore the configured type defaults and per-reference exceptions. It does not accept entry or change warning persistence. |
+`write_packs.py` regenerates policy rows. `build_entries.py` also regenerates entry bindings, inventories, and the test appendix below. Script patches live under `scripts/patches`, not as full third-party sources. Their manifests pin original sources and winning PEX files by SHA-256. The override builder verifies inputs and stages patched sources under `.scratch/death-entry`. The compiler prioritizes each selected source and rejects PEX files missing required entry calls.
 
-All calls execute through ordinary, non-tasklet Papyrus natives. The bridge dispatches quest methods asynchronously and transfers their callback results to its main-update queue. No native call waits synchronously for Papyrus.
+The installer puts the core DLL, plugin, owned scripts, vanilla guards, movies, and repaired grave mesh in `Elder Souls - Death`. Each integration gets `Elder Souls - Death - <pack-id>` with its JSON, patched PEX, and applicable records or voices. A PSC ships only when the original mod or Creation Kit shipped its source. PEX-only source exports remain private build inputs. The installer stages the same folders under `.scratch/death-fix/mods` and enables matching packs above the core.
 
-The normal race comes from `CompanionsHousekeepingScript.PlayerOriginalRace` for werewolves and werebears managed by `PlayerWerewolfQuest`. For vampire lords it comes from `DLC1VampireTrackingQuest.PlayerRace`. The bridge never substitutes a default Nord race or assumes that the chargen race is the correct vampire race. The vanilla change scripts remove transformation abilities, temporary perks, equipment, factions, and visual effects. Their shutdown handlers restore beast-form UI, camera controls, crime reporting, and spell preloads. Learned transformation powers and earned perks are not cured or erased.
+### Build only the death target
 
-A transformation supplied by another mod must retain the corresponding vanilla quest contract. A missing owner or recorded normal race makes the revert time out; the controller then forces arrival at the checkpoint in the current form and logs it. The controller must not use ordinary death as a transformation failure path.
+Use an x64 Visual Studio 2022 developer command prompt with CMake, Ninja, and `VCPKG_ROOT` configured. Run from the repository root:
 
-Bed ownership includes `Skyrim.esm:000DB1` PlayerFaction and `Skyrim.esm:0F2073` PlayerBedOwnership through normal player membership. The current rental script assigns the rented bed to the Player ActorBase. Snapshot this result at the actual sleep start. Rental expiry during sleep must not invalidate a completed checkpoint. The caller must prove that the reference is the furniture actually slept in. The ownership query does not turn every lay marker into a bed, and it does not implement jail, quest, or worldspace safety policy.
+```bat
+	cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=OFF
+	cmake --build plugins/build --target elder-souls-death
+	cmake --install plugins/build/elder-souls-death --prefix plugins/dist
+```
 
-## Controller ordering
+Do not use `plugins/build.cmd`. Its install step processes all plugins. If another native build is running, serialize access with the repository's `plugins/.build.lock`.
 
-1. Intercept a kill the engine would really deliver, engage protection and request collapse in that frame. Dispatch the controller.
-2. Retry `BeginDeathProtection` for up to 5 seconds (2 seconds in water), then continue with the overlay.
-3. Keep the collapse through the complete overlay. Apply the black hold before revealing another world frame.
-4. Request transformation reversion and poll its completion under the black hold.
-5. Poll `IsPlayerRagdollSettled`, then heal. The player has remained alive throughout.
-6. Retry `PreparePlayerForMove(false)` until true, move into the recovery cell without detaching the ragdoll, and wait for standing.
-7. Move to the checkpoint. Poll `FinishPlayerArrival` until true.
-8. Fade the movie's black layer out only after standing and arrival succeed. End protection and restore controller-owned controls.
+The scoped install writes `plugins/dist/ElderSoulsDeath`, including the DLL, default INI, and generated native declaration. Diagnostic builds add mutable development probes and must not ship.
 
-Every recovery wait has a safety cap. Standing waits on `GetUpEnd` and the native arrival checks, not a fixed hold. Its cap is 20 seconds of `RecoverySeconds` within a 45-second move budget. Time while a menu pauses the game, including the console and a focus-loss pause, does not count. A timeout logs its condition and attempts forced arrival under black. Forced arrival moves to the checkpoint, requests a zero-force knockdown, and retries that get-up after each failed standing gate. It does not reveal the world or end protection until the standing and camera contract passes. While protection is active, Journal and Tween Menu input is swallowed, so Escape and Tab do not open the system page or the tween menu. The console stays available. Input handling returns on every path that clears protection: reveal, load, cancellation, and a discarded record. There is no timed failsafe.
+For the generated scripts, records, and movies, configure `steam_game` in `tools/local.toml` and provide the required pinned input archives. Follow the [death build and install guide](../../tools/recreate/death/README.md#build-and-install). The normal sequence is:
 
-The SKSE co-save stores the owned contribution, protection state, previous killmove setting, transformation identities, attacker and damage. Only native record version 3 is supported. An unsupported version is discarded without reading its payload, and KillMove returns to its startup value rather than an untrusted saved ownership value. If the controller also has an unfinished respawn, it discards that phase and its presentation/control ownership instead of resuming it. No released build wrote the earlier records, and their mid-death actor graphs are not migrated. Current supported idle saves keep their own KillMove setting. The controller's separate old base-essential cleanup still runs outside another recovery owner's session.
+```text
+	python tools/recreate/death/compile_scripts.py
+	python tools/recreate/death/build_plugin.py
+	python tools/recreate/death/build_menu.py --ffdec <ffdec.jar> --export .scratch/death-fix/menu-export
+	node tools/recreate/death/verify_menu.cjs .scratch/death-fix/menu-export/scripts/frame_1/DoAction.as
+	python tools/recreate/death/build_screen.py --ffdec <ffdec.jar> --stage .scratch/death-fix/screen
+	python tools/recreate/death/verify.py
+```
 
-## Techniques studied in Cobb's mod
+### Install and verify
 
-| Cobb technique | Needed here | Reason and implementation |
-|---|---|---|
-| Native death interception | Yes | Hook only the player's KillImpl vtable slot `0x10E` and chain its previous value. Essential and protected owners retain the engine's own recovery path. |
-| Killmove protection | Yes | Temporarily set the vanilla `KillMove` selection global to zero. Also reject explicit paired-idle requests involving the protected player. This temporarily disables ordinary NPC killmove selection too. It does not cancel a killmove already in progress. Begin waits for that animation before collapsing the player. |
-| Decapitation prevention | Yes | Guard the player while armed or protected. Other actors retain the original function. |
-| Complete ragdoll transition | Yes | Use the engine's paralysis knockdown, rather than stopping a synchronized animation halfway through. Hold the collapse with an owned temporary actor-value contribution. |
-| Remove ragdoll before travel | No | Keep the original controller's intact-ragdoll move. Do not detach graph physics during recovery. |
-| Swimming get-up correction | Yes | Detect swimming get-up on dry land, apply a zero-force knockdown, and wait for actual standing before revealing the world. |
-| Ghost and detection cleanup | Controller-owned | Do not add a second detection override or an independent timer. The controller owns its effects and invulnerability boundaries. |
-| Cleanup after missed events or load | Yes | Save the native-owned state and use explicit readiness queries. Do not rely on one animation event or a fixed sleep to certify completion. |
+1. Close the selected MO2 instance and its Skyrim through the repository's lane tool. Do not replace files in a running instance.
+2. Run `python tools/recreate/death/install.py`. The installer verifies the stage before replacing files, backs up replaced files under `.scratch/death-fix/original`, and writes `.scratch/death-fix/installed.json` with hashes and retired paths. It replaces paths atomically rather than modifying shared hardlinks.
+3. Check that the intended profile enables the core and matching packs. Optional plugins must have their masters. Keep the DLL, compiled controller, pack JSON, and generated records from the same build.
+4. Run `python tools/recreate/death/verify.py` and `python tools/check_paths.py`. For changes to registered fixes, run `python tools/upgrade/fixes.py check`.
+5. In a coordinated disposable game session, verify actual death, black hold, standing reveal, grave recovery, and a second death. Test entry cancellation and acceptance through real interactions, including an automatic door. Check that cancellation preserves quest state and arrival does not repeat accepted warnings.
 
-## Engine addresses
+The native log is `ElderSoulsDeath.log`. Compare its hook failures, recovery states, and fail-open entries with the controller's `[Elder Souls Death]` Papyrus lines. Static verification does not prove rendering, physics, or event timing.
 
-Each engine hook validates its own instruction prefix or call opcode and target before installation. The bridge looks up its Address Library IDs without CommonLib's fatal path, so a missing ID disables only the hook that needs it. A failed check disables only that hook. The log records the missing ID or the expected and found bytes. After the first loaded game's HUD opens, a safety message box names each unavailable feature once per process. The exact message prefix is `Elder Souls - Death:`. Message boxes do not pass through Elder Souls - UI's HUD notification filter.
+Tests live in `plugins/elder-souls-death/tests`, `plugins/elder-souls-death/tools/test_write_packs.py`, and `tools/recreate/death/test_*.py`. The death target runs its native domain, bed, quest, start-gate, and policy tests as build dependencies. The compiled-PEX regressions include `test_entry_acceptances.py` and `test_entry_prompt_claim.py`. `verify.py` checks records, bindings, source hashes, model paths, and repeatable regeneration.
 
-| Purpose | SE ID | 1.6.1170 ID | Validated prefix |
-|---|---:|---:|---|
-| Actor decapitation | 36631 | 37639 | `40 53 48 83 EC 40` |
-| Special idle dispatch | 38290 | 39256 | `44 89 44 24 18` |
-| Player-input activation call | Not used | 40548 + `0x10D`, calls 19796 | `E8` and the resolved call target |
-| Player KillImpl virtual | 261916 slot `0x10E` | 208040 slot `0x10E` | Expected target 40733; chain any existing hook |
+The [runtime test guide](../../tools/recreate/death/README.md#runtime-evidence) covers fixtures, one-row commands, retained logs, and screenshots. The [capture list](entry-captures.md) and [scripted entry inventory](entry-scripted.md) are test plans, not proof that every route passed. The [new-mod integration guide](../../tools/recreate/death/README.md#integrating-a-new-mod) explains the audit and policy review.
 
-Physics, ownership, graph access, VM dispatch, actor values, and shader controllers use CommonLibSSE-NG's Address Library bindings and runtime-aware base accessors. The shader controller's start operation uses SE ID 33961 and AE ID 34761. Entry activation uses AE-only relocations because the plugin does not support SE runtimes. Its `es-audit: ae-only` annotation lets `audit_ids.py` verify the actual call against the 1.6.1170 executable. No LE address or machine-code implementation is carried into the plugin.
+### Credits and evidence
 
-## Entry confirmations
+The YOU DIED lettering comes from [You Died SE](https://www.nexusmods.com/skyrimspecialedition/mods/22463) by PhysicsFish, optional Soulsborne Replacer file 77757, with lettering by butidigress. The movie embeds the pinned transparent art. Wabbajack still acquires its source archive. Original art is not stored in this public source tree.
 
-The pick hook replaces the activation call inside the player's picked-reference handler. It runs before `ActivateRef` dispatches activation scripts or default processing. A `TESActivateEvent` observer cannot provide this veto. NPC activations and calls made by scripts do not pass through this hook.
+DavidJCobb's [ESO Death and Resurrection](https://github.com/DavidJCobb/tesv-eso-death) informed the death-interception, killmove, ragdoll, swimming-recovery, and cleanup techniques. Its README places most plugin code under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), with separate terms for SKSE components and engine-data notes. This plugin independently implements the techniques without copying its LE source, assembly, or addresses. Third-party script patches retain the owning mods' behavior outside the reviewed entry changes.
 
-For XTEL doors, the destination is the linked door. The realm packs add audited, single-destination portal activators and Black Book bindings. Exact prospective precursors take precedence over XTEL only during their recorded quest window. Ordinary doors retain the active-domain query, so a completed Nightcaller or embassy quest does not cause a permanent entry warning.
+Current behavior is defined by the source and [fix registry](../../tools/upgrade/fixes.toml). [Issue #228](https://github.com/jdsmith2816/eldersouls/issues/228) records decisions and corrections, including disabled Classic entry shaders, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.
 
-Automatic load doors use a separate hook after Skyrim's travel eligibility checks and before its fade or travel queue. The distance callback runs on a worker thread. It checks a main-thread-built cache of guarded door handles under a short lock. A hit vetoes travel and queues the attempt for the main update. A miss keeps Skyrim's original travel path. Cell attachment, detachment, and save loading maintain the cache.
+### Generated entry test appendix
 
-Automatic attempts use the same pending confirmation and destination policy as pick activation. Turn back leaves the player outside. Standing inside the distance threshold does not repeat the prompt; leave beyond it and approach again to retry. Enter re-resolves the door's current 3D and reruns Skyrim's original checks, with a one-use replay identity for that door.
-
-A save load, death protection, disabled or deleted door, changed destination, or departure from the source context discards the continuation. Exterior grid-cell changes within the same world do not discard it. Engine continuation and policy-result work run through the main-update queue, not SKSE worker tasks.
-
-`packs/*.json` lists, in slot order, every cell, worldspace and location that a realm domain tests, plus the domain keys and the WRLD-flag allow-list. A pack may also carry `start_gates`, which hold controller initialization until they clear. The slot is the index in `tools/recreate/death/domain_slots.json`, not the policy list position. `python plugins/elder-souls-death/tools/write_packs.py` writes the packs, and `test_entry_domains.py` fails when they are stale. At data load the plugin reads `Data/SKSE/Plugins/ElderSoulsDeath/*.json` in file-name order and builds one hash index (`src/DomainIndex.h`), keyed by FormID, that both the door filter and `DomainsAt` read. `DomainsAt` runs on the main thread because it reads a reference's current cell and locations. `IsWorldFastTravelBlocked` and `FormAt` remain callable from Papyrus tasklets because they read immutable form data. The generated Papyrus never calls `FormList.GetAt`, which waits for a frame per call. A door whose destination cell, worldspace, cell location or reference location (with parents) is outside the index activates at once with no Papyrus round trip; only those doors and the audited gate bindings ask the controller. Every plugin build compiles and runs `tests/DomainIndexTest.cpp` against the packs first, and a failure stops the build. If the activation hook is unavailable, the realm index still loads for the controller, but the fog's attach sink and world scan stay disabled.
-
-The bridge calls methods on quest `Elder Souls - Death.esp:0DC56B`, bound as `ElderSouls_DeathScript`:
-
-1. Query `EntryWarningDomain(destination)`, or `ScriptedEntryWarningDomain(destination)` for a reviewed prospective precursor.
-2. Replay an unguarded result without a prompt. Otherwise call `RequestEntryConfirmation(trigger, domain, request)`.
-3. The controller shows message `0EA4AE`, with "Death here is final. No fire will call you back." and **Enter** and **Turn back**.
-4. The controller calls `CompleteEntryConfirmation(request, enter)`. An accepted Enter is held as the domain's pending acceptance.
-5. The controller calls `ContinueEntryConfirmation(request)`.
-
-The controller's query wraps `ElderSouls_Death_RealmPolicy.EntryWarningDomain(destination)`. Its prospective query handles the interval before an owning script sets its entry stage. Same-domain transitions and already-warned domains do not prompt again. Turn back does not mark a domain. The domain token enters the saved warned FormList only when the player arrives inside the domain, so a locked door, a failed replay or a script that stops after confirmation leaves the next attempt warned again. A pending acceptance suppresses a second prompt for 10 seconds in the cell where it was accepted. One warning box shows at a time; a concurrent request returns Turn back.
-
-Pending acceptances are independent per domain. Confirming a nested destination does not replace consent for its source domain. Arrival consumes every confirmed domain that contains the player, even when its quest window activates alongside another domain. Arrival acceptance does not expire; only same-cell replay suppression has the 10-second limit. Loading a save clears pending acceptances.
-
-A query that cannot be dispatched, returns no integer, or gets no answer within 3 seconds fails open. The activation proceeds and the log names the request. An unclaimed confirmation fails open after 3 seconds. The controller must claim the request immediately before showing its warning; if the timeout won that race, the warning does not appear. Claimed or accepted requests that stop making progress are cleared without travel. Open warnings and other pausing menus do not count toward the timeout.
-
-Save loading, a new game, and death protection cancel pending native activations. Callback generations reject old policy results. The SKSE co-save also stores the highest issued request number, so a serialized old message-box stack cannot complete a newly issued request after a restart. No pending activation or native copy of the warned FormList is restored.
-
-### Player-triggered precursors
-
-| Entry | Player step | Interception |
-|---|---|---|
-| Guarded load doors | Activate the source door | Native XTEL veto and exact-argument replay. |
-| Guarded automatic load doors | Walk across the source door's travel threshold | Native travel-branch veto and one-use replay through the original distance callback. |
-| Direct portal activators | Activate a portal with one audited destination | Native veto. The placed-reference list is in [entry captures](entry-captures.md). Multi-destination menus are not guessed. |
-| Azura's Star, shrine branch | Dialogue INFO `Skyrim.esm:093775` | `TIF__00093775` checks before stage 70. The unused `DA01PortalofSoulsScript` has no VMAD attachment in the release load order and is not overridden. |
-| Azura's Star, Nelacar branch | Dialogue INFO `Skyrim.esm:092E0C`, `DA01NelacarReadyBranchTopic` | `TIF__00092E0C` confirms before stage 75 disables controls and starts Nelacar's soul-trap scene. The Malyn stage-80 choices happen inside the Star and are not overridden. |
-| Pelagius's mind | Enter DA15 alias 8's trigger `Skyrim.esm:085C55` | The winning `defaultsetStageAliasScript` checks only DA15 stage 55, before setting the stage or consuming its one-shot state. Other quests retain the winning script's behavior. |
-| Nightcaller memory | Drink Vaermina's Torpor in Nightcaller Temple | `DA16TorporEffectScript` checks before stage 145. Turn back refunds the consumed potion. The audited entry is a potion, not a bed. |
-| Black Books | Read a placed book or a book in inventory | `DLC2BlackBookScript.OnRead` checks before disabling its linked reference or calling the book controller. Placed books also use the native veto. The quest's own Apocrypha death recovery remains unchanged. |
-| VIGILANT estate | Enter exterior door `Vigilant.esm:049730` at stage 20 through 29 | The exact prospective XTEL binding warns before entering. Interior trigger `066A20` later sets stage 30 and disables `04C5C2`. Later visits use the ordinary active policy. |
-
-The generated [per-domain coverage table](entry-coverage.md) separates first-entry paths, internal moves, moves outside guarded quest intervals, and non-player false positives. [The scripted inventory](entry-scripted.md) retains each direct move and its reviewed handling.
-
-The following forced routes retain an on-entry notice:
-
-| Domain | Forced route and reason |
-|---|---|
-| Cidhna Mine | Surrender shows a pre-entry warning with Continue only, then runs jail setup and the quest transition together in the end fragment. The dialogue already offers resisting instead of surrender. A second Turn back would strand the quest: the completed forcegreet switches to generic crime dialogue, whose jail route reaches Cidhna without starting No One Escapes Cidhna Mine. |
-| G.R.I.M Reaper realm | The Reaper encounter's `OnDying` handler transports the player after the lethal combat event. It has no cancellable travel interaction. |
-| VIGILANT Grand Inquisitor memory | The Inquisitor/Mara alias death sets memory stage 10. The killing hit has already resolved before the forced memory starts. |
-
-Other scripted first entries use reviewed dialogue, item, activator, or walk-in trigger commitments. Return moves and safety resets do not prompt again. A geometry-free trigger cannot display a fog shader. The Travels topic conditions do not identify a valid speaker reference, so their script confirmations have no invented NPC shader target.
-
-### Owning-script overrides
-
-The repository stores only unified diffs under `scripts/patches`, plus the list-owned `ESDeathEntry` helper. `scripts/patches/manifest.json` and `scripts/patches/fragments/*.json` pin each original source and winning PEX by SHA-256. The builder checks both inputs before applying each patch into `.scratch/death-entry/source`. PEX-only inputs use a hash-pinned source export configured through `tools/local.toml`. The generated `script-overrides.json` supplies the temporary sources to the Death compiler. No upstream full source is stored in the repository.
-
-| Sources | Original input | Compiled output |
-|---|---|---|
-| `ESDeathEntry.psc` | List-owned helper | `Scripts/ESDeathEntry.pex` |
-| `DLC2BlackBookScript.psc` | Stock source, checked against the winning USSEP event instructions | `Scripts/DLC2BlackBookScript.pex` |
-| `DA16TorporEffectScript.psc` | Stock source | `Scripts/DA16TorporEffectScript.pex` |
-| `defaultsetStageAliasScript.psc` | USSEP BSA source, including its existing fixes | `Scripts/defaultsetStageAliasScript.pex` |
-| `TIF__00092E0C.psc`, `TIF__00093775.psc` | Stock source and winning stock PEX | Matching names under `Scripts/` |
-| Lull teleport balls, lantern, tram, upgate, foundry trigger, and travel dialogue | Winning Lull BSA source and PEX | Matching names under `Scripts/` |
-| VIGILANT memory triggers, painting, and commitment dialogue; Glenmoril replay chalice and mission dialogue | Winning mod source and PEX | Matching names under `Scripts/` |
-| Beyond Reach teleport menus and commitment dialogue; Relics of Hyrule's Tune of Ages | Winning mod source and PEX | Matching names under `Scripts/` |
-| Pit Fighter and Travels quest-start and spectator handlers | Hash-pinned exported source of winning PEX | Matching names under `Scripts/` |
-| `MS10QuestScript`, Skuldafn and embassy topics, and reviewed `defaultsetStageTrigSCRIPT` cases | Stock or winning USSEP source and PEX | Matching names under `Scripts/` |
-
-Prepare the pinned patches with `python plugins/elder-souls-death/tools/build_script_overrides.py`. Compile through `tools/recreate/death/compile_scripts.py`, which prepares and consumes the manifest. Patched upstream sources and PEX files stay under `.scratch` or build output, never in the public source tree. Do not inline only the final MoveTo call. Confirmation must return before stage changes, scene startup, linked-reference changes, or one-shot trigger state changes.
-
-The shared stage scripts call `ESDeathEntry.ConfirmStage` without naming other mods. Each pack's `stage_confirms` rows bind an optional trigger, a quest, a stage and a destination. Missing rows leave the original stage behavior unchanged. The native loader applies the pack's `requires` check before binding those rows. The per-mod folders keep their patched PEX under `Scripts/`; the core retains vanilla guards and the list-owned helper. Each pack JSON records the upstream PEX and patch hashes for its scripts.
-
-### Entry shaders
-
-The bridge tracks candidate references through `TESCellAttachDetachEvent`. It starts a shader only after the current warning query returns a guarded, unwarned domain. It stops its own effect on detach, policy release, or a successful warning. Its controller excludes these cosmetic effects from save serialization. Existing quest shaders are not stopped.
-
-`[EntryShaders]` selects an effect shader per object type, or `0` for none. `[EntryShaderOverrides]` selects a shader for one placed `plugin:local-ID`, or `0` to exclude an object that looks wrong. Restart after INI changes.
-
-Classic ships every type at `0`. The curator's review found the vanilla candidates not shippable: Ghost's colour comes from its gradient texture, so colour-only copies look the same, and the Ward effect is lost under portal models' own effects. The pre-entry warnings do not depend on the shaders. New entry effects belong to the first version after Classic.
-
-| Type | Review candidate | Review index |
-|---|---|---|
-| Load door | `Skyrim.esm:03B6CB GhostFXShader` | 0 |
-| Portal activator | `Skyrim.esm:01C858 WardFXShader` | 1 |
-| Black Book | `Skyrim.esm:064D67 GhostEtherealFXShader` | 2 |
-| Other reviewed precursor | `Skyrim.esm:054223 SoulTrapTargetActFXS` | 3 |
-
-`SetEntryShaderCandidate` selects among the four configured type shaders, so a review needs the candidates above set in `[EntryShaders]` first. A trigger volume without visible 3D cannot display a shader. Inventory reads still confirm even when no placed book is visible.
-
-`entry-review.json` is the machine-readable capture list. `entries[]` has `reference`, `destination`, `kind`, `domain`, `shader`, `capture`, `cell`, `initially_disabled`, and `source`. Its [capture table](entry-captures.md) gives each placed candidate its own capture ID. The table includes disabled/debug references as inventory evidence, not permission to enable them.
-
-Regenerate the native packs and capture tables with `python plugins/elder-souls-death/tools/build_entries.py`. Domain and allow-list rows alone regenerate with `python plugins/elder-souls-death/tools/write_packs.py`. The input is the canonical `.scratch/death-audit` inventory, `tools/recreate/death/realm_policy.json` and `tools/recreate/death/domain_slots.json`. Curated prospective exceptions live in `entry-precursors.json`.
-
-### In-game entry checks
-
-DeathModFinish owns these checks. Do not launch another game instance.
-
-1. Load a fixture before an unwarned guarded load door. Activate it. Confirm that the warning appears before the load screen or quest script changes.
-2. Choose **Turn back**. Confirm that the player, quest stage, linked references, and one-shot trigger state have not changed. Activate again and confirm that the warning returns.
-3. Choose **Enter**. Confirm that the original activation runs once. Save, reload, leave, and re-enter the same domain. Confirm that its warning does not return. Start another character and confirm that its warning still appears.
-4. Activate the same door with an NPC and through a quest script. Confirm that neither activation is vetoed. Test an ordinary inn, a released embassy door, and Nightcaller Temple outside its memory interval.
-5. Test each precursor row above, including all four Azura topic fragments, the shrine portal's two entry branches, a Black Book from inventory, and Torpor cancellation/refund.
-6. Save while a confirmation is open. Reload and activate a different guarded entry. Confirm that an old response cannot mark or activate the new request. Move away while a query is pending and confirm that its replay is discarded.
-7. For every row in `entry-captures.md`, load the owning quest fixture and capture that row's type default, candidates 0 through 3, and the restored -1 default. Record the capture ID, placed reference, final shader, and any exclusion. Do not approve disabled, inaccessible, or geometry-free entries from an unrelated fixture.
-8. Detach and reattach each captured entry's cell. Confirm that the shader stops and returns without duplication. Accept its warning and confirm that the shader stops. Save and reload to check that no cosmetic effect is orphaned.
-9. Test a later AE runtime or a controlled validation-failure fixture. Confirm that each rejected hook logs expected/found bytes, other features remain available, and one safety notice names the disabled feature after the HUD opens.
-
-### Scripted entry test list
-
-The table below is regenerated from the reviewed patch fragments. Each case also appears in [entry captures](entry-captures.md). These are test instructions, not in-game pass claims.
+<details>
+<summary>Expand the generated owning-script and precursor test cases</summary>
 
 <!-- BEGIN GENERATED ENTRY TESTS -->
 | Test | Entry | Steps |
@@ -364,55 +320,4 @@ The table below is regenerated from the reviewed patch fragments. Each case also
 | P-Skyrim.esm:10DE05 | Skyrim.esm:10DE05 to Skyrim.esm:0B647C | Reach this precursor through its owning quest and recorded stage window. Compare shader candidates 0 through 3, then restore -1. Choose Turn back and verify position, equipment, quest stage, and trigger state are unchanged. Retry Enter and verify one trip and no repeated domain warning. A geometry-free trigger has no shader to capture. |
 <!-- END GENERATED ENTRY TESTS -->
 
-## Settings
-
-`Data/SKSE/Plugins/ElderSoulsDeath.ini` has independent gold, saving and death-policy switches:
-
-```ini
-[Gold]
-bGoldOnKill=1
-bSkillTraining=1
-bGraveHoldsGold=1
-
-[Saving]
-bRestrictSaving=1
-
-[Death]
-bBlockPlayerKillmoves=1
-bQuestReloadDeaths=1
-```
-
-All switches default to 1 when the file or key is absent. Set a switch to 0 to turn its feature off. Restart Skyrim after editing the file. Startup logs record the effective values. Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, the objective, and guarded-zone handling active. `bSkillTraining=1` sets the 15 trained skills' use multipliers to 0, the six lockpick use amounts to 0, and `iTrainingNumAllowedPerLevel` to 0, so those skills do not gain experience from use and trainers do not sell training. `bSkillTraining=0` leaves those values with the winning records, so skills gain from use and trainers sell training. The post-sleep panel stays hidden when the switch is off.
-
-
-`bRestrictSaving=1` limits saving to sleep, the Elder Scroll (Break), a lit bonfire, the start of a character and the first safe spot after a jail start. With `bRestrictSaving=0`, the Journal, quicksave, the console and the game's own autosaves work as in vanilla; sleep and bonfires still set the respawn point without saving, the Elder Scroll is taken away, and saving stays blocked only during a respawn. The controller applies the switch to every loaded save, so a save made under one setting follows the current one. Saving never changes gold, training, graves or respawn, and the gold switches never change saving.
-
-`bBlockPlayerKillmoves=1` blocks decapitation of the player while armed. It does not veto a hostile paired idle on a healthy armed player. It does not block the player's killmoves or decapitation of an NPC. An accepted death still rejects paired idles that involve the player. `bQuestReloadDeaths=1` lets the Breton Paladin's failed Mercy and Wisdom trials and VIGILANT stage 999 kill the player for their intended reload. Each exception requires a null attacker and its matching stage event within 10 seconds, consumed by the first matching kill. Merely remaining at a failed stage never changes later deaths. Both switches default to 1.
-
-## Build and diagnostics
-
-Run from the repository root:
-
-```bat
-python tools\re\ng_abi_lint.py plugins\elder-souls-death
-python tools\re\audit_ids.py plugins\elder-souls-death
-plugins\build.cmd --target elder-souls-death
-```
-
-Concurrent builds use `flock plugins/.build.lock`. The build installs the DLL and default INI to `plugins/dist/ElderSoulsDeath/SKSE/Plugins` and the declaration to `plugins/dist/ElderSoulsDeath/Scripts/Source/ESDeathNative.psc`. The death mod's script build compiles the declaration into its PEX.
-
-`RecoverySnapshot` is a dev-only Papyrus probe. Release builds omit its implementation and registration. To enable it, run `cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=ON` before the plugin build. Pass `--native-source plugins/dist/ElderSoulsDeath/Scripts/Source/ESDeathNative.psc` to `tools/recreate/death/compile_scripts.py` to compile the diagnostic PEX with the generated declaration. The compile manifest records that declaration's path and hash. Restore release output with `cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=OFF` and rebuild before packaging.
-
-Diagnostic builds also register `RecoveryProbe(removeRagdoll, releaseCollapse)`. It removes graph ragdolls or releases the native paralysis contribution independently, so a disposable-load probe can isolate those operations. It changes live player physics and must not be called outside an owned diagnostic session. Release builds omit it.
-
-Diagnostic builds also register `TryPairedIdle` and `TryDecapitate`. Those calls exercise the paired-idle and decapitation hooks. Release builds omit both the implementation and the registration.
-
-The standard SKSE log is `ElderSoulsDeath.log`. It records protection engagement, the first of each repeated blocked paired idle, blocked decapitation, the owned Paralysis contribution, each change in sampled ragdoll and arrival state, the race before reversion and expected normal race, quest cleanup completion, swimming correction, and every entry request that fails open. Compare those lines with the controller's phase log during in-game tests. Successful compilation is not evidence that physics or presentation has passed an in-game test.
-
-The saved-protection check is mandatory for the controller's in-game test. Record `KillMove`, save while protection is active, reload, and finish or abort the operation. Confirm that `Restored pre-protection KillMove=<original value>` and then `Restored KillMove=<original value>` appear and ordinary killmoves work again. Then turn killmoves off in the VioLens MCM, save while idle, and reload: `KillMove` must stay 0 (runner row `killmove-setting`). These in-game checks are not performed by the plugin build.
-
-## Reference license
-
-DavidJCobb's [ESO Death and Resurrection repository](https://github.com/DavidJCobb/tesv-eso-death) targets Skyrim LE. Its [README license statement](https://github.com/DavidJCobb/tesv-eso-death/blob/master/README.md) puts most plugin code under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), with separate treatment for SKSE components and the author's LE engine-data notes. The license was checked before studying the implementation. This SE/AE plugin independently implements the transition techniques. It does not copy Cobb's LE source, assembly, or addresses.
-
-The inspected references are [DeathIntercept.cpp](https://github.com/DavidJCobb/tesv-eso-death/blob/master/SKSE%20Plugin/CobbESODeath/Patches/DeathIntercept.cpp), [main.cpp](https://github.com/DavidJCobb/tesv-eso-death/blob/master/SKSE%20Plugin/CobbESODeath/main.cpp), and [ESODeathEffectScriptSpawnReqs.psc](https://github.com/DavidJCobb/tesv-eso-death/blob/master/Release/scripts/source/ESODeathEffectScriptSpawnReqs.psc).
+</details>
