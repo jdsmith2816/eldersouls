@@ -28,6 +28,7 @@ GIB = 1024 ** 3
 LIMIT = 2 * GIB
 DEFAULT_BUDGET = 1900 * 1024 ** 2
 PATCH_FIRST = {"Dear Diary - Custom Skills Fix"}
+NEVER_HOST = {"Elder Souls - Death - Recovery Animations"}
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,17 @@ class Asset:
     name: str
     source: Path
     policy: str
+
+
+def host_exclusions(manifest: dict) -> set[str]:
+    excluded = {name.casefold() for name in NEVER_HOST}
+    for mod in manifest.get("mod", []):
+        for flag, default in (("host", True), ("never_host", False)):
+            if type(mod.get(flag, default)) is not bool:
+                raise ValueError(f"Manifest {flag} flag must be a boolean: {mod['name']}")
+        if not mod.get("host", True) or mod.get("never_host", False):
+            excluded.add(mod["name"].casefold())
+    return excluded
 
 
 def assets_for(instance: Path, apiaries_failed: bool) -> list[Asset]:
@@ -48,6 +60,7 @@ def assets_for(instance: Path, apiaries_failed: bool) -> list[Asset]:
         if name.casefold().startswith("elder souls - facegen"):
             rows.append(Asset(name, instance / "mods" / name, "host-facegen"))
     manifest = tomllib.loads((ROOT / "tools" / "upgrade" / "manifest.toml").read_text(encoding="utf-8"))
+    excluded = host_exclusions(manifest)
     for mod in manifest.get("mod", []):
         if "source" in mod and mod["name"] in enabled and mod["name"] not in PATCH_FIRST:
             # Package the installed subset, not build intermediates or unused dist files.
@@ -56,17 +69,21 @@ def assets_for(instance: Path, apiaries_failed: bool) -> list[Asset]:
         rows.append(Asset(name, instance / "mods" / name, "host-permitted-rehost"))
     if apiaries_failed:
         rows.append(Asset("Awesome Apiaries", instance / "mods" / "Awesome Apiaries", "host-permitted-rehost"))
-    return list({row.name: row for row in rows}.values())
+    return list({row.name: row for row in rows if row.name.casefold() not in excluded}.values())
 
 
 def patch_fallbacks(instance: Path, unresolved: set[str]) -> list[Asset]:
     """Only package patch failures from the curator-approved generated outputs."""
     mods = set()
+    manifest = tomllib.loads((ROOT / "tools/upgrade/manifest.toml").read_text(encoding="utf-8"))
+    excluded = host_exclusions(manifest)
     for path in unresolved:
         parts = path.split("/")
         if len(parts) < 3 or parts[0] != "mods":
             continue
-        name = parts[1]
+        name = parts[1].casefold()
+        if name in excluded:
+            continue
         if name in {"dark souls 3 weapon pack", *(p.casefold() for p in PATCH_FIRST)} or (
                 name.startswith("elder souls - ") and "dev" not in name):
             mods.add(name)
@@ -91,6 +108,17 @@ def files_for(source: Path) -> list[Path]:
             raise ValueError(f"Asset escapes source folder: {file}")
         result.append(file)
     return result
+
+
+def validate_lod_payload(asset: Asset, files: list[Path]) -> None:
+    if asset.name != "Elder Souls - LOD Output":
+        return
+    for file in files:
+        relative = file.relative_to(asset.source)
+        if file.suffix.casefold() == ".bsa" and file.stat().st_size >= 1_960_000_000:
+            raise ValueError(f"LOD BSA must be below 1,960,000,000 bytes: {file}")
+        if relative.parts[0].casefold() in {"meshes", "textures"}:
+            raise ValueError(f"Pack LOD meshes and textures into BSAs before release packaging: {file}")
 
 
 def partition(files: list[Path], budget: int) -> list[list[Path]]:
@@ -189,6 +217,12 @@ def main() -> int:
                     help="Raw partition budget; archive must also be strictly below 2 GiB")
     ap.add_argument("--stage-downloads", action="store_true", help="Copy this run's verified archives/metas to downloads")
     ap.add_argument("--unresolved", type=Path, help="Pack only approved asset files listed by compile.py unresolved.json")
+    ap.add_argument("--only", action="append", default=[], metavar="MOD",
+                    help="Include only these exact mod names; repeat for multiple regenerated outputs")
+    ap.add_argument("--death-only", action="store_true", help="Package the enabled Death mods with licenses and committed source")
+    ap.add_argument("--source-commit", help="Exact committed Death build; required with --death-only --pack")
+    ap.add_argument("--death-stage", type=Path, default=ROOT / ".scratch/death-fix",
+                    help="Validated Death installer stage and installed.json receipt")
     args = ap.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", args.tag):
         ap.error("Use a simple ASCII release tag without slashes or spaces")
@@ -201,8 +235,24 @@ def main() -> int:
         ap.error("Output must be outside the instance and outside the source folder")
     if args.stage_downloads and (not args.pack or args.source_folder):
         ap.error("--stage-downloads requires real asset packaging with --pack")
+    if args.death_only:
+        if args.source_folder or args.unresolved or args.only or not args.pack or not args.source_commit:
+            ap.error("--death-only requires --pack --source-commit and cannot use test inputs, --only or --unresolved")
+        from package_death import pack
+        result = pack(MO2, args.death_stage.resolve(), args.source_commit, args.tag, out,
+                      args.max_archive_bytes, args.stage_downloads)
+        print(f"Packaged {len(result['archives'])} Death mods; manifest: {out / 'manifest.json'}")
+        return 0
     assets = ([Asset(args.source_folder.name, args.source_folder.resolve(), "test")]
               if args.source_folder else assets_for(MO2, args.apiaries_nexus_failed))
+    if args.only:
+        if args.source_folder:
+            ap.error("--only cannot be combined with --source-folder")
+        requested = set(args.only)
+        missing = requested - {asset.name for asset in assets}
+        if missing:
+            ap.error(f"Unknown release assets: {sorted(missing)}")
+        assets = [asset for asset in assets if asset.name in requested]
     if args.pack and not args.source_folder:
         processes = instance_processes(MO2)
         if processes:
@@ -218,11 +268,17 @@ def main() -> int:
         known = {asset.name.casefold() for asset in assets}
         assets += [asset for asset in patch_fallbacks(MO2, unresolved)
                    if asset.name.casefold() not in known]
+        if args.only:
+            assets = [asset for asset in assets if asset.name in set(args.only)]
     out.mkdir(parents=True, exist_ok=True)
     rows, archives = [], []
     covered = set()
     for asset in assets:
         files = files_for(asset.source)
+        if args.pack:
+            validate_lod_payload(asset, files)
+            if asset.name == "Elder Souls - Death" or asset.name.startswith("Elder Souls - Death - "):
+                raise ValueError("Package Death with --death-only --source-commit to include its licenses and source")
         if args.pack and asset.policy == "host-facegen" and not any(
                 p.suffix.casefold() in (".nif", ".bsa") for p in files):
             raise ValueError(f"FaceGen mod has no NIF or BSA files: {asset.source}")

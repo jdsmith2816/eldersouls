@@ -25,6 +25,14 @@ A `CreateBSA` with zero `TEMP_BSA_FILES` directives means stale rows in Wabbajac
 
 Name release assets with letters, digits and dashes only. GitHub collapses repeated dots in asset names, and the stored URL then returns 404.
 
+`Elder Souls - Death - Recovery Animations` is never hosted. `NEVER_HOST` in `package_assets.py` excludes it from inventories and patch-failure fallbacks even when its manifest entry has been removed.
+
+Package the enabled Death mods separately with `python tools/wabbajack/package_assets.py --death-only --pack --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. Build and install that commit first with diagnostics disabled. The command reruns the installer's verify gate and compares every installed payload against its plan and `installed.json` receipt. It rejects unplanned files, reconstruction dummies, and HKX files.
+
+The Death packer stages copies and rejects a payload or receipt change during packaging. It can read those files while a game runs. The installer still requires the destination instance to be closed.
+
+Each Death archive carries the repository license and a third-party content notice. The DLL archive also carries the combined GPL-3.0 license, CommonLib exceptions, linked-library notices, and `SOURCE.zip`. The source ZIP records the exact commit, build inputs, and hash-checked dependency sources. Upload the generated `CommonLibSSE-NG-Source-<submodule SHA>.zip` once beside the Death archives. `SOURCE.zip` links to that asset. `OWN_LICENSE` in `package_death.py` selects the repository license file.
+
 ## Test installs
 
 The Wabbajack 4 GUI writes the primary monitor's physical pixel dimensions into `SSEDisplayTweaks.ini` and `SkyrimPrefs.ini`. A CLI install keeps the shipped 2560x1440 values, so check the shipped display settings in a CLI install. Display Tweaks' `[Render] Resolution` overrides SkyrimPrefs' `[Display] iSize W` and `iSize H` in the list's borderless mode.

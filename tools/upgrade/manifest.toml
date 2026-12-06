@@ -13,6 +13,7 @@
 #                           each into dest; a single file may be renamed by giving dest a file name
 #   pins = [{ file, set = { "Section.key" = value }, mod? }]  set keys in an INI/TOML/JSON file of this mod
 #                           (or of `mod`); JSON keys are dotted object paths
+#   host = false            never package this mod as a hosted release asset, even if compiler patching fails
 #   why                     the reason, for review
 # [[root]] copies archive files into Stock Game (the game folder) and deletes the files in `remove`.
 # [[pin]] sets keys in a profile INI in every profile: profile = "Skyrim.ini" or "SkyrimPrefs.ini".

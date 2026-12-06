@@ -203,6 +203,54 @@ class PreparationTests(unittest.TestCase):
                              {"Elder Souls - Patches", "Dark Souls 3 Weapon Pack",
                               "Dear Diary - Custom Skills Fix"})
 
+    def test_manifest_host_false_excludes_assets_and_patch_fallbacks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            names = ("Elder Souls - Death - Recovery Animations", "Elder Souls - Future Never Hosted", "Elder Souls - Pandora Output")
+            profile = root / "profiles/1. Elder Souls"
+            profile.mkdir(parents=True)
+            (profile / "modlist.txt").write_text("".join("+" + name + "\n" for name in (*names, "Elder Souls - Death")))
+            for name in (*names, "Elder Souls - Death"):
+                (root / "mods" / name).mkdir(parents=True)
+            manifest = root / "tools/upgrade/manifest.toml"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text("".join(f'[[mod]]\nname = "{name}"\nsource = "build"\nhost = false\n' for name in names)
+                                + '[[mod]]\nname = "Elder Souls - Death"\nsource = "build"\n')
+            with patch.object(package, "ROOT", root):
+                assets = {row.name for row in package.assets_for(root, False)}
+                self.assertTrue(assets.isdisjoint(names))
+                self.assertIn("Elder Souls - Death", assets)
+                fallbacks = package.patch_fallbacks(root, {f"mods/{name}/clip.hkx" for name in (*names, "Elder Souls - Death")})
+                self.assertEqual({row.name for row in fallbacks}, {"Elder Souls - Death"})
+            with self.assertRaisesRegex(ValueError, "boolean"):
+                package.host_exclusions({"mod": [{"name": "Bad flag", "host": "false"}]})
+
+    def test_only_inventories_the_selected_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            lod, grass = root / "LOD", root / "Grass"
+            lod.mkdir()
+            grass.mkdir()
+            (lod / "mesh.bto").write_bytes(b"lod")
+            (grass / "cache.cgid").write_bytes(b"grass")
+            assets = [package.Asset("LOD", lod, "host-generated"),
+                      package.Asset("Grass", grass, "host-generated")]
+            out = root / "out"
+            with patch.object(package, "assets_for", return_value=assets), patch.object(
+                    sys, "argv", ["package_assets.py", "--tag", "test", "--only", "LOD",
+                                  "--output-dir", str(out)]):
+                self.assertEqual(package.main(), 0)
+            manifest = json.loads((out / "inventory.json").read_text())
+            self.assertEqual([row["asset"] for row in manifest["assets"]], ["LOD"])
+            self.assertEqual(manifest["raw_bytes"], 3)
+
+    def test_only_rejects_unknown_output_names(self):
+        with patch.object(package, "assets_for", return_value=[]), patch.object(
+                sys, "argv", ["package_assets.py", "--tag", "test", "--only", "Missing"]):
+            with self.assertRaises(SystemExit) as error:
+                package.main()
+            self.assertEqual(error.exception.code, 2)
+
     def test_oversize_single_file_is_not_a_broken_volume(self):
         with tempfile.TemporaryDirectory() as temporary:
             file = Path(temporary) / "large.dds"
