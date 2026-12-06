@@ -423,12 +423,12 @@
     "fingerprint": "debf9ee7e375456d13525ebc47204573ff811e083146590bf68483318b380d2f",
     "evidence": "RelicsofHyruleDragonborn.esp:07B304 Kinolangdanzel04: 2 direct gate calls; 0 direct player entries. The filtered physical return route is retained in the audit evidence. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance."
   },
-  "cells:RelicsofHyruleDragonborn.esp:0CB0D1:360f57c8cd2ae4c5f243f563b2d7527535fa6ed0368fca14e59e0e07f4252780": {
+  "cells:RelicsofHyruleDragonborn.esp:0CB0D1:8671b33ad589f2cf9c7097dde25c96abadbdc9b72229b6346b973d03e94449a7": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "360f57c8cd2ae4c5f243f563b2d7527535fa6ed0368fca14e59e0e07f4252780",
+    "fingerprint": "8671b33ad589f2cf9c7097dde25c96abadbdc9b72229b6346b973d03e94449a7",
     "evidence": "RelicsofHyruleDragonborn.esp:0CB0D1 LinkBetweenWorlds retains 4 direct gate calls, 2 direct player entries and the filtered physical return route. rebind_overrides.py matches the accepted baseline evidence abee350c9193b905737cf2633af2733a06c1edd42248df4e86df1ef80da29f22 apart from selected PEX fields. The hash-pinned HyliasDenialSpell patch adds only ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before entry side effects. Its return branch and landing bindings are unchanged. This remains static evidence, not a new guarded domain or proof of an unconditional return. Do not enable the unproved fallback from this acceptance. Re-review when the override code, binding, destination or evidence changes."
   },
   "cells:RelicsofHyruleDragonborn.esp:1656F5:0ed7835d83b8dda146bf033dd8208ec1e6433aadfd749b75aa9645d4cd812437": {
@@ -671,12 +671,12 @@
     "fingerprint": "50d62fefda93a935e8a75acb3969060e86086456d4fe30af1272d127d4dd859e",
     "evidence": "RelicsofHyruleDragonborn.esp:CC7FBC Ruptured05c: 0 direct gate calls; 0 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance."
   },
-  "cells:RelicsofHyruleDragonborn.esp:D345C5:57ceede42578eb310b049992fb64a170db6274c2755eeb7064bb8a199a918a90": {
+  "cells:RelicsofHyruleDragonborn.esp:D345C5:1fa01958c857ecc2543a14662cf8b70e20200a1d4417c13e78b80f21967843a2": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "57ceede42578eb310b049992fb64a170db6274c2755eeb7064bb8a199a918a90",
+    "fingerprint": "1fa01958c857ecc2543a14662cf8b70e20200a1d4417c13e78b80f21967843a2",
     "evidence": "RelicsofHyruleDragonborn.esp:D345C5 HyliasDenial retains 0 direct gate calls and 3 direct player entries. rebind_overrides.py matches the accepted baseline evidence 46e6b23e022854da48c7fa56bd787c9679a7a063ef68f552775b59270daef392 apart from selected PEX fields. The hash-pinned HyliasDenialSpell patch adds only ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before entry side effects. Its return branch and landing bindings are unchanged. The filtered door graph proves no ordinary return; this is not proof of a trap. This remains static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override code, binding, destination or evidence changes."
   },
   "cells:RelicsofHyruleDragonborn.esp:E75DB3:1592e07e912cf3106d9fd511522dc99345503760b081f082e82cba4898498889": {
@@ -3519,20 +3519,20 @@
     "fingerprint": "33b792c2d934f49e91f6e557cea40fd537fece3be2b487fb3fee7d1e3ce05892",
     "evidence": "AAALiminalRootScript.OnActivate instruction 16: game.FastTravel(Providence and Pestilence.esp:048D27 DeadTeleportMarker). Resolved landing Providence and Pestilence.esp:029E88; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:2C416D:d2de12b624cb8fa82f3818be2eae20fcb0fd9c89c18f26fc7ed3a05cd668ed1e": {
+  "teleports:RelicsofHyruleDragonborn.esp:2C416D:f0cfb5f7f502b2a33de93ef4e6400bca9a85fb58c36db0d25614acc4679de941": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "d2de12b624cb8fa82f3818be2eae20fcb0fd9c89c18f26fc7ed3a05cd668ed1e",
+    "fingerprint": "f0cfb5f7f502b2a33de93ef4e6400bca9a85fb58c36db0d25614acc4679de941",
     "evidence": "HyliasDenialSpell.onEffectStart instruction 70, upstream 71, moves the player to RelicsofHyruleDragonborn.esp:2C4171 ArchiveOutMarkerCurrents in RelicsofHyruleDragonborn.esp:0CB0D1. rebind_overrides.py matches the accepted baseline evidence 0dc88a132e225cb3af311bce53603e8f67e4be45e773f861a86462ac1a56e0c2 apart from selected PEX fields. The hash-pinned source only adds the Confirm guard before the entry branch; this return branch, call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:2C419C:96efb35a93de067976f86986ea3f37b2b84e62e8bd59e1ca0902018963f76e54": {
+  "teleports:RelicsofHyruleDragonborn.esp:2C419C:68200c22b03b3320f16e781b8030410587cd0f019ab51aa8cb65ee0ddb41740b": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "96efb35a93de067976f86986ea3f37b2b84e62e8bd59e1ca0902018963f76e54",
+    "fingerprint": "68200c22b03b3320f16e781b8030410587cd0f019ab51aa8cb65ee0ddb41740b",
     "evidence": "HyliasDenialSpell.onEffectStart instruction 70, upstream 71, moves the player to RelicsofHyruleDragonborn.esp:2C419B ArchiveOutMarkerAges in RelicsofHyruleDragonborn.esp:0CB0D1. rebind_overrides.py matches the accepted baseline evidence f2f54fa0cdaacb1a70416bbcdc7dd1dbdb0d0985ee8bdaa81dd819278943f552 apart from selected PEX fields. The hash-pinned source only adds the Confirm guard before the entry branch; this return branch, call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
   "teleports:RelicsofHyruleDragonborn.esp:0AD2D0:cd2787347af443ef62ba29db405fcd34fecae58e986c0df0952b65bef864bed1": {
@@ -3599,20 +3599,20 @@
     "fingerprint": "143cb861fc55b67ca5a8bb643ef62fbc7e9b8f5e2c10ed47b31d4fa585bc9e93",
     "evidence": "HyliasDenial.OnActivate instruction 3: game.GetPlayer().moveto(RelicsofHyruleDragonborn.esp:D34618 HyliaDenialReturnXMarkerDUPLICATE001, 0.0, 0.0, 0.0, True). Resolved landing RelicsofHyruleDragonborn.esp:D345C5; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:D34619:c74590af08b5947f157c8cc965be6314069e5ede85ee89c84924a9789856ee90": {
+  "teleports:RelicsofHyruleDragonborn.esp:D34619:854571da096c29344e0317837ba8a241e03f4a1c69060d1e9d7ac35decebd468": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "c74590af08b5947f157c8cc965be6314069e5ede85ee89c84924a9789856ee90",
+    "fingerprint": "854571da096c29344e0317837ba8a241e03f4a1c69060d1e9d7ac35decebd468",
     "evidence": "HyliasDenialSpell.onEffectStart instruction 70, upstream 71, moves the player to RelicsofHyruleDragonborn.esp:D34618 HyliaDenialReturnXMarkerDUPLICATE001 in RelicsofHyruleDragonborn.esp:D345C5. rebind_overrides.py matches the accepted baseline evidence 87ed2e5bccc94f1e8b076b0d29c3d4a79989b212225d22bb8a266f1d76f4943d apart from selected PEX fields. The hash-pinned source only adds the Confirm guard before the entry branch; this return branch, call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
-  "teleports:RelicsofHyruleDragonborn.esp:D34619:00e11cb4aa311b3585422ed325adfca62857246ca2e891e052a080493ad8d69c": {
+  "teleports:RelicsofHyruleDragonborn.esp:D34619:2a308716cf029ece554be9953da625dffee7aadfee74bd7772e8d46ced663993": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathPriority (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "00e11cb4aa311b3585422ed325adfca62857246ca2e891e052a080493ad8d69c",
+    "fingerprint": "2a308716cf029ece554be9953da625dffee7aadfee74bd7772e8d46ced663993",
     "evidence": "HyliasDenialSpell.onEffectStart instruction 99, upstream 96, moves the player to RelicsofHyruleDragonborn.esp:D34614 HyliaDenialInMarkerDUPLICATE001 in RelicsofHyruleDragonborn.esp:D345C5. rebind_overrides.py matches the accepted baseline evidence 60bc06989a7d0c81dcf903d636594d33c832c93ec3cb7178e01090571720648d apart from selected PEX fields. The hash-pinned source only adds ESDeathEntry.Confirm(HyliasDenialMarker) and an early return before this entry branch changes its global, return marker, effects or player position. Call arguments, destination and record evidence are unchanged. Acceptance does not claim an unconditional return or executable branch. Re-review when the override code, binding, destination or evidence changes."
   },
   "teleports:ShalidorsMigrantPortals.esp:0012E1:47960ab54d5716f3159b2f521178cba45941f72e53ec197814c05f21fdac52d6": {
@@ -9159,156 +9159,156 @@
     "fingerprint": "1b8f39f48c138c6aef79041b4c2072360f7ce4829d49fdd6aaf7665528bf3558",
     "evidence": "WTDraugrSwarmScript.SpawnDraugr instruction 37: game.GetPlayer().PlaceAtMe(Skyrim.esm:00003B XMarker, 1, False, False).MoveTo(game.GetPlayer(), utility.RandomInt(MinDistance, MaxDistance), utility.RandomInt(MinDistance, MaxDistance), 30, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:49E199:c6dbcb729cdfe838354fab860c3c3bee037cb2c1d260be47aba8c8d9211104b9": {
+  "teleports:WheelsOfLull.esp:49E199:db9ca50ed36db6cb6598a59015a8c291da4e8fa78f35d574ad3abf9746b7a515": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "c6dbcb729cdfe838354fab860c3c3bee037cb2c1d260be47aba8c8d9211104b9",
+    "fingerprint": "db9ca50ed36db6cb6598a59015a8c291da4e8fa78f35d574ad3abf9746b7a515",
     "evidence": "WheelsOfLull.esp:49E199 : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_idiotscript eafb536ddb29). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:49E199:38fb99d42db3ef8cba39ca0022c873cbc84d2ebfd4f351d6930c8159608c4cc7. _Lull_IdiotScript.OnEquipped instruction 75 (upstream 61): Skyrim.esm:000014 .MoveTo(WheelsOfLull.esp:49E19F , 0.0, 0.0, 0.0, True). Baseline review: _Lull_IdiotScript.OnEquipped instruction 61: Skyrim.esm:000014 .MoveTo(WheelsOfLull.esp:49E19F , 0.0, 0.0, 0.0, True). Resolved landing WheelsOfLull.esp:1F0ECA; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:2C372C:ad77958c7285847299c8bb5a2a21cac576767995bd47d20d4e1be0a38983656a": {
+  "teleports:WheelsOfLull.esp:2C372C:8ebeb94ccbacd8195cb0b58aaa0a312204f6cefa0bb10455089f9c6f234611de": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "ad77958c7285847299c8bb5a2a21cac576767995bd47d20d4e1be0a38983656a",
+    "fingerprint": "8ebeb94ccbacd8195cb0b58aaa0a312204f6cefa0bb10455089f9c6f234611de",
     "evidence": "WheelsOfLull.esp:2C372C _lull_Upgate: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_upgatemainscript 9725eca94b24). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:2C372C:a3dc49049a42866293dbc95e127eba3bca670c9727e8fed0442e785bc0e925b6. _lull_UpgateMainScript.OnActivate instruction 54 (upstream 38): game.GetPlayer().MoveTo(WheelsOfLull.esp:2C3741 , 0.0, 0.0, 0.0, True). Baseline review: _lull_UpgateMainScript.OnActivate instruction 38: game.GetPlayer().MoveTo(WheelsOfLull.esp:2C3741 , 0.0, 0.0, 0.0, True). Resolved landing WheelsOfLull.esp:24814D; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:2C372C:f8797a7d0ee9d78fdaf23b4212cd81eb93b3479eb6e83e1abd92ae734e244c5d": {
+  "teleports:WheelsOfLull.esp:2C372C:f3e8488c8352770ed07a5314ebafdefb42f33d8e0405cfdc7a737500c97c6741": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "f8797a7d0ee9d78fdaf23b4212cd81eb93b3479eb6e83e1abd92ae734e244c5d",
+    "fingerprint": "f3e8488c8352770ed07a5314ebafdefb42f33d8e0405cfdc7a737500c97c6741",
     "evidence": "WheelsOfLull.esp:2C372C _lull_Upgate: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_upgatemainscript 9725eca94b24). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:2C372C:13f82e8a896de6418fa103aed3b31120287a42bb26b4b735cf59300975449f69. _lull_UpgateMainScript.OnActivate instruction 76 (upstream 52): game.GetPlayer().MoveTo(WheelsOfLull.esp:2C3743 , 0.0, 0.0, 0.0, True). Baseline review: _lull_UpgateMainScript.OnActivate instruction 52: game.GetPlayer().MoveTo(WheelsOfLull.esp:2C3743 , 0.0, 0.0, 0.0, True). Resolved landing WheelsOfLull.esp:24814F; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:36718E:b300def2a4e1d497a9d73d8441df1cba58273e6f7a1702ae986cdd51403e629c": {
+  "teleports:WheelsOfLull.esp:36718E:c45c4bebec5029990081eb3e36d8c0e4b8dd9734e2dee4eb7c24ff5b6bc7e3af": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "b300def2a4e1d497a9d73d8441df1cba58273e6f7a1702ae986cdd51403e629c",
+    "fingerprint": "c45c4bebec5029990081eb3e36d8c0e4b8dd9734e2dee4eb7c24ff5b6bc7e3af",
     "evidence": "WheelsOfLull.esp:36718E : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_archeronteleportball 51c8c48532c7). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:36718E:b1cd8ee7c5e4e3f60b95a75b9367e115a0bff02a6dd5d7eee9ca35394799b0f8. _Lull_ArcheronTeleportBall.OnEquipped instruction 59 (upstream 48): game.GetPlayer().MoveTo(WheelsOfLull.esp:32477C , 0.0, 0.0, 0.0, True). Baseline review: _Lull_ArcheronTeleportBall.OnEquipped instruction 48: game.GetPlayer().MoveTo(WheelsOfLull.esp:32477C , 0.0, 0.0, 0.0, True). Resolved landing WheelsOfLull.esp:30AD18; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:2C372C:28ab2e690fe32c301567e282b4cd48961e28d706aea6213f405762724eaafeb5": {
+  "teleports:WheelsOfLull.esp:2C372C:87f56e9af251660762aabfc68292e5f019c0d3d95a47c1e79555ebce69d601a7": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "28ab2e690fe32c301567e282b4cd48961e28d706aea6213f405762724eaafeb5",
+    "fingerprint": "87f56e9af251660762aabfc68292e5f019c0d3d95a47c1e79555ebce69d601a7",
     "evidence": "WheelsOfLull.esp:2C372C _lull_Upgate: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_upgatemainscript 9725eca94b24). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:2C372C:011fb2fc70b37a7fa10dd9c9a1a15707fb363e7f4012eae05c580deae83afffb. _lull_UpgateMainScript.OnActivate instruction 15 (upstream 10): game.GetPlayer().MoveTo(WheelsOfLull.esp:367180 , 0.0, 0.0, 0.0, True). Baseline review: _lull_UpgateMainScript.OnActivate instruction 10: game.GetPlayer().MoveTo(WheelsOfLull.esp:367180 , 0.0, 0.0, 0.0, True). Resolved landing WheelsOfLull.esp:324778; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:36C34E:3906eff087ad3aab59bababfb96245f2ff222f4ade79701ea9b783b8a90ca889": {
+  "teleports:WheelsOfLull.esp:36C34E:f3850bf6aaeb50e563da639c0af8a88b624580ffd2f4d6a7d063cfd7e4267d75": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "3906eff087ad3aab59bababfb96245f2ff222f4ade79701ea9b783b8a90ca889",
+    "fingerprint": "f3850bf6aaeb50e563da639c0af8a88b624580ffd2f4d6a7d063cfd7e4267d75",
     "evidence": "WheelsOfLull.esp:36C34E : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:36C34E:63443e28e35c7ae7e0715aa9e0ffe15833a90bdfe0c903d6079a8226eb2b171c. _Lull_TramScript.OnActivate instruction 9 (upstream 3): game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 3: game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:36C34E:64182b3ef6667ed8f66a25aaef137bf8ed07244da1ee86e4c7bee1063f4ed9ba": {
+  "teleports:WheelsOfLull.esp:36C34E:cb13ff6c6138a43af1ede25cf016282f0859fbc5e1fb49ece3d3c802df27feb3": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "64182b3ef6667ed8f66a25aaef137bf8ed07244da1ee86e4c7bee1063f4ed9ba",
+    "fingerprint": "cb13ff6c6138a43af1ede25cf016282f0859fbc5e1fb49ece3d3c802df27feb3",
     "evidence": "WheelsOfLull.esp:36C34E : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:36C34E:40719020c19a3d32978e2b3cefad250d4a502a3fa2638cf3fbdaed8a3685bb69. _Lull_TramScript.OnActivate instruction 18 (upstream 7): game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 7: game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:36C34D:b04694f47ccfb9770cbb1e9a54b22e34c1b37680a03de53d431ad59edf55fafc": {
+  "teleports:WheelsOfLull.esp:36C34D:9249cf005bac5adc2415272a7f5719d2cac351612c64cf0ae250d07c6098c1c0": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "b04694f47ccfb9770cbb1e9a54b22e34c1b37680a03de53d431ad59edf55fafc",
+    "fingerprint": "9249cf005bac5adc2415272a7f5719d2cac351612c64cf0ae250d07c6098c1c0",
     "evidence": "WheelsOfLull.esp:36C34D : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:36C34D:36d7af9dff22321d0ef8a1804ffaee14d883c3c726b69b3e5690ec4a55e5f939. _Lull_TramScript.OnActivate instruction 9 (upstream 3): game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 3: game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:36C34D:be7c9dc264c5516d2209a5aa7ffdbb5e85399b05f6b5ca7356324190a080bc2f": {
+  "teleports:WheelsOfLull.esp:36C34D:2fabaaab58c083a725b61a9d2dcd9ee1de7352114041e631e0025fe03a491748": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "be7c9dc264c5516d2209a5aa7ffdbb5e85399b05f6b5ca7356324190a080bc2f",
+    "fingerprint": "2fabaaab58c083a725b61a9d2dcd9ee1de7352114041e631e0025fe03a491748",
     "evidence": "WheelsOfLull.esp:36C34D : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:36C34D:88c4773109581383d45c93edd6b37cc5b064090c2f1da064fb9894774f5dcc67. _Lull_TramScript.OnActivate instruction 18 (upstream 7): game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 7: game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:300999:40cec375d3ea612a2f7428438fc3cfd7366e73787605768b0f97f0b17ba8a064": {
+  "teleports:WheelsOfLull.esp:300999:e75b8a2357d663d7d200aba5247bc024b97e9b4fae241ef1c64cca0cebfd2ef6": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "40cec375d3ea612a2f7428438fc3cfd7366e73787605768b0f97f0b17ba8a064",
+    "fingerprint": "e75b8a2357d663d7d200aba5247bc024b97e9b4fae241ef1c64cca0cebfd2ef6",
     "evidence": "WheelsOfLull.esp:300999 : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:300999:bdfbc132b9b59a9fe9f1c499ebde4d6753983a8c859b6da4aa8385c4dc586be7. _Lull_TramScript.OnActivate instruction 9 (upstream 3): game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 3: game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:300999:d6ee23a95a5e90a96f751e95b8447b877896cb112e2ef9839dc40b04c5f06c80": {
+  "teleports:WheelsOfLull.esp:300999:d76de91b26187ebdc4f60e10369ee3c80d7cb6a7703e35f49c487464b954b7d4": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "d6ee23a95a5e90a96f751e95b8447b877896cb112e2ef9839dc40b04c5f06c80",
+    "fingerprint": "d76de91b26187ebdc4f60e10369ee3c80d7cb6a7703e35f49c487464b954b7d4",
     "evidence": "WheelsOfLull.esp:300999 : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:300999:ed83440a1f7a249af0379afdbcb452176de94eedbdce6074916e7c276ec6084b. _Lull_TramScript.OnActivate instruction 18 (upstream 7): game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 7: game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:30099A:f3eeb969d7014b1764396762e2388ac20d27ed6153a89c26d138b8c6020bc8be": {
+  "teleports:WheelsOfLull.esp:30099A:c66bd4fad4e6d8070019d49add4a06dbaa74aa74678ffb6afd399b42cefcaee1": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "f3eeb969d7014b1764396762e2388ac20d27ed6153a89c26d138b8c6020bc8be",
+    "fingerprint": "c66bd4fad4e6d8070019d49add4a06dbaa74aa74678ffb6afd399b42cefcaee1",
     "evidence": "WheelsOfLull.esp:30099A : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:30099A:f9a8d487cc69d01d1c23dd8e7d0da47895d02e233b691ed2e9b15e1b1ac31e02. _Lull_TramScript.OnActivate instruction 9 (upstream 3): game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 3: game.GetPlayer().MoveTo(::tramPlatform_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:WheelsOfLull.esp:30099A:472c66967b98ef078ba626e321651cd879dfb55e47a5949bc9c65efd00b59a84": {
+  "teleports:WheelsOfLull.esp:30099A:d3c6552523a0b38f6706cf6493370b28a61b18b3e4a13c1423b8d5bb2d0d25ef": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "472c66967b98ef078ba626e321651cd879dfb55e47a5949bc9c65efd00b59a84",
+    "fingerprint": "d3c6552523a0b38f6706cf6493370b28a61b18b3e4a13c1423b8d5bb2d0d25ef",
     "evidence": "WheelsOfLull.esp:30099A : Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_tramscript 1011fff00ecf). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:WheelsOfLull.esp:30099A:389e78b0d9649408d43d164b50b167d3006c1ea6de4dd4e0907a32a57ad4775b. _Lull_TramScript.OnActivate instruction 18 (upstream 7): game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). Baseline review: _Lull_TramScript.OnActivate instruction 7: game.GetPlayer().MoveTo(::insideCart_var, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "teleports:Skyrim.esm:01DBFC:d53cc9a1aad40f88f5d4a0bfc36823a1fa994cb4cea5dcabccc28c5d46ff7ba1": {
-    "classification": "Reviewed baseline static candidate",
-    "reason_code": "death-entry-override-1-reviewed-scripted-entry",
-    "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
-    "date": "2026-12-04",
-    "fingerprint": "d53cc9a1aad40f88f5d4a0bfc36823a1fa994cb4cea5dcabccc28c5d46ff7ba1",
-    "evidence": "Skyrim.esm:01DBFC MS10: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (ms10questscript 6dd8f0d68d1f). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding teleports:Skyrim.esm:01DBFC:8475a1fda1e7ca6877b94f30b48315da91f24783edacd12518fbb53740ae0d06. MS10QuestScript.HeadBackHome instruction 3 (upstream 3): game.GetPlayer().MoveTo(Skyrim.esm:0C43EF MS10PlayerReturnMARKER, 0.0, 0.0, 0.0, True). Baseline review: MS10QuestScript.HeadBackHome instruction 3: game.GetPlayer().MoveTo(Skyrim.esm:0C43EF MS10PlayerReturnMARKER, 0.0, 0.0, 0.0, True). No statically resolved playable landing; existing release transition candidate accepted without claiming an unconditional return or an executable branch. Re-review when its winning PEX, binding, destination, or evidence changes. Re-review when the override's code, binding, destination, or evidence changes."
+  "teleports:Skyrim.esm:01DBFC:5c69c58dc5d60195c6ef355958319a38bcfc0c5e35a5f717f9214b4f8ff97265": {
+    "classification": "Reviewed return to ordinary world",
+    "reason_code": "death-native-policy-reviewed-return",
+    "reviewer": "DeathAudit",
+    "date": "2026-12-05",
+    "fingerprint": "5c69c58dc5d60195c6ef355958319a38bcfc0c5e35a5f717f9214b4f8ff97265",
+    "evidence": "MS10QuestScript.HeadBackHome instruction 3 returns the player to LocalPlayerTarget, Skyrim.esm:0C43EF MS10PlayerReturnMARKER, in Tamriel cell Skyrim.esm:000D74. It enables ShipInWindhelm before moving the player, then returns followers and Adelaisa and sets stage 80. This is the original 1.5.3 return branch, not an entry into the Japhets Folly guard. The current whole-script code hash changed when the source-first compiler made SetSail's Confirm prologue effective; HeadBackHome still has no entry prompt or new transition. The disassembly and winning marker record were reviewed. The scanner does not resolve this return into its realm inventory, but the marker is a resolved outdoor Tamriel reference. No new resident-domain guard is warranted. This static review does not certify runtime reachability."
   },
-  "cells:WheelsOfLull.esp:1F0ECA:dac003f9da808fd0b544240b4b56da52d605cb6962f5aada26432f4fa5704f0f": {
+  "cells:WheelsOfLull.esp:1F0ECA:b1179111a0756655ae3e0b720c5ca404bd77b2116237121d8ac6e7f6c7d8f518": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "dac003f9da808fd0b544240b4b56da52d605cb6962f5aada26432f4fa5704f0f",
+    "fingerprint": "b1179111a0756655ae3e0b720c5ca404bd77b2116237121d8ac6e7f6c7d8f518",
     "evidence": "WheelsOfLull.esp:1F0ECA LullCave09: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_idiotscript eafb536ddb29). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding cells:WheelsOfLull.esp:1F0ECA:74fb05f23e304164ec52ee97edc34f596f76f250cb435815e7439beec1e9cf8f. _Lull_IdiotScript.OnEquipped instruction 75 (upstream 61): Skyrim.esm:000014 .MoveTo(WheelsOfLull.esp:49E19F , 0.0, 0.0, 0.0, True). Baseline review: WheelsOfLull.esp:1F0ECA LullCave09: 0 direct gate calls; 2 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "cells:WheelsOfLull.esp:24814D:272ab70e1499c3d843ad237418e6e50567444e3ba8cea38495e99e4c69015d27": {
+  "cells:WheelsOfLull.esp:24814D:fc58352f373bba4350adbd3bc360da0cb0f1d27d4ffe2639e189957dbbd4e8cd": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "272ab70e1499c3d843ad237418e6e50567444e3ba8cea38495e99e4c69015d27",
+    "fingerprint": "fc58352f373bba4350adbd3bc360da0cb0f1d27d4ffe2639e189957dbbd4e8cd",
     "evidence": "WheelsOfLull.esp:24814D LullUpgateDungeon05: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_upgatemainscript 9725eca94b24). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding cells:WheelsOfLull.esp:24814D:8b4544183c0f32fb26d3be86795c0d3028e846fc31d8d2232e3895df6a9115ba. _lull_UpgateMainScript.OnActivate instruction 54 (upstream 38): game.GetPlayer().MoveTo(WheelsOfLull.esp:2C3741 , 0.0, 0.0, 0.0, True). Baseline review: WheelsOfLull.esp:24814D LullUpgateDungeon05: 0 direct gate calls; 2 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "cells:WheelsOfLull.esp:24814F:ce52ea560159ba481a399041946abb7fa49e19a907924e499d3f6ed86ebd88cc": {
+  "cells:WheelsOfLull.esp:24814F:ce32051d3a7a02eafbddeab823c0e7090609ee6301d5583a1dde640c9d6b0828": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "ce52ea560159ba481a399041946abb7fa49e19a907924e499d3f6ed86ebd88cc",
+    "fingerprint": "ce32051d3a7a02eafbddeab823c0e7090609ee6301d5583a1dde640c9d6b0828",
     "evidence": "WheelsOfLull.esp:24814F LullUpgateDungeon07: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_upgatemainscript 9725eca94b24). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding cells:WheelsOfLull.esp:24814F:e954aee353db9fdd33ca9a4ab1225f277761d48fd816d5a13882726b1c7fe02f. _lull_UpgateMainScript.OnActivate instruction 76 (upstream 52): game.GetPlayer().MoveTo(WheelsOfLull.esp:2C3743 , 0.0, 0.0, 0.0, True). Baseline review: WheelsOfLull.esp:24814F LullUpgateDungeon07: 0 direct gate calls; 2 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "cells:WheelsOfLull.esp:30AD18:f1127c3bd982988610174eb229aef52bdae6287ecb3a2d0e03c341e122c90551": {
+  "cells:WheelsOfLull.esp:30AD18:33efb949e8b9af2eb78fb40474cd252270cc02d22d7ceb830822619bb8d0acd3": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "f1127c3bd982988610174eb229aef52bdae6287ecb3a2d0e03c341e122c90551",
+    "fingerprint": "33efb949e8b9af2eb78fb40474cd252270cc02d22d7ceb830822619bb8d0acd3",
     "evidence": "WheelsOfLull.esp:30AD18 LullArcheronMines01: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_archeronteleportball 51c8c48532c7). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding cells:WheelsOfLull.esp:30AD18:3ce4023bb9c1b343b3a4ade84f2b48ac782bcc5fe8d4b1b06ceffbda1cebe336. _Lull_ArcheronTeleportBall.OnEquipped instruction 59 (upstream 48): game.GetPlayer().MoveTo(WheelsOfLull.esp:32477C , 0.0, 0.0, 0.0, True). Baseline review: WheelsOfLull.esp:30AD18 LullArcheronMines01: 0 direct gate calls; 1 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override's code, binding, destination, or evidence changes."
   },
-  "cells:WheelsOfLull.esp:324778:ca231d3c8010f2a19ff76e7f149e00ba2c3919d0da60a3ba9c7911d4f32e56dd": {
+  "cells:WheelsOfLull.esp:324778:decc278fcc0fff133370092c4f636682ab23e8af868a8752eac9b61a1d3915db": {
     "classification": "Reviewed baseline static candidate",
     "reason_code": "death-entry-override-1-reviewed-scripted-entry",
     "reviewer": "DeathAuditGap (static override review against the 1.5.3 baseline)",
     "date": "2026-12-04",
-    "fingerprint": "ca231d3c8010f2a19ff76e7f149e00ba2c3919d0da60a3ba9c7911d4f32e56dd",
+    "fingerprint": "decc278fcc0fff133370092c4f636682ab23e8af868a8752eac9b61a1d3915db",
     "evidence": "WheelsOfLull.esp:324778 LullDeepsea01: Elder Souls - Death ships the entry-warning override of the reviewed upstream PEX (_lull_upgatemainscript 9725eca94b24). Its patch removes no line and only inserts ESDeathEntry.Confirm guards that return before a player move; the call, its destination and its record evidence equal the accepted baseline finding cells:WheelsOfLull.esp:324778:b63c78b4800560c45ff6e57fcc31e37c85c9ffc79d58b587ed566747c2ca2807. _lull_UpgateMainScript.OnActivate instruction 15 (upstream 10): game.GetPlayer().MoveTo(WheelsOfLull.esp:367180 , 0.0, 0.0, 0.0, True). Baseline review: WheelsOfLull.esp:324778 LullDeepsea01: 0 direct gate calls; 1 direct player entries. The filtered door graph proves no ordinary return; this is not proof of a trap. Existing release candidate reviewed as static evidence, not a new guarded domain. Do not enable the unproved fallback from this acceptance. Re-review when the override's code, binding, destination, or evidence changes."
   }
 }

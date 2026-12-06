@@ -43,23 +43,6 @@ def generate(output: Path) -> dict:
         return f'(Game.GetFormFromFile(0x{int(local, 16):X}, "{plugin}") as {kind})'
 
 
-    def stages(quest, values):
-        return "(" + " || ".join(f"{quest}.GetStageDone({value})" for value in values) + ")"
-
-    def window(row):
-        predicates = []
-        if row["quest"]:
-            quest = form(row["quest"], "Quest")
-            if row["require_running"]:
-                predicates.append(quest + ".IsRunning()")
-            if row["start_stages"]:
-                predicates.append(stages(quest, row["start_stages"]))
-        if row["ends"]:
-            predicates.append("!" + stages(form(row["end_quest"], "Quest"), row["ends"]))
-        if row["door"]:
-            predicates.append(form(row["door"], "ObjectReference") + ".IsLocked()")
-        return " && ".join(predicates) or "true"
-
     lines = [f"Scriptname {POLICY_SCRIPT} extends Quest", "",
              "Bool[] suspendedOwners", "", "Event OnInit()", "    suspendedOwners = new Bool[128]", "EndEvent", "",
              "Int Function DomainCount()", f"    Return {len(domains)}", "EndFunction", ""]
@@ -72,6 +55,12 @@ def generate(output: Path) -> dict:
             form(identity, "Location")
         for identity in domain["cells"]:
             form(identity, "Cell")
+        for row in domain["windows"]:
+            for field in ("quest", "end_quest"):
+                if row[field]:
+                    form(row[field], "Quest")
+            if row["door"]:
+                form(row["door"], "ObjectReference")
     lines += ["Int Function DomainAt(ObjectReference place)",
               "    Int[] candidates = ESDeathNative.DomainsAt(place)",
               "    If candidates.Length > 0", "        Return candidates[0]", "    EndIf",

@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 import io
 import audit_mods
+import build_realm_policy
 from scan.player import player_reference
 from scan import report as realm_report
 from scan import inventory, supplement
@@ -361,6 +362,36 @@ class AuditRulesFixture(unittest.TestCase):
         del self.compiled_overrides['trigger']
         self.assertIn('teleports', self.result()['unclassified'])
 
+    def test_moved_pack_keeps_acceptance_but_changed_evidence_reopens_it(self):
+        old = 'MO2/mods/Elder Souls - Death/scripts/Trigger.pex'
+        new = 'MO2/mods/Elder Souls - Death - example/scripts/Trigger.pex'
+        call = {'method': 'MoveTo', 'object': {'form': 'Skyrim.esm:000014'},
+                'args': ['RuntimeDestination'], 'record': 'Example.esp:000111', 'script': 'Trigger',
+                'function': 'OnActivate', 'instruction': 3, 'sha256': 'compiled-pex', 'source': old}
+        self.payloads['transitions.json'] = [call]
+        self.compiled_overrides['trigger'] = {
+            'original': 'upstream', 'compiled': 'compiled-pex', 'code': 'patched-code',
+            'selected_source': old, 'selected_winner': 'Death'}
+        finding = self.result()['unclassified']['teleports'][0]
+        self.payloads['audit_decisions.json'][finding['review_key']] = {
+            'classification': 'Reviewed static candidate', 'evidence': 'Fixture review',
+            'reason_code': 'fixture-reviewed', 'reviewer': 'fixture', 'date': '2026-12-04',
+            'fingerprint': finding['fingerprint']}
+        call['source'] = new
+        self.compiled_overrides['trigger']['selected_source'] = new
+        self.assertEqual(self.result()['unclassified_count'], 0)
+        for field, changed in (('args', ['ChangedDestination']), ('record', 'Example.esp:000222'),
+                               ('sha256', 'unverified-pex')):
+            previous = call[field]
+            call[field] = changed
+            self.assertIn('teleports', self.result()['unclassified'])
+            call[field] = previous
+        self.compiled_overrides['trigger']['code'] = 'changed-code'
+        self.assertIn('teleports', self.result()['unclassified'])
+        self.compiled_overrides['trigger']['code'] = 'patched-code'
+        self.compiled_overrides['trigger']['compiled'] = None
+        self.assertIn('teleports', self.result()['unclassified'])
+
     def test_death_system_transport_is_classified_and_other_entries_are_not(self):
         controller, cell = 'Elder Souls - Death.esp:0DC56B', 'Elder Souls - Death.esp:00AA32'
         move = {'record': controller, 'target': 'Elder Souls - Death.esp:00FB45', 'target_cell': cell,
@@ -457,6 +488,28 @@ class AuditRulesFixture(unittest.TestCase):
         self.data['records'][quest] = {'id': quest, 'type': 'QUST'}
         self.payloads['realm_policy.json']['recovery_owners'] = [{'key': 'fixture', 'quest': quest, 'alias': 0}]
         self.assertEqual(self.result()['unclassified']['bindings'][0]['id'], quest)
+
+class BindingPlanFixture(unittest.TestCase):
+    def test_native_window_quest_and_door_remain_in_typed_plan(self):
+        quest, end, door = ('Example.esp:000100', 'Example.esp:000101', 'Example.esp:000102')
+        domain = {'key': 'fixture', 'worlds': [], 'cells': [], 'locations': [], 'quest_owned': False,
+                  'classification': 'Conditional', 'checkpoint': None, 'windows': [
+                      {'quest': quest, 'start_stages': [10], 'end_quest': end, 'ends': [20],
+                       'door': door, 'require_running': False, 'residence_release': False}]}
+        policy = {'domains': [domain], 'flag_allowlist': [], 'unproved_fallback': {'enabled': False}}
+        table = {'domains': ['fixture'], 'recovery_owners': [], 'checkpoints': []}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'realm_policy.json').write_text(json.dumps(policy), encoding='utf-8')
+            with patch.object(build_realm_policy, 'HERE', root), patch.object(build_realm_policy, 'sync', return_value=table):
+                plan = build_realm_policy.generate(root / 'generated')
+            forms = {row['id']: row['type'] for row in plan['forms']}
+            self.assertEqual({key: forms[key] for key in (quest, end, door)},
+                             {quest: 'Quest', end: 'Quest', door: 'ObjectReference'})
+            source = Path(plan['source']).read_text(encoding='utf-8')
+            self.assertIn('Return ESDeathNative.PolicyDomainBlocked(domain)', source)
+            self.assertNotIn('.IsLocked()', source)
+
 
 class ReturnRouteFixture(unittest.TestCase):
     def test_one_way_entry_is_not_a_return_route(self):

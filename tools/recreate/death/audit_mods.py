@@ -129,6 +129,8 @@ def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidenc
     baseline_reviews = reviewed_data.get('baseline_reviews', {})
     compiled_overrides = compiled_overrides or {}
     identity = {row['compiled']: 'pex-code-sha256:' + row['code'] for row in compiled_overrides.values() if row['compiled']}
+    identity.update({row['selected_source']: 'pex-script:' + name for name, row in compiled_overrides.items()
+                     if row['compiled'] and row.get('selected_source')})
     domains = {domain['key']: domain for domain in policy['domains']}
     permanent_domains = {key for key, domain in domains.items()
                          if domain['classification'] == 'Locked' and not domain.get('windows')}
