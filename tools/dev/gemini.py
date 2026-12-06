@@ -87,11 +87,14 @@ def main(argv=None) -> int:
     parser.add_argument("question")
     parser.add_argument("--file", type=Path, action="append", default=[])
     parser.add_argument("--model", default=DEFAULT_MODEL, help="see `agy models`")
-    parser.add_argument("--timeout", type=int, default=1200, help="seconds")
+    parser.add_argument("--timeout", type=int, default=1200, help="seconds; reviews of whole plugins need 600 to 1200")
     args = parser.parse_args(argv)
     result, run = ask(args.question, args.file, args.model, args.timeout)
     print(result.get("response", ""))
     print(f"[{result.get('status')} in {result.get('duration_seconds', 0):.0f} s; saved in {run}]", file=sys.stderr)
+    if result.get("finished_reason") == "print_timeout" or not str(result.get("response", "")).strip():
+        print(f"No usable answer: agy stopped at --timeout {args.timeout} s. Rerun with the default 1200 s or longer.", file=sys.stderr)
+        return 1
     return 0 if result.get("status") == "SUCCESS" else 1
 
 
