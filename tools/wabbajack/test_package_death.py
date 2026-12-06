@@ -11,6 +11,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import package_assets as package
 import package_death as death
+import package_native as native
 
 
 class DeathPackageTests(unittest.TestCase):
@@ -113,7 +114,7 @@ class DeathPackageTests(unittest.TestCase):
             spdlog = build / "vcpkg_installed/x64-windows-static-md/include/spdlog"
             spdlog.mkdir(parents=True)
             (spdlog / "tweakme.h").write_text("#define SPDLOG_USE_STD_FORMAT\n")
-            text, evidence = death.dependency_notices(root, build)
+            text, evidence = native.dependency_notices(root, build, death.NATIVE)
             for name in names:
                 self.assertIn(name + " license text fixture", text)
             for marker in ("GPL text fixture", "CommonLib exception fixture", "OpenVR license fixture", "hde64 license fixture"):
@@ -121,15 +122,15 @@ class DeathPackageTests(unittest.TestCase):
             self.assertEqual(set(evidence["packages"]), set(names))
             self.assertIn("CommonLibSSE.lib", evidence["link_inputs"])
             cache.write_text("ES_DEATH_DIAGNOSTICS:BOOL=ON\n")
-            with self.assertRaisesRegex(ValueError, "diagnostics-off"):
-                death.dependency_notices(root, build)
+            with self.assertRaisesRegex(ValueError, "ES_DEATH_DIAGNOSTICS"):
+                native.dependency_notices(root, build, death.NATIVE)
 
     def test_zip_entries_are_repeatable(self):
         with tempfile.TemporaryDirectory() as temporary:
             first, second = (Path(temporary) / name for name in ("first.zip", "second.zip"))
             for path in (first, second):
                 with zipfile.ZipFile(path, "w") as archive:
-                    death.zip_entry(archive, "COMMIT.txt", b"a" * 40)
+                    native.zip_entry(archive, "COMMIT.txt", b"a" * 40)
             self.assertEqual(first.read_bytes(), second.read_bytes())
 
     def test_license_files_are_in_the_real_packed_payload_with_a_running_game(self):
@@ -154,7 +155,7 @@ class DeathPackageTests(unittest.TestCase):
             (root / "LICENSE.md").write_text("MIT license fixture\n")
             source, common = out / "SOURCE.zip", out / "CommonLib-Source.zip"
             with zipfile.ZipFile(source, "w") as archive:
-                death.zip_entry(archive, "COMMIT.txt", b"a" * 40)
+                native.zip_entry(archive, "COMMIT.txt", b"a" * 40)
             common.write_bytes(b"source fixture")
             built_dll = root / "plugins/build/elder-souls-death/ElderSoulsDeath.dll"
             built_dll.parent.mkdir(parents=True)
@@ -162,10 +163,10 @@ class DeathPackageTests(unittest.TestCase):
             real_run = subprocess.run
             with patch.object(package, "ROOT", root), patch.object(package, "instance_processes", return_value=["Skyrim"]), \
                  patch.object(package, "assets_for", return_value=assets), \
-                 patch.object(death, "committed_build", return_value="a" * 40), \
+                 patch.object(native, "committed_build", return_value="a" * 40), \
                  patch.object(death.subprocess, "run", wraps=subprocess.run) as run, \
-                 patch.object(death, "dependency_notices", return_value=("library licenses fixture", {})), \
-                 patch.object(death, "corresponding_source", return_value=(source, common)), \
+                 patch.object(native, "dependency_notices", return_value=("library licenses fixture", {})), \
+                 patch.object(native, "corresponding_source", return_value=(source, common)), \
                  patch.dict(sys.modules, {"install": type("Installer", (), {"plan": staticmethod(lambda _: (plan, []))})}):
                 run.side_effect = lambda command, **kwargs: (subprocess.CompletedProcess(command, 0)
                     if command[0] == sys.executable else real_run(command, **kwargs))

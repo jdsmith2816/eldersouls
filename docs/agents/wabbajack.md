@@ -33,7 +33,9 @@ Package the enabled Death mods separately with `python tools/wabbajack/package_a
 
 The Death packer stages copies and rejects a payload or receipt change during packaging. It can read those files while a game runs. The installer still requires the destination instance to be closed.
 
-Each Death archive carries the repository license and a third-party content notice. The DLL archive also carries the combined GPL-3.0 license, CommonLib exceptions, linked-library notices, and `SOURCE.zip`. The source ZIP records the exact commit, build inputs, and hash-checked dependency sources. Upload the generated `CommonLibSSE-NG-Source-<submodule SHA>.zip` once beside the Death archives. `SOURCE.zip` links to that asset. `OWN_LICENSE` in `package_death.py` selects the repository license file.
+Each Death archive carries the repository license and a third-party content notice. The DLL archive also carries the combined GPL-3.0 license, CommonLib exceptions, linked-library notices, and `SOURCE.zip`. The source ZIP records the exact commit, build inputs, and hash-checked dependency sources. Upload the generated `CommonLibSSE-NG-Source-<submodule SHA>.zip` once beside the native archives. `SOURCE.zip` links to that asset. `OWN_LICENSE` in the shared `package_native.py` helper selects the repository license file.
+
+Package the UI with `python tools/wabbajack/package_ui.py --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. It checks the complete installed payload against the UI build audit and the DLL against the native build. The UI and Death packers use the same native license and source helper. The generic packer refuses a bare UI or Death archive.
 
 ## Test installs
 

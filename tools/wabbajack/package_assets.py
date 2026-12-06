@@ -292,6 +292,8 @@ def main() -> int:
             validate_lod_payload(asset, files)
             if asset.name == "Elder Souls - Death" or asset.name.startswith("Elder Souls - Death - "):
                 raise ValueError("Package Death with --death-only --source-commit to include its licenses and source")
+            if asset.name == "Elder Souls - UI":
+                raise ValueError("Package UI with tools/wabbajack/package_ui.py --source-commit to include its licenses and source")
         if args.pack and asset.policy == "host-facegen" and not any(
                 p.suffix.casefold() in (".nif", ".bsa") for p in files):
             raise ValueError(f"FaceGen mod has no NIF or BSA files: {asset.source}")
