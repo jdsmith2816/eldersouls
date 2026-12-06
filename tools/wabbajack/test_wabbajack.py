@@ -41,7 +41,8 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(settings["Game"], "SkyrimSpecialEdition")
             self.assertEqual(settings["NoMatchInclude"], [])
             self.assertIn("mods\\DevBench (dev only)", settings["Ignore"])
-            for name in ("Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)"):
+            for name in ("Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)",
+                         "Elder Souls Menu Camera (dev)"):
                 self.assertIn("mods\\" + name, settings["Ignore"])
             self.assertIn("mods\\Runtime\\symbols.pdb", settings["Ignore"])
             self.assertNotIn("mods\\Archived\\archived.pdb", settings["Ignore"])

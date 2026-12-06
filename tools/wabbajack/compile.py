@@ -23,7 +23,8 @@ from paths import (DOWNLOADS, MO2, OUTPUTS, PROFILE_LOGS_PLUGIN, ROOT, SEVENZIP,
 PROFILE = "1. Elder Souls"
 DEV_MODS = ("DevBench (dev only)", "Elder Souls Dev Window (dev)", "Elder Souls VM Watch (dev)",
             "Elder Souls Recreations (dev)", "FaceGen - Authoring Loaders (do not ship)",
-            "Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)")
+            "Debug Menu (dev only)", "Debug Menu Harness (dev only)", "MCM Helper (dev only)",
+            "Elder Souls Menu Camera (dev)")
 EDITOR_PREFIXES = ("creationkit", "creation kit", "ck64fixes", "ckpe", "winhttp.dll",
                    "vmm-x64.dll", "skyrim64_test.ini", "flowchartx64.dll", "p4com64.dll")
 # Run-time leftovers in the game folder: ENB's shader cache, screenshots, editor crash logs.

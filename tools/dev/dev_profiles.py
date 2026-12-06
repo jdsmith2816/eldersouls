@@ -51,7 +51,7 @@ def build_dev_mod() -> None:
     mod = MO2 / "mods" / DEV_MOD
     shutil.rmtree(mod, ignore_errors=True)
     for plugin in (ROOT / "plugins" / "dist").iterdir():
-        if plugin.name != WATCH_DIST:
+        if plugin.name not in (WATCH_DIST, "ElderSoulsMenuCamera"):
             shutil.copytree(plugin, mod, dirs_exist_ok=True)
     for rel in NSF_CONFIGS:
         dst = mod / Path(*Path(rel).parts[1:])
@@ -112,7 +112,7 @@ def make_profile(name: str, recreation: bool, classic: bool = False, watch: bool
     out = []
     for line in (RELEASE / "modlist.txt").read_text(encoding="utf-8-sig").splitlines():
         mod = line[1:]
-        if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD, WATCH_MOD, *DEBUG_MODS):
+        if mod in (DEVBENCH, DEV_MOD, WINDOW_MOD, WATCH_MOD, "Elder Souls Menu Camera (dev)", *DEBUG_MODS):
             continue
         if recreation and mod in NSF_ORIGINALS:
             line = "-" + mod

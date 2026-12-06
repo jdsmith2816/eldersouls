@@ -265,6 +265,13 @@ above = "Crash Logger SSE AE VR"
 why = "Diagnostic only: Crash Logger reads SkyrimSE.pdb from Data/SKSE/Plugins, so crash logs name engine functions. No mechanics change."
 
 [[mod]]
+name = "Elder Souls Menu Camera (dev)"
+source = "plugins/dist/ElderSoulsMenuCamera"
+above = "Elder Souls Dev Window (dev)"
+profiles = ["Dev - Menu Diorama Vista", "Dev - Menu Diorama Bonfire"]
+why = "MistMenu-only horizontal expansion for the post-Classic diorama prototypes. Keeps the 16:9 vertical field of view on wider screens. Never enabled or packaged for release."
+
+[[mod]]
 name = "MCM Helper (dev only)"
 nexus = { mod = 53000, file = 452755, sha256 = "59204cb7b74422fdfdfee47d3bfa6bda2c70c35cc665656010fb9e1c2c4c01e3" } # 1.5.0, Steam 1.6.1130+
 files = { "SkyrimSE" = "", "ESL/MCMHelper.esp" = "", "Loose" = "", "Data" = "" }

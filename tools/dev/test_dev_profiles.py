@@ -115,6 +115,7 @@ class ProfileTests(unittest.TestCase):
     def test_classic_gets_the_built_watch_and_the_legacy_profiles_never_do(self):
         dist = self.root / "plugins/dist"
         self.put(dist / "ElderSoulsVMWatch/SKSE/Plugins/ElderSoulsVMWatch.dll", "watch build 1")
+        self.put(dist / "ElderSoulsMenuCamera/SKSE/Plugins/ElderSoulsMenuCamera.dll", "diorama camera")
         self.put(dist / "MiscFix/SKSE/Plugins/MiscFix.dll", "recreation")
         self.put(self.instance / "mods/Better Stealing/NetScriptFramework/Plugins/BetterStealing.config.txt", "config")
         watch = self.instance / "mods" / dev_profiles.WATCH_MOD
@@ -141,6 +142,7 @@ class ProfileTests(unittest.TestCase):
         aggregate = self.instance / "mods" / dev_profiles.DEV_MOD
         self.assertTrue((aggregate / "SKSE/Plugins/MiscFix.dll").is_file())
         self.assertFalse((aggregate / "SKSE/Plugins/ElderSoulsVMWatch.dll").exists())
+        self.assertFalse((aggregate / "SKSE/Plugins/ElderSoulsMenuCamera.dll").exists())
         for name in ("Dev - Original", "Dev - Recreation"):
             self.assertNotIn(dev_profiles.WATCH_MOD, (self.instance / "profiles" / name / "modlist.txt").read_text())
 

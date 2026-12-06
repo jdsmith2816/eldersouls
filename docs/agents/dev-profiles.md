@@ -76,6 +76,19 @@ Hide HUDMenu through DevBench for review frames; hiding all menus with `tm` can 
 - The write log is `writer-<PID>.log` in `DumpDirectory`. It records the post-instruction address, module offsets, an unwind stack, registers, the watched bytes, and captured live code. Decode the instruction ending at that address before naming the writer. The VM variable assignment and cleanup functions are excluded. `writerHits` and `writerDropped` appear in the DevBench status; a nonzero dropped count means evidence was lost. Target `vm-watch-writer-test` checks all three watched words and a newly created hidden thread.
 - For the water material lifetime watch, set `WaterWatch=true` in the same INI. It defaults off. `TESWaterNormals::Update` (1.6.1170 Address Library ID 32170) writes three scroll offsets, 24 bytes at `+0x100`, through `TESWaterNormals::waterMaterial`, a plain pointer to a `BSWaterShaderMaterial` that it holds no reference to. The watch records every water material's creation and destruction and checks the pointer before and after both calls of that update. `ElderSoulsVMWatch.log` then gets `water STALE WRITE` with the stack that freed the material, the bytes at the address before and after the game's write, and the water objects that keep the `TESWaterNormals` alive; `water DANGLING` when a material is freed while a `TESWaterNormals` points at it; `water REFLECTIONS DANGLING` when a registered `TESWaterReflections` points at a freed material, which is the same defect in the sibling pointer at `+0x40`; `water DIVERGED` when a water object draws with another material than its `TESWaterNormals` writes; `water ORPHANED` when a `TESWaterNormals` is still registered with one reference after a `RemoveWater` call; and `water LEFTOVER` when the game's reset disables the water system and leaves some registered. An info line names every water object that is destroyed while it still holds a `TESWaterNormals`, up to 2000 per session. Every water line carries the water clock, which the scroll offsets in a victim also encode (0.008 per clock unit on the first float for the list's default water). It changes nothing the game does and costs about 40 ns per update. The DevBench status carries the counts under `water`, and `action=waterselftest` frees a real material under a stand-in holder and must report it. Target `vm-watch-water-test` checks the lifetime rules on a block that is freed, reused and written.
 
+## Menu camera
+
+`plugins/menu-camera` builds `ElderSoulsMenuCamera.dll` for the post-Classic diorama prototypes.
+The manifest installs it as `Elder Souls Menu Camera (dev)` and enables it only in `Dev - Menu Diorama Vista` and `Dev - Menu Diorama Bonfire`.
+Build only the `menu-camera` target, install its output into `plugins/dist/ElderSoulsMenuCamera`, then run `python tools/upgrade/apply.py --only "Elder Souls Menu Camera (dev)"` with MO2 closed.
+Private profile copies outside MO2 must enable the same mod explicitly.
+
+The plugin hooks MistMenu's four calls to `UI3DSceneManager::SetCameraFOV` on 1.6.1170.
+It preserves the vertical field of view at the 16:9 reference aspect and expands the horizontal field of view with the render aspect.
+It preserves the near and far planes and leaves inventory, map, and world cameras alone.
+The compiler excludes this mod and refuses a release profile that enables it.
+It stays separate from the release UI DLL until the curator approves a diorama.
+
 ## Logs
 
 Both modes install the MO2 plugin `MO2\plugins\es_profile_logs.py` (source `tools\dev\mo2`; the compile ignores it): `Dev - *` profiles then write SKSE plugin logs, Crash Logger's `crash-*.log` and `Logs\Script\Papyrus.0.log` under `<profile>\logs` instead of `Documents\My Games\Skyrim Special Edition`, which the release profile and MO2-free games keep.
