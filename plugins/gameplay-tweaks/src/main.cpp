@@ -1,8 +1,8 @@
+#include "Numbers.h"
 #include <xbyak/xbyak.h>
 #include <algorithm>
 #include <array>
 #include <bit>
-#include <charconv>
 #include <cctype>
 #include <cstring>
 #include <cmath>
@@ -83,10 +83,7 @@ namespace
 				else if (text == "false" || text == "f" || text == "no" || text == "n" || text == "0") *it->second = false;
 				else valid = false;
 			} else if (auto num = numbers.find(key); num != numbers.end()) {
-				double parsed{};
-				const auto* last = value.data() + value.size();
-				if (const auto [end, error] = std::from_chars(value.data(), last, parsed); error == std::errc{} && end == last) *num->second = parsed;
-				else valid = false;
+				valid = GameplayNumbers::ReadFinite(value, *num->second);
 			} else if (auto integer = integers.find(key); integer != integers.end()) {
 				char* end{};
 				const auto parsed = std::strtoll(value.c_str(), &end, 10);
@@ -259,7 +256,7 @@ namespace
 		auto* form = reinterpret_cast<RE::TESForm*>(ctx.rbx);
 		const auto value = static_cast<std::int32_t>(ctx.rax);
 		if (form && form->GetFormID() >= 0xFF000000 && form->Is(RE::FormType::AlchemyItem) && value > 0) {
-			ctx.rax = static_cast<std::uint32_t>(std::max(1, static_cast<std::int32_t>(static_cast<double>(value) * g.multiplier)));
+			ctx.rax = static_cast<std::uint32_t>(GameplayNumbers::PotionGold(value, g.multiplier));
 		}
 	}
 	void Detection(Context& ctx)

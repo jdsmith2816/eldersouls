@@ -7236,3 +7236,35 @@ status = "applied"
 recheck = "Build with constinit enforced, run the scoped ABI and Address Library audits, and compare real spell application and effect expiry with the previous DLL on the same SKSE version. The compiled target must leave the CRT initializer table; the original and repaired SKSE 2.2.8 rows both change armor from zero to forty and back to zero."
 repo_paths = ["plugins/miscfix/src/main.cpp"]
 evidence = ["plugins/miscfix/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "gameplay-tweaks-finite-settings"
+mod = "Gameplay Tweaks"
+nexus = { mod = 41953, file = 170314 }
+version = "5.0.0.0"
+affected = ["SKSE/Plugins/GamePlayTweaks.dll / numeric config input"]
+problem = "The numeric parser accepts NaN and infinity from configuration."
+symptom = "Non-finite wait thresholds can prevent the wait menu from advancing, and non-finite head-tracking settings reach camera comparisons."
+fix = "Reject non-finite numeric input at the config boundary and retain the previous or default field value. Preserve finite values and the existing parser syntax."
+apply = "Build only the gameplay-tweaks CMake target, then install through tools/upgrade/apply.py --only \"Gameplay Tweaks (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Run the numeric boundary tests, scoped build, ABI and ID audits, and Neon High review. Compare one real Wait menu hour with the previous DLL, then verify a disposable NaN/infinity config uses the existing defaults."
+repo_paths = ["plugins/gameplay-tweaks/src/main.cpp", "plugins/gameplay-tweaks/src/Numbers.h", "plugins/gameplay-tweaks/tests/NumbersTest.cpp", "plugins/gameplay-tweaks/CMakeLists.txt"]
+evidence = ["plugins/gameplay-tweaks/tests/NumbersTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "gameplay-tweaks-defined-potion-conversion"
+mod = "Gameplay Tweaks"
+nexus = { mod = 41953, file = 170314 }
+version = "5.0.0.0"
+affected = ["SKSE/Plugins/GamePlayTweaks.dll / player-created potion value conversion"]
+problem = "An unbounded double product is cast directly to int32, which is undefined in C++ when the product does not fit."
+symptom = "[INFERENCE] Extreme finite multipliers can make optimized native price conversion differ from the original managed conversion."
+fix = "Convert only products in the representable positive range. Return the original one-gold minimum for smaller or overflowing products, matching the original x64 .NET Framework cast followed by its nonpositive clamp. Do not saturate large prices."
+apply = "Build only the gameplay-tweaks CMake target, then install through tools/upgrade/apply.py --only \"Gameplay Tweaks (Recreation)\" with MO2 closed."
+classification = "parity restoration"
+status = "applied"
+recheck = "Compare the original managed conversion for finite boundary products and overflow. The numeric tests must retain ordinary truncation and one-gold overflow behavior."
+repo_paths = ["plugins/gameplay-tweaks/src/main.cpp", "plugins/gameplay-tweaks/src/Numbers.h", "plugins/gameplay-tweaks/tests/NumbersTest.cpp"]
+evidence = ["plugins/gameplay-tweaks/tests/NumbersTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
