@@ -161,8 +161,8 @@ Azura's Star interior
 
 | Path | Entry role | Handling and evidence |
 |---|---|---|
-| `Skyrim.esm:01E7D6` to `Skyrim.esm:093791` (E0016) | First-entry door or player precursor | Pre-entry confirmation. Nelacar dialogue INFO 04C437, 04C425, and 04C428; confirmation precedes stage 80 |
-| `Skyrim.esm:092493` to `Skyrim.esm:093791` (E0017) | First-entry door or player precursor | Pre-entry confirmation. DA01 shrine dialogue and DA01PortalofSoulsScript; confirmation remains in the owning scripts |
+| `Skyrim.esm:01E7D6` to `Skyrim.esm:093791` (E0016) | First-entry door or player precursor | Pre-entry confirmation. Nelacar consent INFO 092E0C confirms before stage 75 starts the soul-trap scene; Malyn's stage-80 choices stay unchanged inside the Star |
+| `Skyrim.esm:092493` to `Skyrim.esm:093791` (E0017) | First-entry door or player precursor | Pre-entry confirmation. DA01 shrine dialogue INFO 093775 confirms before stage 70; the unattached portal script has no override |
 | `QF_DA01_00028AD6.Fragment_46` on `Skyrim.esm:028AD6` to `Skyrim.esm:093791` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 | `QF_DA01_00028AD6.Fragment_13` on `Skyrim.esm:028AD6` to `Skyrim.esm:093791` | Scripted first-entry path | pre-entry. Native player activation or the reviewed owning-script precursor confirms before this entry. |
 
@@ -391,7 +391,7 @@ Beyond Reach, Hollow and Void
 | `arnima.esm:0F8B8E` to `arnima.esm:0F8B8F` (E0191) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `arnima.esm:3476CA` to `arnima.esm:3476C9` (E0192) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `arnima.esm:6D7809` to `arnima.esm:6CED61` (E0193) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
-| `ARNA_QF_ArnimaMainquest13_043B67E6.Fragment_10` on `arnima.esm:3B67E6` to `arnima.esm:6CED48` | Scripted first-entry path | pre-entry. ARNA_TIF__04076CCC confirms before stage140 changes objectives, scenes, or the Void transport. |
+| `ARNA_QF_ArnimaMainquest13_043B67E6.Fragment_10` on `arnima.esm:3B67E6` to `arnima.esm:6CED48` | Scripted first-entry path | pre-entry. ARNA_TIF__04076CCC shows the no-respawn notice before stage140 changes objectives, scenes, or the Void transport. |
 | `ARNA_QF_ArnimaMainquest13_043B67E6.Fragment_18` on `arnima.esm:3B67E6` to `arnima.esm:6E0226` | Internal or return move | internal. Stage200 moves within the Hollow/Void domain already entered at stage140; the stage140 dialogue supplies its first warning. |
 | `ARNA_QF_ArnimaOrcMainQuest5_040E70AA.Fragment_8` on `arnima.esm:0E70AA` to `arnima.esm:0F5C41` | Scripted first-entry path | pre-entry. TIF__04092260 confirms the Void at the last clean stage65 dialogue, before the later forced stage100 transport. |
 
@@ -424,7 +424,7 @@ Cidhna Mine during No One Escapes Cidhna Mine
 | `Skyrim.esm:03EF57` to `Skyrim.esm:03EF04` (E0199) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | `Skyrim.esm:04E9A2` to `Skyrim.esm:04E9A3` (E0200) | First-entry door or player precursor | Pre-entry confirmation. XTEL |
 | Forced MS01 arrest after resisting the guards | Forced first entry | Forced-on-entry. A resisted arrest can finish through quest or combat events rather than the surrender topic. At that point the crime/jail transition owns confiscation and quest startup. The voluntary surrender topic is covered separately; do not cancel MS02 after forced arrest has begun. |
-| TIF__000871B1 surrender dialogue | Player-chosen first entry | Pre-entry. INFO VMAD binds Fragment_1 to dialogue begin and Fragment_0 to dialogue end. The begin fragment confirms before SetupCidhnaMine; the end fragment starts MS02 through guard-ambush stage100 only after that acceptance. Turn back skips both side effects. |
+| TIF__000871B1 surrender dialogue | Player-chosen first entry | Pre-entry acknowledgement with Continue only. Surrender is already the player's choice and the dialogue offers resisting as its alternative. A second Turn back strands the quest: the completed forcegreet switches to generic crime dialogue, whose jail route does not start MS02. Fragment_0 shows the warning, then owns SetupCidhnaMine and guard-ambush stage100 in order. Fragment_1 no longer changes jail state. |
 
 ## glenmoril-hubs
 

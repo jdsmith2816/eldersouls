@@ -1,12 +1,12 @@
---- TIF__0004C425.psc
-+++ TIF__0004C425.psc
+--- TIF__00092E0C.psc
++++ TIF__00092E0C.psc
 @@ -6,6 +6,9 @@
- Function Fragment_1(ObjectReference akSpeakerRef)
+ Function Fragment_0(ObjectReference akSpeakerRef)
  Actor akSpeaker = akSpeakerRef as Actor
  ;BEGIN CODE
 +If !ESDeathEntry.Confirm(Game.GetFormFromFile(0x093791, "Skyrim.esm") as ObjectReference)
 +	Return
 +EndIf
- GetOwningQuest().SetStage(80)
+ GetOwningQuest().SetStage(75)
  ;END CODE
  EndFunction

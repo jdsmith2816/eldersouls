@@ -728,23 +728,6 @@ repo_paths = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py"]
 evidence = ["tools/upgrade/manifest.toml", "tools/upgrade/apply.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
 
 [[fix]]
-id = "death-entry-da01portalofsoulsscript"
-mod = "Cleaned Vanilla ESMs"
-nexus = { mod = 0, file = 0 }
-version = "Skyrim SE 1.6.1170 base-game script"
-affected = ["Scripts/DA01PortalofSoulsScript.pex", "MO2/Stock Game/Data/Skyrim - Misc.bsa :: scripts\\da01portalofsoulsscript.pex"]
-problem = "The original scripted entry runs its quest stage or teleport without consulting the Classic death-system guarded-domain warning. Winning upstream PEX SHA-256: 311bcd500d3d791c049add847178fceedbab391edc82422b0f2e8de7216a15d3."
-symptom = "[INFERENCE] The player can enter a restricted recovery domain through this scripted route without the pre-entry warning or cancellation opportunity."
-fix = "Call ESDeathEntry.Confirm before the original transition and return on cancellation. Guard arguments: Game.GetFormFromFile(0x093791, \"Skyrim.esm\") as ObjectReference; Game.GetFormFromFile(0x093791, \"Skyrim.esm\") as ObjectReference. Preserve upstream work outside the exact patch hunks."
-apply = "plugins/elder-souls-death/scripts/patches/DA01PortalofSoulsScript.patch"
-classification = "polish"
-status = "applied"
-recheck = "Diff the upstream source and winning PEX against their registry hashes, the guarded target marker and every original transition branch. Changed source/hash or moved entry requires rebasing the hunk. If upstream adds an equivalent cancellation guard, remove the local patch. Test real entry cancellation without stage advance and confirmation with exactly one original transition."
-repo_paths = ["plugins/elder-souls-death/scripts/patches/DA01PortalofSoulsScript.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py"]
-evidence = ["plugins/elder-souls-death/scripts/patches/DA01PortalofSoulsScript.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
-nexus_reason = "Base-game script from Stock Game on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
-
-[[fix]]
 id = "death-entry-da16torporeffectscript"
 mod = "Cleaned Vanilla ESMs"
 nexus = { mod = 0, file = 0 }
@@ -796,55 +779,21 @@ evidence = ["plugins/elder-souls-death/scripts/patches/TIF__000361DC.patch", "pl
 nexus_reason = "Base-game script from Stock Game on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
 
 [[fix]]
-id = "death-entry-tif-0004c425"
+id = "death-entry-tif-00092e0c"
 mod = "Cleaned Vanilla ESMs"
 nexus = { mod = 0, file = 0 }
 version = "Skyrim SE 1.6.1170 base-game script"
-affected = ["Scripts/TIF__0004C425.pex", "MO2/Stock Game/Data/Skyrim - Misc.bsa :: scripts\\tif__0004c425.pex"]
-problem = "The original scripted entry runs its quest stage or teleport without consulting the Classic death-system guarded-domain warning. Winning upstream PEX SHA-256: f2be25ac25adcb74006f5892a96cd3ee9ffb45ced048549b7d02a7be153f4837."
-symptom = "[INFERENCE] The player can enter a restricted recovery domain through this scripted route without the pre-entry warning or cancellation opportunity."
-fix = "Call ESDeathEntry.Confirm before the original transition and return on cancellation. Guard arguments: Game.GetFormFromFile(0x093791, \"Skyrim.esm\") as ObjectReference. Preserve upstream work outside the exact patch hunks."
-apply = "plugins/elder-souls-death/scripts/patches/TIF__0004C425.patch"
+affected = ["Scripts/TIF__00092E0C.pex", "Skyrim.esm:092E0C / DA01NelacarReadyBranchTopic"]
+problem = "Nelacar's consent line sets DA01 stage 75, which disables controls and starts the soul-trap scene that sends the player into Azura's Star."
+symptom = "The player commits to the Star without a cancellable death-domain warning."
+fix = "Confirm Skyrim.esm:093791 before setting stage 75. Cancel leaves the stage and Nelacar's consent unchanged. The Malyn stage-80 choices run inside the Star and keep their original PEX."
+apply = "plugins/elder-souls-death/scripts/patches/TIF__00092E0C.patch"
 classification = "polish"
 status = "applied"
-recheck = "Diff the upstream source and winning PEX against their registry hashes, the guarded target marker and every original transition branch. Changed source/hash or moved entry requires rebasing the hunk. If upstream adds an equivalent cancellation guard, remove the local patch. Test real entry cancellation without stage advance and confirmation with exactly one original transition."
-repo_paths = ["plugins/elder-souls-death/scripts/patches/TIF__0004C425.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py"]
-evidence = ["plugins/elder-souls-death/scripts/patches/TIF__0004C425.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
-nexus_reason = "Base-game script from Stock Game on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
-
-[[fix]]
-id = "death-entry-tif-0004c428"
-mod = "Cleaned Vanilla ESMs"
-nexus = { mod = 0, file = 0 }
-version = "Skyrim SE 1.6.1170 base-game script"
-affected = ["Scripts/TIF__0004C428.pex", "MO2/Stock Game/Data/Skyrim - Misc.bsa :: scripts\\tif__0004c428.pex"]
-problem = "The original scripted entry runs its quest stage or teleport without consulting the Classic death-system guarded-domain warning. Winning upstream PEX SHA-256: 76ea66099a869e5b21afae745b56d02248c759966ebf2cbd7ea1a974774eabc4."
-symptom = "[INFERENCE] The player can enter a restricted recovery domain through this scripted route without the pre-entry warning or cancellation opportunity."
-fix = "Call ESDeathEntry.Confirm before the original transition and return on cancellation. Guard arguments: Game.GetFormFromFile(0x093791, \"Skyrim.esm\") as ObjectReference. Preserve upstream work outside the exact patch hunks."
-apply = "plugins/elder-souls-death/scripts/patches/TIF__0004C428.patch"
-classification = "polish"
-status = "applied"
-recheck = "Diff the upstream source and winning PEX against their registry hashes, the guarded target marker and every original transition branch. Changed source/hash or moved entry requires rebasing the hunk. If upstream adds an equivalent cancellation guard, remove the local patch. Test real entry cancellation without stage advance and confirmation with exactly one original transition."
-repo_paths = ["plugins/elder-souls-death/scripts/patches/TIF__0004C428.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py"]
-evidence = ["plugins/elder-souls-death/scripts/patches/TIF__0004C428.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
-nexus_reason = "Base-game script from Stock Game on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
-
-[[fix]]
-id = "death-entry-tif-0004c437"
-mod = "Cleaned Vanilla ESMs"
-nexus = { mod = 0, file = 0 }
-version = "Skyrim SE 1.6.1170 base-game script"
-affected = ["Scripts/TIF__0004C437.pex", "MO2/Stock Game/Data/Skyrim - Misc.bsa :: scripts\\tif__0004c437.pex"]
-problem = "The original scripted entry runs its quest stage or teleport without consulting the Classic death-system guarded-domain warning. Winning upstream PEX SHA-256: 222f5dcec5a7b82dceb28d5fecd27d0c7dc9f5c428558234da765809af733733."
-symptom = "[INFERENCE] The player can enter a restricted recovery domain through this scripted route without the pre-entry warning or cancellation opportunity."
-fix = "Call ESDeathEntry.Confirm before the original transition and return on cancellation. Guard arguments: Game.GetFormFromFile(0x093791, \"Skyrim.esm\") as ObjectReference. Preserve upstream work outside the exact patch hunks."
-apply = "plugins/elder-souls-death/scripts/patches/TIF__0004C437.patch"
-classification = "polish"
-status = "applied"
-recheck = "Diff the upstream source and winning PEX against their registry hashes, the guarded target marker and every original transition branch. Changed source/hash or moved entry requires rebasing the hunk. If upstream adds an equivalent cancellation guard, remove the local patch. Test real entry cancellation without stage advance and confirmation with exactly one original transition."
-repo_paths = ["plugins/elder-souls-death/scripts/patches/TIF__0004C437.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py"]
-evidence = ["plugins/elder-souls-death/scripts/patches/TIF__0004C437.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "plugins/elder-souls-death/tools/build_script_overrides.py", "tools/recreate/death/compile_scripts.py", "https://github.com/jdsmith2816/eldersouls/issues/231"]
-nexus_reason = "Base-game script from Stock Game on runtime 1.6.1170; grouped under the existing base-master MO2 mod for notes, not a Nexus script download."
+recheck = "Verify the winning TIF and source pins, the topic's quest and conditions, and stage 75's soul-trap scene. Cancel must leave the consent available; accept must enter the Star once. Malyn's choices must remain unchanged."
+repo_paths = ["plugins/elder-souls-death/scripts/patches/TIF__00092E0C.patch", "plugins/elder-souls-death/scripts/patches/manifest.json", "tools/recreate/death/install.py"]
+evidence = ["plugins/elder-souls-death/scripts/patches/TIF__00092E0C.patch", "https://github.com/jdsmith2816/eldersouls/issues/228"]
+nexus_reason = "Base-game script from Skyrim SE 1.6.1170; not a Nexus script download."
 
 [[fix]]
 id = "death-entry-tif-0004de3c"
@@ -5633,13 +5582,13 @@ version = "Skyrim SE 1.6.1170 base-game script"
 affected = ["Scripts/TIF__000871B1.pex"]
 problem = "The Cidhna surrender topic calls SetupCidhnaMine in its begin fragment and starts the guard-ambush arrest in its end fragment without a guarded-domain confirmation. Winning PEX SHA-256: ca52aabe9ff3b37826717bdb583268ab67f97f64dbb7dc2517421260dff6e652."
 symptom = "[INFERENCE] Surrender can commit the player to Cidhna Mine before the final-death warning."
-fix = "Confirm before the begin fragment changes crime or jail setup. Record the warning result (pending, accepted, declined) for the end fragment, which waits while it is pending: up to 5 real seconds, longer while a message box is open, then proceeds as upstream does. Turn back skips both original side effects. Preserve forced arrest after combat."
+fix = "Show the existing entry acknowledgement with Continue only, then run SetupCidhnaMine and the guard-ambush stage change in order in the end fragment. Surrender is already the player's choice and the dialogue offers resisting instead. Turn back is not safe here: the completed forcegreet switches to generic crime dialogue, whose jail route reaches Cidhna without starting MS02."
 apply = "plugins/elder-souls-death/scripts/patches/TIF__000871B1.patch"
 classification = "polish"
 status = "applied"
-recheck = "Diff both topic fragments and their INFO VMAD begin/end bindings. Rebase if their order, setup, quest stage, or target domain changes. Test surrender cancellation and acceptance before removing or updating this patch."
+recheck = "Choose surrender in the real ambush dialogue. The warning must offer only Continue before jail setup, with stage5, MS02 stopped and unchanged position while it is open. Continue must start MS02, finish the ambush and reach Cidhna without a second warning. Repeat after leaving Continue open longer than five seconds."
 repo_paths = ["plugins/elder-souls-death/scripts/patches/TIF__000871B1.patch", "plugins/elder-souls-death/scripts/patches/fragments/coverage-arrest.json", "tools/recreate/death/compile_scripts.py"]
-evidence = ["plugins/elder-souls-death/scripts/patches/fragments/coverage-arrest.json", "https://github.com/jdsmith2816/eldersouls/issues/231"]
+evidence = ["plugins/elder-souls-death/scripts/patches/fragments/coverage-arrest.json", "https://github.com/jdsmith2816/eldersouls/issues/228"]
 
 [[fix]]
 id = "death-ocw-training-essential-exit"

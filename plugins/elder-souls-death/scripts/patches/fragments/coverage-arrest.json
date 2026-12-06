@@ -18,14 +18,14 @@
       "domain": "cidhna-mine",
       "path": "TIF__000871B1 surrender dialogue",
       "role": "Player-chosen first entry",
-      "reason": "Pre-entry. INFO VMAD binds Fragment_1 to dialogue begin and Fragment_0 to dialogue end. The begin fragment confirms before SetupCidhnaMine; the end fragment starts MS02 through guard-ambush stage100 only after that acceptance. Turn back skips both side effects."
+      "reason": "Pre-entry acknowledgement with Continue only. Surrender is already the player's choice and the dialogue offers resisting as its alternative. A second Turn back strands the quest: the completed forcegreet switches to generic crime dialogue, whose jail route does not start MS02. Fragment_0 shows the warning, then owns SetupCidhnaMine and guard-ambush stage100 in order. Fragment_1 no longer changes jail state."
     }
   ],
   "tests": [
     {
       "id": "S-CidhnaSurrender",
       "entry": "TIF__000871B1 surrender during the MS01 guard ambush",
-      "steps": "Choose surrender while unwarned. Turn back must leave the ambush below stage100 and MS02 stopped, with no confiscation or SetupCidhnaMine change. Repeat and Enter; verify both original dialogue fragments run once and the jail arrival has no second warning. Separately test forced arrest after resisting; do not require cancellation after combat resolves."
+      "steps": "Choose surrender while unwarned. Require the pre-entry warning to offer Continue only. While it is open, require ambush stage5, MS02 stopped and unchanged cell/position. Continue must run setup then stage100, start MS02 and reach Cidhna Mine with no repeated warning. Repeat with the acknowledgement open longer than ten seconds. The original resist branch remains the alternative to choosing surrender."
     }
   ]
 }

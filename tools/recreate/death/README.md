@@ -17,6 +17,8 @@ python tools/recreate/death/verify.py
 
 `verify.py` checks the generated plugin, its typed references, compiled property declarations, aliases, objective, model paths, source hashes, and byte-identical regeneration. The menu check runs the exported compiled AS2 decisions. Neither check proves game rendering or Papyrus event timing.
 
+The compiler selects each patched source before the stock declarations. It rejects a compiled script that lacks the source's `ESDeathEntry` calls, even if the Creation Kit compiler reports success.
+
 When the instance is free, close it through `tools/dev/lane.py`. Install the staged files with this command.
 
 ```text

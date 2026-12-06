@@ -178,7 +178,7 @@
       "destination": "Skyrim.esm:093791",
       "domain": "azuras-star",
       "kind": "precursor",
-      "source": "Nelacar dialogue INFO 04C437, 04C425, and 04C428; confirmation precedes stage 80",
+      "source": "Nelacar consent INFO 092E0C confirms before stage 75 starts the soul-trap scene; Malyn's stage-80 choices stay unchanged inside the Star",
       "capture": "E0016",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:013814",
@@ -189,7 +189,7 @@
       "destination": "Skyrim.esm:093791",
       "domain": "azuras-star",
       "kind": "precursor",
-      "source": "DA01 shrine dialogue and DA01PortalofSoulsScript; confirmation remains in the owning scripts",
+      "source": "DA01 shrine dialogue INFO 093775 confirms before stage 70; the unattached portal script has no override",
       "capture": "E0017",
       "shader": "Skyrim.esm:054223 SoulTrapTargetActFXS",
       "cell": "Skyrim.esm:000D74",
@@ -5018,7 +5018,7 @@
       ],
       "stage": 140,
       "status": "pre-entry",
-      "reason": "ARNA_TIF__04076CCC confirms before stage140 changes objectives, scenes, or the Void transport.",
+      "reason": "ARNA_TIF__04076CCC shows the no-respawn notice before stage140 changes objectives, scenes, or the Void transport.",
       "precursors": {
         "callers": [],
         "entry_events": [

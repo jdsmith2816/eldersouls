@@ -72,6 +72,9 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
     for name in ("GoldGrantToken", "Immortality", "Resurrection", "Delay"):
         retired += ["Scripts/ElderSouls_Death_" + name + "Script.pex",
                     "Scripts/Source/ElderSouls_Death_" + name + "Script.psc"]
+    retired += ["Scripts/DA01PortalofSoulsScript.pex", "Scripts/Source/DA01PortalofSoulsScript.psc"]
+    for name in ("TIF__0004C437", "TIF__0004C425", "TIF__0004C428"):
+        retired += ["Scripts/" + name + ".pex", "Scripts/Source/" + name + ".psc"]
     for row in compiled["scripts"]:
         if not isinstance(row.get("ship_source"), bool):
             raise ValueError("compile.json row has no ship_source rule: " + row["source"])

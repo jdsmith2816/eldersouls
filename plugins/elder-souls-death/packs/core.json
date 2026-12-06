@@ -392,8 +392,8 @@
       "destination": "Skyrim.esm:093791",
       "kind": "precursor",
       "prospective": true,
-      "first_stage": 75,
-      "end_stage": 85,
+      "first_stage": 65,
+      "end_stage": 75,
       "intercept": false,
       "quest": "Skyrim.esm:028AD6"
     },

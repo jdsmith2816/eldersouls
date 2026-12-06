@@ -35,48 +35,15 @@
       "patch": "scripts/patches/defaultsetStageAliasScript.patch"
     },
     {
-      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/DA01PortalofSoulsScript.psc",
-      "upstream_source_sha256": "a8802b4aa006a41eab1f46cbb5a5118e5bab17abd31cbd6e8dd2489601d53d54",
+      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__00092E0C.psc",
+      "upstream_source_sha256": "d21928e162cd8bc10ecc66d591897a1259899e83b180d15721d3ced47a6cb3f0",
       "winning_pex": {
         "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
-        "member": "scripts\\da01portalofsoulsscript.pex"
+        "member": "scripts\\tif__00092e0c.pex"
       },
-      "winning_pex_sha256": "311bcd500d3d791c049add847178fceedbab391edc82422b0f2e8de7216a15d3",
-      "output": "Scripts/DA01PortalofSoulsScript.pex",
-      "patch": "scripts/patches/DA01PortalofSoulsScript.patch"
-    },
-    {
-      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004C437.psc",
-      "upstream_source_sha256": "4d7956c9fc5930ca00e72e940c773e7791bad0e1d37a92663e775c81c69e4cdd",
-      "winning_pex": {
-        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
-        "member": "scripts\\tif__0004c437.pex"
-      },
-      "winning_pex_sha256": "222f5dcec5a7b82dceb28d5fecd27d0c7dc9f5c428558234da765809af733733",
-      "output": "Scripts/TIF__0004C437.pex",
-      "patch": "scripts/patches/TIF__0004C437.patch"
-    },
-    {
-      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004C425.psc",
-      "upstream_source_sha256": "db262c0dc26a6ca91595c30c46f3fca86b8e43266a54f81939add50ddf2c5996",
-      "winning_pex": {
-        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
-        "member": "scripts\\tif__0004c425.pex"
-      },
-      "winning_pex_sha256": "f2be25ac25adcb74006f5892a96cd3ee9ffb45ced048549b7d02a7be153f4837",
-      "output": "Scripts/TIF__0004C425.pex",
-      "patch": "scripts/patches/TIF__0004C425.patch"
-    },
-    {
-      "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__0004C428.psc",
-      "upstream_source_sha256": "31bd905687fcea0909339c6cf342425d1c9664bf1ec486d0e879c89472cd765c",
-      "winning_pex": {
-        "path": "MO2\\Stock Game\\Data\\Skyrim - Misc.bsa",
-        "member": "scripts\\tif__0004c428.pex"
-      },
-      "winning_pex_sha256": "76ea66099a869e5b21afae745b56d02248c759966ebf2cbd7ea1a974774eabc4",
-      "output": "Scripts/TIF__0004C428.pex",
-      "patch": "scripts/patches/TIF__0004C428.patch"
+      "winning_pex_sha256": "5ce79668991dbb4dbb2fa5c01ac93d94b6bcb4a63f1d793873b89431da9ffc5e",
+      "output": "Scripts/TIF__00092E0C.pex",
+      "patch": "scripts/patches/TIF__00092E0C.patch"
     },
     {
       "upstream_source": ".scratch/stock-1170/Data/Source/Scripts/TIF__00093775.psc",

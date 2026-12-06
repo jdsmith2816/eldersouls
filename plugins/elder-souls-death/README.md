@@ -169,8 +169,8 @@ Save loading and a new game cancel pending native activations. Callback generati
 |---|---|---|
 | Guarded load doors | Activate the source door | Native XTEL veto and exact-argument replay. |
 | Direct portal activators | Activate a portal with one audited destination | Native veto. The placed-reference list is in [entry captures](entry-captures.md). Multi-destination menus are not guessed. |
-| Azura's Star, shrine branch | Portal choice or dialogue INFO `Skyrim.esm:093775` | `DA01PortalofSoulsScript` checks before stage 70. `TIF__00093775` checks before stage 70. |
-| Azura's Star, Nelacar branch | Dialogue INFO `04C437`, `04C425`, or `04C428` | Each topic fragment checks before stage 80 starts the soul-trap scene. |
+| Azura's Star, shrine branch | Dialogue INFO `Skyrim.esm:093775` | `TIF__00093775` checks before stage 70. The unused `DA01PortalofSoulsScript` has no VMAD attachment in the release load order and is not overridden. |
+| Azura's Star, Nelacar branch | Dialogue INFO `Skyrim.esm:092E0C`, `DA01NelacarReadyBranchTopic` | `TIF__00092E0C` confirms before stage 75 disables controls and starts Nelacar's soul-trap scene. The Malyn stage-80 choices happen inside the Star and are not overridden. |
 | Pelagius's mind | Enter DA15 alias 8's trigger `Skyrim.esm:085C55` | The winning `defaultsetStageAliasScript` checks only DA15 stage 55, before setting the stage or consuming its one-shot state. Other quests retain the winning script's behavior. |
 | Nightcaller memory | Drink Vaermina's Torpor in Nightcaller Temple | `DA16TorporEffectScript` checks before stage 145. Turn back refunds the consumed potion. The audited entry is a potion, not a bed. |
 | Black Books | Read a placed book or a book in inventory | `DLC2BlackBookScript.OnRead` checks before disabling its linked reference or calling the book controller. Placed books also use the native veto. The quest's own Apocrypha death recovery remains unchanged. |
@@ -182,7 +182,7 @@ The following forced routes retain an on-entry notice:
 
 | Domain | Forced route and reason |
 |---|---|
-| Cidhna Mine | Forced arrest after resisting the guards can bypass the voluntary surrender topic. Cancelling the later jail handler would leave crime, confiscation, and quest state partly changed. Voluntary surrender confirms before either dialogue fragment changes that state. |
+| Cidhna Mine | Surrender shows a pre-entry warning with Continue only, then runs jail setup and the quest transition together in the end fragment. The dialogue already offers resisting instead of surrender. A second Turn back would strand the quest: the completed forcegreet switches to generic crime dialogue, whose jail route reaches Cidhna without starting No One Escapes Cidhna Mine. |
 | G.R.I.M Reaper realm | The Reaper encounter's `OnDying` handler transports the player after the lethal combat event. It has no cancellable travel interaction. |
 | VIGILANT Grand Inquisitor memory | The Inquisitor/Mara alias death sets memory stage 10. The killing hit has already resolved before the forced memory starts. |
 
@@ -196,9 +196,9 @@ The repository stores only unified diffs under `scripts/patches`, plus the list-
 |---|---|---|
 | `ESDeathEntry.psc` | List-owned helper | `Scripts/ESDeathEntry.pex` |
 | `DLC2BlackBookScript.psc` | Stock source, checked against the winning USSEP event instructions | `Scripts/DLC2BlackBookScript.pex` |
-| `DA16TorporEffectScript.psc`, `DA01PortalofSoulsScript.psc` | Stock source | Matching names under `Scripts/` |
+| `DA16TorporEffectScript.psc` | Stock source | `Scripts/DA16TorporEffectScript.pex` |
 | `defaultsetStageAliasScript.psc` | USSEP BSA source, including its existing fixes | `Scripts/defaultsetStageAliasScript.pex` |
-| `TIF__0004C437.psc`, `TIF__0004C425.psc`, `TIF__0004C428.psc`, `TIF__00093775.psc` | Stock source and winning stock PEX | Matching names under `Scripts/` |
+| `TIF__00092E0C.psc`, `TIF__00093775.psc` | Stock source and winning stock PEX | Matching names under `Scripts/` |
 | Lull teleport balls, lantern, tram, upgate, foundry trigger, and travel dialogue | Winning Lull BSA source and PEX | Matching names under `Scripts/` |
 | VIGILANT memory triggers, painting, and commitment dialogue; Glenmoril replay chalice and mission dialogue | Winning mod source and PEX | Matching names under `Scripts/` |
 | Beyond Reach teleport menus and commitment dialogue; Relics of Hyrule's Tune of Ages | Winning mod source and PEX | Matching names under `Scripts/` |
@@ -290,7 +290,7 @@ The table below is regenerated from the reviewed patch fragments. Each case also
 | S-TIF__04092260 | TIF__04092260 quest dialogue | Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning. |
 | S-ARNA_TIF__042D312F | ARNA_TIF__042D312F quest dialogue | Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning. |
 | S-ARNA_TIF__0403BA04 | ARNA_TIF__0403BA04 quest dialogue | Take the dialogue before its quest stage changes. Turn back must preserve the stage, faction/equipment state, enabled references, and player location. Enter must allow the original scene, arrest, or transport once without another arrival warning. |
-| S-CidhnaSurrender | TIF__000871B1 surrender during the MS01 guard ambush | Choose surrender while unwarned. Turn back must leave the ambush below stage100 and MS02 stopped, with no confiscation or SetupCidhnaMine change. Repeat and Enter; verify both original dialogue fragments run once and the jail arrival has no second warning. Separately test forced arrest after resisting; do not require cancellation after combat resolves. |
+| S-CidhnaSurrender | TIF__000871B1 surrender during the MS01 guard ambush | Choose surrender while unwarned. Require the pre-entry warning to offer Continue only. While it is open, require ambush stage5, MS02 stopped and unchanged cell/position. Continue must run setup then stage100, start MS02 and reach Cidhna Mine with no repeated warning. Repeat with the acknowledgement open longer than ten seconds. The original resist branch remains the alternative to choosing surrender. |
 | coverage-b-pit-travel | Pit Fighter and Travels, all eleven arena quest-start choices | Start unwarned at each quest-start topic: travel topics TIF__02009A03/05/07/09, 020114DB, 04012409/0B/0D, 0403CDB5 and champion topics TIF__02010418 and 0403CDB7. Choose Turn back. Verify the arena quest stays stopped, tos_ChampionRunning and other globals are unchanged, and the player and NPCs stay in place. Repeat and choose Enter. Verify preparation travel runs once. Then start a fight in another arena and verify no second warning for this shared domain. |
 | coverage-b-pit-start | Pit Fighter and Travels, fights after first entry | From the preparation room after an accepted first entry, choose the normal or champion fight topic. StartArena must not prompt. EndArena, ReturnToBase, and QuitArena must not prompt. Load a pre-mod save already standing in a preparation room and confirm that the fight starts without a prompt, because the player is already inside the domain. |
 | coverage-b-pit-spectator | Windhelm spectator wagers of 50, 100, and 300 gold | Start unwarned at Doorman reference quest_pitfighter.esp:0197A0. Test all three wager topics. Turn back must preserve the wager global, gold, stopped spectator quest, and player location. Enter must start the original spectator match and debit gold once. Match-end payout and return must not prompt. |

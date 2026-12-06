@@ -19,17 +19,17 @@
       "end_stage": 70,
       "intercept": false,
       "kind": "precursor",
-      "evidence": "DA01 shrine dialogue and DA01PortalofSoulsScript; confirmation remains in the owning scripts"
+      "evidence": "DA01 shrine dialogue INFO 093775 confirms before stage 70; the unattached portal script has no override"
     },
     {
       "trigger": "Skyrim.esm:01E7D5",
       "destination": "Skyrim.esm:093791",
       "quest": "Skyrim.esm:028AD6",
-      "first_stage": 75,
-      "end_stage": 85,
+      "first_stage": 65,
+      "end_stage": 75,
       "intercept": false,
       "kind": "precursor",
-      "evidence": "Nelacar dialogue INFO 04C437, 04C425, and 04C428; confirmation precedes stage 80"
+      "evidence": "Nelacar consent INFO 092E0C confirms before stage 75 starts the soul-trap scene; Malyn's stage-80 choices stay unchanged inside the Star"
     },
     {
       "trigger": "Skyrim.esm:05F6DF",
