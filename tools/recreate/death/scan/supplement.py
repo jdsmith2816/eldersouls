@@ -3,10 +3,11 @@ import hashlib, json, struct
 from .config import ROOT, OUT
 from . import inventory
 from esp_edit import Record
+from .review import GENERATED_PLUGINS
 
 def run():
  d=json.loads((OUT/'scan-cache.json').read_text(encoding='utf-8'));canonical={p['name'].casefold():p['name'] for p in d['plugins']}
- refs={};extra={};quests={};errors=[]
+ refs={};source_refs={};extra={};quests={};errors=[]
  for plugin in d['plugins']:
   resolve=inventory.resolver(plugin,canonical)
   for tag,raw,cell,world in inventory.walk((ROOT/plugin['path']).read_bytes()):
@@ -22,6 +23,7 @@ def run():
     if r.get(b'XLOC'):x['lock_data']=r.get(b'XLOC').hex()
     if r.get(b'XTEL'):x['target']=resolve(inventory.u32(r.get(b'XTEL')))
     refs[identity]=x
+    if plugin['name'].casefold() not in GENERATED_PLUGINS:source_refs[identity]=x
    if tag==b'QUST':
     stages=[];stage=None
     for t,v in r.subs:
@@ -34,6 +36,9 @@ def run():
     try:x['scripts']=inventory.attached_vmad(r.get(b'VMAD'),resolve,quest=False)
     except Exception as e:errors.append({'id':identity,'error':repr(e)})
     extra[identity]=x
+ sources={key:source_refs.get(key) for key,row in refs.items() if row['winner'].casefold() in GENERATED_PLUGINS}
+ sources.update(d.get('source_records',{}))
+ (OUT/'review-records.json').write_text(json.dumps(sources,ensure_ascii=False),encoding='utf-8')
  for n,obj in [('references.json',refs),('extra-attachments.json',extra),('quest-stages.json',quests),('supplement-errors.json',errors)]:
   (OUT/n).write_text(json.dumps(obj,ensure_ascii=False),encoding='utf-8')
  print('References',len(refs),'additional attachments',len(extra),'quests',len(quests),'errors',len(errors))

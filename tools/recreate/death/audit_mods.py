@@ -18,6 +18,7 @@ from scan import run
 from scan.config import ROOT, OUT, MO2, PROFILE, source_path
 from scan.papyrus import code_sha256
 from scan.player import player_reference
+from scan.review import GENERATED_PLUGINS, source_projection
 from wjlib import BsaReader
 
 HERE = Path(__file__).resolve().parent
@@ -115,12 +116,33 @@ def verified_compiled_overrides(manifest_path, overrides, summaries, providers=N
     return verified
 
 
-def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidence=None, compiled_overrides=None):
+def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidence=None, compiled_overrides=None,
+          *, review_records=None, review_migrations=None, candidates=None):
     """Return grouped findings and coverage, keyed by stable origin form identities."""
     data = load(OUT / 'scan-cache.json')
     records = data['records']
     refs = load(OUT / 'references.json')
     realms = load(OUT / 'realms.json')
+    if review_records is None:
+        overlay = OUT / 'review-records.json'
+        if overlay.exists():
+            review_records = load(overlay)
+        elif any(row.get('winner', '').casefold() in GENERATED_PLUGINS
+                 for rows in (records, refs, data['attachments']) for row in rows.values()):
+            raise ValueError('The audit cache lacks source records. Run without --cached.')
+        else:
+            review_records = {}
+    if review_migrations is None:
+        review_migrations = load(HERE / 'audit_review_migrations.json')['migrations']
+    accepted = dict(decisions)
+    for legacy_key, migration in review_migrations.items():
+        decision = decisions.get(legacy_key)
+        digest = migration['fingerprint']
+        key = f"{migration['kind']}:{migration['id']}:{digest}"
+        if (decision and decision.get('fingerprint') == migration['legacy_fingerprint']
+                and legacy_key == f"{migration['kind']}:{migration['id']}:{migration['legacy_fingerprint']}"
+                and migration['review_key'] == key):
+            accepted[key] = {**decision, 'fingerprint': digest}
     calls = load(OUT / 'transitions.json')
     script_summaries = load(OUT / 'script-summary.json')
     script_hashes = {script['name'].casefold(): script.get('sha256') for script in script_summaries}
@@ -170,12 +192,15 @@ def audit(policy, guard, corrections, plan, guard_plan, decisions, entry_evidenc
                    for item in sorted(set(identities([evidence, review])))}
         content = {'record': record, 'evidence': evidence, 'related_records': related, 'review': review,
                    'review_scripts': {name: script_hashes.get(name.casefold()) for name in (review or {}).get('scripts', [])}}
-        digest = hashlib.sha256(json.dumps(code_identity(content, identity), sort_keys=True).encode()).hexdigest()
+        digest = hashlib.sha256(json.dumps(code_identity(source_projection(content, review_records), identity), sort_keys=True).encode()).hexdigest()
         review_key = f'{kind}:{key}:{digest}'
+        if candidates is not None:
+            candidates.append({'kind': kind, 'id': key, 'review_key': review_key, 'fingerprint': digest,
+                               'content': content})
         if review_key in seen:
             return
         seen.add(review_key)
-        decision = decisions.get(review_key)
+        decision = accepted.get(review_key)
         if (reviewable and kind not in ('bindings', 'missing_forms', 'corrections', 'scan_errors')
                 and decision and decision.get('classification') and decision.get('evidence')
                 and decision.get('reason_code') and decision.get('reviewer')

@@ -53,12 +53,14 @@ class AuditRulesFixture(unittest.TestCase):
                          'guard_policy.json': {}, 'realm_corrections.json': {},
                          'realm-records.json': {'forms': [], 'domains': 0}, 'guard-records.json': {'keywords': []},
                          'audit_decisions.json': {}, 'entry-review.json': {'entries': []}, 'script-overrides.json': {'scripts': []}}
+        self.payloads['audit_review_migrations.json'] = {'migrations': {}}
+        self.review_records = {}
 
     def result(self):
         with patch.object(audit_mods, 'OUT', self.output), patch.object(audit_mods, 'load', side_effect=lambda path: self.payloads[Path(path).name]):
             return audit_mods.audit(self.payloads['realm_policy.json'], self.payloads['guard_policy.json'], {}, self.payloads['realm-records.json'],
                                     self.payloads['guard-records.json'], self.payloads['audit_decisions.json'],
-                                    compiled_overrides=self.compiled_overrides)
+                                    compiled_overrides=self.compiled_overrides, review_records=self.review_records)
 
     def run_main(self):
         output = io.StringIO()
@@ -234,6 +236,107 @@ class AuditRulesFixture(unittest.TestCase):
         self.data['records'][key]['record_sha256'] = 'original'
         self.payloads['transitions.json'][0]['sha256'] = 'changed-pex'
         self.assertIn('teleports', self.result()['unclassified'])
+
+    def test_generated_overrides_preserve_reviews_but_source_changes_reopen_them(self):
+        key, related = 'Example.esp:000111', 'Skyrim.esm:000123'
+        source = {'id': key, 'type': 'ACTI', 'winner': 'Example.esp', 'record_sha256': 'source'}
+        target = {'id': related, 'type': 'CELL', 'winner': 'Skyrim.esm', 'record_sha256': 'target'}
+        self.data['records'].update({key: source, related: target})
+        self.payloads['transitions.json'] = [{'method': 'MoveTo', 'object': {'form': 'Skyrim.esm:000014'},
+            'args': [related], 'record': key, 'script': 'Teleport', 'function': 'OnActivate', 'instruction': 3}]
+        finding = self.result()['unclassified']['teleports'][0]
+        self.payloads['audit_decisions.json'][finding['review_key']] = {
+            'classification': 'Reviewed', 'evidence': 'Fixture', 'reason_code': 'fixture',
+            'reviewer': 'fixture', 'date': '2026-12-04', 'fingerprint': finding['fingerprint']}
+        for generated in audit_mods.GENERATED_PLUGINS:
+            self.data['records'][key] = {**source, 'winner': generated, 'record_sha256': 'lod'}
+            self.data['records'][related] = {**target, 'winner': generated, 'record_sha256': 'lod-target'}
+            self.review_records = {key: source, related: target}
+            self.assertEqual(self.result()['unclassified_count'], 0)
+        self.review_records[key] = {**source, 'record_sha256': 'changed-source'}
+        self.assertEqual(self.result()['unclassified_count'], 1)
+        self.review_records[key] = source
+        self.review_records[related] = {**target, 'record_sha256': 'changed-target'}
+        self.assertEqual(self.result()['unclassified_count'], 1)
+
+    def test_generated_flags_still_control_runtime_classification(self):
+        key = 'Example.esp:000111'
+        self.data['records'][key] = {'id': key, 'type': 'CELL', 'winner': 'DynDOLOD.esp', 'flags': 0x20}
+        self.review_records[key] = {'id': key, 'type': 'CELL', 'winner': 'Example.esp', 'flags': 0}
+        self.payloads['realms.json']['interiors'] = [{'id': key, 'classification': 'Unknown'}]
+        self.assertEqual(self.result()['unclassified_count'], 0)
+        self.data['records'][key]['flags'] = 0
+        self.assertEqual(self.result()['unclassified_count'], 1)
+
+    def test_generated_destination_changes_reopen_reviewed_entry(self):
+        door, destination, cell = 'Example.esp:000111', 'Example.esp:000112', 'Example.esp:000113'
+        source_door = {'id': door, 'winner': 'Example.esp', 'target': destination, 'cell': None}
+        source_target = {'id': destination, 'winner': 'Example.esp', 'cell': cell, 'world': None}
+        self.payloads['references.json'] = {door: source_door, destination: source_target}
+        self.data['records'][cell] = {'id': cell, 'type': 'CELL'}
+        self.payloads['realm_policy.json']['domains'] = [{
+            'key': 'guarded', 'classification': 'Locked', 'worlds': [], 'cells': [cell], 'locations': [],
+            'windows': [], 'quest_owned': False}]
+        self.payloads['realm-records.json'] = {'forms': [{'id': cell}], 'domains': 1}
+        finding = self.result()['unclassified']['entries'][0]
+        self.payloads['audit_decisions.json'][finding['review_key']] = {
+            'classification': 'Reviewed', 'evidence': 'Fixture', 'reason_code': 'fixture',
+            'reviewer': 'fixture', 'date': '2026-12-04', 'fingerprint': finding['fingerprint']}
+        self.payloads['references.json'][destination] = {**source_target, 'winner': 'DynDOLOD.esp'}
+        self.review_records[destination] = source_target
+        self.assertEqual(self.result()['unclassified_count'], 0)
+        self.payloads['references.json'][destination]['world'] = 'Example.esp:000114'
+        self.assertEqual(self.result()['unclassified_count'], 1)
+
+    def test_verified_legacy_migration_does_not_accept_unverified_or_changed_reviews(self):
+        self.payloads['transitions.json'] = [{'method': 'MoveTo', 'object': {'form': 'Skyrim.esm:000014'},
+            'args': ['Dynamic'], 'record': 'Example.esp:000111', 'script': 'Teleport',
+            'function': 'OnActivate', 'instruction': 3}]
+        finding = self.result()['unclassified']['teleports'][0]
+        legacy = 'teleports:Example.esp:000111:' + 'a' * 64
+        self.payloads['audit_decisions.json'][legacy] = {
+            'classification': 'Reviewed', 'evidence': 'Fixture', 'reason_code': 'fixture',
+            'reviewer': 'fixture', 'date': '2026-12-04', 'fingerprint': 'a' * 64}
+        self.assertEqual(self.result()['unclassified_count'], 1)
+        self.payloads['audit_review_migrations.json']['migrations'][legacy] = {
+            'legacy_fingerprint': 'a' * 64, 'fingerprint': finding['fingerprint'],
+            'kind': 'teleports', 'id': finding['id'], 'review_key': finding['review_key']}
+        self.assertEqual(self.result()['unclassified_count'], 0)
+        self.payloads['audit_decisions.json'][legacy]['fingerprint'] = 'b' * 64
+        self.assertEqual(self.result()['unclassified_count'], 1)
+        self.payloads['audit_decisions.json'][legacy]['fingerprint'] = 'a' * 64
+        self.payloads['transitions.json'][0]['instruction'] = 4
+        self.assertEqual(self.result()['unclassified_count'], 1)
+
+    def test_migration_generator_leaves_unverifiable_review_unmigrated(self):
+        from migrate_audit_reviews import migrate
+        legacy = 'cells:Example.esp:000111:' + 'a' * 64
+        decisions = {legacy: {'fingerprint': 'a' * 64}}
+        migrations, unmigrated = migrate(decisions, [{
+            'review_key': 'cells:Example.esp:000111:' + 'b' * 64, 'fingerprint': 'b' * 64,
+            'kind': 'cells', 'id': 'Example.esp:000111', 'content': {}}], {}, {})
+        self.assertEqual(migrations, {})
+        self.assertIn(legacy, unmigrated)
+
+    def test_source_scan_keeps_runtime_winners_and_underlying_review_records(self):
+        def raw(tag, fid, name):
+            value = name.encode() + b'\0'
+            body = b'EDID' + struct.pack('<H', len(value)) + value
+            return tag + struct.pack('<IIIIHH', len(body), 0, fid, 0, 44, 0) + body
+        plugins = []
+        for name, masters in [('Fixture.esp', []), ('DynDOLOD.esp', ['Fixture.esp'])]:
+            plugins.append({'name': name, 'path': name, 'masters': masters, 'localized': False})
+            (self.output / name).write_bytes(raw(b'CELL', 0x800, name) + raw(b'REFR', 0x801, name))
+        with patch.object(inventory, 'ROOT', self.output), patch.object(inventory, 'OUT', self.output), \
+                patch.object(inventory, 'release', return_value=(plugins, [], {})), \
+                patch.object(supplement, 'ROOT', self.output), patch.object(supplement, 'OUT', self.output), \
+                patch('sys.stdout', io.StringIO()):
+            data = inventory.scan()
+            supplement.run()
+        overlay = json.loads((self.output / 'review-records.json').read_text())
+        self.assertEqual(data['records']['Fixture.esp:000800']['winner'], 'DynDOLOD.esp')
+        self.assertEqual(overlay['Fixture.esp:000800']['winner'], 'Fixture.esp')
+        self.assertEqual(overlay['Fixture.esp:000801']['winner'], 'Fixture.esp')
 
     def test_default_script_status_preserves_acceptance_but_real_status_changes_do_not(self):
         key = 'Example.esp:000111'

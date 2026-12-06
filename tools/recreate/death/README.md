@@ -285,7 +285,13 @@ The 1.5.3 release is a reviewed baseline. Safe structural rules classify ordinar
 
    Baseline reason codes use the prefix `baseline-1.5.3-reviewed-`. Their suffixes distinguish `world-return`, `ordinary`, `gate`, `scripted-entry`, `inferred-cell`, `dynamic-teleport`, and `unbound-teleport`. Use a new version or integration-specific reason code for a new review. These codes describe the review, not a wildcard rule.
 
-   The fingerprint includes the candidate's winning record, its evidence, the referenced record data, and any named review scripts. The scanner hashes raw winning records and selected PEX content. For a verified Death entry override, the fingerprint uses the PEX's code hash instead of its file hash, so rebuilding the same patched source keeps the acceptance and a code change reopens it. A changed record, binding, branch, or selected script reopens its acceptance. Blank or incomplete review metadata does not count. A decision cannot hide a missing required domain, missing policy form, parser error, correction, or stale binding.
+   The fingerprint includes the candidate's source record, its evidence, the referenced source record data, and any named review scripts. DynDOLOD.esm, DynDOLOD.esp, and Occlusion.esp do not supply review records. The scanner retains their actual winners for behavior evaluation and records the last non-generated record separately for fingerprints. Regenerating LOD alone does not reopen a review. A changed source record, binding, branch, or selected script reopens its acceptance. For a verified Death entry override, the fingerprint uses the PEX's code hash instead of its file hash, so rebuilding the same patched source keeps the acceptance. Blank or incomplete review metadata does not count. A decision cannot hide a missing required domain, missing policy form, parser error, correction, or stale binding.
+
+   Existing `audit_decisions.json` hashes remain unchanged. `audit_review_migrations.json` maps a legacy key to its source-record fingerprint only after replaying a frozen candidate and reproducing its exact reviewed hash. Each entry names the original or current full capture that proves it. An unverifiable review stays unmigrated and open. `migrate_audit_reviews.py` also requires identical source plugin hashes and relative order between captures. It permits the seven new LOD BSA loaders only after verifying their bytes and confirming that they contain no records beyond TES4. Reproduce the migration and audit reports with:
+
+   ```text
+   python tools/recreate/death/migrate_audit_reviews.py --frozen .scratch/esd-synthesis/oracle --source-only .scratch/esd-synthesis/oracle-final --current .scratch/esd-patcher/python --stage .scratch/death-fix --proof .scratch/esd-patcher/source-review-proof
+   ```
 
    Regenerate the compiled policy and plugin bindings:
 

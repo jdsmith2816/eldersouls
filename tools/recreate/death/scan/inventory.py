@@ -4,6 +4,7 @@ from collections import Counter
 import json, struct, re, hashlib
 from .config import ROOT, OUT, MO2, GAME, MODS, PROFILES, OVERWRITE, PROFILE, source_path
 from esp_edit import Record
+from .review import GENERATED_PLUGINS
 
 
 def u32(b):
@@ -126,6 +127,7 @@ def scan():
     plugins, enabled, provider = release()
     canonical = {p['name'].casefold():p['name'] for p in plugins}
     records = {}; errors = []; totals = Counter()
+    source_records = {}
     selected = {b'FURN',b'CELL',b'WRLD',b'FACT',b'NPC_',b'KYWD',b'QUST',b'FLST',b'LCTN',b'INFO',b'DIAL',b'STAT',b'ACTI',b'ARTO',b'EFSH',b'RFCT'}
     for plugin in plugins:
         resolve = resolver(plugin, canonical)
@@ -174,8 +176,11 @@ def scan():
                         elif t == b'FNAM': alias['flags'] = u32(d)
                 if aliases: entry['aliases'] = aliases
             records[entry['id']] = entry
+            if plugin['name'].casefold() not in GENERATED_PLUGINS:
+                source_records[entry['id']] = entry
     beds = {k:v for k,v in records.items() if v['type']=='FURN' and re.search(r'bed|sleep|coffin|civilwarcot', (v.get('edid') or '')+' '+(v.get('model') or ''), re.I)}
     refs = {}; doors = {}; attachments = {}
+    source_attachments = {}
     for plugin in plugins:
         resolve = resolver(plugin,canonical)
         for tag,raw,cell,world in walk((ROOT/plugin['path']).read_bytes()):
@@ -184,11 +189,15 @@ def scan():
             attachments.pop(identity, None)
             doors.pop(identity, None)
             refs.pop(identity, None)
+            if plugin['name'].casefold() not in GENERATED_PLUGINS:
+                source_attachments.pop(identity, None)
             if r.get(b'VMAD'):
                 try:
                     attachments[identity] = {'id':identity,'type':r.type,'edid':r.text(b'EDID'),'winner':plugin['name'],'scripts':attached_vmad(r.get(b'VMAD'),resolve),'cell':resolve(cell),'base':base}
                     attachments[identity]['record_sha256'] = hashlib.sha256(raw).hexdigest()
                 except Exception as e: errors.append({'record':identity,'error':repr(e)})
+            if plugin['name'].casefold() not in GENERATED_PLUGINS and identity in attachments:
+                source_attachments[identity] = attachments[identity]
             if r.get(b'XTEL'):
                 doors[identity] = {'id':identity,'cell':resolve(cell),'world':resolve(world),'target':resolve(u32(r.get(b'XTEL'))),'flags':r.flags}
             if base not in beds: continue
@@ -196,6 +205,12 @@ def scan():
             if r.get(b'DATA') and len(r.get(b'DATA'))>=24: entry['position'] = list(struct.unpack('<6f',r.get(b'DATA')[:24]))
             refs[identity] = entry
     result = {'plugins':plugins,'enabled_mods':enabled,'records':records,'bed_bases':list(beds),'refs':refs,'doors':doors,'attachments':attachments,'errors':errors,'record_versions_scanned':dict(totals)}
+    result['source_records'] = {
+        key: source_records.get(key) for key, record in records.items()
+        if record['winner'].casefold() in GENERATED_PLUGINS}
+    result['source_records'].update({
+        key: source_attachments.get(key) for key, record in attachments.items()
+        if record['winner'].casefold() in GENERATED_PLUGINS})
     (OUT/'scan-cache.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8')
     print('Scanned',len(plugins),'plugins;',len(beds),'bed-like bases;',len(refs),'references; errors',len(errors),flush=True)
     return result
