@@ -85,32 +85,52 @@ internal static class ParityComparison
             Add("automatic_door_inventory", id, false, "C# inventories every winning automatic XTEL door; the Python automatic-door command reads its supplied candidate inventory.");
         var oldFindings = audit["unclassified"]!.AsObject().SelectMany(p => p.Value!.AsArray().Select(f => (Kind: p.Key, Finding: f!))).ToArray();
         var newFindings = report["findings"]!.AsArray();
+        var catalog = Catalog.BuiltIn();
+        var migration = inventory["approval_catalog"];
+        var migrationMatches = migration?["fingerprint_version"]?.GetValue<string>() == "esd-approval-1"
+            && migration["sha256"]?.GetValue<string>() == Identity.Digest(catalog.Approvals)
+            && report["catalog_sha256"]?.GetValue<string>() == catalog.Sha256
+            && catalog.Approvals.All(a => a.Kind == "realm"
+                ? catalog.Realms.TryGetValue(a.Id, out var realm) && JsonNode.DeepEquals(a.Policy, realm)
+                : decisions.TryGetPropertyValue(a.LegacyReviewKey, out var decision) && JsonNode.DeepEquals(decision, a.Policy)
+                    && decision?["fingerprint"]?.GetValue<string>() == a.LegacyFingerprint);
         foreach (var finding in newFindings)
         {
             var kind = finding!["kind"]!.GetValue<string>();
             var id = finding["id"]!.GetValue<string>();
             var exact = oldFindings.Any(f => f.Kind == kind && JsonNode.DeepEquals(f.Finding["id"], finding["id"]) && JsonNode.DeepEquals(f.Finding["fingerprint"], finding["fingerprint"]));
-            var prefix = kind + ":" + id + ":";
-            var prior = decisions.Count(p => p.Key.StartsWith(prefix, StringComparison.Ordinal));
-            var cause = prior != 0 ? $"Python has {prior} explicit baseline review(s) for this kind and origin. The portable fingerprint scheme does not migrate those approvals."
-                : kind is "cells" or "worlds" or "teleports" ? "The portable rules do not yet reproduce every Python realm/route rule and baseline decision. Compare this finding's retained evidence; do not approve by identity alone."
-                : "The portable checker tests installed winning packs and upstream providers. The Python audit uses repository policy and staged binding/compile plans. Inspect the finding evidence against both input contracts.";
-            Add("finding_" + kind, id + ":" + finding["fingerprint"]!.GetValue<string>(), exact, cause);
+            var sameOrigin = oldFindings.Where(f => f.Kind == kind && JsonNode.DeepEquals(f.Finding["id"], finding["id"])).ToArray();
+            var lineage = finding["evidence"]?["reviews"] as JsonArray;
+            var migrated = migrationMatches && sameOrigin.Length != 0 && lineage is { Count: > 0 }
+                && lineage.All(r => decisions.ContainsKey(r!["legacy_review_key"]!.GetValue<string>())
+                    && r["legacy_review_key"]!.GetValue<string>().StartsWith(kind + ":" + id + ":", StringComparison.Ordinal))
+                && sameOrigin.Length == newFindings.Count(f => f!["kind"]!.GetValue<string>() == kind && JsonNode.DeepEquals(f["id"], finding["id"]));
+            Add("finding_" + kind, id + ":" + finding["fingerprint"]!.GetValue<string>(), exact || migrated,
+                "The open origin, decision count, or reviewed fingerprint migration differs. Compare the retained evidence; identity alone is not approval.");
         }
         foreach (var old in oldFindings)
             if (!newFindings.Any(f => f!["kind"]!.GetValue<string>() == old.Kind && JsonNode.DeepEquals(f["id"], old.Finding["id"])))
                 Add("missing_finding_" + old.Kind, old.Finding["id"]!.GetValue<string>(), false, "The C# first-rule checker does not report this legacy finding. This is not full unit 11 parity.");
-        Add("review_fingerprints", "legacy approvals", false, "C# findings use esd-portable-1, not the legacy review-fingerprint model. No approval migration is authorized by this comparison.");
+        Add("approval_migration", "esd-approval-1", migrationMatches,
+            "The report does not use the checked-in migration of the supplied Python approvals and reviewed baselines.");
+        var findingParity = rows.Where(r => r.Category.StartsWith("finding_", StringComparison.Ordinal) || r.Category.StartsWith("missing_finding_", StringComparison.Ordinal)).All(r => r.Matches)
+            && oldFindings.Length == newFindings.Count && report["errors"]!.AsArray().Count == 0 && report["incomplete"]!.AsArray().Count == 0;
         var sorted = rows.OrderBy(r => r.Category, StringComparer.Ordinal).ThenBy(r => r.Identity, StringComparer.Ordinal).ToArray();
         var summary = sorted.GroupBy(r => r.Category).ToDictionary(g => g.Key, g => new { compared = g.Count(), matches = g.Count(r => r.Matches), differences = g.Count(r => !r.Matches) });
         Directory.CreateDirectory(output);
-        File.WriteAllText(Path.Combine(output, "parity.json"), JsonSerializer.Serialize(new { schema = 1, complete_parity = false, summary, rows = sorted }, ReportWriter.JsonOptions) + "\n");
-        var lines = new List<string> { "# Elder Souls Death checker comparison", "", "Full unit 11 parity is not established. Do not retire the Python audits.", "", "| Category | Compared | Matches | Differences |", "|---|---:|---:|---:|" };
+        File.WriteAllText(Path.Combine(output, "parity.json"), JsonSerializer.Serialize(new { schema = 2, complete_parity = false, finding_parity = findingParity,
+            python_open_decisions = oldFindings.Length, portable_open_decisions = newFindings.Count,
+            fingerprint_migration = "esd-approval-1; fingerprints remain versioned, not byte-identical", summary, rows = sorted }, ReportWriter.JsonOptions) + "\n");
+        var lines = new List<string> { "# Elder Souls Death checker comparison", "",
+            $"Finding parity on the compared snapshot: {findingParity}. Python has {oldFindings.Length} open decisions; the checker has {newFindings.Count}.",
+            "The explicit esd-approval-1 migration preserves reviewed policy and reopens changed evidence. It does not claim byte-identical legacy fingerprints.",
+            "Full unit 11 coverage and Synthesis execution remain separate acceptance boundaries. Do not retire the Python audits.", "",
+            "| Category | Compared | Matches | Differences |", "|---|---:|---:|---:|" };
         lines.AddRange(summary.Select(p => $"| {p.Key} | {p.Value.compared} | {p.Value.matches} | {p.Value.differences} |"));
         lines.AddRange(["", "## Every difference", "", "| Category | Origin or artifact | Cause |", "|---|---|---|"]);
         lines.AddRange(sorted.Where(r => !r.Matches).Select(r => $"| {r.Category} | {r.Identity.Replace("|", "\\|")} | {r.Cause.Replace("|", "\\|")} |"));
         File.WriteAllText(Path.Combine(output, "parity.md"), string.Join('\n', lines) + "\n");
         Console.WriteLine(Path.Combine(output, "parity.md"));
-        return sorted.Any(r => !r.Matches) ? 1 : 0;
+        return !findingParity || sorted.Any(r => !r.Matches && r.Category != "automatic_door_inventory") ? 1 : 0;
     }
 }

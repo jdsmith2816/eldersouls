@@ -1,16 +1,30 @@
 {
-  "schema": 1,
+  "schema": 2,
   "profile": "1. Elder Souls",
   "excluded_plugins": [
     "DynDOLOD.esm",
     "DynDOLOD.esp",
     "Occlusion.esp"
   ],
-  "exclusion_reason": "The installed generated LOD outputs are being rebuilt. Both captures use the same copied profile without these three plugins. The installed profile is unchanged.",
-  "catalog_sha256": "bff557a89b9a83e86e5f975599dba2a94e18c856f13dec62bf734a187fbb192f",
+  "exclusion_reason": "Generated LOD outputs are being rebuilt. The three exclusions are approved for this read-only parity capture. No installed profile is changed.",
+  "catalog_sha256": "d07f4bf40f085507ee2eb8585a9718270f5326c5c6b4e67d6aaecc546cb2a4a2",
   "input_sha256": "d91d7c33f4da3edc4caec3cecad0d9a20d84afe4b36afbf7a0814f0d4654744b",
+  "approval_fingerprint_version": "esd-approval-1",
   "complete_unit_11_parity": false,
+  "finding_parity": true,
+  "python_open_decisions": 123,
+  "portable_open_decisions": 123,
+  "open_decisions_by_kind": {
+    "cells": 31,
+    "gates": 92
+  },
+  "unexplained_finding_differences": 0,
   "comparison": {
+    "approval_migration": {
+      "compared": 1,
+      "matches": 1,
+      "differences": 0
+    },
     "automatic_door": {
       "compared": 44,
       "matches": 44,
@@ -22,29 +36,14 @@
       "differences": 760
     },
     "finding_cells": {
-      "compared": 105,
-      "matches": 0,
-      "differences": 105
-    },
-    "finding_teleports": {
-      "compared": 513,
-      "matches": 0,
-      "differences": 513
-    },
-    "finding_worlds": {
-      "compared": 8,
-      "matches": 0,
-      "differences": 8
-    },
-    "missing_finding_cells": {
       "compared": 31,
-      "matches": 0,
-      "differences": 31
+      "matches": 31,
+      "differences": 0
     },
-    "missing_finding_gates": {
+    "finding_gates": {
       "compared": 92,
-      "matches": 0,
-      "differences": 92
+      "matches": 92,
+      "differences": 0
     },
     "pack_bytes": {
       "compared": 21,
@@ -66,11 +65,6 @@
       "matches": 341258,
       "differences": 0
     },
-    "review_fingerprints": {
-      "compared": 1,
-      "matches": 0,
-      "differences": 1
-    },
     "script_provider": {
       "compared": 25093,
       "matches": 25093,
@@ -82,11 +76,6 @@
       "differences": 0
     }
   },
-  "finding_causes": {
-    "portable_explicit_legacy_reviews_not_imported": 623,
-    "portable_inherited_returnable_world_reviews_not_imported": 3,
-    "verified_new_findings_missing_from_python": 0,
-    "python_review_fingerprints_reopened_by_lod_exclusion": 123
-  },
-  "difference_rows": 1510
+  "difference_rows": 760,
+  "explained_open_decisions": 123
 }

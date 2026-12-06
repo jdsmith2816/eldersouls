@@ -2,7 +2,7 @@
 
 Check an installed Skyrim SE load order without changing its plugins, scripts, packs, or mod-manager profile. The shared C# classifier has a standalone command line and a Synthesis front end.
 
-This is the first-rule checker, not the full unit 11 audit replacement. Keep the Python audits until the finding, provider, and review-fingerprint comparison is complete. This checker does not generate active policy or record overrides. A static teleport or locking call does not prove that the player can reach that branch.
+The checker matches the Python audit's open decisions on the scoped release snapshot in [PARITY.md](PARITY.md). This is not full unit 11 coverage. Keep the Python audits until the remaining discovery rules and host acceptance checks are complete. The checker does not generate active policy or record overrides. A static teleport or locking call does not prove that the player can reach that branch.
 The Synthesis project builds, but execution through the installed Synthesis GUI and MO2 is not yet verified. Keep the patcher out of a release until that run and its empty-plugin/sidecar paths are recorded.
 
 ## Build and test
@@ -65,7 +65,7 @@ If the group cannot see an enabled plugin because of its position or blacklist, 
 |---|---|---|
 | `missing_dependencies` | An installed pack will be skipped because a required plugin is not enabled. | Enable its dependency or remove that integration pack. |
 | `missing_packs` | Loaded plugins have a catalog integration, but no applicable installed pack. | Install that integration and its companion artifacts. |
-| `worlds`, `cells` | A guarded or unresolved place has no installed domain or reviewed ordinary return. | Review the entries, exits, recovery ownership, and policy. |
+| `worlds`, `cells`, `gates` | A place or scripted gate has no applicable policy, or a reviewed fingerprint reopened. | Review the entries, exits, changed records and scripts, recovery ownership, and policy. |
 | `automatic_doors` | An automatic door into guarded space does not meet native tracking requirements. | Review the base, XTEL destination, and entry binding. |
 | `teleports` | A possible player teleport has no resolved or covered destination. | Inspect the retained call, player check, and destination branches. |
 | `changed_script_pins` | The selected upstream script is absent or differs from the reviewed input. | Review the upstream change and rebuild the integration. An old override can hide this change. |
@@ -87,7 +87,17 @@ The tool writes only its own manifest-listed files:
 
 A draft is not a runtime pack. Do not copy it into `SKSE/Plugins/ElderSoulsDeath`. It has no approved classification or allocated domain slot. New named realms still require the runtime capability tracked in issue #238.
 
-The tool refuses to overwrite unowned files or its outputs that you edited. Save author work elsewhere. Fingerprints use `esd-portable-1`; the tool does not silently reuse Python review approvals under a different hash scheme. PEX code identities preserve the Python model, including operand kinds and named-member order.
+The tool refuses to overwrite unowned files or its outputs that you edited. Save author work elsewhere. Finding fingerprints use `esd-portable-1`. The versioned `esd-approval-1` catalog explicitly migrates reviewed Python policy; it does not equate the two hash schemes. PEX code identities preserve the Python model, including operand kinds and named-member order.
+
+### Reviewed approvals
+
+`ElderSoulsDeath.Patching/Catalog/approvals.json` is checked-in policy, embedded in both front ends and included in the catalog hash. It retains the source review keys, fingerprints, classifications, reasons, and available reviewer metadata. Each approval pins its origin FormKey, winning plugin and original record hash, related records, and selected scripts. A portable finding also needs its exact approved fingerprint. A matching identity alone never approves a candidate.
+
+Changed or missing dependencies reopen the review, even when fresh discovery does not produce that candidate. A valid approved Returnable world also covers teleports into that world, including targets whose world comes from their parent cell. An invalidated approval cannot supply that inherited return.
+
+Maintainers can reproduce the migration with `tools/import_approvals.py --help`. Supply frozen Python evidence and the unapproved portable report captured for that migration. Use `--history-only` for the complete-profile historical export, then import the scoped capture with that export as `--previous`. Subsequent imports must pass the checked-in catalog as `--previous`; unchanged source reviews retain their existing pins. The tool verifies legacy review fingerprints before migrating approvals. A prior approval whose original fingerprint cannot be reproduced remains explicitly open, not approved with replacement pins.
+
+Discovered evidence remains in reports and inert drafts. The importer reads existing reviewed Python policy; it does not approve a newly found route or write runtime policy.
 
 ## Compare with the Python audit
 
@@ -97,7 +107,7 @@ Keep an immutable copy of the Python audit JSON outputs, `audit_decisions.json`,
 dotnet run --project ElderSoulsDeath.Cli -- compare --python "<frozen audit directory>" --report "<report directory>/Reports/ESD/report.json" --out "<comparison directory>"
 ```
 
-The command writes `parity.md` and `parity.json`. It compares plugin order and bytes, winning packs, script providers and selected script bytes, original record hashes, automatic-door eligibility, and each finding. It does not approve a new fingerprint. See [the parity status](PARITY.md) before using this checker instead of the Python audits.
+The command writes `parity.md` and `parity.json`. It compares plugin order and bytes, winning packs, script providers and selected script bytes, original record hashes, automatic-door eligibility, and open decisions. It verifies the checked-in approval migration separately from finding fingerprints. A successful comparison means the compared decisions and inputs match; it does not mean either audit is clean. Additional automatic-door inventory rows do not fail the comparison. See [the parity status](PARITY.md) before using this checker instead of the Python audits.
 
 ## Dependency licenses
 
