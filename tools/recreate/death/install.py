@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/reconstruct"))
 from paths import MO2, instance_processes
 from build_plugin import OLD_STATUE, STATUES, VIGILANT
 from verify import verify
+from build_marker import MODEL as MARKER_MODEL
 
 PACKS = ROOT / "plugins/elder-souls-death/packs"
 PACK_DIR = "SKSE/Plugins/ElderSoulsDeath"
@@ -43,6 +44,8 @@ def stale_packs(installed: Path, planned: list[str]) -> list[str]:
     return [PACK_DIR + "/" + path.name for path in sorted(directory.glob("*.json")) if path.name not in keep]
 
 def replace_file(source: Path, destination: Path):
+    if destination.is_file() and source.read_bytes() == destination.read_bytes():
+        return
     with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=destination.name + ".", suffix=".tmp", delete=False) as pending:
         temporary = Path(pending.name)
     try:
@@ -61,6 +64,7 @@ def plan(stage: Path) -> tuple[list[tuple[Path, str]], list[str]]:
                  (stage / "menu/eldersouls_training.swf", "interface/eldersouls_training.swf"),
                  (stage / "screen/Interface/ElderSouls/DeathScreen.swf", "interface/ElderSouls/DeathScreen.swf"),
                  (stage / "screen/textures/ElderSoulsDeath/youdied.dds", "textures/ElderSoulsDeath/youdied.dds"),
+                 (stage / "marker" / MARKER_MODEL, MARKER_MODEL),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.dll", "SKSE/Plugins/ElderSoulsDeath.dll"),
                  (ROOT / "plugins/dist/ElderSoulsDeath/SKSE/Plugins/ElderSoulsDeath.ini", "SKSE/Plugins/ElderSoulsDeath.ini")]
     artifacts = [(source, CORE_MOD + "/" + relative) for source, relative in artifacts]
@@ -143,8 +147,7 @@ def install(stage: Path):
         replace_file(source, packaged)
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if destination.suffix.casefold() != ".ini" or not destination.exists():
-            replace_file(packaged, destination)
+        replace_file(packaged, destination)
         rows.append({"path": destination.relative_to(ROOT).as_posix(),
                      "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()})
     for relative in retired:

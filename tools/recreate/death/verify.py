@@ -17,6 +17,7 @@ from pex import read_pex
 from esp_edit import Plugin
 from paths import MO2
 from build_screen import TEXTURE_SHA256, verify_movie
+import build_marker
 
 
 def scripts(data, main):
@@ -46,8 +47,10 @@ def scripts(data, main):
                     properties[prop.casefold()] = (form, alias)
                 elif kind == 2:
                     text()
-                elif kind in (3, 4, 5):
-                    take({3: "i", 4: "f", 5: "B"}[kind])
+                elif kind == 4:
+                    properties[prop.casefold()] = take("f")
+                elif kind in (3, 5):
+                    take({3: "i", 5: "B"}[kind])
                 else:
                     raise ValueError(f"Unsupported VMAD property {name}.{prop}: {kind}")
             result.append((name, properties))
@@ -91,24 +94,39 @@ def ignored_pack_ids():
 def verify(stage: Path):
     path = stage / "plugin" / NAME
     repeat = stage / "repeat" / NAME
-    build(original_source(stage), repeat)
+    marker = json.loads((stage / "plugin/plugin.json").read_text())["marker"]
+    marker_data = (stage / "marker" / marker["model"]).read_bytes()
+    assert hashlib.sha256(marker_data).hexdigest() == marker["output_sha256"]
+    assert marker_data == build_marker.repair(Path(marker["source"]).read_bytes(), marker["variant"])
+    build(original_source(stage), repeat, marker_source=Path(marker["source"]), marker_variant=marker["variant"])
     assert path.read_bytes() == repeat.read_bytes(), "Generator is not idempotent"
     plugin = Plugin(path)
     records = {record.fid: record for record in plugin.records()}
     prefix = len(plugin.masters) << 24
     main = prefix | 0xDC56B
-    beam = prefix | 0xEA4A1
-    beam_ref = prefix | 0xEA4A2
+    light = prefix | 0xEA4AF
+    light_ref = prefix | 0xEA4B0
     safe_ref = prefix | 0xEA4A3
     assert struct.unpack("<H", records[main].get(b"QOBJ"))[0] == 10
     assert struct.unpack("<iB3x", records[main].get(b"QSTA")) == (1, 1)
     aliases = [struct.unpack("<I", value)[0] for tag, value in records[main].subs if tag == b"ALST"]
     assert aliases == [0, 1, 2]
-    assert records[beam_ref].flags & 0xC00 == 0xC00
+    assert records[light_ref].flags & 0xC00 == 0xC00
+    assert struct.unpack("<I", records[light_ref].get(b"NAME"))[0] == light
+    assert prefix | 0xEA4A1 not in records and prefix | 0xEA4A2 not in records
     assert records[safe_ref].flags & 0x400
-    assert records[beam].flags & 0x100000
-    assert records[beam].text(b"MODL") == r"DLC01\Effects\DLC1WayShrineLightBeam01.nif"
-    assert records[prefix | 0xC8167].text(b"MODL") == r"ElderSoulsDeath\DeathMarker.nif"
+    light_data = records[light].get(b"DATA")
+    assert struct.unpack_from("<I", light_data, 4)[0] == marker["light"]["radius"]
+    assert list(light_data[8:11]) == marker["light"]["rgb"]
+    assert struct.unpack_from("<I", light_data, 12)[0] == 0x9
+    assert struct.unpack_from("<3f", light_data, 28) == tuple(
+        struct.unpack("<f", struct.pack("<f", value))[0] for value in (1.2, 0.08, 0.0))
+    assert records[light].get(b"FNAM") == struct.pack("<f", marker["light"]["fade"])
+    controller_binding = next(properties for name, properties in scripts(records[main].get(b"VMAD"), main)
+                              if name.casefold() == "eldersouls_deathscript")
+    for prop, offset in zip(("gravelightx", "gravelighty", "gravelightz"), marker["light"]["offset"]):
+        assert isinstance(controller_binding[prop], float) and controller_binding[prop] == offset
+    assert records[prefix | 0xC8167].text(b"MODL") == r"ElderSoulsDeath\DeathMarkerFire.nif"
     realm = json.loads((stage / "generated-source/realm-records.json").read_text())
     assert prefix | 0xEA4A6 not in records and prefix | 0xEA4AA not in records and prefix | 0xEA4AB not in records
     assert prefix | 0xEA4A0 not in records
@@ -159,7 +177,11 @@ def verify(stage: Path):
             pex = read_pex((stage / "compiled" / (name + ".pex")).read_bytes())[name.casefold()]
             missing = set(properties) - set(pex["properties"])
             assert not missing, (name, missing)
-            for prop, (fid, alias) in properties.items():
+            for prop, value in properties.items():
+                if isinstance(value, float):
+                    assert pex["properties"][prop].casefold() == "float", (name, prop)
+                    continue
+                fid, alias = value
                 if pex["properties"][prop] == "referencealias":
                     assert fid == main and alias in aliases, (name, prop, fid, alias)
                 else:
@@ -169,6 +191,8 @@ def verify(stage: Path):
     # the native activation record, never from sit events or the player's furniture reference.
     controller = read_pex((stage / "compiled/ElderSouls_DeathScript.pex").read_bytes())["eldersouls_deathscript"]
     player_alias = read_pex((stage / "compiled/ElderSouls_Death_PlayerAliasScript.pex").read_bytes())["eldersouls_death_playeraliasscript"]
+    assert "beamref" not in controller["properties"]
+    assert controller["properties"]["gravelightref"] == "objectreference"
     assert ("esdeathnative", "lastactivatedbed") in controller["calls"]
     assert "getfurniturereference" not in controller["methods"], "The controller must not read the bed from the furniture reference"
     assert not {"onsit", "ongetup"} & player_alias["functions"], "The player alias must not track seating"

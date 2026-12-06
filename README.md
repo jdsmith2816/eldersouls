@@ -217,7 +217,7 @@ For a manual spot-check, use SSEEdit's "Create delta patch using..." on scratch 
 
 This mod implements Soulsborne-style death and skill training. Gold replaces Souls. After an uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, check the remaining gold, then Confirm or Cancel. Loading the save that sleep made opens the panel again; Cancel or Escape closes it without spending gold or changing ranks. Each rank raises the next rank's price. Training books also increase skills.
 
-An uninterrupted sleep in an owned or rented bed sets your respawn point. Dungeon beds do not set a checkpoint unless their location is also marked as a player home. On an ordinary death, you lose the gold you carry and return to your respawn point. One grave holds the recoverable amount, with a light beam and the quest objective "Recover your lost gold". Recovering the grave pays once. Dying again replaces the previous grave and its gold.
+An uninterrupted sleep in an owned or rented bed sets your respawn point. Dungeon beds do not set a checkpoint unless their location is also marked as a player home. On an ordinary death, you lose the gold you carry and return to your respawn point. One grave holds the recoverable amount, with a pale soul flame, a matching light and the quest objective "Recover your lost gold". Recovering the grave pays once. Dying again replaces the previous grave and its gold.
 
 Some quest areas and jails cannot safely return you to a bed. A warning appears the first time you enter a guarded location. Defeat there, or while a quest disables fast travel, causes a normal death and reload without changing your previous grave.
 

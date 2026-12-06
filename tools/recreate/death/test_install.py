@@ -1,4 +1,5 @@
 """Artifact replacement must not change a separately deployed hardlink."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,30 @@ def test_replacement_keeps_deployed_hardlink_unchanged():
         assert installed.read_bytes() == b'release'
         assert deployed.read_bytes() == b'release'
         assert sorted(path.name for path in root.iterdir()) == ['deployed', 'installed', 'source']
+
+
+def test_unchanged_artifact_keeps_its_identity_with_an_open_reader(tmp_path):
+    source, installed = tmp_path / 'source', tmp_path / 'installed'
+    source.write_bytes(b'release')
+    installed.write_bytes(b'release')
+    identity = installed.stat().st_ino
+    with installed.open('rb') as reader:
+        replace_file(source, installed)
+        assert reader.read() == b'release'
+    assert installed.stat().st_ino == identity
+    assert sorted(path.name for path in tmp_path.iterdir()) == ['installed', 'source']
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows readers deny deletion without FILE_SHARE_DELETE')
+def test_changed_artifact_with_an_open_reader_fails_without_overwriting(tmp_path):
+    source, installed = tmp_path / 'source', tmp_path / 'installed'
+    source.write_bytes(b'candidate')
+    installed.write_bytes(b'release')
+    with installed.open('rb'):
+        with pytest.raises(PermissionError):
+            replace_file(source, installed)
+    assert installed.read_bytes() == b'release'
+    assert sorted(path.name for path in tmp_path.iterdir()) == ['installed', 'source']
 
 
 def test_failed_replacement_preserves_existing_artifact():
@@ -107,6 +132,10 @@ def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path
     }}))
     artifacts, retired = installer.plan(tmp_path)
     destinations = {relative for _, relative in artifacts}
+    marker = installer.CORE_MOD + "/meshes/ElderSoulsDeath/DeathMarkerFire.nif"
+    assert (tmp_path / "marker/meshes/ElderSoulsDeath/DeathMarkerFire.nif", marker) in artifacts
+    assert marker not in retired
+    assert installer.CORE_MOD + "/meshes/ElderSoulsDeath/DeathMarker.new.nif" in retired
     assert installer.CORE_MOD + "/Scripts/Core.pex" in destinations
     assert installer.pack_mod("vigilant") + "/Scripts/Memory.pex" in destinations
     assert installer.CORE_MOD + "/Scripts/Memory.pex" not in destinations
@@ -115,3 +144,31 @@ def test_script_and_record_packs_leave_no_third_party_artifacts_in_core(tmp_path
     assert installer.pack_mod("vigilant") + "/" + installer.VIGILANT in destinations
     assert installer.pack_mod("lal") + "/" + voice in destinations
     assert installer.CORE_MOD + "/" + voice in retired
+
+
+def test_install_replaces_a_stale_release_ini(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(installer.ROOT / 'tools/upgrade'))
+    monkeypatch.setattr(installer, 'ROOT', tmp_path)
+    instance = tmp_path / 'MO2'
+    monkeypatch.setattr(installer, 'MO2', instance)
+    monkeypatch.setattr(installer, 'instance_processes', lambda _: [])
+    monkeypatch.setattr(installer, 'verify', lambda _: None)
+    source = tmp_path / 'canonical.ini'
+    source.write_text('[EntryShaders]\nDoor=0\n[Saving]\nbRestrictSaving=1\n[Death]\nbQuestReloadDeaths=1\n')
+    relative = installer.CORE_MOD + '/SKSE/Plugins/ElderSoulsDeath.ini'
+    destination = instance / 'mods' / relative
+    destination.parent.mkdir(parents=True)
+    stale = b'[EntryShaders]\nDoor=1\n'
+    destination.write_bytes(stale)
+    (instance / 'profiles').mkdir()
+    manifest = tmp_path / 'tools/upgrade/manifest.toml'
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('mod = []\n')
+    monkeypatch.setattr(installer, 'plan', lambda _: ([(source, relative)], []))
+    stage = tmp_path / 'stage'
+    installer.install(stage)
+    assert destination.read_bytes() == source.read_bytes()
+    assert (stage / 'original/SKSE/Plugins/ElderSoulsDeath.ini').read_bytes() == stale
+    installed = json.loads((stage / 'installed.json').read_text())['files']
+    assert installed == [{'path': destination.relative_to(tmp_path).as_posix(),
+                          'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}]

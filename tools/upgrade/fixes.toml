@@ -7120,3 +7120,37 @@ status = "pending"
 recheck = "Run the parser and filename fixtures, ABI lint and ID audit. Compare the deterministic Lydia spell, perk and item fixture before and after."
 repo_paths = ["plugins/spell-perk-item-distributor/src/main.cpp", "plugins/spell-perk-item-distributor/src/config_path.h", "plugins/spell-perk-item-distributor/tests/parser_dump.cpp", "plugins/spell-perk-item-distributor/tests/check_distribution.py", "plugins/spell-perk-item-distributor/tests/SPIDReview_DISTR.ini"]
 evidence = ["plugins/spell-perk-item-distributor/tests/check_distribution.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "death-fire-grave-collision-order"
+mod = "Elder Souls - Death"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned marker retained in the original 1.5.3 Death mod."
+version = "Retained 1.5.3 DeathMarker.new.nif"
+affected = ["meshes/ElderSoulsDeath/DeathMarker.new.nif", "meshes/ElderSoulsDeath/DeathMarkerFire.nif"]
+problem = "The copied grave collision stores its MOPP before the compressed child shape. MOPP linking requests a native Havok shape that does not exist yet. Two animation sequences also retain four bindings each to removed shapes, and their object palette retains eight null entries."
+symptom = "Placing the original marker crashes at SkyrimSE.exe+0A882E6 in hkReferencedObject::AddReference with rcx=0, called by bhkMoppBvTreeShape::LinkObject."
+fix = "Build DeathMarkerFire.nif from source SHA-256 59909c0b0e35fe9f5ce1b4b585fc3e9346f5ce33243a3c7aafb6643a1bc0f3c4. Store collision children first, rewrite collision links, and remove the missing-shape sequence bindings and null palette entries. Preserve the stone geometry, collision data and behavior path. Tint and effect fitting are recorded separately."
+apply = "Build the canonical plugin with python tools/recreate/death/build_plugin.py --marker-source <original-DeathMarker.new.nif> --marker-variant soul, then run verify.py and install.py from the same directory. The installer deploys the repaired mesh and retires DeathMarker.new.nif."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "When the source changes, inspect collision order and animation targets again. Recheck placement, walking collision, two-death reuse, cell unload, active-grave save/load and recovery with the rebuilt model."
+repo_paths = ["tools/recreate/death/build_marker.py", "tools/recreate/death/test_marker.py", "tools/recreate/death/README.md"]
+evidence = ["tools/recreate/death/README.md", "https://github.com/jdsmith2816/eldersouls/issues/228"]
+
+[[fix]]
+id = "death-fire-grave-marker-tints"
+mod = "Elder Souls - Death"
+nexus = { mod = 0, file = 0 }
+nexus_reason = "List-owned marker retained in the original 1.5.3 Death mod."
+version = "Retained 1.5.3 DeathMarker.new.nif"
+affected = ["meshes/ElderSoulsDeath/DeathMarkerFire.nif", "Elder Souls - Death.esp:0EA4AF", "Elder Souls - Death.esp:0EA4B0", "Scripts/ElderSouls_DeathScript.pex"]
+problem = "The retained fire effect multiplies its shader colours by inherited blue palette and red vertex RGB. Its inner surface mesh and long-lived fire particles form a tall column. The curator wants a tinted fire marker fitted over the tombstone without a sky beam."
+symptom = "A thin tall streak remains above the small stone after uniform parent scaling."
+fix = "Ship the curator-selected soul flame with a matching radius-200 point light and no sky beam. Recolour both animation loops and base shaders, preserve palette opacity without blue palette RGB, and neutralize surface vertex hue without changing alpha. Fit the inner surface responsible for the streak separately from the outer surface, rebuild their bounds, and shorten the fire emitter's height, speed, lifetime and vertical forces. Preserve the stone, collision and unscaled AttachLight offset. Move one persistent light with the grave during protected respawn and reconcile its enabled state without waiting."
+apply = "The canonical build_plugin.py generates the soul mesh and matching LIGH reference; install.py deploys it with the compiled controller. Ember and crimson remain optional comparison builds through --marker-variant."
+classification = "parity restoration"
+status = "applied"
+recheck = "When the source or light changes, review day, night and nearby face lighting again. Recheck low ceilings, physical collision, second-death movement, cell reload, active-grave save/load and recovery."
+repo_paths = ["tools/recreate/death/build_marker.py", "tools/recreate/death/test_marker.py", "tools/recreate/death/build_plugin.py", "tools/recreate/death/verify.py", "tools/recreate/death/install.py", "tools/recreate/death/test_install.py", "tools/recreate/death/runtime_tests.py", "tools/recreate/death/src/ElderSouls_DeathScript.psc", "tools/recreate/death/README.md"]
+evidence = ["tools/recreate/death/README.md", "https://github.com/jdsmith2816/eldersouls/issues/228"]

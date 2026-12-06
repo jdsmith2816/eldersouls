@@ -7,7 +7,10 @@ GlobalVariable Property ElderSouls_Death_PlayerGold Auto
 MiscObject Property Gold001 Auto
 ObjectReference Property DeathMarker Auto
 ObjectReference Property PlayerMarker Auto
-ObjectReference Property BeamRef Auto
+ObjectReference Property GraveLightRef Auto
+Float Property GraveLightX Auto
+Float Property GraveLightY Auto
+Float Property GraveLightZ Auto
 ObjectReference Property SafeGroundRef Auto
 ObjectReference Property TeleportMarker Auto
 Quest Property ARTHLALCharGenQuest Auto
@@ -161,7 +164,6 @@ Function Initialize()
     DeathMarker = PlayerRef.PlaceAtMe(ElderSouls_Death_DeathMarkerActivator, 1, true, true)
     EnsureDomainStack()
     firstCheckpointPending = !ClaimFirstCheckpoint()
-    BeamRef.BlockActivation(true)
     RegisterForSleep()
     RegisterForMenu("CustomMenu")
     deathOwnerVersion = 1
@@ -757,9 +759,10 @@ Function RunRespawn(Int token)
         RespawnPhase = 3
     EndIf
     If RespawnPhase == 3
+        GraveActive = false
         SetObjectiveDisplayed(10, false)
         GraveAlias.Clear()
-        BeamRef.Disable()
+        GraveLightRef.Disable()
         DeathMarker.Disable()
         DeathMarker.MoveTo(CaptureRef, abMatchRotation = false)
         PO3_SKSEFunctions.MoveToNearestNavmeshLocation(DeathMarker)
@@ -776,8 +779,7 @@ Function RunRespawn(Int token)
             EndIf
         EndIf
         DeathMarker.SetAngle(0.0, 0.0, 0.0)
-        BeamRef.MoveTo(DeathMarker, abMatchRotation = false)
-        BeamRef.SetAngle(0.0, 0.0, 0.0)
+        GraveLightRef.MoveTo(DeathMarker, GraveLightX, GraveLightY, GraveLightZ, false)
         GraveActive = true
         ReconcileGrave()
         SetActive(true)
@@ -1114,7 +1116,6 @@ Function RecoverAfterLoad()
     RegisterForSingleUpdate(2.0)
     MigrateDeathOwner()
     ESDeathNative.SetDeathArmed(true)
-    ReconcileGrave()
     ; A save written inside SaveTheGame's open window finishes its caller's work here; that stack abandons on load.
     Bool scrollSaved = pendingSave == 2 && saveRequested
     pendingSave = 0
@@ -1137,22 +1138,26 @@ Function RecoverAfterLoad()
         ESDeathNative.ClearDeathPresentation()
         Game.EnablePlayerControls()
         HoldSavingBlock()
+        ReconcileGrave()
         Debug.Trace("[Elder Souls Death] Discarded unsupported saved respawn without resuming its phase")
         Return
     EndIf
     If recoveryAbort != 0
         ESDeathNative.BeginDeathProtection()
+        ReconcileGrave()
         RegisterForSingleUpdate(0.1)
         Return
     EndIf
     If RespawnPhase != 0
         ESDeathNative.SetDeathLayer("black", 1.0, 0.0)
         ESDeathNative.BeginDeathProtection()
+        ReconcileGrave()
         RunRespawn(generation)
     Else
         ESDeathNative.EndDeathProtection()
         ESDeathNative.SetDeathLayer("black", 0.0, 0.0)
         ESDeathNative.SetDeathLayer("youDied", 0.0, 0.0)
+        ReconcileGrave()
     EndIf
 EndFunction
 
@@ -1175,16 +1180,15 @@ Function MigrateDeathOwner()
 EndFunction
 
 Function ReconcileGrave()
-    BeamRef.BlockActivation(true)
     If GraveActive
         GraveAlias.ForceRefTo(DeathMarker)
         DeathMarker.EnableNoWait()
-        BeamRef.EnableNoWait()
+        GraveLightRef.EnableNoWait()
         SetObjectiveDisplayed(10, true)
     Else
         SetObjectiveDisplayed(10, false)
         GraveAlias.Clear()
-        BeamRef.DisableNoWait()
+        GraveLightRef.DisableNoWait()
         If DeathMarker
             DeathMarker.DisableNoWait()
         EndIf

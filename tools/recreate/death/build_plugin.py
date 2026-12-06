@@ -20,12 +20,13 @@ from paths import GAME, MO2
 from build_realm_policy import generate, POLICY_SCRIPT
 from domain_slots import VIGILANT_PLUGIN as VIGILANT, load as load_slots
 import start_claims
+import build_marker
 
 NAME = "Elder Souls - Death.esp"
 OWN = 0x0E000000
 MAIN = OWN | 0xDC56B
-BEAM = OWN | 0xEA4A1
-BEAM_REF = OWN | 0xEA4A2
+GRAVE_LIGHT = OWN | 0xEA4AF
+GRAVE_LIGHT_REF = OWN | 0xEA4B0
 SAFE_REF = OWN | 0xEA4A3
 WAREHOUSE = OWN | 0x18C2F
 CAPTURE_REF = OWN | 0xEA4A8
@@ -67,8 +68,11 @@ def obj(fid, alias=-1):
 def script(name, properties):
     data = wtext(name) + struct.pack("<BH", 0, len(properties))
     for prop, value in properties.items():
-        target = obj(*value) if isinstance(value, tuple) else obj(value)
-        data += wtext(prop) + b"\x01\x01" + target
+        if isinstance(value, float):
+            data += wtext(prop) + b"\x04\x01" + struct.pack("<f", value)
+        else:
+            target = obj(*value) if isinstance(value, tuple) else obj(value)
+            data += wtext(prop) + b"\x01\x01" + target
     return data
 
 
@@ -111,8 +115,10 @@ def drop_ignored_condition(records):
 
 
 
-def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
+def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS,
+          marker_source: Path = build_marker.SOURCE, marker_variant: str = build_marker.DEFAULT_VARIANT):
     plugin = Plugin(source)
+    marker = build_marker.build(marker_source, output.parent.parent / "marker" / build_marker.MODEL, marker_variant)
     realm = generate(output.parent.parent / "generated-source")
     if len(plugin.masters) != 14 or plugin.masters[1] != "Dawnguard.esm":
         raise ValueError("Unexpected Death master layout")
@@ -127,7 +133,8 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
         "ElderSouls_Death_PlayerGold": OWN | 0xD746A,
         "Gold001": 0xF, "PlayerRef": 0x14,
         "XMarkerElderSoulsDeathRespawn": OWN | 0xB8E5E,
-        "GraveAlias": (MAIN, 1), "BeamRef": BEAM_REF, "SafeGroundRef": SAFE_REF,
+        "GraveAlias": (MAIN, 1), "GraveLightRef": GRAVE_LIGHT_REF, "SafeGroundRef": SAFE_REF,
+        **dict(zip(("GraveLightX", "GraveLightY", "GraveLightZ"), marker["light"]["offset"])),
         "TeleportMarker": OWN | 0xFB45,
         "CalmSpell": OWN | 0xFB4A, "CureSpell": OWN | 0x14C51,
         "DeathScreen": OWN | 0xD62,
@@ -157,6 +164,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     ]
     main.dirty = True
     records[OWN | 0xC8167].set(b"VMAD", vmad("ElderSouls_Death_DeathMarkerScript", {"ElderSouls_Death": MAIN}))
+    records[OWN | 0xC8167].set(b"MODL", ztext(marker["model"].removeprefix("meshes/").replace("/", "\\")))
     records[OWN | 0xEA49E].set(b"VMAD", vmad("ElderSouls_Death_KillTrackerScript", {
         "PlayerRef": 0x14, "Gold001": 0xF, "SkeeverFaction": 0x330B1,
         "ChickenFaction": 0xB2849, "HunterPreyFaction": 0xF1ABC,
@@ -171,7 +179,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     # The 1.5.3 phoenix hook, its training messages, and records nothing reads: the spoof_Mode globals,
     # the unused HealAll effect, and the GoldRequired global the training panel replaced.
     retired = {OWN | local for local in (0x9063C, 0xAA0A, 0xAA0E, 0xA4A5A, 0xAA0B, 0x9A841, 0xCD266, 0x1827, 0x1D8A, 0x1D8B,
-                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B, 0xDC56C, 0xEA4A0, 0xEA4A6, 0xEA4AA, 0xEA4AB)}
+                                         0xE166C, 0xE166D, 0xE166E, 0xE1670, 0x3E8B, 0xDC56C, 0xEA4A0, 0xEA4A1, 0xEA4A2, 0xEA4A6, 0xEA4AA, 0xEA4AB)}
     retired |= {0x44C, 0x44D, 0x44E, 0x44F, 0x451, 0x452, 0x453, 0x454, 0x455, 0x457, 0x458, 0x459, 0x45A, 0x45B, 0x45C,
                 0xFEAD5, 0xFEAD6, 0xFEAD7, 0xFEAD8, 0xFEAD9, 0xFEADA}
     def remove_retired(nodes):
@@ -195,14 +203,17 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     plugin.header.subs = kept
     plugin.header.dirty = True
     records[OWN | 0xD746A].set(b"FNAM", b"l")
-    # Copy only the stock wayshrine's visual fields. No shrine script or activation logic.
-    dawnguard = Plugin(MO2 / "Stock Game/Data/Dawnguard.esm")
-    stock_beam = next(r for r in dawnguard.records() if r.text(b"EDID") == "DLC1WayShrineLightBeam01")
-    beam = new_record("ACTI", BEAM, [(b"EDID", ztext("ElderSouls_Death_GraveBeam"))] +
-                      [(t, d) for t, d in stock_beam.subs if t in (b"OBND", b"MODL", b"MODT", b"PNAM")] +
-                      [(b"FNAM", struct.pack("<H", 2))], 0x00100000)
-    beam_ref = new_record("REFR", BEAM_REF, [(b"EDID", ztext("ElderSouls_Death_GraveBeamRef")),
-                         (b"NAME", u32(BEAM)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0xC00)
+    light = new_record("LIGH", GRAVE_LIGHT, [(b"EDID", ztext("ElderSouls_Death_GraveLight")),
+        (b"OBND", struct.pack("<6h", 0, 0, 0, 0, 0, 0)),
+        (b"DATA", struct.pack("<iI4BI6fIf", -1, marker["light"]["radius"], *marker["light"]["rgb"], 0,
+                             0x9, 1.0, 90.0, 1.0, 1.2, 0.08, 0.0, 0, 0.0)),
+        (b"FNAM", struct.pack("<f", marker["light"]["fade"]))])
+    light_ref = new_record("REFR", GRAVE_LIGHT_REF, [(b"EDID", ztext("ElderSouls_Death_GraveLightRef")),
+        (b"NAME", u32(GRAVE_LIGHT)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0xC00)
+    group_header = next(node.header for node in plugin.nodes if isinstance(node, Group))
+    light_group_index = next(index for index, node in enumerate(plugin.nodes)
+                             if isinstance(node, Group) and node.header[8:12] == b"STAT")
+    plugin.nodes.insert(light_group_index, Group(group_header[:8] + b"LIGH" + group_header[12:], [light]))
     safe_ref = new_record("REFR", SAFE_REF, [(b"EDID", ztext("ElderSouls_Death_SafeGroundRef")),
                          (b"NAME", u32(0x3B)), (b"DATA", struct.pack("<6f", 900, 1100, 6600, 0, 0, 0))], 0x400)
     capture_ref = new_record("REFR", CAPTURE_REF, [(b"EDID", ztext("ElderSouls_Death_CaptureRef")),
@@ -228,9 +239,9 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
                 continue
             label, kind = struct.unpack_from("<Ii", node.header, 8)
             if kind == 0 and node.header[8:12] == b"ACTI":
-                node.children += [beam, brazier]
+                node.children.append(brazier)
             if kind == 8 and label == WAREHOUSE:
-                node.children += [beam_ref, safe_ref, capture_ref, initial_ref]
+                node.children += [light_ref, safe_ref, capture_ref, initial_ref]
             if kind == 0 and node.header[8:12] == b"FLST":
                 node.children += lists
             if kind == 0 and node.header[8:12] == b"MESG":
@@ -264,7 +275,7 @@ def build(source: Path, output: Path, scan_cache: Path = start_claims.RECORDS):
     changed = [f"{r.fid:08X}" for r in plugin.records() if original.get(r.fid) != r.to_bytes()]
     result = {"output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
               "records": len(list(Plugin(output).records())), "changed_records": changed, "retired_records": [f"{fid:08X}" for fid in sorted(retired)],
-              "beam_model": beam.text(b"MODL"), "runtime_verified": False,
+              "marker": marker, "runtime_verified": False,
               "statue": build_statue(output.parent, active, scan_cache, policy["statue_warnings"])}
     (output.parent / "plugin.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
@@ -338,10 +349,12 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / ".scratch/death-fix/plugin" / NAME)
     parser.add_argument("--records", type=Path, default=start_claims.RECORDS,
                         help="the death audit's scan cache, which start_claims classifies the starts from")
+    parser.add_argument("--marker-source", type=Path, default=build_marker.SOURCE)
+    parser.add_argument("--marker-variant", choices=build_marker.STYLES, default=build_marker.DEFAULT_VARIANT)
     args = parser.parse_args()
     if args.source.resolve() == args.out.resolve():
         raise ValueError("Generate to a separate file")
-    build(args.source, args.out, args.records)
+    build(args.source, args.out, args.records, args.marker_source, args.marker_variant)
 
 
 

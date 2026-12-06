@@ -33,7 +33,7 @@ The death movie embeds the original transparent art at build time. The core reta
 
 The installer ships a PSC only when that source may be redistributed. The list-owned sources ship. A patched third-party source ships when its original mod or the Creation Kit script archive ships that source. A script recreated from its compiled PEX, marked `upstream_export` in the patch pins, ships only its PEX, and the installer retires any installed source for it. `build_script_overrides.py` records the rule as each script's `ship_source` in `.scratch/death-entry/script-overrides.json`. `compile_scripts.py` carries it into `compile.json`, and the installer refuses a row without it.
 
-The installer preserves an existing `ElderSoulsDeath.ini`. A new install receives the native companion's defaults. The independent gold switches and restart requirement are documented in the [native companion](../../../plugins/elder-souls-death/README.md).
+The installer always installs the canonical list `ElderSoulsDeath.ini`, replacing stale settings. Keep dev variants in separate dev mods rather than editing the release file. The independent gold switches and restart requirement are documented in the [native companion](../../../plugins/elder-souls-death/README.md).
 
 ## Owned state
 
@@ -44,7 +44,7 @@ The installer preserves an existing `ElderSoulsDeath.ini`. A new install receive
 | 0 | Idle. Recovery and training are allowed. |
 | 1 | Capture the carried amount and death position before an authored wait. |
 | 2 | Hold the native death collapse and play YOU DIED. |
-| 3 | Hold black while moving the grave and beam and debiting the captured amount. |
+| 3 | Hold black while moving the grave and its light and debiting the captured amount. |
 | 4 | Revert transformation, heal, move to the hidden cell with the ragdoll intact, and get up. |
 | 5 | Arrive at the checkpoint and confirm standing before fading in. |
 
@@ -86,8 +86,8 @@ The Python generator edits the original Death records with the repository's plug
 |---|---|
 | `0DC56B` | Main quest. Scroll alias 0, optional grave alias 1, forced player alias 2. |
 | Objective 10 | "Recover your lost gold", with a target on alias 1. |
-| `0EA4A1` | Scriptless beam activator. Object interaction is disabled. |
-| `0EA4A2` | Persistent, initially disabled beam reference in the warehouse. |
+| `0EA4AF` | Matching radius-200 point light without shadows. |
+| `0EA4B0` | Persistent, initially disabled grave-light reference in the warehouse. |
 | `0EA4A3` | Fixed safe-ground marker. |
 | `0EA4A5` | Warned domains. Jail cells and dungeon keywords are native checks, not form lists. |
 | `0EA49E` | Kill reward quest. Ignored summon bases are `ignored_targets` in the realm packs, not a form list. |
@@ -97,9 +97,25 @@ The Python generator edits the original Death records with the repository's plug
 | `0EA4AD`, `0EA4AE` | Dedicated brazier activator and entry confirmation message. |
 | `Elder Souls - Death - VIGILANT.esp:000800`, `000801` | Coldharbour brazier and its initially disabled vanilla flame. The activator stays in the core plugin. |
 
-The beam uses `DLC01\Effects\DLC1WayShrineLightBeam01.nif` without changing its graph or sending recurring animation events. The generator binds the chicken and prey factions. It retires the old CELL whitelist, including its duplicate and WRLD entries, and the old spell-based death handlers.
+The grave uses the repaired soul-tinted fire marker and a separate matching point light. The light moves with the grave during protected respawn phase 3; recovery and load reconciliation only enable or disable it without waiting. There is no sky beam. The generator binds the chicken and prey factions. It retires the old CELL whitelist, including its duplicate and WRLD entries, and the old spell-based death handlers.
 
 The engine marks a Say Once line as said when it plays, before its end fragment shows the entry warning. Turn back would then hide that line for good. `dialogue_overrides.json` lists each patched topic info that carries Say Once. `GuardRecords` copies the winning info into a topic override that holds only the listed infos, clears ENAM bit `0x0004`, and appends any listed `GetStageDone` condition on the owning quest so an accepted line still disappears. The overrides are written to `Elder Souls - Death - VIGILANT.esp`, inserted immediately after the Death plugin. The build fails when a patched info is Say Once without an entry, when a winning info no longer has the listed flags, conditions, fragment script or quest, or when a plugin after the Death plugin would win the info. Each build writes the audit of every patched dialogue fragment to `.scratch/death-fix/say-once-audit.md`.
+
+### Fire grave marker
+
+The retained 1.5.3 `DeathMarker.new.nif` has a collision chain stored parent-first. Skyrim crashes while linking its MOPP shape before the compressed child shape exists. Both animation sequences also retain bindings to removed coal and flame shapes.
+
+The plugin generator builds the repaired model from that hash-pinned source. To build it separately:
+
+```text
+python tools/recreate/death/build_marker.py --source <original-DeathMarker.new.nif> --variant soul
+python tools/recreate/death/test_marker.py --source <original-DeathMarker.new.nif>
+```
+
+The output is `.scratch/death-fix/marker/meshes/ElderSoulsDeath/DeathMarkerFire.nif`. The builder orders collision children first and removes the missing-shape bindings and null palette entries. The curator selected `soul`, the default; `ember` and `crimson` remain comparison alternatives. Each variant recolours both animation loops and the effect shaders and retains palette opacity without the inherited blue palette RGB. It fits the inner and outer surface flames independently along their vertical billboard axis and neutralizes their inherited vertex hue without changing opacity. The inner flame and fire emitter start at the stone's top, with a shorter particle lifetime, lower speed and weaker vertical forces. The stone and its collision stay unchanged. The two world-space particle systems become local-space systems.
+
+The builder leaves the original `AttachLight` node unscaled. Its JSON supplies that node's offset, the matching light RGB, a 200-unit radius and a 0.65 fade. The generator binds the repaired model and creates a separate persistent `LIGH` reference with those values. The installer deploys the generated mesh with the plugin and compiled controller. No embedded light or sky-beam records are shipped.
+
 
 ### Statue warning
 

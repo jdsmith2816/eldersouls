@@ -41,7 +41,7 @@ REPORTED = ("row", "entry", "status", "result", "bundle", "duration_seconds", "e
 LOST = {"hang", "crash"}
 QUIT_VM_RACE = "SkyrimSE.exe+144EF1A"
 QUIT_VM_RACE_SECONDS = 8  # Both observed hits were within 3 s; the ruling says a few seconds.
-BEAM_REF = "Elder Souls - Death.esp:0EA4A2"
+GRAVE_LIGHT_REF = "Elder Souls - Death.esp:0EA4B0"
 # The statue rows talk to the Statue of Mara in LAL's start cell before character creation completes.
 CHARGEN = "Alternate Start - Live Another Life.esp:000DAF"
 STATUE_REF = "Alternate Start - Live Another Life.esp:1386B8"
@@ -383,8 +383,8 @@ class Row:
     def gold(self):
         return self.papyrus("ObjectReference", "GetItemCount", [GOLD], PLAYER)
 
-    def beam_disabled(self):
-        return self.papyrus("ObjectReference", "IsDisabled", target=self.resolve(BEAM_REF))
+    def light_disabled(self):
+        return self.papyrus("ObjectReference", "IsDisabled", target=self.resolve(GRAVE_LIGHT_REF))
 
     def ledger(self):
         return self.papyrus("GlobalVariable", "GetValueInt", target={"form": "ElderSouls_Death_PlayerGold"})
@@ -614,7 +614,7 @@ class Row:
                  "sleep_starts": self.query("GetSleepStartCount"), "sleep_stops": self.query("GetSleepStopCount"),
                  "sleep_interrupted": self.query("WasLastSleepInterrupted"),
                  "grave_position": self.position(reference(self.query("GetGraveReference"))),
-                 "beam_disabled": self.beam_disabled(),
+                 "light_disabled": self.light_disabled(),
                  "controls": [self.papyrus("Game", function) for function in CONTROLS],
                  "objective": self.papyrus("Quest", "IsObjectiveDisplayed", [10], QUEST)}
         path = self.out / (label + ".json")
@@ -863,7 +863,7 @@ class Row:
             self.check("killmove restored", after["killmove"], before["killmove"])
             self.check("owned controls restored", after["controls"], self.fixture["normal_controls"] if self.name in {"werewolf", "vampire-lord"} else before["controls"])
             self.check("grave objective active", after["objective"], True)
-            self.check("beam enabled", self.beam_disabled(), False)
+            self.check("grave light enabled", self.light_disabled(), False)
             self.check("death amount", after["ledger"], 0 if family == "ini" else before["gold"])
             self.check("death debit", after["gold"], before["gold"] if family == "ini" else 0)
             if self.name == "dispel":
@@ -947,7 +947,7 @@ class Row:
             self.check("guard preserves ledger", self.ledger(), before["ledger"])
             self.check("guard does not accept respawn", self.query("GetRespawnPhase"), 0)
             after = self.state("guard-after")
-            for field in ("ledger", "grave_position", "beam_disabled", "objective"):
+            for field in ("ledger", "grave_position", "light_disabled", "objective"):
                 self.check("guard preserves " + field, after[field], before[field])
             self.capture("guard-result")
         elif family == "entry":
