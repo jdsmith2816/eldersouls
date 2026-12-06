@@ -1,5 +1,7 @@
 """Byte preservation and destination contracts for the ordered Group B pass."""
 import json
+import itertools
+from collections import Counter
 import re
 import subprocess
 import struct
@@ -342,3 +344,144 @@ def test_staged_alex_fragment_matches_all_shipped_name_variants():
     assert [c["method"] for c in calls] == ["cowgirlscene", "getowningquest", "setstage"]
     assert calls[-1]["arguments"] == [{"kind": 3, "value": 15}]
     assert not (compiled.parent / "SDA_FGMaintenance.pex").exists()
+
+
+@pytest.mark.skipif(not (groupb.ROOT / ".scratch/groupb/combined/first/out").is_dir(),
+                    reason="Requires the staged Group B pass")
+def test_staged_dawnbreaker_excludes_only_serana(tmp_path):
+    """Reuse ForwardAudit's exhaustive predicate check on the generated records."""
+    work = groupb.ROOT / ".scratch/groupb/combined/first"
+    upstream = work / "out" / groupb.ROM / "Reliquary of Myth.esp"
+    staged = work / "out" / groupb.PATCHES / groupb.GP
+    keys = [0xFEE35, 0xFEE37, 0xFEE39, 0xFEFBC]
+    conditions = []
+    for path in (upstream, staged):
+        plugin = groupb.Plugin(path)
+        names = plugin.masters + [path.name]
+        effects = {record.fid & 0xffffff: record for record in plugin.records()
+                   if record.type == "MGEF" and names[record.fid >> 24].lower() == "skyrim.esm"}
+        decoded = {}
+        for key in keys:
+            decoded[key] = []
+            for tag, data in effects[key].subs:
+                if tag != b"CTDA":
+                    continue
+                flags, comparison, function, parameter, run_on = (
+                    data[0], struct.unpack_from("<f", data, 4)[0],
+                    struct.unpack_from("<H", data, 8)[0],
+                    struct.unpack_from("<I", data, 12)[0],
+                    struct.unpack_from("<I", data, 20)[0])
+                assert flags >> 5 == 0
+                assert run_on == 0
+                if function != 715:
+                    parameter = (names[parameter >> 24].lower(), parameter & 0xffffff)
+                decoded[key].append((flags, comparison, function, parameter, data[:12] + data[16:]))
+        conditions.append(decoded)
+
+    def evaluate(rows, actor):
+        result, group = True, False
+        for index, (flags, comparison, function, parameter, _) in enumerate(rows):
+            if function == 72:
+                assert parameter == ("dawnguard.esm", 0x2B6C)
+                value = actor["serana"]
+            elif function == 715:
+                value = actor["is_undead"]
+            elif function == 560:
+                assert parameter in (("skyrim.esm", 0x13796), ("skyrim.esm", 0x13797))
+                value = actor["undead_keyword" if parameter[1] == 0x13796 else "ghost_keyword"]
+            elif function == 69:
+                assert parameter == ("skyrim.esm", 0x1052A3)
+                value = actor["excluded_race"]
+            else:
+                raise AssertionError(function)
+            group = group or value == comparison
+            if not flags & 1 or index == len(rows) - 1:
+                result = result and group
+                group = False
+        return result
+
+    for key in keys:
+        old, new = conditions[0][key], conditions[1][key]
+        assert new[0][:4] == (0, 0, 72, ("dawnguard.esm", 0x2B6C))
+        assert new[1:] == old
+        for bits in itertools.product([False, True], repeat=5):
+            actor = dict(zip(("serana", "is_undead", "undead_keyword", "ghost_keyword", "excluded_race"), bits))
+            assert evaluate(new, actor) == (evaluate(old, actor) and not actor["serana"]), (key, actor)
+
+    subprocess.run(["dotnet", "run", "-c", "Release", "--project",
+                    str(groupb.ROOT / "tools/fix/serana/SeranaRebase"), "--", "dump",
+                    str(tmp_path / "records"), f"upstream={upstream}", f"staged={staged}",
+                    "--", *(f"{key:06X}:Skyrim.esm" for key in keys)],
+                   check=True, capture_output=True)
+    for folder in (tmp_path / "records").iterdir():
+        before = (folder / "upstream.txt").read_text()
+        after = (folder / "staged.txt").read_text()
+        before_record, before_links = before.split("\nCONDITIONS\n")[0], before.split("\nLINKS\n")[1]
+        after_record, after_links = after.split("\nCONDITIONS\n")[0], after.split("\nLINKS\n")[1]
+        pattern = r"(?ms)^    Conditions =>\n    \[\n.*?^    \]\n"
+        assert re.sub(pattern, "", before_record) == re.sub(pattern, "", after_record)
+        assert Counter(after_links.splitlines()) == Counter(before_links.splitlines()) + Counter([
+            "  IReferenceableObjectGetter 002B6C:Dawnguard.esm", "  ISkyrimMajorRecordGetter Null"])
+
+
+@pytest.mark.parametrize("drift", [None, "output", "installed", "lane", "references", "rerun", "open"])
+def test_apply_staged_installs_only_verified_output(tmp_path, monkeypatch, drift):
+    lane, work = tmp_path / "lane", tmp_path / "work"
+    source = work / "first/out" / groupb.PATCHES / groupb.GP
+    target = lane / "mods" / groupb.PATCHES / groupb.GP
+    source.parent.mkdir(parents=True)
+    target.parent.mkdir(parents=True)
+    flat_copy = tmp_path / "flat-General-Patch.esp"
+    source.write_bytes(b"verified")
+    target.write_bytes(b"original")
+    flat_copy.hardlink_to(target)
+    report = {
+        "lane": str(lane), "outputs": groupb.hashes(work / "first/out"),
+        "rerunByteIdentical": True, "newReferenceProblems": [], "applied": False,
+        "installationBaseline": {target.relative_to(lane).as_posix(): groupb.sha(target)}}
+    if drift == "output":
+        source.write_bytes(b"tampered")
+    elif drift == "installed":
+        target.write_bytes(b"another fix")
+    elif drift == "lane":
+        report["lane"] = str(tmp_path / "another-lane")
+    elif drift == "references":
+        report["newReferenceProblems"] = ["new missing link"]
+    elif drift == "rerun":
+        report["rerunByteIdentical"] = False
+    groupb.dump(work / "report.json", report)
+    monkeypatch.setattr(groupb, "ROOT", tmp_path)
+    monkeypatch.setattr(groupb, "SOURCE_MODS", ())
+    monkeypatch.setattr(groupb, "running", lambda: [{"Name": "SkyrimSE.exe"}] if drift == "open" else [])
+    if drift:
+        previous = target.read_bytes()
+        with pytest.raises(ValueError):
+            groupb.apply_staged(lane, work)
+        assert target.read_bytes() == previous
+        assert flat_copy.read_bytes() == previous
+        assert not json.loads((work / "report.json").read_text())["applied"]
+    else:
+        groupb.apply_staged(lane, work)
+        assert target.read_bytes() == b"verified"
+        assert flat_copy.read_bytes() == b"original"
+        backups = list((tmp_path / ".scratch/groupb/backup").rglob("*.esp.*"))
+        assert len(backups) == 1 and backups[0].read_bytes() == b"original"
+        assert json.loads((work / "report.json").read_text())["applied"]
+        groupb.apply_staged(lane, work)
+        assert target.read_bytes() == b"verified"
+        assert len(list((tmp_path / ".scratch/groupb/backup").rglob("*.esp.*"))) == 1
+
+
+@pytest.mark.parametrize("name", ["ModOrganizer.exe", "SkyrimSE.exe", "DynDOLODx64.exe"])
+def test_apply_guard_scopes_known_process_paths_to_selected_lane(tmp_path, monkeypatch, name):
+    lane = tmp_path / "MO2"
+    monkeypatch.setattr(groupb, "running", lambda: [
+        {"Name": name, "ExecutablePath": str(tmp_path / "flat/Game" / name)}])
+    groupb.closed(lane)
+    monkeypatch.setattr(groupb, "running", lambda: [
+        {"Name": name, "ExecutablePath": str(lane / "Stock Game" / name)}])
+    with pytest.raises(ValueError, match="Close this lane"):
+        groupb.closed(lane)
+    monkeypatch.setattr(groupb, "running", lambda: [{"Name": name, "ExecutablePath": None}])
+    with pytest.raises(ValueError, match="Close this lane"):
+        groupb.closed(lane)

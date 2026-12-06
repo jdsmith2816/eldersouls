@@ -62,10 +62,11 @@ def running():
     return [rows] if isinstance(rows, dict) else rows
 
 
-def closed():
-    processes = running()
+def closed(lane=MO2):
+    processes = [row for row in running() if not row.get("ExecutablePath") or
+                 Path(row["ExecutablePath"]).resolve().is_relative_to(lane.resolve())]
     if processes:
-        raise ValueError("Close MO2, Skyrim and DynDOLOD before applying: " + json.dumps(processes))
+        raise ValueError("Close this lane's MO2, Skyrim and DynDOLOD before applying: " + json.dumps(processes))
 
 
 def junction(source, target):
@@ -190,6 +191,7 @@ def pipeline(view, work, gp, synthesis):
     run(sys.executable, ROOT / "tools/fix/rom/backport.py", "--instance", view,
         "--general-patch", gp, "--synthesis", synthesis, "--out", rom, log=work / "rom.log")
     general_owned = {("dawnguard.esm", 0x11BAD), ("skyrim.esm", 0x10FC12)}
+    general_owned.update(("skyrim.esm", key) for key in (0xFEE35, 0xFEE37, 0xFEE39, 0xFEFBC))
     skeleton = {("reliquary of myth.esp", 0x2D9CC8)}
     for before, name, owned in ((gp, GP, general_owned), (synthesis, SYN, skeleton)):
         output = rom / PATCHES / name
@@ -314,6 +316,49 @@ def install_plan(lane, out):
     return rows
 
 
+def install(lane, out, apply):
+    if apply:
+        closed(lane)
+        for name in SOURCE_MODS:
+            if not (lane / "mods" / (name + " (1.6.1170)") / "meta.ini").exists():
+                raise ValueError("Install the source archives with tools/upgrade/apply.py before applying")
+    for source, target in install_plan(lane, out):
+        changed = not target.exists() or sha(source) != sha(target)
+        if changed:
+            print(f"{'install' if apply else 'would install'} {target.relative_to(lane)}")
+        if not apply or not changed:
+            continue
+        backup = ROOT / ".scratch/groupb/backup" / target.relative_to(lane)
+        if target.exists():
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            digest_backup = backup.with_name(backup.name + "." + sha(target))
+            if not digest_backup.exists():
+                shutil.copyfile(target, digest_backup)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        pending = target.with_name(target.name + ".groupb-pending")
+        shutil.copyfile(source, pending)
+        pending.replace(target)
+        if sha(target) != sha(source):
+            raise ValueError(f"Installed bytes differ: {target}")
+
+
+def apply_staged(lane, work):
+    report = json.loads((work / "report.json").read_text())
+    out = work / "first/out"
+    if report["lane"] != str(lane) or not report["rerunByteIdentical"] or report["newReferenceProblems"]:
+        raise ValueError("Staged output is not verified for this lane")
+    if hashes(out) != report["outputs"]:
+        raise ValueError("Staged output changed after verification")
+    for source, target in install_plan(lane, out):
+        current = sha(target) if target.exists() else None
+        if current not in (report["installationBaseline"][target.relative_to(lane).as_posix()], sha(source)):
+            raise ValueError(f"Installed input changed after staging: {target}")
+    install(lane, out, True)
+    report["applied"] = True
+    dump(work / "report.json", report)
+    print(f"Applied {len(report['outputs'])} verified staged files")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lane", type=Path, default=MO2)
@@ -321,13 +366,17 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true")
     mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--apply-staged", action="store_true", help="Install verified staging without rebuilding; refuse changed inputs")
     parser.add_argument("--audit-only", action="store_true", help="Audit the installed lane without rebuilding")
     args = parser.parse_args()
     lane, work = args.lane.resolve(), args.work.resolve()
     if not work.is_relative_to(ROOT / ".scratch"):
         parser.error("--work must be under .scratch")
+    if args.apply_staged:
+        apply_staged(lane, work)
+        return
     if args.apply:
-        closed()
+        closed(lane)
     if args.audit_only:
         result = audit(providers(lane), work, "applied-references")
         print(f"Installed reference audit: {len(result['problems'])} problems; {work / 'applied-references.json'}")
@@ -346,33 +395,13 @@ def main():
               "ownership": json.loads((work / "first/ownership.json").read_text()),
               "baselineReferenceProblems": len(baseline["problems"]),
               "combinedReferenceProblems": len(final["problems"]), "newReferenceProblems": regressions,
-              "applied": False}
+              "lane": str(lane), "installationBaseline": {
+                  target.relative_to(lane).as_posix(): sha(target) if target.exists() else None
+                  for _, target in install_plan(lane, out)}, "applied": False}
     dump(work / "report.json", report)
     if regressions:
         raise ValueError(f"{len(regressions)} new reference problems; see {work / 'report.json'}")
-    if args.apply:
-        for name in SOURCE_MODS:
-            if not (lane / "mods" / (name + " (1.6.1170)") / "meta.ini").exists():
-                raise ValueError("Install the source archives with tools/upgrade/apply.py before --apply")
-        closed()
-    for source, target in install_plan(lane, out):
-        changed = not target.exists() or sha(source) != sha(target)
-        if changed:
-            print(f"{'install' if args.apply else 'would install'} {target.relative_to(lane)}")
-        if not args.apply or not changed:
-            continue
-        backup = ROOT / ".scratch/groupb/backup" / target.relative_to(lane)
-        if target.exists():
-            backup.parent.mkdir(parents=True, exist_ok=True)
-            digest_backup = backup.with_name(backup.name + "." + sha(target))
-            if not digest_backup.exists():
-                shutil.copyfile(target, digest_backup)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        pending = target.with_name(target.name + ".groupb-pending")
-        shutil.copyfile(source, pending)
-        pending.replace(target)
-        if sha(target) != sha(source):
-            raise ValueError(f"Installed bytes differ: {target}")
+    install(lane, out, args.apply)
     report["applied"] = args.apply
     dump(work / "report.json", report)
     print(f"{'Applied' if args.apply else 'Staged'} {len(first_hashes)} files; rerun byte-identical; "

@@ -38,6 +38,22 @@
 schema_version = 1
 
 [[fix]]
+id = "sda-dawnbreaker-serana-exclusion"
+mod = "Serana Dialogue Add-On"
+nexus = { mod = 32161, file = 815283 }
+version = "4.4.1; Reliquary of Myth Classic backport"
+affected = ["0FEE35:Skyrim.esm", "0FEE37:Skyrim.esm", "0FEE39:Skyrim.esm", "0FEFBC:Skyrim.esm"]
+problem = "RoM wins the four Dawnbreaker effects without SDA 4.4.1's GetIsID(Serana) == 0 exclusion. The 1.5.3 list also lacked this protection."
+symptom = "[INFERENCE] Dawnbreaker's undead damage, turn and stagger effects can affect vampire Serana."
+fix = "Copy RoM's four records into the existing General Patch and prepend the target-subject Serana exclusion as an AND condition. Preserve all RoM fields and remaining conditions, including their order and OR flags."
+apply = "Installed through python tools/fix/groupb.py --apply-staged after a full verified staging run; ordinary rebuilds use --apply. In the Dev - Classic runtime row, the Dawnbreaker explosion spell affected a draugr while teammate Serana retained her health and received none of the protected effects. No save was written."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "After updating SDA or RoM, compare all four effect records and rerun the exhaustive Boolean check against the generated plugin. Remove the repair if the winning source already excludes Serana."
+repo_paths = ["tools/fix/groupb.py", "tools/fix/rom/RomBackport/Program.cs", "tools/fix/test_groupb.py"]
+evidence = ["tools/fix/test_groupb.py", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
 id = "oar-startup-overlay-presentation"
 mod = "Open Animation Replacer"
 nexus = { mod = 92109, file = 798222 }

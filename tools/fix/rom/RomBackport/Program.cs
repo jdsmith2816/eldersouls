@@ -146,6 +146,23 @@ using (var isc = SkyrimMod.CreateFromBinaryOverlay(
     general.MagicEffects.Set(priest);
 }
 
+var dawnbreakerKeys = new uint[] { 0xFEE35, 0xFEE37, 0xFEE39, 0xFEFBC }
+    .Select(id => new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), id)).ToHashSet();
+foreach (var key in dawnbreakerKeys)
+{
+    var effect = core.MagicEffects[key].DeepCopy();
+    var identity = new GetIsIDConditionData();
+    identity.Object.Link.SetTo(FormKey.Factory("002B6C:Dawnguard.esm"));
+    effect.Conditions.Insert(0, new ConditionFloat
+    {
+        CompareOperator = CompareOperator.EqualTo,
+        ComparisonValue = 0,
+        Flags = 0,
+        Data = identity
+    });
+    general.MagicEffects.Set(effect);
+}
+
 var allKeys = new HashSet<FormKey>();
 // These engine-created forms have no serialized records in Skyrim.esm.
 allKeys.Add(new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), 0x14));
@@ -172,7 +189,7 @@ foreach (var entry in plan.Plugins)
     var changed = new List<object>();
     foreach (var record in mod.EnumerateMajorRecords())
     {
-        var owned = entry.Kind == "artifact" || (entry.Kind == "general" && (record.FormKey == hammerKey || record.FormKey == priestKey)) ||
+        var owned = entry.Kind == "artifact" || (entry.Kind == "general" && (record.FormKey == hammerKey || record.FormKey == priestKey || dawnbreakerKeys.Contains(record.FormKey))) ||
             (entry.Kind == "synthesis" && record.FormKey == raceKey);
         if (!owned)
         {
