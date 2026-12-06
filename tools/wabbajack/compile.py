@@ -43,7 +43,7 @@ AUTHORED_INLINE = (
 INLINE_FILES = (
     "mods\\Monsters Merged\\Monsters Merged.esp", "mods\\NPC Retextures Merged\\NPC Retextures Merged.esp",
     "mods\\New Equippables Merged\\New Equippables Merged.esp", "mods\\Weathers Merged\\Weathers Merged.esp",
-    "mods\\Elder Souls - ALLGUD Output\\AllGUD - Alternate Textures Patch.esp",
+    "mods\\Elder Souls - Nemesis Output\\FNIS.esp",
 )
 
 

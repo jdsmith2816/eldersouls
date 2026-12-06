@@ -51,7 +51,8 @@ def host_exclusions(manifest: dict) -> set[str]:
 
 def assets_for(instance: Path, apiaries_failed: bool) -> list[Asset]:
     names = ["Elder Souls - LOD Output", "Elder Souls - Grass Cache",
-             "Elder Souls - Pandora Output", "Elder Souls - Pandora Patches"]
+             "Elder Souls - Pandora Output", "Elder Souls - Pandora Patches",
+             "Elder Souls - ALLGUD Output"]
     rows = [Asset(name, instance / "mods" / name, "host-generated") for name in names]
     profile = instance / "profiles" / "1. Elder Souls" / "modlist.txt"
     enabled = [line[1:] for line in profile.read_text(encoding="utf-8-sig").splitlines()
@@ -294,6 +295,8 @@ def main() -> int:
                 raise ValueError("Package Death with --death-only --source-commit to include its licenses and source")
             if asset.name == "Elder Souls - UI":
                 raise ValueError("Package UI with tools/wabbajack/package_ui.py --source-commit to include its licenses and source")
+            if any(file.suffix.casefold() == ".dll" for file in files):
+                raise ValueError("Package native plugins with tools/wabbajack/package_plugins.py --source-commit to include their licenses and source")
         if args.pack and asset.policy == "host-facegen" and not any(
                 p.suffix.casefold() in (".nif", ".bsa") for p in files):
             raise ValueError(f"FaceGen mod has no NIF or BSA files: {asset.source}")

@@ -87,6 +87,32 @@ class PreparationTests(unittest.TestCase):
             self.assertNotIn("mods\\Elder Souls - Water Material Fix", settings["NoMatchInclude"])
             self.assertNotIn("mods\\Unlisted", settings["NoMatchInclude"])
 
+    def test_fnis_proxy_is_inline_and_allgud_requires_its_archive(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            names = ("Elder Souls - Nemesis Output", "Elder Souls - ALLGUD Output")
+            for name, plugin in zip(names, ("FNIS.esp", "AllGUD - Alternate Textures Patch.esp")):
+                folder = root / "mods" / name
+                folder.mkdir(parents=True)
+                (folder / plugin).write_bytes(b"generated")
+            original = root / "original.wabbajack"
+            with zipfile.ZipFile(original, "w") as archive:
+                archive.writestr("modlist", json.dumps({"Directives": []}))
+            with patch.object(compiler, "WABBAJACK", original):
+                inline = compiler.inlined_folders(root)
+            self.assertIn("mods\\Elder Souls - Nemesis Output\\FNIS.esp", inline)
+            self.assertNotIn(
+                "mods\\Elder Souls - ALLGUD Output\\AllGUD - Alternate Textures Patch.esp", inline)
+            profile = root / "profiles/1. Elder Souls"
+            profile.mkdir(parents=True)
+            (profile / "modlist.txt").write_text("".join("+" + name + "\n" for name in names))
+            manifest = root / "tools/upgrade/manifest.toml"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text("")
+            with patch.object(package, "ROOT", root):
+                assets = {row.name: row for row in package.assets_for(root, False)}
+            self.assertEqual(assets["Elder Souls - ALLGUD Output"].policy, "host-generated")
+
     def test_editor_files_require_the_instances_own_deployment_record(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
@@ -250,6 +276,18 @@ class PreparationTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as error:
                 package.main()
             self.assertEqual(error.exception.code, 2)
+
+    def test_generic_packer_rejects_bare_native_dll(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "Native"
+            source.mkdir()
+            (source / "plugin.dll").write_bytes(b"native")
+            with patch.object(sys, "argv", ["package_assets.py", "--tag", "test", "--pack",
+                                           "--source-folder", str(source),
+                                           "--output-dir", str(root / "out")]):
+                with self.assertRaisesRegex(ValueError, "package_plugins.py --source-commit"):
+                    package.main()
 
     def test_oversize_single_file_is_not_a_broken_volume(self):
         with tempfile.TemporaryDirectory() as temporary:

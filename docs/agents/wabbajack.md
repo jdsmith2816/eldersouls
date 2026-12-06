@@ -19,6 +19,8 @@ The default `python tools\wabbajack\compile.py` writes settings under `Outputs\w
 
 `AUTHORED_INLINE` in `compile.py` names the list-owned repairs that ship inside the `.wabbajack`, including the Death compatibility plugins. Add a new repair there only when it follows that policy. Native recreations, including the water material fix, keep their published-release-asset policy. `package_assets.py` discovers enabled manifest `source` mods, but its inventory alone is not a downloadable source. Stage and publish their archives and download metas before compiling.
 
+`FNIS.esp` in `Elder Souls - Nemesis Output` is an inlined Nemesis compatibility proxy. Recover it through the original Nemesis XPMSE detector and its shipped `fnis_sse` template, not a reconstruction dummy. `Synthesis.esp` retains its original inline policy. Package `Elder Souls - ALLGUD Output` as a generated release asset with `package_assets.py --only "Elder Souls - ALLGUD Output" --pack --facegen-ready --tag classic-assets-2026-12-03 --stage-downloads`. Its real plugin and generated meshes must ship together; the plugin alone has no inline exception.
+
 A `CreateBSA` with zero `TEMP_BSA_FILES` directives means stale rows in Wabbajack's local `GlobalVFSCache5`. Delete those rows; the backup is `.scratch\wabbajack\GlobalVFSCache5.backup.sqlite`.
 
 ## Release assets
