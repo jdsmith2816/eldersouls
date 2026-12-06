@@ -5,7 +5,10 @@ using Mutagen.Bethesda.Archives;
 namespace ElderSoulsDeath.Patching;
 
 public sealed record InputLayout(string Source, string DataDirectory, string PluginsFile, string? LoadOrderFile,
-    IReadOnlyList<string> Roots, IReadOnlyList<string> IniFiles);
+    IReadOnlyList<string> Roots, IReadOnlyList<string> IniFiles)
+{
+    public string? ModListFile { get; init; }
+}
 
 public static class InputResolver
 {
@@ -36,7 +39,7 @@ public static class InputResolver
         var overwrite = Resolve("Settings", "overwrite_directory", "overwrite");
         if (Directory.Exists(overwrite)) roots.Add(overwrite);
         return new($"MO2 profile {profile}", data, Path.Combine(directory, "plugins.txt"), Path.Combine(directory, "loadorder.txt"), roots,
-            new[] { Path.Combine(directory, "Skyrim.ini"), Path.Combine(directory, "SkyrimCustom.ini") }.Where(File.Exists).ToArray());
+            new[] { Path.Combine(directory, "Skyrim.ini"), Path.Combine(directory, "SkyrimCustom.ini") }.Where(File.Exists).ToArray()) { ModListFile = Path.Combine(directory, "modlist.txt") };
     }
     public static InputLayout Deployed(string data, string plugins, string? loadOrder = null) =>
         new("Deployed Data", Path.GetFullPath(data), Path.GetFullPath(plugins), loadOrder is null ? null : Path.GetFullPath(loadOrder), [Path.GetFullPath(data)], []);
@@ -45,6 +48,7 @@ public static class InputResolver
     {
         if (!Directory.Exists(layout.DataDirectory)) throw new DirectoryNotFoundException(layout.DataDirectory);
         var inputs = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        inputs["resolver:ordered-roots"] = Identity.Digest(layout.Roots);
         var rootFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var root in layout.Roots)
             foreach (var path in Directory.EnumerateFiles(root)) rootFiles[Path.GetFileName(path)] = path;
@@ -68,7 +72,7 @@ public static class InputResolver
             var hash = Identity.FileHash(path); inputs[path] = hash;
             return new PluginInput(name, path, hash);
         }).ToArray();
-        foreach (var path in new[] { layout.PluginsFile, layout.LoadOrderFile }.OfType<string>().Concat(layout.IniFiles)) inputs[path] = Identity.FileHash(path);
+        foreach (var path in new[] { layout.PluginsFile, layout.LoadOrderFile, layout.ModListFile }.OfType<string>().Concat(layout.IniFiles)) inputs[path] = Identity.FileHash(path);
         var packs = new Dictionary<string, PackInput>(StringComparer.OrdinalIgnoreCase);
         foreach (var root in layout.Roots)
         {

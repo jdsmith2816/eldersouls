@@ -42,6 +42,10 @@ public sealed class ProviderTests : IDisposable
         Assert.Equal(3, input.Scripts["Scripts/Trigger.pex"].Count);
         Assert.False(input.Scripts.ContainsKey("Scripts/Hidden.pex"));
         Assert.Empty(input.Errors);
+        File.WriteAllText(Path.Combine(root, "custom-profiles/Test/modlist.txt"), "+Low\n+High\n");
+        var reordered = InputResolver.Scan(InputResolver.Mo2(root, "Test"));
+        var catalog = new Catalog { Packs = [], Realms = new Dictionary<string, System.Text.Json.Nodes.JsonObject>(), ScriptPins = new Dictionary<string, ScriptPin>() };
+        Assert.NotEqual(Classifier.Run(input, catalog).InputSha256, Classifier.Run(reordered, catalog).InputSha256);
     }
     [Fact] public void MalformedWinningPexIsScanFailure()
     {
