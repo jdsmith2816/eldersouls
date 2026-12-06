@@ -7012,3 +7012,51 @@ status = "applied"
 recheck = "Run the scoped tree review gate before the release compile. Re-review a changed reference, model or cell content and regenerate LOD in the release batch."
 repo_paths = ["tools/audit/tree_clipping.py", "tools/audit/tree_review_gate.py", "tools/audit/TreePlacementPatch/Program.cs", "tools/upgrade/manifest.toml"]
 evidence = ["https://github.com/jdsmith2816/eldersouls/issues/234"]
+
+[[fix]]
+id = "better-stealing-pending-load-state"
+mod = "Better Stealing"
+nexus = { mod = 32295, file = 122672 }
+version = "2.0.0.0"
+affected = ["SKSE/Plugins/BetterStealing.dll"]
+problem = "Deferred theft records retain raw forms and reference-counted world references across a save load. A pending theft can apply its old detection result to the newly loaded inventory. Destruction of the global queue can release engine references after engine shutdown."
+symptom = "Loading during the deferred theft window can change ownership in another save or dereference old forms."
+fix = "Discard deferred thefts, transfers and frame timers at pre-load, post-load, new game and main-menu entry. Block recording during loads. Release discarded engine references outside the mutex and keep the queue allocation through process exit. Clear saved transfer tags before accepting new thefts after a load. Preserve transfer order, stack matching, detection rules and configuration."
+apply = "Build only the better-stealing CMake target and install its BetterStealing.dll with the game closed."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "Queue a theft, load a different save before its deferred apply, and confirm the loaded inventory retains its ownership. Check both initial load and new-game boundaries."
+repo_paths = ["plugins/better-stealing/src/main.cpp"]
+evidence = ["plugins/better-stealing/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "better-stealing-normal-transfer-tags"
+mod = "Better Stealing"
+nexus = { mod = 32295, file = 122672 }
+version = "2.0.0.0"
+affected = ["SKSE/Plugins/BetterStealing.dll / inventory transfer tracking"]
+problem = "The original and recreation start transfer tags at float bit pattern 1. These subnormal values compare equal to zero when DAZ is enabled, both in the plugin reader and in the engine ExtraNorthRotation setter."
+symptom = "Container and pickpocket transfers lose their tracking identity and can retain their stolen flags."
+fix = "Allocate tags only in the positive normal finite float range. Decode tags by bits, preserving legacy subnormal tags for cleanup. Preserve transfer matching, detection results, price tests and configuration."
+apply = "Build only the better-stealing CMake target and install its BetterStealing.dll with the game closed."
+classification = "pre-existing bug"
+status = "pending"
+recheck = "Run better-stealing-test, including the DAZ negative control, when changing tag allocation or encoding. The engine setter must preserve each allocated tag."
+repo_paths = ["plugins/better-stealing/src/main.cpp", "plugins/better-stealing/src/Tags.h", "plugins/better-stealing/tests/TagsTest.cpp", "plugins/better-stealing/CMakeLists.txt"]
+evidence = ["plugins/better-stealing/tests/TagsTest.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]
+
+[[fix]]
+id = "better-stealing-empty-keyword-editor-id"
+mod = "Better Stealing"
+nexus = { mod = 32295, file = 122672 }
+version = "2.0.0.0"
+affected = ["SKSE/Plugins/BetterStealing.dll / keyword configuration"]
+problem = "BGSKeyword's virtual editor-ID getter returns the nullable BSFixedString data pointer. Resolving a configured keyword name converts every loaded keyword's returned pointer to std::string, including a keyword without EDID."
+symptom = "A configured keyword filter can crash during DataLoaded when another mod supplies a keyword without an editor ID."
+fix = "Use the keyword's BSFixedString c_str accessor, which returns an empty string for a missing editor ID. Preserve name matching and filter precedence."
+apply = "Build only the better-stealing CMake target and install its BetterStealing.dll with the game closed."
+classification = "parity restoration"
+status = "pending"
+recheck = "If the pinned keyword getter stops returning a nullable raw pointer, reassess the accessor choice. Keep empty configured keyword names excluded."
+repo_paths = ["plugins/better-stealing/src/main.cpp"]
+evidence = ["plugins/better-stealing/src/main.cpp", "https://github.com/alandtse/CommonLibSSE-NG/blob/0048f7342416deabaa547771aa743948f993ec9a/include/RE/B/BGSKeyword.h", "https://github.com/jdsmith2816/eldersouls/issues/229"]

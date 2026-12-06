@@ -1,5 +1,7 @@
 #include <xbyak/xbyak.h>
+#include "Tags.h"
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <charconv>
 #include <cmath>
@@ -130,7 +132,7 @@ namespace
 			output.clear();
 			for (const auto& name : Split(text)) {
 				for (auto keyword : handler->GetFormArray<RE::BGSKeyword>()) {
-					if (keyword && Lower(keyword->GetFormEditorID()) == Lower(name)) { output.push_back(keyword); }
+					if (keyword && Lower(keyword->formEditorID.c_str()) == Lower(name)) { output.push_back(keyword); }
 				}
 			}
 		};
@@ -143,7 +145,7 @@ namespace
 	{
 		static REL::Relocation<float(RE::ExtraDataList*)> get{ RELOCATION_ID(11773, 11919) };
 		const auto value = get(data);
-		return value == 0.0F ? 0 : std::bit_cast<std::uint32_t>(value);
+		return StealingTags::Read(value);
 	}
 	void SetTag(RE::ExtraDataList* data, std::uint32_t value)
 	{
@@ -169,10 +171,33 @@ namespace
 	};
 	struct Transfer { RE::TESForm* object; RE::TESForm* owner; int count; std::uint32_t tag; };
 	std::recursive_mutex mutex;
-	std::map<DWORD, std::vector<Theft>> thefts;
+	// Pending NiPointers must not release engine references during CRT shutdown.
+	auto& thefts = *new std::map<DWORD, std::vector<Theft>>;
 	std::optional<std::vector<Transfer>> transfers;
 	std::uint32_t tagCounter = 0;
 	int applyFrames = -1, pickpocketFrames = -1, cleanupFrames = -1;
+	std::atomic_bool loading = false;
+
+	void ResetPending()
+	{
+		std::map<DWORD, std::vector<Theft>> discarded;
+		{
+			std::scoped_lock lock(mutex);
+			discarded.swap(thefts);
+			transfers.reset();
+			applyFrames = pickpocketFrames = cleanupFrames = -1;
+		}
+		logger::info("Cleared pending theft state at game boundary ({} thread queues)", discarded.size());
+	}
+
+	struct MainMenu final : RE::BSTEventSink<RE::MenuOpenCloseEvent>
+	{
+		RE::BSEventNotifyControl ProcessEvent(const RE::MenuOpenCloseEvent* event, RE::BSTEventSource<RE::MenuOpenCloseEvent>*) override
+		{
+			if (event && event->opening && event->menuName == RE::MainMenu::MENU_NAME) { ResetPending(); }
+			return RE::BSEventNotifyControl::kContinue;
+		}
+	};
 
 	RE::NiPointer<RE::TESObjectREFR> ContainerTarget()
 	{
@@ -265,11 +290,14 @@ namespace
 	};
 	void AlarmBegin(Registers* registers)
 	{
+		if (loading) { return; }
+		RE::NiPointer<RE::TESObjectREFR> reference{ reinterpret_cast<RE::TESObjectREFR*>(registers->dx) };
 		std::scoped_lock lock(mutex);
+		if (loading) { return; }
 		auto& theft = Begin();
 		theft.type = CallerType(*reinterpret_cast<std::uintptr_t*>(registers->Stack()));
 		theft.thief = reinterpret_cast<RE::Actor*>(registers->cx);
-		theft.reference.reset(reinterpret_cast<RE::TESObjectREFR*>(registers->dx));
+		std::swap(theft.reference, reference);
 		theft.object = reinterpret_cast<RE::TESForm*>(registers->r8);
 		theft.count = static_cast<int>(registers->r9);
 		theft.owner = *reinterpret_cast<RE::TESForm**>(registers->Stack() + 48);
@@ -277,6 +305,7 @@ namespace
 	void AlarmEnd(Registers* registers)
 	{
 		std::scoped_lock lock(mutex);
+		if (loading) { return; }
 		auto found = thefts.find(GetCurrentThreadId());
 		if (found == thefts.end() || found->second.empty() || found->second.back().finished) { return; }
 		auto& theft = found->second.back();
@@ -285,17 +314,20 @@ namespace
 	}
 	void OpenContainer(Registers*)
 	{
+		if (loading) { return; }
 		auto target = PickpocketTarget();
 		std::scoped_lock lock(mutex);
+		if (loading) { return; }
 		transfers.emplace(); cleanupFrames = 3;
 		if (target) {
 			auto& theft = Begin(); theft.type = Type::pickpocket; theft.thief = RE::PlayerCharacter::GetSingleton();
-			theft.owner = target->GetBaseObject(); theft.reference = std::move(target); theft.object = nullptr; theft.count = 0; theft.detected = false;
+			theft.owner = target->GetBaseObject(); std::swap(theft.reference, target); theft.object = nullptr; theft.count = 0; theft.detected = false;
 			theft.finished = true; pickpocketFrames = 3;
 		}
 	}
 	void TransferItem(Registers* registers, bool returning)
 	{
+		if (loading) { return; }
 		auto target = PickpocketTarget();
 		if (!target && RE::ContainerMenu::GetContainerMode() == RE::ContainerMenu::ContainerMode::kSteal) { target = ContainerTarget(); }
 		auto player = RE::PlayerCharacter::GetSingleton();
@@ -309,14 +341,14 @@ namespace
 		auto owner = data->GetOwner(); auto tag = Tag(data);
 		if (!owner || (tag & 0x80000000U) || owner->GetFormID() == permanentOwner) { return; }
 		if (!returning) {
-			{ std::scoped_lock lock(mutex); tag = ++tagCounter; if (tagCounter >= 0x40000000U) { tagCounter = 0; } }
+			{ std::scoped_lock lock(mutex); if (loading || !transfers) { return; } tagCounter = tag = StealingTags::Next(tagCounter); }
 			SetTag(data, tag);
 			std::scoped_lock lock(mutex);
-			if (transfers) { transfers->push_back({ object, owner, count, tag }); }
+			if (!loading && transfers) { transfers->push_back({ object, owner, count, tag }); }
 		} else {
 			if (tag) { SetTag(data, 0); }
 			std::scoped_lock lock(mutex);
-			if (!transfers) { return; }
+			if (loading || !transfers) { return; }
 			for (std::size_t index = transfers->size(); index > 0 && count > 0;) {
 				--index; auto& item = (*transfers)[index];
 				if (item.object == object && item.owner == owner && item.tag == tag) {
@@ -336,6 +368,7 @@ namespace
 	}
 	void Frame(Registers*)
 	{
+		if (loading) { return; }
 		const bool pickpocketing = PickpocketTarget() != nullptr;
 		const bool containerOpen = RE::ContainerMenu::GetTargetRefHandle() != 0;
 		auto main = RE::Main::GetSingleton(); auto ui = RE::UI::GetSingleton();
@@ -345,6 +378,7 @@ namespace
 		bool cleanup = false;
 		{
 			std::scoped_lock lock(mutex);
+			if (loading) { return; }
 			if (Due(pickpocketFrames, !pickpocketing)) { applyFrames = 0; }
 			if (Due(applyFrames, unpaused)) {
 				for (auto it = thefts.begin(); it != thefts.end();) {
@@ -430,7 +464,25 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 	if (!Install()) { return false; }
 	if (settings.enabled) {
 		SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* message) {
-			if (message->type == SKSE::MessagingInterface::kDataLoaded) { ResolveForms(); }
+			switch (message->type) {
+			case SKSE::MessagingInterface::kDataLoaded:
+				ResolveForms();
+				if (auto ui = RE::UI::GetSingleton()) { static MainMenu menu; ui->AddEventSink(&menu); }
+				break;
+			case SKSE::MessagingInterface::kPreLoadGame:
+				loading = true;
+				ResetPending();
+				break;
+			case SKSE::MessagingInterface::kPostLoadGame:
+				ResetPending();
+				if (auto player = RE::PlayerCharacter::GetSingleton()) { Cleanup(player->GetInventoryChanges()); }
+				loading = false;
+				break;
+			case SKSE::MessagingInterface::kNewGame:
+				ResetPending();
+				loading = false;
+				break;
+			}
 		});
 	}
 	return true;
