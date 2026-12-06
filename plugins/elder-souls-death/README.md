@@ -122,6 +122,78 @@ These are accepted Classic warning edge cases, not observed crash or save-corrup
 | A guarded door cancels silently. | A damaged or mismatched installation lacks the domain's warning token. The generated core normally supplies every token. Cancellation is safer than inventing consent. |
 | An extra arrival notice appears for an unrecognized destination. | The unknown-domain fallback uses the location or cell when no domain token is available. An incomplete integration can therefore warn separately after entry. The fallback retains the safety warning rather than guessing a domain. |
 
+## Supporting another mod
+
+You do not need a pack for every mod. Review mods that add places, travel, character starts, special recovery, transformations, or actors that should not award kill gold.
+
+### Check what the mod adds
+
+1. Open the mod and its required masters in xEdit. Review the winning records, including patches later in your load order.
+2. Find its `WRLD`, interior `CELL`, and `LCTN` records. Follow each cell's location and the location's parent chain. A domain can cover a world, a location and its descendants, or specific cells.
+3. Follow placed doors' `XTEL` destinations in both directions. Check locks, disabled references, and enable parents. Include automatic doors that travel without an activation key.
+4. Inspect `VMAD` attachments and properties on portals, books, trigger volumes, quests, and dialogue fragments. Trace the owning scripts for `MoveTo`, stage changes, and scenes that transport the player.
+5. Review new start quests, player recovery aliases, summons or other excluded kill targets, and transformation scripts.
+
+A guarded realm is a reviewed place or quest interval where returning to an outside checkpoint would bypass a lock, escape a prison, or break a scene. Death there uses ordinary reload instead of respawn, unless an existing quest owns recovery. A new dungeon or worldspace is not automatically such a realm. Establish whether the player has a usable return route, not merely a linked door or parent world.
+
+In xEdit, WRLD DATA `0x02` means "Can't Fast Travel". It is a reason to investigate, not a complete realm detector. CELL DATA `0x0004` means "Can Travel From Here", not "locked". A disabled door, a debug room, or a one-way entrance does not prove a usable return path. The [integration review rules](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#integrating-a-new-mod) describe these checks.
+
+Use shipped packs as examples:
+
+- [Artifacts of Boethiah](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/artifactsofboethiah.json) covers world `004FC2` and cell `007244`. Its TombPortal `0387F9` points to arrival reference `00DD52`. The gate warns during quest `003DFB` stages 30 through 39, before the later stage-40 trigger.
+- [Glenmoril](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/glenmoril.json) separates hubs, missions, and the Scuttling Void. The hub window begins when quest `007733` stage 70 is done and ends when stage 80 is done. Mission dialogue and replay chalices also need review because their scripts own the journey.
+- [Beyond Reach, whose plugin is `arnima.esm`](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/arnima.json), guards the main province only during listed quest windows, but guards its pocket realms permanently. Quarry trigger `6BD4E2` uses a stage-70 confirmation for quest `3B67E6`. Teleport stones select among destinations in their scripts.
+
+In xEdit, use the file-local IDs above with their owning plugins, not another profile's load-order prefix.
+
+### Choose JSON rules or a full integration
+
+For a JSON-only change, use the [pack field reference and minimal example](docs/packs.md). You can add unsafe interior cells, ignored kill targets, world-flag exceptions, start gates, and entry bindings into existing generated domains without compiling anything. Ordinary load doors, including automatic doors, use their teleport destinations to find those domains.
+
+You can replace an existing domain's JSON policy or extend its forms, but do not add the same key in a second pack. Preserve its assigned slot and other rules. Install the JSON as `Data/SKSE/Plugins/ElderSoulsDeath/<id>.json` in its own mod folder above the core. Files load in filename order. All `requires` plugins must be active. Missing requirements skip the pack, and duplicate domain keys reject the later pack.
+
+A new named realm needs more than JSON in the current release. The generated policy script and plugin records must supply its key, slot, count, and warning token. Adding JSON alone can leave native entry confirmation without its required token and cancel the interaction. A player can write a cell, target, flag, start, or existing-domain rule alone. Adding a new named realm requires the repository build tools and the Creation Kit Papyrus compiler, but no DLL rebuild. Runtime addition of new named realms is planned, without a promised version.
+
+Script patches and `stage_confirms` are optional for script-driven travel. They add the pre-entry **Enter** or **Turn back** choice. Without them, the death system still works. Arrival in an unwarned, defined guarded realm shows the after-arrival **Continue** notice, and the realm's death rules apply. An undefined area is treated as ordinary ground unless another guard applies, such as a jail cell, a no-fast-travel world flag, or disabled fast-travel controls. Arrival detection runs on location changes and periodic updates, not only door activation. See the [player alias](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/src/ElderSouls_Death_PlayerAliasScript.psc) and the controller's [arrival observation](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/src/ElderSouls_DeathScript.psc#L421-L477) and [notice logic](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/src/ElderSouls_DeathScript.psc#L573-L632).
+
+For a pre-entry choice on script-driven travel, put the confirmation before the first quest, inventory, equipment, or one-shot trigger change. A JSON gate cannot interrupt every `MoveTo` call or undo an already committed scene. A `stage_confirms` row works only when the owning script already calls `ESDeathEntry.ConfirmStage`. If a scene has no safe cancellation point, use an acknowledgement rather than a false Turn back choice.
+
+For a repository integration, update the canonical [realm policy](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/realm_policy.json), [guard policy](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/guard_policy.json), or [ignored targets](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/ignored_targets.json), as applicable. Keep the saved slot table append-only. Then use these tools:
+
+- [write_packs.py](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/tools/write_packs.py) writes the per-mod JSON from canonical policy and saved slots.
+- [build_entries.py](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/tools/build_entries.py) reads the audit inventory and reviewed precursors. It regenerates gate bindings, entry inventories, and test cases. It does not create arbitrary safe script patches.
+- [Script patch manifests](https://github.com/jdsmith2816/eldersouls/tree/main/plugins/elder-souls-death/scripts/patches) pin original sources and winning PEX inputs by SHA-256. Keep patches here, not full third-party sources. The [override builder](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/tools/build_script_overrides.py) checks the pins and prepares patched sources under `.scratch/death-entry`.
+- [compile_scripts.py](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/compile_scripts.py) generates the policy script and uses the Creation Kit Papyrus compiler. It needs configured local tools, the pinned mod inputs, SKSE declarations, and Papyrus Extender declarations. It checks that compiled patches retain their entry calls.
+- [The build and install guide](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#build-and-install) covers record generation and installation. The installer separates each pack's JSON, patched PEX, and applicable records or voices from the core.
+
+Do not use `ignored_targets` to disable a mod's gameplay. Those forms only exclude matching actors or bases from kill-gold rewards. A start gate only delays initialization. New Statue of Mara warnings need generated dialogue and voice records.
+
+There is no JSON field for a new transformation system. The current [native recovery code](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/src/main.cpp#L540-L615) uses the vanilla werewolf or vampire-lord change quest and its recorded normal race. Check that a transformation overhaul preserves that contract. A different recovery contract needs implementation work, not an invented pack field.
+
+### Verify your pack
+
+1. Enable the pack and its required plugins in a disposable test profile. Restart Skyrim.
+2. Read `ElderSoulsDeath.log`. Check the [pack messages](docs/packs.md#log-messages) for skipped requirements, parser errors, duplicate keys, and unresolved forms. There is no per-pack success line. Compare the binding and policy totals with your expected rules.
+3. For a route with a pre-entry warning, approach the door or portal from an unwarned save through its normal quest route. Choose **Turn back**. Confirm that your position, quest stages, items, equipment, and one-shot trigger state remain unchanged.
+4. Retry and choose **Enter**. Confirm that the original journey runs once. After actual arrival, confirm that no second notice appears. Revisit and reload to check warning persistence. For an automatic door, leave its activation range before retrying.
+5. For a scripted route without pre-entry interception, travel normally. Confirm the after-arrival **Continue** notice and guarded death behavior instead of expecting a cancellable prompt.
+6. Test death inside the guarded interval and after every release branch. Confirm ordinary reload inside, the expected recovery outside, and an unchanged previous grave for guarded deaths. Test any quest-owned recovery separately.
+7. Audit automatic doors against the installed profile and its winning pack files.
+
+Run the automatic-door audit from the repository root:
+
+```text
+	python tools/recreate/death/audit_automatic_doors.py <automatic-doors.json> --out <report.json>
+```
+
+The [audit](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/audit_automatic_doors.py) takes an existing automatic-door inventory. It does not discover that inventory for you. The inventory has an `automatic` array whose rows name `reference`, `base`, and `entries`, with a `destination` in each entry. Use records from the same profile.
+
+The audit uses `1. Elder Souls` in the selected instance, not the profile currently open in MO2. `ES_MO2` selects another instance. For a differently named profile, adapt the local audit's [profile configuration](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/scan/config.py) before running it. Review `uncovered_guarded` in the report. A covered door has static native-cache eligibility, not proof that its quest route, attachment timing, or warning works in game.
+
+### Request official support
+
+[Open a GitHub issue on jdsmith2816/eldersouls](https://github.com/jdsmith2816/eldersouls/issues/new). Include the mod's Nexus link and the realms it adds. Name the doors, portals, quest journeys, or start options that need review. If you have them, include the owning plugin, local FormIDs, quest stages, and the Enter, Turn back, arrival, or death result you observed.
+
 ## Maintainer reference
 
 ### Architecture and thread ownership

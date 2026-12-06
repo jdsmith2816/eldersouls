@@ -6,53 +6,86 @@
 <meta name="description" content="Elder Souls - Death player guide and maintainer reference for Classic.">
 <title>Elder Souls - Death guide</title>
 <style>
-:root { color-scheme: light dark; --bg: #f8f6f1; --paper: #fffefa; --text: #252a2b; --muted: #526163; --line: #d8ddd8; --link: #205c68; --accent: #7a3f24; --soft: #eaf0eb; }
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3ec; --paper: #fffdf7; --text: #292f2b; --muted: #536156; --line: #cdd3c8;
+  --link: #315d49; --accent: #7a3f24; --soft: #e8ede4; --selection: #d2dfcd;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, Consolas, monospace;
+  --measure: 72ch;
+}
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1.5rem; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; }
-a { color: var(--link); text-underline-offset: .2em; }
-a:hover { text-decoration-thickness: .15em; }
-a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.75 var(--font-body); }
+::selection { background: var(--selection); color: var(--text); }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: .06em; }
+a:hover { text-decoration-thickness: .13em; }
+a:active { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .skip { position: absolute; top: -6rem; left: 1rem; padding: .5rem 1rem; background: var(--paper); z-index: 2; }
 .skip:focus { top: 1rem; }
-.layout { display: grid; grid-template-columns: 15rem minmax(0, 56rem); gap: 3rem; max-width: 80rem; margin: auto; padding: 3rem 2rem 5rem; }
-nav { align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: .88rem; line-height: 1.5; }
-nav p { color: var(--muted); font-weight: 650; margin-top: 0; }
-nav ul { list-style: none; padding-left: 0; }
-nav ul ul { padding-left: .9rem; font-size: .95em; border-left: 1px solid var(--line); margin-left: .2rem; }
-nav li { margin: .65rem 0; }
-nav a { text-decoration: none; }
-main { min-width: 0; }
-h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); line-height: 1.13; letter-spacing: -.035em; margin: 0 0 1.2rem; }
-h2 { font-size: 1.65rem; line-height: 1.25; margin: 3rem 0 1.2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-h3 { font-size: 1.2rem; line-height: 1.4; margin: 2rem 0 1rem; }
-p, ul, ol { margin: 1rem 0; }
-li { margin: .5rem 0; }
-main > p:first-of-type { font-size: 1.2rem; color: var(--muted); }
-blockquote { margin: 1.5rem 0; padding: .6rem 1.4rem; border-left: 4px solid var(--accent); background: var(--soft); font-size: 1.2rem; }
-code, pre { font-family: ui-monospace, Consolas, monospace; font-size: .88em; }
-code { background: var(--soft); padding: .1rem .25rem; border-radius: .2rem; overflow-wrap: anywhere; }
-pre { background: var(--soft); padding: 1rem 1.2rem; overflow-x: auto; line-height: 1.6; border: 1px solid var(--line); border-radius: .35rem; }
+.layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 3.5rem; max-width: calc(var(--measure) + 21.5rem); margin: auto; padding: 3.5rem 2rem 5rem; }
+.intro { grid-column: 2; min-width: 0; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.65; color: var(--muted); }
+.intro .source-note { margin-bottom: 0; font-size: .9rem; color: var(--muted); }
+nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-color: var(--line) var(--bg); font-size: .875rem; line-height: 1.5; padding: .25rem .5rem .5rem; margin-left: -.5rem; }
+nav p { color: var(--text); font: 1.2rem/1.4 var(--font-heading); margin: 0 0 1.25rem; }
+nav ul { list-style: none; padding-left: 0; margin: 0; }
+nav ul ul { margin: .25rem 0 .75rem .25rem; padding-left: .85rem; font-size: .95em; border-left: 1px solid var(--line); }
+nav li { margin: 0; }
+nav a { display: block; padding: .4rem 0; text-decoration: none; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+main { grid-column: 2; min-width: 0; }
+h1, h2 { font-family: var(--font-heading); font-weight: 400; text-wrap: balance; }
+h1 { font-size: 3.5rem; line-height: 1.12; letter-spacing: -.025em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.9rem; line-height: 1.3; margin: 3.5rem 0 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+main > h2:first-child { margin-top: 0; border-top: 0; }
+h3 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 1rem; font-weight: 650; text-wrap: balance; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol { margin: 1.15rem 0; }
+ul, ol { padding-left: 1.5rem; }
+li { margin: .65rem 0; padding-left: .15rem; }
+li::marker { color: var(--muted); }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--line); background: var(--soft); color: var(--accent); font: 1.4rem/1.55 var(--font-heading); }
+code, pre { font-family: var(--font-code); font-size: .88em; }
+code { background: var(--soft); padding: .1rem .25rem; border-radius: .15rem; overflow-wrap: anywhere; }
+pre { background: var(--soft); padding: 1rem 1.2rem; overflow-x: auto; scrollbar-color: var(--line) var(--soft); line-height: 1.6; border: 1px solid var(--line); }
 pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
-table { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.6; margin: 1.3rem 0; table-layout: fixed; }
+.table-hint { color: var(--muted); font-size: .85rem; margin: 1rem 0 .5rem; }
+.table-hint + .table-scroll { margin-top: .5rem; }
+.narrow-hint { display: none; }
+.table-scroll { overflow-x: auto; scrollbar-color: var(--muted) var(--soft); margin: 1.5rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; line-height: 1.65; table-layout: fixed; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: .85rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 th { background: var(--soft); font-weight: 650; }
 th:first-child, td:first-child { width: 30%; }
-#settings + p + table th:first-child, #settings + p + table td:first-child { width: 38%; }
-#settings + p + table th:nth-child(2), #settings + p + table td:nth-child(2) { width: 18%; }
+.settings-table { min-width: 38rem; }
+.settings-table th:first-child, .settings-table td:first-child { width: 33%; }
+.settings-table th:nth-child(2), .settings-table td:nth-child(2) { width: 14%; }
 tr:nth-child(even) td { background: var(--paper); }
-details { border: 1px solid var(--line); border-radius: .35rem; padding: 1rem; background: var(--paper); }
-summary { cursor: pointer; color: var(--link); font-weight: 600; }
-footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
-@media (prefers-color-scheme: dark) { :root { --bg: #161b1c; --paper: #1b2324; --text: #e1e7e1; --muted: #aabdb9; --line: #3a4947; --link: #93cfd1; --accent: #e5ad80; --soft: #25312f; } }
-@media (max-width: 850px) { .layout { display: block; padding: 2rem 1.2rem 3rem; } nav { position: static; max-height: none; margin-bottom: 2.5rem; border-bottom: 1px solid var(--line); padding-bottom: 1rem; } nav ul ul { display: none; } nav > .toc > ul { columns: 2; column-gap: 1.5rem; } nav li { break-inside: avoid; } th, td { padding: .65rem .45rem; } table { font-size: .88rem; } }
-@media (max-width: 450px) { nav > .toc > ul { columns: 1; } body { font-size: 1rem; } }
-@media print { :root { --bg: white; --paper: white; --text: black; --muted: #333; --line: #bbb; --link: black; --soft: #eee; } .layout { display: block; max-width: none; padding: 0; } nav, .skip { display: none; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; } }
+details { border-block: 1px solid var(--line); padding: 1rem 0; }
+summary { cursor: pointer; color: var(--link); font-weight: 600; padding: .35rem .25rem; }
+summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+details[open] > summary { margin-bottom: 1rem; }
+details table { min-width: 50rem; }
+details th:first-child, details td:first-child, details th:nth-child(2), details td:nth-child(2) { width: 22%; }
+footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .9rem; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171c19; --paper: #1c241e; --text: #e1e6dd; --muted: #afbeb0; --line: #3c4a3e; --link: #accfb8; --accent: #e5b48e; --soft: #252f27; --selection: #40533f; } }
+@media (max-width: 850px) { .layout { display: block; padding: 2rem 1.5rem 3rem; max-width: 76ch; } .intro { padding-bottom: 1.5rem; } h1 { font-size: 2.75rem; } nav { position: static; max-height: none; margin: 1.5rem 0 0; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); } nav p { font-size: 1.1rem; margin-bottom: .75rem; } nav ul ul { display: none; } nav > .toc > ul { columns: 2; column-gap: 1.5rem; } nav li { break-inside: avoid; padding: 0; } nav a { min-height: 2.75rem; padding: .65rem 0; } main > h2:first-child { padding-top: 2rem; } }
+@media (max-width: 700px) { .narrow-hint { display: block; } }
+@media (max-width: 540px) { .layout { padding: 1.75rem 1.25rem 3rem; } body { font-size: 1rem; } h1 { font-size: 2.5rem; } h2 { font-size: 1.75rem; } .intro > p:first-of-type { font-size: 1.125rem; } nav > .toc > ul { columns: 1; } th, td { padding: .75rem .6rem; } table { font-size: .9rem; } blockquote { padding-inline: 1rem; font-size: 1.25rem; } }
+@media print { :root { --bg: white; --paper: white; --text: black; --muted: #333; --line: #bbb; --link: black; --soft: #eee; --accent: black; } .layout { display: block; max-width: none; padding: 0; } nav, .skip { display: none; } h2, h3 { break-after: avoid; } pre { white-space: pre-wrap; } .table-scroll { overflow: visible; } .settings-table, details table { min-width: 0; } }
 </style>
 </head>
 <body>
 <a class="skip" href="#guide">Skip to the guide</a>
 <div class="layout">
+<header class="intro">
+<h1 id="elder-souls-death">Elder Souls - Death</h1>
+<p>Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.</p>
+<p class="source-note">This guide also has a <a href="../README.md">README text reference</a>. Save this HTML file for offline reading. Supporting source links need the repository or an internet connection.</p>
+</header>
 <nav aria-label="Contents"><p>Elder Souls Classic</p><div class="toc">
 <ul>
 <li><a href="#when-you-die">When you die</a></li>
@@ -66,6 +99,13 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <li><a href="#settings">Settings</a></li>
 <li><a href="#requirements-and-compatibility">Requirements and compatibility</a></li>
 <li><a href="#known-hypothetical-problems">Known hypothetical problems</a></li>
+<li><a href="#supporting-another-mod">Supporting another mod</a><ul>
+<li><a href="#check-what-the-mod-adds">Check what the mod adds</a></li>
+<li><a href="#choose-json-rules-or-a-full-integration">Choose JSON rules or a full integration</a></li>
+<li><a href="#verify-your-pack">Verify your pack</a></li>
+<li><a href="#request-official-support">Request official support</a></li>
+</ul>
+</li>
 <li><a href="#maintainer-reference">Maintainer reference</a><ul>
 <li><a href="#architecture-and-thread-ownership">Architecture and thread ownership</a></li>
 <li><a href="#packs-and-script-generation">Packs and script generation</a></li>
@@ -78,10 +118,7 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 </ul>
 </div>
 </nav>
-<main id="guide">
-<h1 id="elder-souls-death">Elder Souls - Death</h1>
-<p>Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.</p>
-<p>This guide also has a <a href="../README.md">README text reference</a>. Save this HTML file for offline reading. Supporting source links need the repository or an internet connection.</p>
+<main id="guide" aria-labelledby="elder-souls-death" tabindex="-1">
 <h2 id="when-you-die">When you die</h2>
 <ol>
 <li>Your character collapses and the <strong>YOU DIED</strong> title appears over the scene.</li>
@@ -97,6 +134,7 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <p>Some places cannot safely return you to an outside bed. In a guarded place, death uses Skyrim's ordinary death and reload without replacing your previous grave. A quest's temporary fast-travel block can also prevent respawn. The transformation quests' own fast-travel block is excluded.</p>
 <h3 id="which-places-are-guarded">Which places are guarded</h3>
 <p>The policy checks individual worlds, cells, locations, quest stages, and locked exits. A mod's entire map is not necessarily guarded at every stage.</p>
+<div class="table-scroll" role="region" aria-label="Guarded places" tabindex="0">
 <table>
 <thead>
 <tr>
@@ -131,9 +169,10 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 </tr>
 </tbody>
 </table>
+</div>
 <p>Apocrypha is a special case. Black Book entry warns, but the Black Book quest keeps its own death recovery. Brawls, the Companions rampage, and supported College training sessions also retain their own recovery where applicable.</p>
 <p>Sovngarde has no local respawn. The Coldharbour brazier exists in the generated integration, but its placement verification flags remain false. It is disabled and cannot currently earn a checkpoint.</p>
-<p>The exact conditions are in <a href="../../../tools/recreate/death/realm_policy.json">realm_policy.json</a> and <a href="../../../tools/recreate/death/guard_policy.json">guard_policy.json</a>. The <a href="../entry-coverage.md">entry coverage table</a> distinguishes first entries, internal travel, released quest intervals, and false positives.</p>
+<p>The exact conditions are in <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/realm_policy.json">realm_policy.json</a> and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/guard_policy.json">guard_policy.json</a>. The <a href="../entry-coverage.md">entry coverage table</a> distinguishes first entries, internal travel, released quest intervals, and false positives.</p>
 <h3 id="enter-or-turn-back">Enter or Turn back</h3>
 <p>Before an unwarned guarded door or audited portal takes you through, the mod asks:</p>
 <blockquote>
@@ -152,8 +191,10 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <p>With the default save restriction, sleep saves after updating the checkpoint. Interrupted sleep does neither. The Elder Scroll (Break) saves where you stand and is consumed only after a successful save. Combat, jumping or falling, and another script's save block prevent its use and leave the scroll intact. A failed save also leaves the scroll intact and shows a notice.</p>
 <p>A missing scroll returns about every 15 minutes of play and after uninterrupted sleep. The mod also saves at character initialization, at the first safe checkpoint after a deferred start, and at a successfully lit checkpoint brazier. These are numbered saves, not quicksaves. Loading a sleep save reopens training, which you can dismiss without buying anything.</p>
 <h2 id="settings">Settings</h2>
-<p>Edit <code>Data/SKSE/Plugins/ElderSoulsDeath.ini</code> in the winning mod, then restart Skyrim. The tracked defaults are in <a href="../ElderSoulsDeath.ini">ElderSoulsDeath.ini</a>. The installer replaces stale settings with that file.</p>
-<table>
+<p>Edit <code>Data/SKSE/Plugins/ElderSoulsDeath.ini</code> in the winning mod, then restart Skyrim. The tracked defaults are in <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/ElderSoulsDeath.ini">ElderSoulsDeath.ini</a>. The installer replaces stale settings with that file.</p>
+<p class="table-hint narrow-hint">Scroll horizontally to read all columns.</p>
+<div class="table-scroll" role="region" aria-label="Settings. Scroll horizontally on narrow screens." tabindex="0">
+<table class="settings-table">
 <thead>
 <tr>
 <th>Section and key</th>
@@ -219,6 +260,7 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 </tr>
 </tbody>
 </table>
+</div>
 <p>The six boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. Keep the shipped zeros for Classic.</p>
 <p>Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.</p>
 <h2 id="requirements-and-compatibility">Requirements and compatibility</h2>
@@ -229,6 +271,7 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <p>Each hook validates its own address and instruction boundary. A rejected hook disables its feature and logs the failure. Core hook failures produce an <strong>Elder Souls - Death:</strong> safety message after the HUD opens. If death interception is unavailable, deaths use Skyrim's normal reload. The automatic-door hook has separate validation and logging; its failure does not remove picked-door interception.</p>
 <h2 id="known-hypothetical-problems">Known hypothetical problems</h2>
 <p>These are accepted Classic warning edge cases, not observed crash or save-corruption reports. They require split-second overlap, unusual action during a pending warning, or a broken installation. None of these findings crashes the game, blocks a quest, or damages a save.</p>
+<div class="table-scroll" role="region" aria-label="Known hypothetical problems" tabindex="0">
 <table>
 <thead>
 <tr>
@@ -271,8 +314,62 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 </tr>
 </tbody>
 </table>
+</div>
+<h2 id="supporting-another-mod">Supporting another mod</h2>
+<p>You do not need a pack for every mod. Review mods that add places, travel, character starts, special recovery, transformations, or actors that should not award kill gold.</p>
+<h3 id="check-what-the-mod-adds">Check what the mod adds</h3>
+<ol>
+<li>Open the mod and its required masters in xEdit. Review the winning records, including patches later in your load order.</li>
+<li>Find its <code>WRLD</code>, interior <code>CELL</code>, and <code>LCTN</code> records. Follow each cell's location and the location's parent chain. A domain can cover a world, a location and its descendants, or specific cells.</li>
+<li>Follow placed doors' <code>XTEL</code> destinations in both directions. Check locks, disabled references, and enable parents. Include automatic doors that travel without an activation key.</li>
+<li>Inspect <code>VMAD</code> attachments and properties on portals, books, trigger volumes, quests, and dialogue fragments. Trace the owning scripts for <code>MoveTo</code>, stage changes, and scenes that transport the player.</li>
+<li>Review new start quests, player recovery aliases, summons or other excluded kill targets, and transformation scripts.</li>
+</ol>
+<p>A guarded realm is a reviewed place or quest interval where returning to an outside checkpoint would bypass a lock, escape a prison, or break a scene. Death there uses ordinary reload instead of respawn, unless an existing quest owns recovery. A new dungeon or worldspace is not automatically such a realm. Establish whether the player has a usable return route, not merely a linked door or parent world.</p>
+<p>In xEdit, WRLD DATA <code>0x02</code> means "Can't Fast Travel". It is a reason to investigate, not a complete realm detector. CELL DATA <code>0x0004</code> means "Can Travel From Here", not "locked". A disabled door, a debug room, or a one-way entrance does not prove a usable return path. The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#integrating-a-new-mod">integration review rules</a> describe these checks.</p>
+<p>Use shipped packs as examples:</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/artifactsofboethiah.json">Artifacts of Boethiah</a> covers world <code>004FC2</code> and cell <code>007244</code>. Its TombPortal <code>0387F9</code> points to arrival reference <code>00DD52</code>. The gate warns during quest <code>003DFB</code> stages 30 through 39, before the later stage-40 trigger.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/glenmoril.json">Glenmoril</a> separates hubs, missions, and the Scuttling Void. The hub window begins when quest <code>007733</code> stage 70 is done and ends when stage 80 is done. Mission dialogue and replay chalices also need review because their scripts own the journey.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/packs/arnima.json">Beyond Reach, whose plugin is <code>arnima.esm</code></a>, guards the main province only during listed quest windows, but guards its pocket realms permanently. Quarry trigger <code>6BD4E2</code> uses a stage-70 confirmation for quest <code>3B67E6</code>. Teleport stones select among destinations in their scripts.</li>
+</ul>
+<p>In xEdit, use the file-local IDs above with their owning plugins, not another profile's load-order prefix.</p>
+<h3 id="choose-json-rules-or-a-full-integration">Choose JSON rules or a full integration</h3>
+<p>For a JSON-only change, use the <a href="packs.md">pack field reference and minimal example</a>. You can add unsafe interior cells, ignored kill targets, world-flag exceptions, start gates, and entry bindings into existing generated domains without compiling anything. Ordinary load doors, including automatic doors, use their teleport destinations to find those domains.</p>
+<p>You can replace an existing domain's JSON policy or extend its forms, but do not add the same key in a second pack. Preserve its assigned slot and other rules. Install the JSON as <code>Data/SKSE/Plugins/ElderSoulsDeath/&lt;id&gt;.json</code> in its own mod folder above the core. Files load in filename order. All <code>requires</code> plugins must be active. Missing requirements skip the pack, and duplicate domain keys reject the later pack.</p>
+<p>A new named realm needs more than JSON in the current release. The generated policy script and plugin records must supply its key, slot, count, and warning token. Adding JSON alone can leave native entry confirmation without its required token and cancel the interaction. A player can write a cell, target, flag, start, or existing-domain rule alone. Adding a new named realm requires the repository build tools and the Creation Kit Papyrus compiler, but no DLL rebuild. Runtime addition of new named realms is planned, without a promised version.</p>
+<p>Script patches and <code>stage_confirms</code> are optional for script-driven travel. They add the pre-entry <strong>Enter</strong> or <strong>Turn back</strong> choice. Without them, the death system still works. Arrival in an unwarned, defined guarded realm shows the after-arrival <strong>Continue</strong> notice, and the realm's death rules apply. An undefined area is treated as ordinary ground unless another guard applies, such as a jail cell, a no-fast-travel world flag, or disabled fast-travel controls. Arrival detection runs on location changes and periodic updates, not only door activation. See the <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/src/ElderSouls_Death_PlayerAliasScript.psc">player alias</a> and the controller's <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/src/ElderSouls_DeathScript.psc#L421-L477">arrival observation</a> and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/src/ElderSouls_DeathScript.psc#L573-L632">notice logic</a>.</p>
+<p>For a pre-entry choice on script-driven travel, put the confirmation before the first quest, inventory, equipment, or one-shot trigger change. A JSON gate cannot interrupt every <code>MoveTo</code> call or undo an already committed scene. A <code>stage_confirms</code> row works only when the owning script already calls <code>ESDeathEntry.ConfirmStage</code>. If a scene has no safe cancellation point, use an acknowledgement rather than a false Turn back choice.</p>
+<p>For a repository integration, update the canonical <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/realm_policy.json">realm policy</a>, <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/guard_policy.json">guard policy</a>, or <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/ignored_targets.json">ignored targets</a>, as applicable. Keep the saved slot table append-only. Then use these tools:</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/tools/write_packs.py">write_packs.py</a> writes the per-mod JSON from canonical policy and saved slots.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/tools/build_entries.py">build_entries.py</a> reads the audit inventory and reviewed precursors. It regenerates gate bindings, entry inventories, and test cases. It does not create arbitrary safe script patches.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/tree/main/plugins/elder-souls-death/scripts/patches">Script patch manifests</a> pin original sources and winning PEX inputs by SHA-256. Keep patches here, not full third-party sources. The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/tools/build_script_overrides.py">override builder</a> checks the pins and prepares patched sources under <code>.scratch/death-entry</code>.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/compile_scripts.py">compile_scripts.py</a> generates the policy script and uses the Creation Kit Papyrus compiler. It needs configured local tools, the pinned mod inputs, SKSE declarations, and Papyrus Extender declarations. It checks that compiled patches retain their entry calls.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/README.md#build-and-install">The build and install guide</a> covers record generation and installation. The installer separates each pack's JSON, patched PEX, and applicable records or voices from the core.</li>
+</ul>
+<p>Do not use <code>ignored_targets</code> to disable a mod's gameplay. Those forms only exclude matching actors or bases from kill-gold rewards. A start gate only delays initialization. New Statue of Mara warnings need generated dialogue and voice records.</p>
+<p>There is no JSON field for a new transformation system. The current <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/src/main.cpp#L540-L615">native recovery code</a> uses the vanilla werewolf or vampire-lord change quest and its recorded normal race. Check that a transformation overhaul preserves that contract. A different recovery contract needs implementation work, not an invented pack field.</p>
+<h3 id="verify-your-pack">Verify your pack</h3>
+<ol>
+<li>Enable the pack and its required plugins in a disposable test profile. Restart Skyrim.</li>
+<li>Read <code>ElderSoulsDeath.log</code>. Check the <a href="packs.md#log-messages">pack messages</a> for skipped requirements, parser errors, duplicate keys, and unresolved forms. There is no per-pack success line. Compare the binding and policy totals with your expected rules.</li>
+<li>For a route with a pre-entry warning, approach the door or portal from an unwarned save through its normal quest route. Choose <strong>Turn back</strong>. Confirm that your position, quest stages, items, equipment, and one-shot trigger state remain unchanged.</li>
+<li>Retry and choose <strong>Enter</strong>. Confirm that the original journey runs once. After actual arrival, confirm that no second notice appears. Revisit and reload to check warning persistence. For an automatic door, leave its activation range before retrying.</li>
+<li>For a scripted route without pre-entry interception, travel normally. Confirm the after-arrival <strong>Continue</strong> notice and guarded death behavior instead of expecting a cancellable prompt.</li>
+<li>Test death inside the guarded interval and after every release branch. Confirm ordinary reload inside, the expected recovery outside, and an unchanged previous grave for guarded deaths. Test any quest-owned recovery separately.</li>
+<li>Audit automatic doors against the installed profile and its winning pack files.</li>
+</ol>
+<p>Run the automatic-door audit from the repository root:</p>
+<pre tabindex="0" aria-label="Automatic-door audit command"><code class="language-text">    python tools/recreate/death/audit_automatic_doors.py &lt;automatic-doors.json&gt; --out &lt;report.json&gt;
+</code></pre>
+<p>The <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/audit_automatic_doors.py">audit</a> takes an existing automatic-door inventory. It does not discover that inventory for you. The inventory has an <code>automatic</code> array whose rows name <code>reference</code>, <code>base</code>, and <code>entries</code>, with a <code>destination</code> in each entry. Use records from the same profile.</p>
+<p>The audit uses <code>1. Elder Souls</code> in the selected instance, not the profile currently open in MO2. <code>ES_MO2</code> selects another instance. For a differently named profile, adapt the local audit's <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/death/scan/config.py">profile configuration</a> before running it. Review <code>uncovered_guarded</code> in the report. A covered door has static native-cache eligibility, not proof that its quest route, attachment timing, or warning works in game.</p>
+<h3 id="request-official-support">Request official support</h3>
+<p><a href="https://github.com/jdsmith2816/eldersouls/issues/new">Open a GitHub issue on jdsmith2816/eldersouls</a>. Include the mod's Nexus link and the realms it adds. Name the doors, portals, quest journeys, or start options that need review. If you have them, include the owning plugin, local FormIDs, quest stages, and the Enter, Turn back, arrival, or death result you observed.</p>
 <h2 id="maintainer-reference">Maintainer reference</h2>
 <h3 id="architecture-and-thread-ownership">Architecture and thread ownership</h3>
+<div class="table-scroll" role="region" aria-label="Architecture and thread ownership" tabindex="0">
 <table>
 <thead>
 <tr>
@@ -307,7 +404,8 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 </tr>
 </tbody>
 </table>
-<p>Papyrus declarations live in <a href="../scripts/Source/ESDeathNative.psc">ESDeathNative.psc</a>. They are ordinary non-tasklet natives, but confirmation callbacks can still arrive on workers. Request natives lock their state and queue engine work. No native call waits synchronously for Papyrus.</p>
+</div>
+<p>Papyrus declarations live in <a href="https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/scripts/Source/ESDeathNative.psc">ESDeathNative.psc</a>. They are ordinary non-tasklet natives, but confirmation callbacks can still arrive on workers. Request natives lock their state and queue engine work. No native call waits synchronously for Papyrus.</p>
 <p>The controller records six phases: idle, capture, title, grave placement, hidden-cell recovery, and checkpoint arrival. During recovery, it reverts transformations, heals, and moves the intact ragdoll to a hidden cell. It waits for get-up before the checkpoint move. <code>GetUpEnd</code>, standing state, and camera checks gate reveal. Pause-aware deadlines attempt forced arrival under black instead of revealing an unfinished recovery.</p>
 <p>Entry requests move through Querying, Confirming, PromptClaimed, Accepted, and Resuming. Unanswered queries and unclaimed prompts fail open after three unpaused seconds. A claimed prompt never times out into travel. Load generations and request IDs reject stale callbacks. Save loading and death cancel pending native travel. Consent is stored per domain and becomes a saved warning only on arrival.</p>
 <p>Key 1.6.1170 hook sites are the player KillImpl virtual at vtable ID <code>208040</code>, slot <code>0x10E</code>, expected target <code>40733</code>; decapitation ID <code>37639</code>; paired-idle ID <code>39256</code>; picked activation ID <code>40548 + 0x10D</code>, calling <code>19796</code>; and automatic travel ID <code>17933 + 0x117</code>, with its checked call to <code>19846</code>. The shared update hook uses <code>36564 + 0x3E</code>. Consult the actual signature checks before a runtime update.</p>
@@ -316,7 +414,7 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <p>The canonical inputs are <code>realm_policy.json</code>, <code>guard_policy.json</code>, and the append-only <code>domain_slots.json</code> under <code>tools/recreate/death</code>. Do not reorder or reuse saved domain slots. Reviewed entry inputs include <code>entry-precursors.json</code>, patch-fragment metadata, and the audit inventory under <code>.scratch/death-audit</code>.</p>
 <p><code>packs/*.json</code> carries per-mod domains, requirements, start gates, entry bindings, stage confirmations, ignored kill targets, script pins, and flag exceptions. At data load the native loader reads <code>Data/SKSE/Plugins/ElderSoulsDeath/*.json</code> in filename order. Missing requirements skip a pack; duplicate domain keys are rejected.</p>
 <p>Run these generators from the repository root:</p>
-<pre><code class="language-text">    python plugins/elder-souls-death/tools/write_packs.py
+<pre tabindex="0" aria-label="Policy generator commands"><code class="language-text">    python plugins/elder-souls-death/tools/write_packs.py
     python plugins/elder-souls-death/tools/build_entries.py
     python plugins/elder-souls-death/tools/build_script_overrides.py
 </code></pre>
@@ -324,14 +422,14 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <p>The installer puts the core DLL, plugin, owned scripts, vanilla guards, movies, and repaired grave mesh in <code>Elder Souls - Death</code>. Each integration gets <code>Elder Souls - Death - &lt;pack-id&gt;</code> with its JSON, patched PEX, and applicable records or voices. A PSC ships only when the original mod or Creation Kit shipped its source. PEX-only source exports remain private build inputs. The installer stages the same folders under <code>.scratch/death-fix/mods</code> and enables matching packs above the core.</p>
 <h3 id="build-only-the-death-target">Build only the death target</h3>
 <p>Use an x64 Visual Studio 2022 developer command prompt with CMake, Ninja, and <code>VCPKG_ROOT</code> configured. Run from the repository root:</p>
-<pre><code class="language-bat">    cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=OFF
+<pre tabindex="0" aria-label="Native build commands"><code class="language-bat">    cmake -S plugins --preset release -DES_DEATH_DIAGNOSTICS=OFF
     cmake --build plugins/build --target elder-souls-death
     cmake --install plugins/build/elder-souls-death --prefix plugins/dist
 </code></pre>
 <p>Do not use <code>plugins/build.cmd</code>. Its install step processes all plugins. If another native build is running, serialize access with the repository's <code>plugins/.build.lock</code>.</p>
 <p>The scoped install writes <code>plugins/dist/ElderSoulsDeath</code>, including the DLL, default INI, and generated native declaration. Diagnostic builds add mutable development probes and must not ship.</p>
 <p>For the generated scripts, records, and movies, configure <code>steam_game</code> in <code>tools/local.toml</code> and provide the required pinned input archives. Follow the <a href="../../../tools/recreate/death/README.md#build-and-install">death build and install guide</a>. The normal sequence is:</p>
-<pre><code class="language-text">    python tools/recreate/death/compile_scripts.py
+<pre tabindex="0" aria-label="Generated asset build commands"><code class="language-text">    python tools/recreate/death/compile_scripts.py
     python tools/recreate/death/build_plugin.py
     python tools/recreate/death/build_menu.py --ffdec &lt;ffdec.jar&gt; --export .scratch/death-fix/menu-export
     node tools/recreate/death/verify_menu.cjs .scratch/death-fix/menu-export/scripts/frame_1/DoAction.as
@@ -352,10 +450,12 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 <h3 id="credits-and-evidence">Credits and evidence</h3>
 <p>The YOU DIED lettering comes from <a href="https://www.nexusmods.com/skyrimspecialedition/mods/22463">You Died SE</a> by PhysicsFish, optional Soulsborne Replacer file 77757, with lettering by butidigress. The movie embeds the pinned transparent art. Wabbajack still acquires its source archive. Original art is not stored in this public source tree.</p>
 <p>DavidJCobb's <a href="https://github.com/DavidJCobb/tesv-eso-death">ESO Death and Resurrection</a> informed the death-interception, killmove, ragdoll, swimming-recovery, and cleanup techniques. Its README places most plugin code under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, with separate terms for SKSE components and engine-data notes. This plugin independently implements the techniques without copying its LE source, assembly, or addresses. Third-party script patches retain the owning mods' behavior outside the reviewed entry changes.</p>
-<p>Current behavior is defined by the source and <a href="../../../tools/upgrade/fixes.toml">fix registry</a>. <a href="https://github.com/jdsmith2816/eldersouls/issues/228">Issue #228</a> records decisions and corrections, including disabled Classic entry shaders, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.</p>
+<p>Current behavior is defined by the source and <a href="https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml">fix registry</a>. <a href="https://github.com/jdsmith2816/eldersouls/issues/228">Issue #228</a> records decisions and corrections, including disabled Classic entry shaders, the soul-tinted grave, Cidhna's acknowledgement, and automatic-door warnings. Earlier proposals for faster recovery or new entry effects are not shipped features.</p>
 <h3 id="generated-entry-test-appendix">Generated entry test appendix</h3>
 <details>
 <summary>Expand the generated owning-script and precursor test cases</summary>
+<p class="table-hint">Scroll horizontally to read all columns.</p>
+<div class="table-scroll" role="region" aria-label="Generated entry test cases. Scroll horizontally on narrow screens." tabindex="0">
 <!-- BEGIN GENERATED ENTRY TESTS -->
 <table>
 <thead>
@@ -869,6 +969,7 @@ footer { color: var(--muted); margin-top: 3rem; font-size: .9rem; }
 </tbody>
 </table>
 <!-- END GENERATED ENTRY TESTS -->
+</div>
 </details>
 <footer><a href="#guide">Back to the guide</a> &middot; <a href="../README.md">README text reference</a></footer>
 </main>
