@@ -231,12 +231,17 @@ def install(log: Path) -> None:
                                       "new_files": len(generated), "other_files_unchanged": len(before) - len(selected)}
     chain.save(chain.STATE / "run.json", receipt)
     shutil.copy2(log, chain.STATE / "grass-complete.log")
-    chain.save(chain.STATE / "grass-verified.json", {**receipt["grass_regeneration"], "log_sha256": chain.digest(log),
-                "old": selected, "new": generated, "at": datetime.now().isoformat()})
     for path in files:
         path.unlink()
     restore()
     chain.require_clean_inputs()
+    restored_enb = chain.GAME / "d3d11.dll"
+    restored_sha256 = chain.digest(restored_enb) if restored_enb.exists() else None
+    if (chain.GAME / "PrecacheGrass.txt").exists() or restored_sha256 != prepared["enb_sha256"]:
+        raise ValueError("Grass cleanup incomplete: trigger remains or the ENB wrapper differs")
+    chain.save(chain.STATE / "grass-verified.json", {**receipt["grass_regeneration"], "log_sha256": chain.digest(log),
+                "old": selected, "new": generated, "at": datetime.now().isoformat(),
+                "trigger_removed": True, "enb_restored_sha256": restored_sha256})
     print(json.dumps(receipt["grass_regeneration"], indent=2))
 
 

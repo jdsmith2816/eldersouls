@@ -9,6 +9,7 @@ Use the installed xLODGen beta 132 and DynDOLOD/TexGen Alpha-222.1. Preserve the
 1. Finish offline work before claiming the MO2 slot. Obtain the coordinator's go-ahead before deleting output or starting a generator.
 2. Claim the slot with `python tools/dev/lane.py claim main --who LodChain4 --wait`. Keep the claim across the generators and profile changes.
 3. Ensure all MO2, Skyrim, TexGen, DynDOLOD, and xLODGen processes are closed. Never close another agent's session.
+   The closure gate uses `lane.py`'s shared MO2 slot. Isolated flat-lane games do not use usvfs and do not block this chain; never close another agent's flat-lane game.
 4. Keep the source load order fixed until installation. The helper records the release profile's hashes and refuses changed profile files.
 
 All commands below run at the repository root. `ES_MO2` must be unset for Classic in `MO2`. The helper honors `ES_MO2`, but this release run must not target `lanes/original`.
@@ -109,6 +110,8 @@ The measured changes affect 27 LAND cells in cached worldspaces and 203 boundary
 
 The coordinator approved regenerating only `XJKislandWorld`, `arnimaDUPLICATE003`, and `WyrmstoothWorld`. Keep Tamriel and every other world's cache. The 44 tree overrides change only Initially Disabled; base, position, rotation, scale, and other fields are unchanged. Their removal adds no grass obstacle. An old empty footprint under a removed tree does not require another cache run.
 
+Pause flat-lane deployments and launches during this grass step. They copy Stock Game, including `PrecacheGrass.txt` while it exists, and would inherit grass generation and the temporarily absent ENB wrapper. Resume them only after the trigger is absent and the original ENB wrapper hash is restored.
+
 1. Complete TexGen and its verification first. Keep the MO2 claim and close MO2.
 2. Run `python tools/upgrade/lod_grass.py stage`. This backs up the three old world caches, hides the accepted cache only in `Dev - LOD Generation`, enables the 1280x720 dev window, and creates a temporary GrassControl.ini override.
 3. Confirm `Only-pregenerate-world-spaces=XJKislandWorld;arnimaDUPLICATE003;WyrmstoothWorld` in that override. Keep density 50, maximum grass types 15, scale 1.0, raycast mode 0, height 150, depth 5, layers `1 2 13 20 31`, and the original skip list. The helper uses NGIO's documented allowlist, not a release-profile change.
@@ -117,7 +120,7 @@ The coordinator approved regenerating only `XJKislandWorld`, `arnimaDUPLICATE003
 6. Launch `python tools/dev/lane.py launch main --who LodChain4 --doing "Darkend Reach Wyrmstooth grass cache" --profile "Dev - LOD Generation" --exe SKSE`.
 7. Watch the new `NGIO-NG.log` and the marker. Require progress in exactly the three allowed worlds, the native `Grass generation finished successfully!` line, and removal of the marker. Do not load a save or run grass generation in the release profile.
 8. Close the game and MO2 while keeping the claim. Run `python tools/upgrade/lod_grass.py install`. Its default log is the generation profile's `logs/SKSE/NGIO-NG.log`; pass `--log` if the profile-log plugin used the standard Documents location.
-9. Check `grass-verified.json` and `grass-replacement-plan.json`. They record every replaced old and new CGID hash, counts, and the unchanged remainder. The installer changes only the approved worlds, removes superseded filenames only within those worlds, clears its consumed overwrite files, restores ENB, and updates `run.json`'s accepted cache pins.
+9. Check `grass-verified.json` and `grass-replacement-plan.json`. They record every replaced old and new CGID hash, counts, and the unchanged remainder. The installer changes only the approved worlds, clears its consumed overwrite files, and updates the accepted pins. It writes the verified receipt only after `Stock Game/PrecacheGrass.txt` is absent and the restored `d3d11.dll` matches its pre-generation SHA-256. Tell the coordinator that flat-lane work can resume.
 10. Continue with `stage dyndolod` below. This recreates the generation profile from release inputs and discards the temporary grass settings.
 
 The grass stage temporarily moves ENB's entry DLL outside Stock Game, as the proven cache run did. On interruption, run `python tools/upgrade/lod_grass.py restore` with the game and MO2 closed before handing off the slot. Keep failed output and logs for investigation. Do not install a partial cache or regenerate Tamriel as a recovery step.

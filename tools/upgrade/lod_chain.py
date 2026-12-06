@@ -18,7 +18,10 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reconstruct"))
-from paths import GAME, MO2, ROOT, instance_processes, selected_profile
+from paths import GAME, MO2, ROOT, selected_profile
+
+sys.path.insert(0, str(ROOT / "tools/dev"))
+from lane import slot_processes
 
 PROFILE = "Dev - LOD Generation"
 RELEASE = "1. Elder Souls"
@@ -82,6 +85,7 @@ def run_probe(phase: str, check: Callable[[], None]) -> None:
              "type": type(error).__name__, "error": str(error)})
         raise
 
+
 def virtual_header(path: Path) -> bytes | None:
     try:
         with path.open("rb") as stream:
@@ -130,7 +134,7 @@ def resource_winners(profile: Path) -> dict:
 
 
 def closed() -> None:
-    if instance_processes():
+    if slot_processes(MO2):
         raise ValueError("Close MO2 and Skyrim through lane.py; never close another agent's session")
     query = ("$ErrorActionPreference='Stop'; @(Get-CimInstance Win32_Process | "
              "Where-Object { $_.Name -match '^(DynDOLOD|TexGen|xLODGen|SSELODGen|LODGen).*\\.exe$' } | "

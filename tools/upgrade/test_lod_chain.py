@@ -64,6 +64,15 @@ class LogTests(unittest.TestCase):
 
 
 class InputGuardTests(unittest.TestCase):
+    def test_closed_uses_the_shared_mo2_slot_not_isolated_flat_games(self):
+        with patch.object(lod, "slot_processes", return_value=[]) as processes, patch.object(
+                lod.subprocess, "run", return_value=lod.subprocess.CompletedProcess([], 0, stdout="[]")):
+            lod.closed()
+            processes.assert_called_once_with(lod.MO2)
+        with patch.object(lod, "slot_processes", return_value=[{"Name": "ModOrganizer.exe"}]):
+            with self.assertRaisesRegex(ValueError, "Close MO2"):
+                lod.closed()
+
     def test_virtual_header_uses_real_reads_not_fast_file_metadata(self):
         with tempfile.TemporaryDirectory() as temporary:
             plugin = Path(temporary) / "SSE-Terrain-Tamriel.esm"
