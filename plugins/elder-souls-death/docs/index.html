@@ -239,11 +239,6 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 <td>Preserve supported quests' deliberate reload deaths. Each requires the matching recent stage event and a null attacker. See the per-mod notes.</td>
 </tr>
 <tr>
-<td><code>[Death] bFastRecoveryGetUp</code></td>
-<td><code>1</code></td>
-<td>Use the fast get-up clips only during black death recovery. Set <code>0</code> to use the normal get-up.</td>
-</tr>
-<tr>
 <td><code>[EntryShaders] Door</code></td>
 <td><code>0</code></td>
 <td>Load-door shaders default to off.</td>
@@ -271,7 +266,7 @@ footer { color: var(--muted); margin-top: 3rem; padding-top: 1.25rem; border-top
 </tbody>
 </table>
 </div>
-<p>The boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. The shipped shader values are all <code>0</code>.</p>
+<p>The six boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. The shipped shader values are all <code>0</code>.</p>
 <p>Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.</p>
 <h2 id="requirements-and-compatibility">Requirements and compatibility</h2>
 <p>Elder Souls - Death requires Skyrim runtime <strong>1.6.1170</strong> and <strong>SKSE 2.2.8</strong>, with matching SKSE scripts and Address Library data. The plugin rejects runtimes older than 1.6.1170. Later runtimes are not tested. Skyrim 1.5.x and VR are not supported.</p>
