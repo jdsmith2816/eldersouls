@@ -1,4 +1,4 @@
-"""Audit every SE/AE Address Library pair and expected patch bytes in plugins/*/src.
+"""Audit SE/AE Address Library pairs and patch bytes in plugin sources and shared headers.
 
 For each RELOCATION_ID(se, ae) pair:
 - consistency: one SE ID maps to one AE ID across all plugins;
@@ -144,6 +144,9 @@ def check_ae_call(ae, source: int, offset: int, target: int) -> tuple[bool, str]
 
 
 def self_test() -> int:
+    import contextlib
+    import io
+    import tempfile
     from types import SimpleNamespace
     memory = bytearray(32)
     memory[0] = 0xE8
@@ -160,23 +163,43 @@ def self_test() -> int:
     assert ae_only_calls(source + "\nREL::ID(3)")[1] == ["unannotated AE-only ID 3"]
     assert ae_only_calls("// es-audit: ae-only 1+0 calls 2")[1]
     assert ae_only_calls("REL::ID(1); // es-audit: ae-only invalid")[1]
+    with tempfile.TemporaryDirectory() as directory:
+        plugins = Path(directory)
+        selected = plugins / "selected"
+        (selected / "src").mkdir(parents=True)
+        common = plugins / "common"
+        for folder, identifier in (("include", 4294967294), ("src", 4294967293)):
+            source = common / folder / "Invalid.h"
+            source.parent.mkdir(parents=True)
+            source.write_text(f"RELOCATION_ID({identifier}, {identifier});", encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = main([str(selected)], plugins)
+        assert result == 1, output.getvalue()
+        for identifier in (4294967294, 4294967293):
+            assert f"MISMATCH     {identifier} -> {identifier}  [common]  missing from database" in output.getvalue(), output.getvalue()
     print("Address Library audit self-test passed")
     return 0
 
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], plugins: Path = PLUGINS) -> int:
     if argv == ["--self-test"]:
         return self_test()
-    dirs = [Path(a) for a in argv] or sorted(p for p in PLUGINS.iterdir() if (p / "src").is_dir())
+    dirs = {Path(a).resolve() for a in argv} or {p.resolve() for p in plugins.iterdir() if (p / "src").is_dir()}
+    common = (plugins / "common").resolve()
+    dirs.add(common)
     pairs: dict[tuple[int, int, int, int], set[str]] = defaultdict(set)
     rows: list[tuple[str, int, int, int, int, bytes, bytes]] = []
     calls: list[tuple[str, int, int, int, int, int]] = []
     vtables: list[tuple[str, int, int, int, int]] = []
     ae_calls: list[tuple[str, int, int, int]] = []
     ae_errors: list[tuple[str, str]] = []
-    for d in dirs:
-        for src in sorted((d / "src").rglob("*")):
+    for d in sorted(dirs):
+        sources = list((d / "src").rglob("*"))
+        if d == common:
+            sources.extend((d / "include").rglob("*"))
+        for src in sorted(sources):
             if src.suffix not in (".cpp", ".h", ".hpp"):
                 continue
             text = src.read_text(encoding="utf-8", errors="replace")
