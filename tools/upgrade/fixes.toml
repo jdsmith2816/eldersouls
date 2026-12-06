@@ -7220,3 +7220,19 @@ status = "applied"
 recheck = "After controller or realm-policy changes, prove the real Matron chamber doorway and dream cancellation/re-entry, New Life, and Coldharbour's Mad King memory. Require original transport, one accepted warning per entry, no arrival warning and no leftover message box."
 repo_paths = ["tools/recreate/death/src/ElderSouls_DeathScript.psc", "tools/recreate/death/test_entry_acceptances.py"]
 evidence = ["plugins/elder-souls-death/README.md", "https://github.com/jdsmith2816/eldersouls/issues/228"]
+
+[[fix]]
+id = "miscfix-post-skse-relocation"
+mod = "MiscFix"
+nexus = { mod = 43239, file = 174017 }
+version = "1.0.0.0"
+affected = ["SKSE/Plugins/MiscFix.dll / relocation initialization"]
+problem = "The global target relocation resolves the Address Library during CRT attach, before SKSE initialization and while Windows holds the loader lock."
+symptom = "[INFERENCE] Plugin startup can perform filesystem and runtime initialization under the loader lock."
+fix = "Constant-initialize the target to zero and resolve the same relocation at the start of Install, after SKSE initialization and before validating or replacing any call site. Keep the target ABI, recursive lock and all four call/jump sites."
+apply = "Build only the miscfix CMake target, then install through tools/upgrade/apply.py --only \"MiscFix (Recreation)\" with MO2 closed."
+classification = "pre-existing bug"
+status = "applied"
+recheck = "Build with constinit enforced, run the scoped ABI and Address Library audits, and compare real spell application and effect expiry with the previous DLL on the same SKSE version. The compiled target must leave the CRT initializer table; the original and repaired SKSE 2.2.8 rows both change armor from zero to forty and back to zero."
+repo_paths = ["plugins/miscfix/src/main.cpp"]
+evidence = ["plugins/miscfix/src/main.cpp", "https://github.com/jdsmith2816/eldersouls/issues/229"]

@@ -4,7 +4,7 @@
 namespace
 {
 	using Target = void(RE::MagicTarget*, float);
-	REL::Relocation<Target> g_target{ RELOCATION_ID(33743, 34527) };
+	constinit REL::Relocation<Target> g_target;
 
 	std::recursive_mutex g_lock;
 
@@ -43,6 +43,7 @@ namespace
 
 	void Install()
 	{
+		g_target = REL::Relocation<Target>{ RELOCATION_ID(33743, 34527) };
 		auto& trampoline = SKSE::GetTrampoline();
 		for (const auto& site : kCallSites) {
 			const auto address = site.function.address() + REL::Relocate(site.seOffset, site.aeOffset);
