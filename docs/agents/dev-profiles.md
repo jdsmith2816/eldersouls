@@ -14,6 +14,8 @@ Write a reference in a console command as bare hex, `FF0014BC.setpos x 100`, nev
 
 The mounted DevBench tool commands (`console`, `game`, `papyrus` and the rest run as session tools) talk to whichever game they were bound to, which can be the flat lane's while you hold the MO2 slot. Address your own game explicitly: send requests to the port that `lane.py launch` printed for your instance (MO2 `8921`, flat `8923`) and check the returned PID or `inspect` state against the game you launched before acting.
 
+To test anything the player activates (doors, containers, pickpocketing, entry warnings), use real input, not Papyrus `Activate`: Papyrus activation skips the player's own pick path, so native activation hooks never see it, and it returns false on living NPCs. Face the target at about 70 units in first person; set the look pitch with the console `player.setangle x <degrees>`, since Papyrus `SetAngle` and DevBench mouse movement leave the camera pitch at zero; confirm the target with Papyrus `Game.GetCurrentCrosshairRef()`; then press the mapped Activate key (E, 0x12) through DevBench `input`. Stealing an item needs a double tap of Activate while sneaking.
+
 ## Debug Menu
 
 `Debug Menu (dev only)` installs Sp0derm0n's [Debug Menu 4.0.2](https://www.nexusmods.com/skyrimspecialedition/mods/136456).
