@@ -22,6 +22,7 @@ class LogTests(unittest.TestCase):
     def test_terrain_requires_the_terrain_plugin_and_all_worlds(self):
         body = loaded("Cathedral Landscapes.esp", lod.TERRAIN_PLUGIN)
         body += "\n[00:00] [Tamriel] Generating Terrain LOD\nLOD generation done."
+        body += "\n" + "\n".join(f"[LOD{level}] Build diffuse: Gamma: 1.0" for level in (4, 8, 16, 32))
         with patch.dict(lod.SPEC, worldspaces=["Tamriel"]):
             result = lod.inspect_log(session(body), "terrain", ["Cathedral Landscapes.esp", lod.TERRAIN_PLUGIN])
             self.assertEqual(result["worldspaces"], ["Tamriel"])
@@ -62,6 +63,71 @@ class LogTests(unittest.TestCase):
         self.assertEqual(report["diagnostics"], ["Warning: missing mesh"])
 
 
+class InputGuardTests(unittest.TestCase):
+    def test_overwrite_lod_is_listed_and_blocks_clean_and_probe(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            mo2, game, state = root / "MO2", root / "Game", root / "state"
+            stale = mo2 / "overwrite/textures/terrain/lodgen/old.dds"
+            stale.parent.mkdir(parents=True)
+            stale.write_bytes(b"stale")
+            harmless = mo2 / "overwrite/SKSE/debug.log"
+            harmless.parent.mkdir(parents=True)
+            harmless.write_bytes(b"log")
+            with patch.multiple(lod, MO2=mo2, GAME=game, STATE=state), patch.object(
+                    lod, "closed"), patch.object(lod, "run_receipt"):
+                hazards = lod.input_hazards()
+                self.assertEqual([row["path"] for row in hazards["overwrite_lod"]], ["textures/terrain/lodgen/old.dds"])
+                with self.assertRaisesRegex(ValueError, "overwrite"):
+                    lod.clean()
+                with self.assertRaisesRegex(ValueError, "overwrite"):
+                    lod.probe("terrain")
+            self.assertEqual(stale.read_bytes(), b"stale")
+
+    def test_only_present_ccc_masters_are_automatic_inputs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            game = root / "Game"
+            (game / "Data").mkdir(parents=True)
+            (game / "Skyrim.ccc").write_text("Present.esl\nAbsent.esl\n")
+            (game / "Data/Present.esl").write_bytes(b"plugin")
+            with patch.multiple(lod, MO2=root / "MO2", GAME=game, STATE=root / "state"):
+                self.assertEqual(lod.input_hazards()["automatic_masters"], ["Present.esl"])
+                with self.assertRaisesRegex(ValueError, "automatic masters"):
+                    lod.require_clean_inputs()
+
+    def test_finish_keeps_implicit_extension_masters_before_dyndolod(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            mo2, outputs, state = root / "MO2", root / "Outputs", root / "state"
+            source = mo2 / "mods/Source"
+            source.mkdir(parents=True)
+            names = [("Implicit.esm", 0), ("Light.esl", 0), ("Flagged.esp", 1), ("Normal.esp", 0)]
+            for name, flags in names:
+                (source / name).write_bytes(b"TES4" + bytes(4) + flags.to_bytes(4, "little"))
+            output = mo2 / "mods" / lod.OUTPUT_MOD
+            output.mkdir()
+            (outputs / "DynDOLOD").mkdir(parents=True)
+            for name in ("DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp"):
+                (output / name).write_bytes(b"generated")
+                (outputs / "DynDOLOD" / name).write_bytes(b"generated")
+            profile = mo2 / "profiles" / lod.RELEASE
+            profile.mkdir(parents=True)
+            lod.write_lines(profile / "modlist.txt", ["+" + lod.OUTPUT_MOD, "+Source"])
+            for filename, prefix in (("plugins.txt", "*"), ("loadorder.txt", "")):
+                lod.write_lines(profile / filename, [prefix + name for name, _ in names])
+            state.mkdir()
+            (state / "grass-verified.json").write_text("{}")
+            for phase in lod.PHASES:
+                (state / f"{phase}-verified.json").write_text("{}")
+            with patch.multiple(lod, MO2=mo2, OUTPUTS=outputs, STATE=state), patch.object(
+                    lod, "closed"), patch.object(lod, "run_receipt", return_value={
+                        "grass": {}, "grass_regeneration": {"worlds": lod.SPEC["grass_worlds"]}}):
+                lod.finish()
+            ordered = lod.read_lines(profile / "loadorder.txt")
+            self.assertEqual(ordered[:5], ["Implicit.esm", "Light.esl", "Flagged.esp", "DynDOLOD.esm", "Normal.esp"])
+
+
 class PhaseTests(unittest.TestCase):
     def test_generation_only_inputs_switch_together_without_implicit_master_entries(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -72,30 +138,42 @@ class PhaseTests(unittest.TestCase):
             terrain = mo2 / "mods" / lod.TERRAIN_MOD / lod.TERRAIN_PLUGIN
             terrain.parent.mkdir(parents=True)
             terrain.write_bytes(b"terrain")
+            settings = mo2 / "tools/xLODGen/SSELODGen.ini"
+            settings.parent.mkdir(parents=True)
+            settings.write_text("[SSE LOD Options]\nTerrainGammaLOD4=1.25\n")
             texture = source / "textures" / "landscape" / "ground.dds"
             texture.parent.mkdir(parents=True)
             texture.write_bytes(b"resource")
+            later = mo2 / "mods/Later Landscape/textures/landscape/ground.dds"
+            later.parent.mkdir(parents=True)
+            later.write_bytes(b"later landscape")
+            resource_mod = "(TEMP) Cathedral Landscapes - xLODGen"
             original = {
-                "modlist.txt": ["# MO2", "+" + lod.OUTPUT_MOD, "-" + lod.TERRAIN_MOD],
+                "modlist.txt": ["# MO2", "+" + lod.OUTPUT_MOD, "-" + lod.TERRAIN_MOD, "+Later Landscape", "+Cathedral Landscapes"],
                 "plugins.txt": ["# implicit official masters", "*Source.esp", "*DynDOLOD.esp", "*Elder Souls - LOD001.esp"],
                 "loadorder.txt": ["# MO2", "Skyrim.esm", "Dragonborn.esm", "Source.esp", "DynDOLOD.esp"],
             }
             for name, lines in original.items():
                 lod.write_lines(profile / name, lines)
-            spec = {"resource_files": {"textures/landscape/ground.dds": lod.digest(texture)},
+            spec = {"terrain_gamma": 1.0, "resources": [{"mod": resource_mod, "after": "Cathedral Landscapes",
+                     "source": str(source), "files": {"textures/landscape/ground.dds": lod.digest(texture)}}],
                     "terrain_plugin_sha256": lod.digest(terrain)}
-            with patch.multiple(lod, MO2=mo2, STATE=state, SPEC=spec), patch.object(
+            with patch.multiple(lod, MO2=mo2, GAME=root / "Game", STATE=state, SPEC=spec), patch.object(
                     lod, "closed"), patch.object(lod, "run_receipt"), patch("install_tools.update_executables"):
-                lod.stage("terrain", source)
+                lod.stage("terrain", {resource_mod: source})
                 staged = mo2 / "profiles" / lod.PROFILE
                 self.assertEqual(lod.read_lines(staged / "plugins.txt")[1], "*" + lod.TERRAIN_PLUGIN)
                 self.assertEqual(lod.read_lines(staged / "loadorder.txt")[3], lod.TERRAIN_PLUGIN)
-                self.assertIn("+" + lod.RESOURCE_MOD, lod.read_lines(staged / "modlist.txt"))
+                self.assertIn("+" + resource_mod, lod.read_lines(staged / "modlist.txt"))
+                staged_mods = lod.read_lines(staged / "modlist.txt")
+                self.assertEqual(staged_mods.index("+" + resource_mod) + 1, staged_mods.index("+Cathedral Landscapes"))
+                prepared = json.loads((state / "terrain-prepared.json").read_text())
+                self.assertEqual(prepared["terrain_resources"]["textures/landscape/ground.dds"]["mod"], "Later Landscape")
                 self.assertNotIn("*Elder Souls - LOD001.esp", lod.read_lines(staged / "plugins.txt"))
                 (state / "terrain-verified.json").write_text("{}")
-                lod.stage("texgen", source)
+                lod.stage("texgen", {resource_mod: source})
                 self.assertNotIn("*" + lod.TERRAIN_PLUGIN, lod.read_lines(staged / "plugins.txt"))
-                self.assertIn("-" + lod.RESOURCE_MOD, lod.read_lines(staged / "modlist.txt"))
+                self.assertIn("-" + resource_mod, lod.read_lines(staged / "modlist.txt"))
                 self.assertIn("-" + lod.TERRAIN_MOD, lod.read_lines(staged / "modlist.txt"))
                 self.assertIn("+" + lod.OUTPUT_MOD, lod.read_lines(staged / "modlist.txt"))
             for name, lines in original.items():

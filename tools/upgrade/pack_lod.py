@@ -49,7 +49,54 @@ def source_rows() -> list[dict]:
             for p in sorted(folder.rglob("*")) if p.is_file()]
 
 
-def pack(stage: Path) -> None:
+def shadow_report(rows: list[dict]) -> dict:
+    expected = {row["path"].casefold(): row["sha256"] for row in rows}
+    profiles = {}
+    for profile in sorted((MO2 / "profiles").iterdir()):
+        path = profile / "modlist.txt"
+        if profile.name == chain.PROFILE or not path.is_file():
+            continue
+        mods = [line[1:] for line in chain.read_lines(path) if line.startswith("+")]
+        if chain.OUTPUT_MOD in mods:
+            profiles[profile.name] = {"modlist_sha256": chain.digest(path), "mods": mods}
+    providers = {}
+    for mod in sorted({name for profile in profiles.values() for name in profile["mods"]} - {chain.OUTPUT_MOD}):
+        matches = {}
+        root = MO2 / "mods" / mod
+        for folder in (root / "meshes", root / "textures"):
+            for file in folder.rglob("*"):
+                if file.is_file():
+                    rel = file.relative_to(root).as_posix().casefold()
+                    if rel in expected:
+                        matches[rel] = chain.digest(file)
+        providers[mod] = matches
+    result = []
+    for name, profile in profiles.items():
+        paths = sorted({rel for mod in profile["mods"] if mod in providers for rel in providers[mod]})
+        result.append({"profile": name, "modlist_sha256": profile["modlist_sha256"],
+            "shadows": [{"path": rel, "generated_sha256": expected[rel],
+                         "providers": [{"mod": mod, "sha256": providers[mod][rel],
+                                        "identical": providers[mod][rel] == expected[rel]}
+                                       for mod in profile["mods"] if rel in providers.get(mod, {})]}
+                        for rel in paths]})
+    return {"profiles": result}
+
+
+def check_shadows(rows: list[dict], stage: Path, approval: Path | None) -> dict:
+    chain.require_clean_inputs()
+    report = shadow_report(rows)
+    fingerprint = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
+    count = sum(len(profile["shadows"]) for profile in report["profiles"])
+    chain.save(stage / "loose-shadows.json", {**report, "fingerprint": fingerprint, "count": count})
+    if count:
+        reviewed = json.loads(approval.read_text()) if approval else {}
+        if (reviewed.get("fingerprint") != fingerprint or reviewed.get("approved") is not True
+                or not reviewed.get("reason", "").strip()):
+            raise ValueError(f"{count} active loose-file shadows require a hash-pinned review: {stage / 'loose-shadows.json'}")
+    return {"fingerprint": fingerprint, "count": count, "approval": str(approval.resolve()) if approval else None}
+
+
+def pack(stage: Path, approval: Path | None = None) -> None:
     chain.closed()
     if not (chain.STATE / "finished.json").is_file():
         raise ValueError("Complete the verified loose LOD installation before packing")
@@ -60,6 +107,7 @@ def pack(stage: Path) -> None:
     if plan_path.exists() and json.loads(plan_path.read_text())["files"] != rows:
         raise ValueError("BSA stage has different inputs; choose a new --stage")
     stage.mkdir(parents=True, exist_ok=True)
+    review = check_shadows(rows, stage, approval)
     source = MO2 / "mods" / chain.OUTPUT_MOD
     expected = []
     for texture in (False, True):
@@ -76,7 +124,7 @@ def pack(stage: Path) -> None:
             pending.replace(target)
             expected.append({"name": name, "loader": stem + ".esp", "sha256": chain.digest(target),
                              "bytes": target.stat().st_size})
-    chain.save(plan_path, {"instance": str(MO2), "files": rows, "archives": expected,
+    chain.save(plan_path, {"instance": str(MO2), "files": rows, "archives": expected, "loose_shadows": review,
                            "generated_plugins": {name: chain.digest(source / name)
                             for name in ("DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp")}})
     verify(stage)
@@ -118,6 +166,8 @@ def install(stage: Path) -> None:
         raise ValueError("BSA plan belongs to another instance")
     if source_rows() != plan["files"]:
         raise ValueError("Installed loose output changed after BSA packing")
+    review = plan["loose_shadows"]["approval"]
+    check_shadows(plan["files"], stage, Path(review) if review else None)
     source = MO2 / "mods" / chain.OUTPUT_MOD
     for name, expected in plan["generated_plugins"].items():
         if chain.digest(source / name) != expected:
@@ -173,6 +223,9 @@ def install(stage: Path) -> None:
 
 def installed(stage: Path) -> None:
     receipt = json.loads((stage / "installed.json").read_text())
+    plan = json.loads((stage / "plan.json").read_text())
+    review = plan["loose_shadows"]["approval"]
+    check_shadows(plan["files"], stage, Path(review) if review else None)
     source = MO2 / "mods" / chain.OUTPUT_MOD
     for row in receipt["archives"]:
         path = source / row["name"]
@@ -204,10 +257,16 @@ def installed(stage: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("pack", "verify", "install", "installed"))
+    parser.add_argument("action", choices=("audit", "pack", "verify", "install", "installed"))
     parser.add_argument("--stage", type=Path, default=STAGE)
+    parser.add_argument("--review", type=Path, help="Approval naming the exact loose-shadow report fingerprint and reason")
     args = parser.parse_args()
-    {"pack": pack, "verify": verify, "install": install, "installed": installed}[args.action](args.stage.resolve())
+    if args.action == "audit":
+        check_shadows(source_rows(), args.stage.resolve(), args.review)
+    elif args.action == "pack":
+        pack(args.stage.resolve(), args.review)
+    else:
+        {"verify": verify, "install": install, "installed": installed}[args.action](args.stage.resolve())
 
 
 if __name__ == "__main__":

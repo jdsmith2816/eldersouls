@@ -1,34 +1,70 @@
 {
   "schema": 1,
-  "resource_nexus": {
-    "mod": 21954,
-    "file": 101693
-  },
-  "resource_files": {
-    "textures/landscape/dirtsnowpath01.DDS": "3be569251600403430aa637abb13cfc4485662233b239a95a431594d9d369d9e",
-    "textures/landscape/dirtsnowpath01_n.dds": "e588dadb526c446a9b44cfe6986739adeff0f7522be8b4e63255b9578ed58637",
-    "textures/landscape/fallforestdirt01.dds": "27efe5d9b55afba6707bcceca6bf9ec52586b11e78ef358b0d94db8cf35ef01b",
-    "textures/landscape/fallforestgrass01.dds": "bb4413b30b2933dda6017905bf4e3b470044a22fd858452f76d85d6bff5f861b",
-    "textures/landscape/fallforestleaves01.dds": "0fdfbfe189cda0d11eb9d187bab8f7044e6af7689522135acbe7c2c886c8b2f6",
-    "textures/landscape/fallforestrocks01.dds": "27efe5d9b55afba6707bcceca6bf9ec52586b11e78ef358b0d94db8cf35ef01b",
-    "textures/landscape/grasssnow01.DDS": "a16384edb2b9c56a94f9aeda9c516d4dca597c5afd5ba5b81da403e856b3a0e9",
-    "textures/landscape/grasssnow01_n.DDS": "3d278760e68194d06989ad699c7f66a20fa16f2a46d8ec04266a65bf5f3ae94b",
-    "textures/landscape/reachdirt01.dds": "0141c9914a15334bab5ce7ea97e45fd45f6a21bddf0f2103feaec1e3ae685da6",
-    "textures/landscape/reachgrass01.dds": "8d2faa64a13c1e2759aee7e0399aa9018a0cc70ab6ba4e91e0e8ff56e2318b65",
-    "textures/landscape/reachmoss01.dds": "c4f29bab2467a70307f41877f971a1fd925e19e2045bf320f42eb47da0663f8c",
-    "textures/landscape/reachmossyrocks01.dds": "ca0af0f42e3f26563d456f8e13cf720ca9fc574e0c0950b364e0dcef421d28e3",
-    "textures/landscape/snow01.DDS": "45317f15a860d144ae8b3b76f01360ce30a6d09036a9d7229b3f7bd08d169f99",
-    "textures/landscape/snow01alta.DDS": "437ae799f7c41249210de61c516853e1604e0076a1f911ff408896139aed7ea4",
-    "textures/landscape/snow01landscape.DDS": "4c36407c1d3445d85f802ec4bcd60da9501cfac709b8806c5003309e91cfd4b8",
-    "textures/landscape/snow01_n.DDS": "3d278760e68194d06989ad699c7f66a20fa16f2a46d8ec04266a65bf5f3ae94b",
-    "textures/landscape/snow02.DDS": "45317f15a860d144ae8b3b76f01360ce30a6d09036a9d7229b3f7bd08d169f99",
-    "textures/landscape/snow02landscape.DDS": "9e700069199ca2db1055be038e8a4c33af3b957eca67f92bd703f06318c2bd1b",
-    "textures/landscape/snow02_n.DDS": "8603054571e94ad00238829b7a91918c25b59820570974075c17ca3ce3ceead8",
-    "textures/landscape/snowrocks01.alt.DDS": "4e23105f28eb93d2ae83a50ddda1f5b04cc3c6b6d507466f1bd49444e054891d",
-    "textures/landscape/snowrocks01.DDS": "04340b7dd440c558c67d37f9beebd4ed7573ad1960395c3a195dc3fd40917bdf",
-    "textures/landscape/snowrocks01_n.DDS": "52ff441750401e806a698de6546ff73f8ee7ca5bbf83d3697d531dad9f9664ca",
-    "textures/landscape/snowstone01.DDS": "3ea906fa0c8bcdac2245814886fbd06ea9f19fdad81f2c74804f84b41145bc41"
-  },
+  "terrain_gamma": 1.0,
+  "grass_worlds": ["XJKislandWorld", "arnimaDUPLICATE003", "WyrmstoothWorld"],
+  "resources": [
+    {
+      "mod": "(TEMP) Cathedral Landscapes - xLODGen",
+      "after": "Cathedral Landscapes",
+      "source": ".scratch/lod/terrain-source-mod",
+      "nexus": {
+        "mod": 21954,
+        "file": 101693
+      },
+      "files": {
+        "textures/landscape/dirtsnowpath01.DDS": "3be569251600403430aa637abb13cfc4485662233b239a95a431594d9d369d9e",
+        "textures/landscape/dirtsnowpath01_n.dds": "e588dadb526c446a9b44cfe6986739adeff0f7522be8b4e63255b9578ed58637",
+        "textures/landscape/fallforestdirt01.dds": "27efe5d9b55afba6707bcceca6bf9ec52586b11e78ef358b0d94db8cf35ef01b",
+        "textures/landscape/fallforestgrass01.dds": "bb4413b30b2933dda6017905bf4e3b470044a22fd858452f76d85d6bff5f861b",
+        "textures/landscape/fallforestleaves01.dds": "0fdfbfe189cda0d11eb9d187bab8f7044e6af7689522135acbe7c2c886c8b2f6",
+        "textures/landscape/fallforestrocks01.dds": "27efe5d9b55afba6707bcceca6bf9ec52586b11e78ef358b0d94db8cf35ef01b",
+        "textures/landscape/grasssnow01.DDS": "a16384edb2b9c56a94f9aeda9c516d4dca597c5afd5ba5b81da403e856b3a0e9",
+        "textures/landscape/grasssnow01_n.DDS": "3d278760e68194d06989ad699c7f66a20fa16f2a46d8ec04266a65bf5f3ae94b",
+        "textures/landscape/reachdirt01.dds": "0141c9914a15334bab5ce7ea97e45fd45f6a21bddf0f2103feaec1e3ae685da6",
+        "textures/landscape/reachgrass01.dds": "8d2faa64a13c1e2759aee7e0399aa9018a0cc70ab6ba4e91e0e8ff56e2318b65",
+        "textures/landscape/reachmoss01.dds": "c4f29bab2467a70307f41877f971a1fd925e19e2045bf320f42eb47da0663f8c",
+        "textures/landscape/reachmossyrocks01.dds": "ca0af0f42e3f26563d456f8e13cf720ca9fc574e0c0950b364e0dcef421d28e3",
+        "textures/landscape/snow01.DDS": "45317f15a860d144ae8b3b76f01360ce30a6d09036a9d7229b3f7bd08d169f99",
+        "textures/landscape/snow01alta.DDS": "437ae799f7c41249210de61c516853e1604e0076a1f911ff408896139aed7ea4",
+        "textures/landscape/snow01landscape.DDS": "4c36407c1d3445d85f802ec4bcd60da9501cfac709b8806c5003309e91cfd4b8",
+        "textures/landscape/snow01_n.DDS": "3d278760e68194d06989ad699c7f66a20fa16f2a46d8ec04266a65bf5f3ae94b",
+        "textures/landscape/snow02.DDS": "45317f15a860d144ae8b3b76f01360ce30a6d09036a9d7229b3f7bd08d169f99",
+        "textures/landscape/snow02landscape.DDS": "9e700069199ca2db1055be038e8a4c33af3b957eca67f92bd703f06318c2bd1b",
+        "textures/landscape/snow02_n.DDS": "8603054571e94ad00238829b7a91918c25b59820570974075c17ca3ce3ceead8",
+        "textures/landscape/snowrocks01.alt.DDS": "4e23105f28eb93d2ae83a50ddda1f5b04cc3c6b6d507466f1bd49444e054891d",
+        "textures/landscape/snowrocks01.DDS": "04340b7dd440c558c67d37f9beebd4ed7573ad1960395c3a195dc3fd40917bdf",
+        "textures/landscape/snowrocks01_n.DDS": "52ff441750401e806a698de6546ff73f8ee7ca5bbf83d3697d531dad9f9664ca",
+        "textures/landscape/snowstone01.DDS": "3ea906fa0c8bcdac2245814886fbd06ea9f19fdad81f2c74804f84b41145bc41"
+      }
+    },
+    {
+      "mod": "(TEMP) Majestic Landscapes - xLODGen",
+      "after": "Majestic Landscapes",
+      "source": ".scratch/lod-chain/majestic-resource-mod/data",
+      "nexus": {
+        "mod": 41857,
+        "file": 229363,
+        "version": "1.02",
+        "archive_sha256": "226f6e074a1fee267ae5ee235ac83dd127c5e79116e548b705b92a6602b14d66"
+      },
+      "files": {
+        "textures/landscape/dirtsnowpath01.dds": "85b85824c50e89e475b968c73a53fb07eee150baecd6e4061ba47d6d702f1ade",
+        "textures/landscape/fallforestgrass01.dds": "203c9662db0bfe9607da80c2d6ab5404c7d8db8b7b74afcb22284e13c2fb7e97",
+        "textures/landscape/fallforestleaves01.dds": "e774172b1a9b012a645e762b647c93a7dab15a8c7ecafcf82dd209017d820c40",
+        "textures/landscape/fieldgrass01.dds": "1d26d1a14f343144d26cbcfa9a9b37e4339f4d0f6ac8553b9406bb0302141ab5",
+        "textures/landscape/pineforest01.dds": "a37d8dcdf5884edf645539e40ce77540487be15e5bcab74e4533d49bbd60c535",
+        "textures/landscape/pineforest02.dds": "c8a03e65ab5249ca739d9ff90b5f5aaf42019b81e63a65fb8ef143fd8c44e1be",
+        "textures/landscape/reachgrass01.dds": "adc52a52d54813c52ba3bf115f17cf03a86073c8b9a6cadd97bacf3d0c8f7960",
+        "textures/landscape/reachmoss01.dds": "829a983fc2b45bfffacfc4b00a7e3faf6d8c772997b73d75436199b687d30bd8",
+        "textures/landscape/snow01landscape.dds": "2524ef11d1ada1b44cd3c8077672e172cffeaab2709275ef81974d3db37e9a15",
+        "textures/landscape/snow02landscape.dds": "8fb7a3f80ae13fc2d20d5fab342bdb8379c452057bb3b6fc4b920d7dac4d0256",
+        "textures/landscape/snowrocks01.dds": "b76423b249b820a4b09e19d754c900fb81cf6d25aad34a336248bde7126ab3b1",
+        "textures/landscape/tundra01.dds": "9ce81da32f845222f525e7647ed4cd7c67cfccb87b6d81403f4aea6cdeac2a35",
+        "textures/landscape/tundra02.dds": "e5567042e6cc9ca92fee0006795dcebe4a92bf661faf017df22cebc29bf0c871",
+        "textures/landscape/volcanictundradirt01.dds": "47352d1f092f500a5f26ba3d180691172e46eac6333608a9f2ff2921921fffa9"
+      }
+    }
+  ],
   "worldspaces": [
     "Tamriel",
     "MarkarthWorld",

@@ -23,7 +23,6 @@ PROFILE = "Dev - LOD Generation"
 RELEASE = "1. Elder Souls"
 OUTPUT_MOD = "Elder Souls - LOD Output"
 TERRAIN_MOD = "xLODGEN - SSE Terrain Tamriel"
-RESOURCE_MOD = "(TEMP) Cathedral Landscapes - xLODGen"
 TERRAIN_PLUGIN = "SSE-Terrain-Tamriel.esm"
 GENERATED = {"dyndolod.esm", "occlusion.esp", "dyndolod.esp", *(
     f"dyndolod{suffix}.esp" for suffix in ("0", "00", "01", "012", "0123", "01234", "012345"))}
@@ -64,6 +63,45 @@ def profile_hashes(profile: Path) -> dict:
     return {name: digest(profile / name) for name in FILES}
 
 
+def input_hazards() -> dict:
+    overwrite = MO2 / "overwrite"
+    leftovers = []
+    prefixes = ("meshes/terrain/", "meshes/lod/", "meshes/dyndolod/", "textures/terrain/",
+                "textures/lod/", "textures/dyndolod/", "skse/plugins/dyndolod_data/", "lodsettings/", "grass/")
+    for path in overwrite.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(overwrite).as_posix()
+        if (rel.casefold().startswith(prefixes) or "billboard" in rel.casefold()
+                or path.suffix.casefold() in (".bto", ".btr", ".btt") or generated(path.name)):
+            leftovers.append({"path": rel, "bytes": path.stat().st_size})
+    ccc = GAME / "Skyrim.ccc"
+    listed = [line.strip() for line in read_lines(ccc) if line.strip() and not line.startswith("#")] if ccc.exists() else []
+    return {"overwrite_lod": sorted(leftovers, key=lambda row: row["path"].casefold()),
+            "skyrim_ccc_exists": ccc.exists(),
+            "automatic_masters": [name for name in listed if (GAME / "Data" / name).is_file()]}
+
+
+def require_clean_inputs() -> dict:
+    report = input_hazards()
+    if report["overwrite_lod"] or report["automatic_masters"]:
+        save(STATE / "input-hazards.json", report)
+        raise ValueError(f"Unreviewed overwrite LOD or automatic masters; inspect {STATE / 'input-hazards.json'}")
+    return report
+
+
+def resource_winners(profile: Path) -> dict:
+    mods = [line[1:] for line in read_lines(profile / "modlist.txt") if line.startswith("+")]
+    paths = {rel.casefold() for resource in SPEC["resources"] for rel in resource["files"]}
+    result = {}
+    for rel in sorted(paths):
+        provider = next((name for name in mods if (MO2 / "mods" / name / rel).is_file()), None)
+        if provider is None:
+            raise ValueError(f"Missing loose terrain generation resource: {rel}")
+        result[rel] = {"mod": provider, "sha256": digest(MO2 / "mods" / provider / rel)}
+    return result
+
+
 def closed() -> None:
     if instance_processes():
         raise ValueError("Close MO2 and Skyrim through lane.py; never close another agent's session")
@@ -89,11 +127,12 @@ def inventory() -> dict:
         rows.append({"path": str(folder.relative_to(ROOT)), "files": len(files),
                      "bytes": sum(p.stat().st_size for p in files),
                      "plugins": [p.name for p in files if p.suffix.lower() in (".esm", ".esp", ".esl")]})
-    return {"delete": rows, "preserve": str(MO2 / "mods" / "Elder Souls - Grass Cache")}
+    return {"delete": rows, "preserve": str(MO2 / "mods" / "Elder Souls - Grass Cache"), **input_hazards()}
 
 
 def clean() -> None:
     closed()
+    require_clean_inputs()
     if (STATE / "run.json").exists():
         raise ValueError("Existing run receipt; use a new --state directory for another complete rebuild")
     report = inventory()
@@ -134,26 +173,33 @@ def run_receipt() -> dict:
     return value
 
 
-def stage(phase: str, source: Path) -> None:
+def stage(phase: str, sources: dict[str, Path] | None = None) -> None:
     closed()
+    require_clean_inputs()
     run_receipt()
     previous = {"texgen": "terrain", "dyndolod": "texgen"}.get(phase)
     if previous and not (STATE / f"{previous}-verified.json").is_file():
         raise ValueError(f"Verify {previous} before staging {phase}")
+    if phase == "dyndolod" and not (STATE / "grass-verified.json").is_file():
+        raise ValueError("Complete the approved three-world grass refresh before DynDOLOD")
+    resources = SPEC["resources"]
+    sources = sources or {}
+    if set(sources) - {resource["mod"] for resource in resources}:
+        raise ValueError("Unknown generation resource override")
     if phase == "terrain":
-        for rel, expected in SPEC["resource_files"].items():
-            if digest(source / rel) != expected:
-                raise ValueError(f"Cathedral resource mismatch: {rel}")
         plugin = MO2 / "mods" / TERRAIN_MOD / TERRAIN_PLUGIN
         if digest(plugin) != SPEC["terrain_plugin_sha256"]:
             raise ValueError("Terrain resource differs from the reviewed 1.5.3 input")
-        target = MO2 / "mods" / RESOURCE_MOD
-        if target.exists():
-            for rel, expected in SPEC["resource_files"].items():
-                if digest(target / rel) != expected:
-                    raise ValueError(f"Existing temporary resource differs: {rel}")
-        else:
-            shutil.copytree(source, target)
+        for resource in resources:
+            source = sources.get(resource["mod"], ROOT / resource["source"])
+            target = MO2 / "mods" / resource["mod"]
+            for rel, expected in resource["files"].items():
+                if digest(source / rel) != expected:
+                    raise ValueError(f"Generation resource mismatch: {source / rel}")
+                if target.exists() and digest(target / rel) != expected:
+                    raise ValueError(f"Existing temporary resource differs: {target / rel}")
+            if not target.exists():
+                shutil.copytree(source, target)
     profile = MO2 / "profiles" / PROFILE
     profile.mkdir(parents=True, exist_ok=True)
     for file in (MO2 / "profiles" / RELEASE).iterdir():
@@ -163,11 +209,13 @@ def stage(phase: str, source: Path) -> None:
     for name in FILES:
         lines = read_lines(MO2 / "profiles" / RELEASE / name)
         if name == "modlist.txt":
-            lines = [line for line in lines if line[1:] != RESOURCE_MOD]
+            lines = [line for line in lines if line[1:] not in {resource["mod"] for resource in resources}]
             lines = [("+" if terrain else "-") + TERRAIN_MOD if line[1:] == TERRAIN_MOD else
                      ("-" if terrain else "+") + OUTPUT_MOD if line[1:] == OUTPUT_MOD else line
                      for line in lines]
-            lines.insert(1, ("+" if terrain else "-") + RESOURCE_MOD)
+            for resource in resources:
+                index = next(i for i, line in enumerate(lines) if line[1:] == resource["after"])
+                lines.insert(index, ("+" if terrain else "-") + resource["mod"])
         else:
             lines = [line for line in lines if not generated(line.lstrip("*"))
                      and line.lstrip("*").casefold() != TERRAIN_PLUGIN.casefold()]
@@ -180,16 +228,33 @@ def stage(phase: str, source: Path) -> None:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from install_tools import update_executables
     (STATE / "tool-backup").mkdir(parents=True, exist_ok=True)
+    if terrain:
+        from install_tools import apply
+        path = MO2 / "tools/xLODGen/SSELODGen.ini"
+        text, encoding = apply.read_text(path)
+        newline = "\r\n" if "\r\n" in text else "\n"
+        text = text.replace("\r\n", "\n")
+        backup = STATE / "tool-backup/SSELODGen.ini"
+        if not backup.exists():
+            shutil.copy2(path, backup)
+        for level in (4, 8, 16, 32):
+            text = apply.pin_section(text, ("SSE LOD Options", f"TerrainGammaLOD{level}"),
+                                     f"{SPEC['terrain_gamma']:.2f}", "ini")
+        pending = path.with_suffix(".ini.lod-pending")
+        pending.write_text(text.replace("\n", newline), encoding=encoding, newline="")
+        pending.replace(path)
     update_executables([{"title": "LOD input audit", "binary": sys.executable,
                          "arguments": f'"{Path(__file__).resolve()}" --state "{STATE}" probe {phase}',
                          "working_directory": str(ROOT)}], STATE / "tool-backup", False)
     save(STATE / f"{phase}-prepared.json", {"profile": profile_hashes(profile),
-                                          "prepared": datetime.now().isoformat()})
+         "prepared": datetime.now().isoformat(),
+         "terrain_resources": resource_winners(profile) if terrain else {}})
     print(f"Prepared {PROFILE} for {phase}. Run LOD input audit through MO2 before the generator.")
 
 
 def probe(phase: str) -> None:
     run_receipt()
+    hazards = require_clean_inputs()
     if selected_profile(MO2) != PROFILE:
         raise ValueError("Run this probe through MO2 with Dev - LOD Generation selected")
     profile = MO2 / "profiles" / PROFILE
@@ -204,17 +269,25 @@ def probe(phase: str) -> None:
     if any(generated(p) for p in plugins):
         raise ValueError("Old generated plugins remain active")
     terrain = phase == "terrain"
-    if (RESOURCE_MOD in mods) != terrain or (TERRAIN_PLUGIN in plugins) != terrain:
+    resource_mods = {resource["mod"] for resource in SPEC["resources"]}
+    if any((name in mods) != terrain for name in resource_mods) or (TERRAIN_PLUGIN in plugins) != terrain:
         raise ValueError("Generation-only inputs do not match the phase")
     actual = {}
-    for rel, expected in SPEC["resource_files"].items():
-        path = GAME / "Data" / rel
-        if terrain:
-            actual[rel] = digest(path)
-            if actual[rel] != expected:
-                raise ValueError(f"MO2 VFS does not expose Cathedral LODGEN texture: {rel}")
-        elif path.is_file() and digest(path) == expected:
-            raise ValueError(f"Terrain-only Cathedral LODGEN texture remains visible: {rel}")
+    if terrain:
+        for resource in SPEC["resources"]:
+            for rel, expected in resource["files"].items():
+                if digest(MO2 / "mods" / resource["mod"] / rel) != expected:
+                    raise ValueError(f"Generation resource changed: {resource['mod']}/{rel}")
+        for rel, expected in prepared["terrain_resources"].items():
+            actual[rel] = digest(GAME / "Data" / rel)
+            if actual[rel] != expected["sha256"]:
+                raise ValueError(f"MO2 VFS terrain texture differs from intended winner {expected['mod']}: {rel}")
+    else:
+        for resource in SPEC["resources"]:
+            for rel, expected in resource["files"].items():
+                path = GAME / "Data" / rel
+                if path.is_file() and digest(path) == expected:
+                    raise ValueError(f"Terrain-only texture remains visible: {resource['mod']}/{rel}")
     if terrain and digest(GAME / "Data" / TERRAIN_PLUGIN) != SPEC["terrain_plugin_sha256"]:
         raise ValueError("MO2 VFS does not expose the correct terrain plugin")
     for plugin in plugins:
@@ -227,8 +300,8 @@ def probe(phase: str) -> None:
         if not any(p.is_file() for p in (GAME / "Data" / folder).rglob("*")):
             raise ValueError(f"Previous output not visible in VFS: {folder}")
     save(STATE / f"{phase}-probe.json", {"at": datetime.now().isoformat(), "profile": prepared["profile"],
-                                       "plugins": plugins, "cathedral_lodgen_sha256": actual,
-                                       "generation_only": {"terrain_plugin": terrain, "cathedral_lodgen": terrain}})
+         "plugins": plugins, "terrain_resource_sha256": actual, "hazards": hazards,
+         "generation_only": dict.fromkeys(("terrain_plugin", *sorted(resource_mods)), terrain)})
     print(f"Verified {phase} inputs through MO2. Evidence: {STATE / (phase + '-probe.json')}")
 
 
@@ -250,6 +323,10 @@ def inspect_log(text: str, phase: str, plugins: list[str]) -> dict:
     if marker not in session:
         raise ValueError(f"Missing completion marker: {marker}")
     if phase == "terrain":
+        gamma = {int(level): float(value) for level, value in
+                 re.findall(r"\[LOD(4|8|16|32)\] Build diffuse:.*Gamma: ([0-9.]+)", session)}
+        if gamma != dict.fromkeys((4, 8, 16, 32), SPEC["terrain_gamma"]):
+            raise ValueError(f"Terrain gamma does not match the reviewed resource setting: {gamma}")
         worlds = re.findall(r"\[([^\]]+)\] Generating Terrain LOD", session)
     elif phase == "dyndolod":
         worlds = re.findall(r"generated object LOD for (\S+) successfully", session)
@@ -272,7 +349,7 @@ def verify(phase: str, log: Path) -> None:
     closed()
     run_receipt()
     probe_data = json.loads((STATE / f"{phase}-probe.json").read_text())
-    expected_generation_only = dict.fromkeys(("terrain_plugin", "cathedral_lodgen"), phase == "terrain")
+    expected_generation_only = dict.fromkeys(("terrain_plugin", *(r["mod"] for r in SPEC["resources"])), phase == "terrain")
     if probe_data["generation_only"] != expected_generation_only:
         raise ValueError("Generation-only input evidence does not match the tool phase")
     if probe_data["profile"] != profile_hashes(MO2 / "profiles" / PROFILE):
@@ -299,6 +376,9 @@ def verify(phase: str, log: Path) -> None:
 def finish() -> None:
     closed()
     receipt = run_receipt()
+    if (not (STATE / "grass-verified.json").is_file()
+            or receipt.get("grass_regeneration", {}).get("worlds") != SPEC["grass_worlds"]):
+        raise ValueError("The approved three-world grass refresh is missing")
     for phase in PHASES:
         if not (STATE / f"{phase}-verified.json").is_file():
             raise ValueError(f"Missing verified phase: {phase}")
@@ -318,13 +398,13 @@ def finish() -> None:
         for name in FILES:
             lines = read_lines(profile / name)
             if name == "modlist.txt":
-                lines = [("-" + line[1:]) if line[1:] in (TERRAIN_MOD, RESOURCE_MOD) else
+                lines = [("-" + line[1:]) if line[1:] in {TERRAIN_MOD, *(r["mod"] for r in SPEC["resources"])} else
                          "+" + OUTPUT_MOD if line[1:] == OUTPUT_MOD else line for line in lines]
             else:
                 lines = [line for line in lines if not generated(line.lstrip("*"))
                          and line.lstrip("*").casefold() != TERRAIN_PLUGIN.casefold()]
                 prefix = "*" if name == "plugins.txt" else ""
-                # ESM-flagged .esp files are masters too. Read TES4 flags, not extensions.
+                # ESM/ESL extensions imply masters; .esp masters require the TES4 flag.
                 index = len(lines)
                 for i, line in enumerate(lines):
                     plugin = line.lstrip("*")
@@ -335,13 +415,14 @@ def finish() -> None:
                         header = handle.read(12)
                     if len(header) != 12 or header[:4] != b"TES4":
                         raise ValueError(f"Invalid plugin header: {provider}")
-                    if not int.from_bytes(header[8:12], "little") & 1:
+                    if provider.suffix.casefold() not in (".esm", ".esl") and not int.from_bytes(header[8:12], "little") & 1:
                         index = i
                         break
                 lines.insert(index, prefix + "DynDOLOD.esm")
                 lines.extend([prefix + "DynDOLOD.esp", prefix + "Occlusion.esp"])
             write_lines(profile / name, lines)
-    save(STATE / "finished.json", {"at": datetime.now().isoformat(), "grass_unchanged": True})
+    save(STATE / "finished.json", {"at": datetime.now().isoformat(), "grass_matches_accepted_pins": True,
+                                 "targeted_grass_regeneration": receipt.get("grass_regeneration")})
     print("Enabled generated plugins. Run the tree review gate and install_lod.py dry run before publication.")
 
 
@@ -354,7 +435,8 @@ def main() -> None:
     commands.add_parser("clean", help="DELETE fixed generated output roots; requires coordinator approval")
     prepare = commands.add_parser("stage")
     prepare.add_argument("phase", choices=PHASES)
-    prepare.add_argument("--cathedral-source", type=Path, default=ROOT / ".scratch" / "lod" / "terrain-source-mod")
+    prepare.add_argument("--resource", action="append", default=[], metavar="MOD=PATH",
+                         help="Override a generation resource's extracted source root")
     audit = commands.add_parser("probe")
     audit.add_argument("phase", choices=PHASES)
     check = commands.add_parser("verify")
@@ -368,7 +450,13 @@ def main() -> None:
     elif args.command == "clean":
         clean()
     elif args.command == "stage":
-        stage(args.phase, args.cathedral_source)
+        sources = {}
+        for entry in args.resource:
+            if "=" not in entry:
+                parser.error("--resource requires MOD=PATH")
+            name, path = entry.split("=", 1)
+            sources[name] = Path(path).resolve()
+        stage(args.phase, sources)
     elif args.command == "probe":
         probe(args.phase)
     elif args.command == "verify":
