@@ -37,6 +37,8 @@ Each Death archive carries the repository license and a third-party content noti
 
 Package the UI with `python tools/wabbajack/package_ui.py --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. It checks the complete installed payload against the UI build audit and the DLL against the native build. The UI and Death packers use the same native license and source helper. The generic packer refuses a bare UI or Death archive.
 
+Package the other native targets with `python tools/wabbajack/package_plugins.py --plugin <target> --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. Repeat `--plugin` for multiple targets. The plugin table includes the recreations, SPID's patched 4.4 port, and the water material fix. Build only the selected CMake targets first. Packaging refuses DLLs that differ from the installed files, preserves the installed payload, and adds license, notice, and corresponding-source files only to the archive. SPID retains its upstream MIT license in the notices and source. The generic asset packer refuses bare native DLL archives.
+
 ## Test installs
 
 The Wabbajack 4 GUI writes the primary monitor's physical pixel dimensions into `SSEDisplayTweaks.ini` and `SkyrimPrefs.ini`. A CLI install keeps the shipped 2560x1440 values, so check the shipped display settings in a CLI install. Display Tweaks' `[Render] Resolution` overrides SkyrimPrefs' `[Display] iSize W` and `iSize H` in the list's borderless mode.

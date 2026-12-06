@@ -29,6 +29,7 @@ class Plugin:
     build_inputs: tuple[str, ...]
     build_instructions: str
     required_cache: tuple[str, ...] = ()
+    third_party_licenses: tuple[str, ...] = ()
 
 
 def add_license_files(staged: Path, root: Path, notices: str, source: Path) -> None:
@@ -71,6 +72,9 @@ def dependency_notices(root: Path, build: Path, plugin: Plugin) -> tuple[str, di
             "The DLL's link inputs are recorded in third-party/build-evidence.json.\n"
             "The manifest's header libraries are included below as well.\n"
             "Windows SDK and MSVC runtime libraries are system/toolchain dependencies.\n"]
+    for license_path in plugin.third_party_licenses:
+        text += ["\n===== " + license_path + " =====\n",
+                 (root / license_path).read_text(encoding="utf-8")]
     ninja = (build / "build.ninja").read_text(encoding="utf-8")
     block = next((block for block in ninja.split("\n\n")
                   if block.startswith(f"build {plugin.target}\\{plugin.dll} ")), None)

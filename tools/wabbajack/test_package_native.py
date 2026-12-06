@@ -13,6 +13,7 @@ import zipfile
 import package_assets as package
 import package_death as death
 import package_native as native
+import package_plugins as plugins
 import package_ui as ui
 
 
@@ -25,8 +26,8 @@ def zipped(files):
 
 
 class NativeSourceTests(unittest.TestCase):
-    def test_both_plugins_include_exact_commit_and_hash_checked_dependency_source(self):
-        for plugin in (death.NATIVE, ui.NATIVE):
+    def test_plugins_include_exact_commit_and_hash_checked_dependency_source(self):
+        for plugin in (death.NATIVE, ui.NATIVE, *plugins.PLUGINS.values()):
             with self.subTest(plugin=plugin.target), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 out = root / "out"
@@ -84,6 +85,15 @@ class NativeSourceTests(unittest.TestCase):
             notices, evidence = native.dependency_notices(root, build, ui.NATIVE)
             self.assertIn(ui.NAME, notices)
             self.assertEqual(evidence["target"], "elder-souls-ui")
+            spid = plugins.PLUGINS["spell-perk-item-distributor"]
+            license_file = root / spid.third_party_licenses[0]
+            license_file.parent.mkdir(parents=True)
+            license_file.write_text("SPID upstream MIT fixture")
+            (build / "build.ninja").write_text(
+                "build spell-perk-item-distributor\\po3_SpellPerkItemDistributor.dll other: LINK input\n"
+                "  LINK_LIBRARIES = CommonLibSSE.lib\n")
+            notices, _ = native.dependency_notices(root, build, spid)
+            self.assertIn("SPID upstream MIT fixture", notices)
             (build / "build.ninja").write_text("")
             with self.assertRaisesRegex(ValueError, "UI DLL link inputs"):
                 native.dependency_notices(root, build, ui.NATIVE)
