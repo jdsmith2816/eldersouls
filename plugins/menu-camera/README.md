@@ -1,26 +1,55 @@
 # Menu camera prototype
 
-This dev-only plugin lets the main-menu diorama show more of the scene on wider screens.
-It preserves the stock projection at 16:9 and narrower aspects.
-On wider screens, it preserves the current camera FOV's 16:9 vertical extent and expands the horizontal extent.
-It leaves the camera's near and far planes unchanged.
-It also removes MistMenu's extra model-scale and position-offset multipliers, `(16:9) / aspect`, on wider screens.
-The logo therefore keeps its 16:9 scale and placement instead of shrinking and moving at 32:9.
-The stock aspect branches already skip both multipliers at 16:9 and narrower aspects.
+This dev-only plugin expands the main-menu diorama horizontally on wide screens. It is not part of the shipped UI.
 
-The plugin patches only MistMenu's four FOV calls, wide-aspect scale multiply, and wide-aspect offset branch on Skyrim 1.6.1170.
-Inventory, map, and world cameras are outside those hooks.
-Loading screens also use MistMenu, so they receive the same horizontal expansion and retain their 16:9 model scale and position offsets.
-The list's TESG illustration planes were captured unclipped at 32:9.
-A vanilla 3D loading model would also receive Hor+, inferred from the hook scope rather than a captured example.
-That loading-screen effect is intentional for this dev prototype, not a release behavior change.
+## Origin
 
-The scale patch replaces `mulss xmm6, xmm7` at Address Library ID 52322 + `0x3CA` with four NOPs.
-The offset patch changes the conditional jump at ID 52322 + `0xBC` to an unconditional jump over the offset multiplies.
-The matching 1.5.97 setup function is ID 51459; that version has neither aspect adjustment.
-The plugin runs only on 1.6.1170 and validates both aspect instructions and all four calls before writing any patch.
-Run `python -m unittest discover -s plugins/menu-camera/tests` to check both aspect branches against the local 1.6.1170 image.
+This is an Elder Souls prototype for the Vista and Bonfire diorama profiles, not a recreation of another mod. The [manifest](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/manifest.toml#L267) limits its installation to those profiles.
 
-[Dev profile setup](../../docs/agents/dev-profiles.md#menu-camera) installs the separate `Elder Souls Menu Camera (dev)` mod only for the Vista and Bonfire diorama profiles.
-The compiler excludes the mod and rejects a release profile that enables it.
-The plugin remains dev-only until the curator approves a diorama, after which its code moves into the Elder Souls UI DLL.
+## Behavior
+
+At 16:9 and narrower aspects, the projection stays unchanged. On wider screens, the plugin preserves the current FOV's 16:9 vertical extent and expands its horizontal extent. Near and far planes stay unchanged.
+
+It removes MistMenu's extra wide-aspect model scale and position-offset multipliers. The logo retains its 16:9 scale and placement instead of shrinking and moving.
+
+Loading screens also use MistMenu and receive these changes. The list's illustration planes were captured unclipped at 32:9. Expansion of vanilla 3D loading models is inferred from the hook scope, not a captured example. Inventory, map, and world cameras are outside these hooks.
+
+## Configuration
+
+The DLL reads no configuration file and has no settings. The 16:9 reference aspect is compiled into the source.
+
+## Differences and fixes
+
+There is no original mod to match and no registered fix for this prototype. Its loading-screen changes remain dev-only.
+
+## Requirements and compatibility
+
+Requires Skyrim 1.6.1170, SKSE 2.2.8, and matching Address Library data. The DLL rejects other runtimes. A changed FOV call or aspect instruction refuses installation before any patch is written.
+
+Other plugins that replace the same MistMenu calls or instructions conflict. The release compiler excludes this mod and rejects a release profile that enables it. See [dev profile setup](https://github.com/jdsmith2816/eldersouls/blob/main/docs/agents/dev-profiles.md#menu-camera).
+
+## Maintainer reference
+
+[src/main.cpp](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/menu-camera/src/main.cpp) contains the complete DLL. Installation runs at SKSE load. The callbacks execute inline on MistMenu's UI camera path, not through an SKSE task or a worker created by this plugin.
+
+| Address Library site on 1.6.1170 | Patch |
+|---|---|
+| `52310 + 0x99`, `52311 + 0x7F`, `52323 + 0xA2`, `52325 + 0x35` | Wrap calls to FOV setter `52742` for thumbstick, mouse, setup, and adjustment. |
+| `52322 + 0x3CA` | Replace `mulss xmm6, xmm7` with four NOPs. |
+| `52322 + 0xBC` | Skip the aspect-dependent offset multipliers with an unconditional jump. |
+
+From an x64 Visual Studio 2022 developer prompt at the repository root:
+
+```bat
+	cmake -S plugins --preset release
+	cmake --build plugins/build --target menu-camera
+	cmake --install plugins/build/menu-camera --prefix plugins/dist
+```
+
+Do not run `plugins/build.cmd`. Serialize builds with `plugins/.build.lock`. With MO2 closed, install the staged DLL through:
+
+```text
+	python tools/upgrade/apply.py --only "Elder Souls Menu Camera (dev)"
+```
+
+Run `python -m unittest discover -s plugins/menu-camera/tests` to check both aspect branches against the local 1.6.1170 image. Verify the main menu and loading screens at 16:9, 16:10, 21:9, and 32:9. Compare vertical framing, logo placement, and clipping, then check that world and inventory cameras remain unchanged. Inspect `ElderSoulsMenuCamera.log` for refusal messages.

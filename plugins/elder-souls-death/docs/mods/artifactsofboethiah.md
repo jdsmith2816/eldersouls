@@ -46,7 +46,7 @@ Domain `boethiah-plane`. Death reloads a save while you are in this realm. Your 
 
 ## Sources
 
-[tools/upgrade/fixes.toml#L318-L332](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml#L318-L332)
+[tools/upgrade/fixes.toml](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml)
 
 [plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json)
 

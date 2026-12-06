@@ -1,0 +1,85 @@
+# Elder Souls UI native feeds
+
+ElderSoulsUI.dll lets the HUD show your mount's stamina while riding and your remaining air underwater. It supplies live values to the larger Elder Souls UI package without changing those values.
+
+## Origin
+
+This is an Elder Souls presentation plugin, not a recreation. The mount-stamina hook adapts [Horse Stamina HUD by Parapets](https://github.com/Exit-9B/Horse-Stamina-HUD) under the MIT license. The full copyright and permission notice remains in [src/main.cpp](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-ui/src/main.cpp).
+
+The surrounding package rebuilds the list's HUD and menu presentation. Its artwork, script inputs, and credits are documented in the [UI builder reference](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/es-ui/README.md).
+
+## Behavior
+
+While you ride, the native stamina meter uses your mount's current stamina and effective maximum. On foot, the original meter function runs. The Scaleform feed also lets the patched HUD size the bar for the mount.
+
+The breath feed returns your current breath timer and the engine's breath maximum while your head is underwater. The patched HUD shows a steel-blue bar only below full air. Waterbreathing keeps air full, so the bar stays hidden.
+
+The complete UI package places the HUD inside a centered 16:9 content rectangle, shares Health's fade with the other selected HUD elements, and adapts supported menus to the screen aspect. Those movie and Papyrus changes are not implemented by this DLL. The [menu camera prototype](../menu-camera/README.md) remains a separate dev-only plugin.
+
+## Configuration
+
+The DLL reads no INI and has no user settings. It reads the winning game settings `fActorSwimBreathBase` and `fActorSwimBreathMult` at data load. The breath maximum is `base + 50 * multiplier`. The DLL does not supply defaults or override those game settings.
+
+The shipped UI uses both native feeds. HUD positions, dimensions, fade rules, and build-time artwork parameters belong to the [UI builder reference](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/es-ui/README.md), not a native configuration file.
+
+## Differences and fixes
+
+There is no single original mod to reproduce. The DLL changes presentation only. The following registry entries cover the DLL and its surrounding UI package.
+
+| Fix entry | Change |
+|---|---|
+| [es-ui-horse-stamina-breath](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Supply mount stamina and breath without changing gameplay values. |
+| [es-ui-cur-canonical-layout](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Use the canonical layout, effective-maximum bar widths, and shared fade. |
+| [pending-controlmap-creations-context](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Insert the missing native Creations Menu context without changing existing bindings. |
+| [es-ui-lih-helper-art-and-retired-writers](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Remove helper rectangles and retired layout writers. |
+| [es-ui-morehud-content-rectangle](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Place moreHUD panels in the content rectangle while retaining target overlays. |
+| [es-ui-skyui-activeeffects-slot](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Fix active-effect placement and lock its layout controls. |
+| [es-ui-skyui-widget-content-rectangle](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Give SkyUI widgets the same content offset and scale. |
+| [es-ui-sqm-mcm-fade-toggle](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Disable SQM's independent fade and hide it in beast form. |
+| [es-ui-widget-mod-retired-gold-writer](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Replace the retired gold writer with filtered inventory events. |
+| [es-ui-startup-notification-filter](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Hold and log ordinary startup notifications until quiet time or the cap. |
+| [es-ui-skyrim-souls-stealth-meter-variable](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Remove a stale movie variable so the live stealth meter resolves. |
+| [es-ui-main-menu-splash](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Rebuild the existing illustration and transparent logo texture paths. |
+| [es-ui-startmenu-splash-layer](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Add an aspect-aware splash layer behind the original menu. |
+| [dear-diary-aspect-aware-stats](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Adapt StatsMenu while retaining the Custom Skills label repair. |
+| [race-menu-aspect-aware-current-assets](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Adapt current RaceMenu assets and panel anchors. |
+| [ez2c-recreation-aspect-aware-layout](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Fit the dialogue menu into the content rectangle without changing input. |
+| [es-ui-dodge-style-toggle-unbound](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Leave the dodge-style toggle unbound by default. |
+| [es-ui-glenmoril-gimmick-key](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Set the gimmick default to H. Existing saves need an MCM rebind. |
+| [es-ui-forgotten-magic-storm-gate-key](https://github.com/jdsmith2816/eldersouls/blob/main/tools/upgrade/fixes.toml) | Set Storm Gate's default to N. Existing saves need an MCM rebind. |
+
+## Requirements and compatibility
+
+The supported list uses Skyrim 1.6.1170, SKSE 2.2.8, and matching Address Library data. The DLL rejects older runtimes. Later versions are not verified here.
+
+Install the complete generated UI mod and its filtered MCM successor. The native feeds alone do not add the breath artwork or mount-dependent bar width. The package also needs its pinned UI inputs and Papyrus dependencies, including PapyrusUtil for the startup log. Keep the original main-menu music provider enabled.
+
+Another plugin that replaces `ActorValueMeter::GetFillPct` conflicts with the mount hook. An unexpected slot disables that feature and logs the reason. Missing Address Library IDs disable the affected feed. Do not combine the native hook with Horse Stamina HUD. Movie replacements must preserve the UI package's patched HUD and menu callbacks.
+
+## Maintainer reference
+
+The complete native implementation is in [src/main.cpp](https://github.com/jdsmith2816/eldersouls/blob/main/plugins/elder-souls-ui/src/main.cpp). The package builder, movie patches, layout data, and player alias are under [tools/recreate/es-ui](https://github.com/jdsmith2816/eldersouls/tree/main/tools/recreate/es-ui).
+
+| Address Library ID on 1.6.1170 | Use |
+|---|---|
+| `215374`, slot `5`, expected `51660` | Replace the meter fill-percentage virtual function. |
+| `38702`, `38469` | Require the mount actor-value read paths before enabling the hook. |
+| `39352` | Require the breath-timer read path before exposing breath. |
+
+Installation runs at SKSE load. The `kDataLoaded` listener caches game-setting pointers. The fill hook and Scaleform getters read values synchronously in their HUD or movie callback. This DLL creates no worker and uses no SKSE AddTask queue.
+
+`skse.plugins.ElderSoulsUI.MountStamina()` and `.Breath()` return `{current, maximum}` or `undefined` when unavailable. The mount maximum subtracts the damage modifier from the current actor value. Its percentage returns zero for a zero maximum.
+
+From an x64 Visual Studio 2022 developer prompt at the repository root:
+
+```bat
+	cmake -S plugins --preset release
+	cmake --build plugins/build --target elder-souls-ui
+	cmake --install plugins/build/elder-souls-ui --prefix plugins/dist
+```
+
+Do not run `plugins/build.cmd`. Serialize builds with `plugins/.build.lock`. The scoped install stages `ElderSoulsUI/SKSE/Plugins/ElderSoulsUI.dll`. Then build the package with `python tools/recreate/es-ui/build.py --ffdec <ffdec.jar> --verify` after preparing its pinned inputs.
+
+With MO2 closed, `python tools/upgrade/apply.py --only "Elder Souls - UI"` installs that manifest payload. This scoped command is not the complete UI migration. The filtered MCM successor, global disables, pins, and plugin states require the [release apply order](https://github.com/jdsmith2816/eldersouls/blob/main/tools/recreate/es-ui/README.md#release-apply-order).
+
+There is no native-only test target. Run `python -m unittest discover -s tools/recreate/es-ui -p "test_*.py"` for the package tests. The builder's `--verify` checks generated movies. `python tools/recreate/es-ui/runtime_rows.py --batch` exercises the real HUD, mount, breath, notification, and aspect-ratio rows in a disposable development session. Inspect `ElderSoulsUI.log` for feed availability. Confirm mount, sprint, dismount, dive, surface, and Waterbreathing behavior before accepting a native-feed change.

@@ -19,7 +19,7 @@
       "The TombPortal ArtifactsOfBoethiah.esp:0387F9 offers Enter or Turn back before entry from Tamriel, during quest ArtifactsOfBoethiah.esp:003DFB stages 30 through 39. Turn back leaves the tournament stage and position unchanged.",
       "The later ArtifactsOfBoethiah.esp:0387FD stage-40 transition stays inside the same warned world. Its redundant stage confirmation is removed. It is not a second realm entry. A real run confirms that the stage-40 transition shows no second warning."
     ],
-    "sources": ["tools/upgrade/fixes.toml#L318-L332", "plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json"]
+    "sources": ["tools/upgrade/fixes.toml", "plugins/elder-souls-death/scripts/patches/fragments/coverage-b.json"]
   },
   "college": {
     "name": "Obscure's College of Winterhold",
