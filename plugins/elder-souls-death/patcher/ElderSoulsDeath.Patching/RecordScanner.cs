@@ -41,7 +41,10 @@ public static class RecordScanner
                     IWorldspaceGetter => "WRLD", ICellGetter => "CELL", ILocationGetter => "LCTN",
                     IPlacedObjectGetter => "REFR", IPlacedNpcGetter => "ACHR", IDoorGetter => "DOOR",
                     IQuestGetter => "QUST", IKeywordGetter => "KYWD", IFurnitureGetter => "FURN",
-                    IFactionGetter => "FACT", INpcGetter => "NPC_", _ => record.Registration.Name
+                    IFactionGetter => "FACT", INpcGetter => "NPC_", IDialogResponsesGetter => "INFO", IDialogTopicGetter => "DIAL",
+                    IFormListGetter => "FLST", IStaticGetter => "STAT", IActivatorGetter => "ACTI",
+                    IArtObjectGetter => "ARTO", IEffectShaderGetter => "EFSH", IVisualEffectGetter => "RFCT",
+                    _ => record.Registration.Name
                 };
                 var row = new RecordEvidence(id, type, record.EditorID, plugin.Name, (uint)record.MajorRecordFlagsRaw)
                     { Cell = context.Cell, World = context.World, RawSha256 = raw.GetValueOrDefault(id) };
@@ -68,14 +71,28 @@ public static class RecordScanner
                 void Binding(IScriptEntryGetter script, int alias = -1)
                 {
                     if ((int)script.Flags == 3) return;
-                    scripts.Add(new(script.Name, id, alias, script.Properties.ToDictionary(p => p.Name, PropertyValue, StringComparer.OrdinalIgnoreCase)));
+                    var stages = record is IQuestGetter { VirtualMachineAdapter: { } questVmad }
+                        ? questVmad.Fragments.Where(f => f.ScriptName.Equals(script.Name, StringComparison.OrdinalIgnoreCase))
+                            .GroupBy(f => f.FragmentName, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => (int)g.Last().Stage, StringComparer.OrdinalIgnoreCase)
+                        : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    scripts.Add(new(script.Name, id, alias, script.Properties.ToDictionary(p => p.Name, PropertyValue, StringComparer.OrdinalIgnoreCase)) { Stages = stages });
                 }
-                if (record is IScriptedGetter scripted && scripted.VirtualMachineAdapter is { } adapter)
-                    foreach (var script in adapter.Scripts) Binding(script);
+                IReadOnlyList<IScriptEntryGetter>? attachedScripts = record switch
+                {
+                    IScriptedGetter scripted => scripted.VirtualMachineAdapter?.Scripts,
+                    IQuestGetter quest => quest.VirtualMachineAdapter?.Scripts,
+                    IDialogResponsesGetter info => info.VirtualMachineAdapter?.Scripts,
+                    ISceneGetter scene => scene.VirtualMachineAdapter?.Scripts,
+                    IPerkGetter perk => perk.VirtualMachineAdapter?.Scripts,
+                    IPackageGetter package => package.VirtualMachineAdapter?.Scripts,
+                    _ => null
+                };
+                if (attachedScripts is not null)
+                    foreach (var script in attachedScripts) Binding(script);
                 if (record is IQuestGetter { VirtualMachineAdapter: { } questAdapter })
                     foreach (var alias in questAdapter.Aliases)
                         foreach (var script in alias.Scripts) Binding(script, alias.Property.Alias);
-                records[id] = row with { Scripts = scripts };
+                records[id] = row with { Scripts = scripts, HasVmad = attachedScripts is not null };
             }
         }
         return records;
@@ -88,6 +105,7 @@ public static class RecordScanner
         IScriptObjectListPropertyGetter p => p.Objects.Select(o => new FormValue(Identity.Of(o.Object.FormKey), o.Alias)).ToArray(),
         IScriptStringListPropertyGetter p => p.Data, IScriptIntListPropertyGetter p => p.Data,
         IScriptFloatListPropertyGetter p => p.Data, IScriptBoolListPropertyGetter p => p.Data,
+        ScriptProperty => null,
         _ => throw new InvalidDataException($"Unsupported VMAD property {property.GetType().Name}")
     };
     private static Dictionary<string, string> RawHashes(string path, ModKey[] masters)
@@ -111,7 +129,7 @@ public static class RecordScanner
                 hash.AppendData(buffer.AsSpan(0, size));
                 remaining -= size;
             }
-            if (formId == 0) continue;
+            if (formId == 0 || header[..4].SequenceEqual("GMST"u8)) continue;
             var index = formId >> 24;
             if (index >= masters.Length) throw new InvalidDataException($"Unresolved raw form {formId:X8} in {path}");
             result[$"{masters[index]}:{formId & 0xFFFFFF:X6}"] = Convert.ToHexStringLower(hash.GetHashAndReset());

@@ -21,6 +21,7 @@ var options = new Dictionary<string, string>(StringComparer.Ordinal);
 var json = false;
 try
 {
+    if (args[0] == "compare") return ElderSoulsDeath.Cli.ParityComparison.Run(args[1..]);
     var allowed = new HashSet<string>(["--mo2", "--profile", "--data", "--plugins", "--loadorder", "--out"], StringComparer.Ordinal);
     for (var index = 0; index < args.Length; index++)
     {

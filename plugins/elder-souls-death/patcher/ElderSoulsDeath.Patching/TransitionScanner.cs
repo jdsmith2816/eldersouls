@@ -21,7 +21,8 @@ public static class TransitionScanner
                 var file = PexEvidence.Read(asset.Bytes);
                 foreach (var obj in file.Objects)
                 {
-                    var attached = bindings.GetValueOrDefault(obj.Name) ?? [new ScriptBinding(obj.Name, "", -1, new Dictionary<string, object?>())];
+                    var scriptName = obj.Name ?? throw new InvalidDataException("Missing PEX object name.");
+                    var attached = bindings.GetValueOrDefault(scriptName) ?? [new ScriptBinding(scriptName, "", -1, new Dictionary<string, object?>())];
                     foreach (var binding in attached)
                         foreach (var state in obj.States)
                             foreach (var named in state.Functions)
@@ -61,8 +62,8 @@ public static class TransitionScanner
                                                 environment[Name(2)] = new FormValue(placed.LinkedReferences[0]);
                                             if (method.Equals("GetOwningQuest", StringComparison.OrdinalIgnoreCase) && records.TryGetValue(binding.Record, out var quest) && quest.Type == "QUST")
                                                 environment[Name(2)] = new FormValue(binding.Record);
-                                            if (Relevant.IsMatch(method)) result.Add(new(obj.Name, binding.Record, state.Name, named.FunctionName,
-                                                index, method, target, parameters, asset.Sha256));
+                                            if (Relevant.IsMatch(method)) result.Add(new(scriptName, binding.Record, state.Name ?? throw new InvalidDataException("Missing PEX state name."), named.FunctionName ?? throw new InvalidDataException("Missing PEX function name."),
+                                                index, method, target, parameters, asset.Sha256) { Stage = binding.Stages.TryGetValue(named.FunctionName!, out var stage) ? stage : null });
                                             break;
                                     }
                                     index++;

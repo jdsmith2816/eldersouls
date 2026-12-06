@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Patching", "ElderSoulsDeath.Patching\ElderSoulsDeath.Patching.csproj", "{B1035241-895D-43D0-9724-AD6469BE408F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Cli", "ElderSoulsDeath.Cli\ElderSoulsDeath.Cli.csproj", "{28845CF0-FF1A-41D7-A72E-B134C5294843}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ElderSoulsDeath.Tests", "ElderSoulsDeath.Tests\ElderSoulsDeath.Tests.csproj", "{F4AF06DC-DB58-4120-BE75-C70B9D391ADC}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {B1035241-895D-43D0-9724-AD6469BE408F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {B1035241-895D-43D0-9724-AD6469BE408F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {B1035241-895D-43D0-9724-AD6469BE408F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {B1035241-895D-43D0-9724-AD6469BE408F}.Release|Any CPU.Build.0 = Release|Any CPU
+        {28845CF0-FF1A-41D7-A72E-B134C5294843}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {28845CF0-FF1A-41D7-A72E-B134C5294843}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {28845CF0-FF1A-41D7-A72E-B134C5294843}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {28845CF0-FF1A-41D7-A72E-B134C5294843}.Release|Any CPU.Build.0 = Release|Any CPU
+        {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {F4AF06DC-DB58-4120-BE75-C70B9D391ADC}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal

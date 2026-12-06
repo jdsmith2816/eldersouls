@@ -14,6 +14,7 @@ public static class Classifier
         var coverage = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var plugins = input.Plugins.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var records = input.Records;
+        var automaticRows = new JsonArray();
         void Count(string name) => coverage[name] = coverage.GetValueOrDefault(name) + 1;
         void Add(string kind, string id, string reason, string action, object evidence)
         {
@@ -90,7 +91,42 @@ public static class Classifier
             return result;
         }
         var returnable = ReturnableSpaces(records);
-        foreach (var record in records.Values.Where(r => !r.Deleted && (r.Type == "WRLD" && r.Id != "Skyrim.esm:00003C" || r.Type == "CELL" && catalog.Realms.ContainsKey(r.Id))))
+        foreach (var (id, review) in catalog.Realms)
+            if (review["classification"]?.GetValue<string>() == "Returnable" && review["required_domain"] is null && records.TryGetValue(id, out var live) && !live.Deleted)
+                returnable.Add(id);
+        var candidateCells = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Candidate(string? id)
+        {
+            if (id is not null && records.TryGetValue(id, out var cell) && cell.Type == "CELL" && (cell.DataFlags & 1) != 0 && !cell.Deleted
+                && !Regex.IsMatch(cell.EditorId ?? "", "debug|test|holding|actorroom|creat.*actor|resource", RegexOptions.IgnoreCase)) candidateCells.Add(id);
+        }
+        foreach (var cell in records.Values.Where(r => r.Type == "CELL"))
+            if (Domains(cell.Id).Count != 0 || catalog.Realms.TryGetValue(cell.Id, out var review) && review["required_domain"] is not null) Candidate(cell.Id);
+        var doorsByBase = records.Values.Where(r => r.Base is not null && r.Target is not null && !r.Deleted)
+            .GroupBy(r => r.Base!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.OrdinalIgnoreCase);
+        foreach (var call in input.Calls)
+        {
+            if (Regex.IsMatch(call.Method, "^(MoveTo|Game.FastTravel)$", RegexOptions.IgnoreCase)
+                && (call.Method.Equals("Game.FastTravel", StringComparison.OrdinalIgnoreCase) || TransitionScanner.IsPlayer(call.Object, records, true)))
+            {
+                var target = Resolve(call.Arguments.FirstOrDefault() as FormValue, records);
+                Candidate(target is null ? null : records.GetValueOrDefault(target)?.Cell);
+            }
+            if (!Regex.IsMatch(call.Method, "^(Lock|BlockActivation|SetLockLevel|(?:TryTo)?Disable(?:NoWait)?)$", RegexOptions.IgnoreCase)) continue;
+            var first = call.Arguments.FirstOrDefault();
+            if (Regex.IsMatch(call.Method, "^(Lock|BlockActivation)$", RegexOptions.IgnoreCase) && (first is false || first is int zero && zero == 0)) continue;
+            if (call.Method.Equals("SetLockLevel", StringComparison.OrdinalIgnoreCase) && first is int level && level < 255) continue;
+            var trigger = Resolve(call.Object as FormValue, records);
+            if (trigger is null) continue;
+            var placed = records.GetValueOrDefault(trigger);
+            var affected = placed?.Target is not null ? new[] { placed } : doorsByBase.GetValueOrDefault(trigger) ?? [];
+            foreach (var door in affected)
+            {
+                Candidate(door.Cell);
+                Candidate(door.Target is null ? null : records.GetValueOrDefault(door.Target)?.Cell);
+            }
+        }
+        foreach (var record in records.Values.Where(r => !r.Deleted && (r.Type == "WRLD" && r.Id != "Skyrim.esm:00003C" || r.Type == "CELL" && candidateCells.Contains(r.Id))))
         {
             var matched = Domains(record.Id);
             catalog.Realms.TryGetValue(record.Id, out var review);
@@ -120,6 +156,14 @@ public static class Classifier
             var guarded = domains.Any(d => matches.Contains(Text(d, "key")!) && Text(d, "classification") != "Returnable") || gate?["intercept"]?.GetValue<bool>() == true;
             var covered = door.Base is string b && records.GetValueOrDefault(b)?.Type == "DOOR" && (matches.Count != 0 || gate?["intercept"]?.GetValue<bool>() == true);
             if (automatic) Count(covered ? "automatic_doors_covered" : "automatic_doors_uncovered");
+            if (automatic) automaticRows.Add(JsonSerializer.SerializeToNode(new
+            {
+                door = door.Id, plugin = door.Id[..door.Id.LastIndexOf(':')], winner = door.Winner,
+                destination = destination.Id, destination_cell = destination.Cell,
+                domains = matches.Order(StringComparer.Ordinal).ToArray(), guarded, covered, @base = door.Base,
+                fnam = records.GetValueOrDefault(door.Base!)?.DataFlags, initially_disabled = door.InitiallyDisabled,
+                scripts = door.Scripts.Select(s => s.Name).ToArray()
+            }));
             if (automatic && guarded && !covered)
                 Add("automatic_doors", door.Id, "An automatic door enters guarded space but native tracking cannot admit it.", "Review its base, XTEL destination, and interception binding.", new { door, destination, domains = matches });
             if (external.Length != 0) Count("entries_native_domain");
@@ -131,6 +175,7 @@ public static class Classifier
             var target = call.Arguments.FirstOrDefault() as FormValue;
             var identity = Resolve(target, records);
             var destination = identity is null ? null : records.GetValueOrDefault(identity);
+            if (destination?.Deleted == true) destination = null;
             if (destination is not null && (Domains(destination.Id).Count != 0 || unsafeCells.Contains(destination.Cell ?? ""))) Count("teleports_policy");
             else if (destination is not null && (returnable.Contains(destination.Cell ?? "") || returnable.Contains(destination.World ?? ""))) Count("teleports_returnable");
             else Add("teleports", call.Record.Length == 0 ? "unbound:" + call.Script : call.Record,
@@ -181,7 +226,17 @@ public static class Classifier
         }
         return new(input.Source, catalog.Sha256, Identity.Digest(input.Inputs), coverage,
             findings.OrderBy(f => f.Kind, StringComparer.Ordinal).ThenBy(f => f.Id, StringComparer.Ordinal).ThenBy(f => f.Fingerprint, StringComparer.Ordinal).ToArray(),
-            errors, input.Incomplete, input.Plugins, input.Packs, input.Inputs);
+            errors, input.Incomplete, input.Plugins, input.Packs, input.Inputs)
+        {
+            Inventory = new JsonObject
+            {
+                ["automatic_doors"] = automaticRows,
+                ["script_providers"] = JsonSerializer.SerializeToNode(input.Scripts.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(p => p.Key,
+                    p => p.Value.Select(a => new { a.Provider, a.Sha256, a.CodeSha256 }).ToArray()), ReportWriter.JsonOptions),
+                ["record_hashes"] = JsonSerializer.SerializeToNode(records.Values.Where(r => r.Type is "WRLD" or "CELL" or "LCTN" or "QUST" or "FURN" or "FACT" or "NPC_" or "KYWD" or "FLST" or "INFO" or "DIAL" or "STAT" or "ACTI" or "ARTO" or "EFSH" or "RFCT" || r.Target is not null || r.HasVmad)
+                    .ToDictionary(r => r.Id, r => new { r.Winner, r.RawSha256 }), ReportWriter.JsonOptions)
+            }
+        };
     }
     private static bool Owned(string id) => id.StartsWith("Elder Souls - Death.esp:", StringComparison.OrdinalIgnoreCase);
     private static string? Resolve(FormValue? form, IReadOnlyDictionary<string, RecordEvidence> records)

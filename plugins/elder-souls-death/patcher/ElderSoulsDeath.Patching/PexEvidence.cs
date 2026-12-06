@@ -18,8 +18,11 @@ public static class PexEvidence
         0 => null, 1 or 2 => value.StringValue, 3 => value.IntValue, 4 => (double?)value.FloatValue,
         5 => value.BoolValue, _ => throw new InvalidDataException($"Unsupported Skyrim PEX value type {value.VariableType}")
     };
-    private static JsonObject Argument(PexObjectVariableData value) => new()
-        { ["kind"] = (int)value.VariableType, ["value"] = JsonSerializerNode(Value(value)) };
+    private static JsonObject Argument(PexObjectVariableData? value)
+    {
+        if (value is null) throw new InvalidDataException("Missing PEX argument value.");
+        return new() { ["kind"] = (int)value.VariableType, ["value"] = JsonSerializerNode(Value(value)) };
+    }
     private static JsonNode? JsonSerializerNode(object? value) => value switch
     {
         null => null, string s => JsonValue.Create(s), int i => JsonValue.Create(i),
@@ -29,8 +32,8 @@ public static class PexEvidence
     public static string CodeHash(PexFile file) => Identity.Hash(Encoding.UTF8.GetBytes(LegacyJson(CodeModel(file))));
     public static JsonObject CodeModel(PexFile file)
     {
-        JsonArray Named<T>(IEnumerable<T> values, Func<T, string> name, Func<T, JsonNode> convert) =>
-            new(values.OrderBy(v => name(v).ToLowerInvariant(), StringComparer.Ordinal).Select(convert).ToArray());
+        JsonArray Named<T>(IEnumerable<T> values, Func<T, string?> name, Func<T, JsonNode> convert) =>
+            new(values.OrderBy(v => (name(v) ?? throw new InvalidDataException("Missing PEX member name.")).ToLowerInvariant(), StringComparer.Ordinal).Select(convert).ToArray());
         JsonObject Function(PexObjectFunction function, string? name = null)
         {
             var row = new JsonObject

@@ -54,6 +54,7 @@ public static class InputResolver
         foreach (var name in Implicit.Reverse()) if (rootFiles.ContainsKey(name) && !order.Contains(name, StringComparer.OrdinalIgnoreCase)) order.Insert(0, name);
         if (active.Except(order, StringComparer.OrdinalIgnoreCase).Any()) throw new InvalidDataException("An enabled plugin is absent from loadorder.txt.");
         if (order.Distinct(StringComparer.OrdinalIgnoreCase).Count() != order.Count) throw new InvalidDataException("Duplicate plugin in selected load order.");
+        order.RemoveAll(name => name.Equals("Elder Souls - Death Check.esp", StringComparison.OrdinalIgnoreCase));
         var gaps = new List<string>(incomplete ?? []);
         if (effectiveOrder is not null)
         {
@@ -77,6 +78,7 @@ public static class InputResolver
         }
         foreach (var pack in packs.Values) inputs[pack.Provider] = pack.Sha256;
         var errors = new List<string>();
+        var pexErrors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var assets = new Dictionary<string, List<AssetInput>>(StringComparer.OrdinalIgnoreCase);
         void Add(string name, string provider, byte[] bytes)
         {
@@ -85,7 +87,7 @@ public static class InputResolver
             if (!assets.TryGetValue(name, out var stack)) assets[name] = stack = [];
             string code;
             try { code = PexEvidence.CodeHash(PexEvidence.Read(bytes)); }
-            catch (Exception e) when (e is not OutOfMemoryException) { errors.Add($"PEX {provider}: {e.Message}"); code = ""; }
+            catch (Exception e) when (e is not OutOfMemoryException) { pexErrors[provider] = $"PEX {provider}: {e.Message}"; code = ""; }
             stack.Add(new(name, provider, hash, code, bytes));
         }
         var archives = new List<string>();
@@ -94,8 +96,7 @@ public static class InputResolver
                 if (key.StartsWith("Archive/sResourceArchiveList", StringComparison.OrdinalIgnoreCase))
                     foreach (var name in value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
                     {
-                        if (!rootFiles.TryGetValue(name, out var path)) throw new FileNotFoundException($"INI archive is missing: {name}");
-                        archives.Add(path);
+                        if (rootFiles.TryGetValue(name, out var path)) archives.Add(path);
                     }
         foreach (var plugin in plugins)
         {
@@ -125,11 +126,43 @@ public static class InputResolver
             foreach (var path in Directory.EnumerateFiles(directory, "*.pex", SearchOption.AllDirectories))
                 Add("Scripts/" + Path.GetRelativePath(directory, path).Replace('\\', '/'), path, File.ReadAllBytes(path));
         }
+        foreach (var stack in assets.Values)
+            if (pexErrors.TryGetValue(stack[^1].Provider, out var error)) errors.Add(error);
         var records = RecordScanner.Read(plugins);
         var scriptMap = assets.ToDictionary(p => p.Key, p => (IReadOnlyList<AssetInput>)p.Value, StringComparer.OrdinalIgnoreCase);
         var calls = TransitionScanner.Read(records, scriptMap, errors);
         return new() { Source = layout.Source, Plugins = plugins, Packs = packs.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => p.Value).ToArray(),
             Records = records, Scripts = scriptMap, Calls = calls, Errors = errors, Incomplete = gaps, Inputs = inputs };
+    }
+    public static void ValidateVirtualView(InputSnapshot input, string dataDirectory)
+    {
+        void Compare(string path, string expected)
+        {
+            if (Identity.FileHash(path) != expected) throw new InvalidDataException($"The explicit MO2 profile and virtual Data select different bytes: {path}");
+        }
+        foreach (var plugin in input.Plugins) Compare(Path.Combine(dataDirectory, plugin.Name), plugin.Sha256);
+        foreach (var pack in input.Packs) Compare(Path.Combine(dataDirectory, "SKSE/Plugins/ElderSoulsDeath", pack.FileName), pack.Sha256);
+        var archives = new Dictionary<string, (IArchiveReader Reader, Dictionary<string, IArchiveFile> Files)>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var stack in input.Scripts.Values)
+            {
+                var selected = stack[^1];
+                var split = selected.Provider.LastIndexOf("::", StringComparison.Ordinal);
+                if (split < 0) { Compare(Path.Combine(dataDirectory, selected.Name), selected.Sha256); continue; }
+                var path = Path.Combine(dataDirectory, Path.GetFileName(selected.Provider[..split]));
+                if (!archives.TryGetValue(path, out var archive))
+                {
+                    var reader = Archive.CreateReader(GameRelease.SkyrimSE, path);
+                    archive = (reader, reader.Files.ToDictionary(f => f.Path.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase));
+                    archives.Add(path, archive);
+                }
+                var member = selected.Provider[(split + 2)..].Replace('\\', '/');
+                if (!archive.Files.TryGetValue(member, out var file) || Identity.Hash(file.GetBytes()) != selected.Sha256)
+                    throw new InvalidDataException($"The explicit MO2 profile and virtual Data select a different archived script: {path}::{member}");
+            }
+        }
+        finally { foreach (var archive in archives.Values) (archive.Reader as IDisposable)?.Dispose(); }
     }
     private static IEnumerable<string> Lines(string path) => File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length != 0 && !l.StartsWith('#'));
     private static Dictionary<string, string> Ini(string path)

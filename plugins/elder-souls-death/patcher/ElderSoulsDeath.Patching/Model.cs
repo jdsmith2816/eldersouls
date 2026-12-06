@@ -8,11 +8,17 @@ namespace ElderSoulsDeath.Patching;
 
 public sealed record PluginInput(string Name, string Path, string Sha256);
 public sealed record AssetInput(string Name, string Provider, string Sha256, string CodeSha256, byte[] Bytes);
-public sealed record ScriptBinding(string Name, string Record, int Alias, IReadOnlyDictionary<string, object?> Properties);
+public sealed record ScriptBinding(string Name, string Record, int Alias, IReadOnlyDictionary<string, object?> Properties)
+{
+    public IReadOnlyDictionary<string, int> Stages { get; init; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+}
 public sealed record ScriptPin(string Name, string UpstreamSha256, string OutputSha256, string OutputCodeSha256);
 public sealed record PackInput(string FileName, string Provider, string Sha256, JsonObject Data);
 public sealed record CallEvidence(string Script, string Record, string State, string Function, int Instruction,
-    string Method, object? Object, IReadOnlyList<object?> Arguments, string Sha256);
+    string Method, object? Object, IReadOnlyList<object?> Arguments, string Sha256)
+{
+    public int? Stage { get; init; }
+}
 public sealed record FormValue(string? Form, int Alias = -1);
 
 public sealed record RecordEvidence(string Id, string Type, string? EditorId, string Winner, uint Flags)
@@ -33,6 +39,7 @@ public sealed record RecordEvidence(string Id, string Type, string? EditorId, st
     public IReadOnlyList<string> LinkedReferences { get; init; } = [];
     public IReadOnlyDictionary<int, (string? Name, string? ForcedReference)> Aliases { get; init; } = new Dictionary<int, (string?, string?)>();
     public IReadOnlyList<ScriptBinding> Scripts { get; init; } = [];
+    public bool HasVmad { get; init; }
     public bool Deleted => (Flags & 0x20) != 0;
     public bool InitiallyDisabled => (Flags & 0x800) != 0;
 }
@@ -59,6 +66,7 @@ public sealed record AuditReport(string Source, string CatalogSha256, string Inp
     public int SchemaVersion => 1;
     public string FingerprintVersion => "esd-portable-1";
     public int ExitCode => Errors.Count != 0 || Incomplete.Count != 0 ? 2 : Findings.Count != 0 ? 1 : 0;
+    public JsonObject Inventory { get; init; } = new();
     public string Scope => "Static winning-record and script evidence. A possible operation is not proof of runtime reachability.";
 }
 
@@ -71,7 +79,7 @@ public static class Identity
         if (split < 1 || !uint.TryParse(text.AsSpan(split + 1), System.Globalization.NumberStyles.HexNumber,
                 System.Globalization.CultureInfo.InvariantCulture, out var id) || id > 0xFFFFFF)
             throw new InvalidDataException($"Invalid plugin/local identity: {text}");
-        return new FormKey(ModKey.FromNameAndExtension(text[..split]), id);
+        return new FormKey(ModKey.FromNameAndExtension(text.AsSpan(0, split)), id);
     }
     public static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
     public static string FileHash(string path)

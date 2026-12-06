@@ -15,7 +15,8 @@ public sealed class ClassifierTests
         IReadOnlyList<string>? incomplete = null, IReadOnlyList<PluginInput>? plugins = null) => new()
         { Source = "fixture", Plugins = plugins ?? [], Packs = packs ?? [], Records = (records ?? []).ToDictionary(r => r.Id, StringComparer.OrdinalIgnoreCase), Calls = calls ?? [],
             Scripts = scripts ?? new Dictionary<string, IReadOnlyList<AssetInput>>(StringComparer.OrdinalIgnoreCase), Errors = errors ?? [], Incomplete = incomplete ?? [] };
-    private const string Domain = """[{"key":"scene","index":0,"classification":"Locked","windows":[],"worlds":["Example.esp:000100"],"cells":[],"locations":[]}]""";
+    private const string Domain = """[{"key":"scene","index":0,"priority":10,"classification":"Locked","quest_owned":false,"owner_quest":null,"owner_alias":-1,"allow_after_release":false,"windows":[],"worlds":["Example.esp:000100"],"cells":[],"locations":[]}]""";
+    private const string UpstreamHash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     private static RecordEvidence Record(string id, string type = "WRLD") => new(id, type, "Example", "Example.esp", 0);
     [Fact] public void EmptyScanIsClean() => Assert.Equal(0, Classifier.Run(Snapshot(), EmptyCatalog).ExitCode);
     [Fact] public void MissingDependencySkipsWholePack()
@@ -75,21 +76,21 @@ public sealed class ClassifierTests
     }
     [Fact] public void ChangedHiddenUpstreamIsNotAcceptedUnderOldOverride()
     {
-        var pin = new ScriptPin("Teleport", "upstream", "built", "compiled-code");
+        var pin = new ScriptPin("Teleport", UpstreamHash, "built", "compiled-code");
         var catalog = new Catalog { Packs = [], Realms = EmptyCatalog.Realms, ScriptPins = new Dictionary<string, ScriptPin>(StringComparer.OrdinalIgnoreCase) { [pin.Name] = pin } };
         var scripts = new Dictionary<string, IReadOnlyList<AssetInput>>(StringComparer.OrdinalIgnoreCase)
             { ["Scripts/Teleport.pex"] = [new("Teleport", "updated mod", "changed", "changed-code", []), new("Teleport", "Death integration", "rebuilt", "compiled-code", [])] };
-        var result = Classifier.Run(Snapshot(packs: [Pack(scripts: """[{"pex":"Scripts/Teleport.pex","upstream_pex_sha256":"upstream"}]""")], scripts: scripts), catalog);
+        var result = Classifier.Run(Snapshot(packs: [Pack(scripts: $$"""[{"pex":"Scripts/Teleport.pex","upstream_pex_sha256":"{{UpstreamHash}}"}]""")], scripts: scripts), catalog);
         Assert.Contains(result.Findings, f => f.Kind == "changed_script_pins");
         Assert.DoesNotContain(result.Findings, f => f.Kind == "shared_script_conflicts");
     }
     [Fact] public void AnotherSharedScriptWinnerIsAConflict()
     {
-        var pin = new ScriptPin("Shared", "original", "built", "compiled-code");
+        var pin = new ScriptPin("Shared", UpstreamHash, "built", "compiled-code");
         var catalog = new Catalog { Packs = [], Realms = EmptyCatalog.Realms, ScriptPins = new Dictionary<string, ScriptPin>(StringComparer.OrdinalIgnoreCase) { [pin.Name] = pin } };
         var scripts = new Dictionary<string, IReadOnlyList<AssetInput>>(StringComparer.OrdinalIgnoreCase)
-            { ["Scripts/Shared.pex"] = [new("Shared", "original", "original", "original-code", []), new("Shared", "Death", "built", "compiled-code", []), new("Shared", "other patch", "conflict", "conflict-code", [])] };
-        Assert.Contains(Classifier.Run(Snapshot(packs: [Pack(scripts: """[{"pex":"Scripts/Shared.pex","upstream_pex_sha256":"original"}]""")], scripts: scripts), catalog).Findings,
+            { ["Scripts/Shared.pex"] = [new("Shared", "original", UpstreamHash, "original-code", []), new("Shared", "Death", "built", "compiled-code", []), new("Shared", "other patch", "conflict", "conflict-code", [])] };
+        Assert.Contains(Classifier.Run(Snapshot(packs: [Pack(scripts: $$"""[{"pex":"Scripts/Shared.pex","upstream_pex_sha256":"{{UpstreamHash}}"}]""")], scripts: scripts), catalog).Findings,
             f => f.Kind == "shared_script_conflicts");
     }
     [Fact] public void LightFormUsesFileLocalIdentity()
@@ -120,6 +121,37 @@ public sealed class ClassifierTests
             Assert.Throws<IOException>(() => ReportWriter.Publish(report, root));
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, recursive: true); }
+    }
+    [Fact] public void MissingNativeDomainFieldFailsValidation()
+    {
+        var pack = Pack(domains: Domain);
+        pack.Data["domains"]!.AsArray()[0]!.AsObject().Remove("priority");
+        Assert.Throws<InvalidDataException>(() => PackReader.Validate(pack.Data));
+    }
+    [Fact] public void OldReviewDoesNotCreateAnInteriorCandidate()
+    {
+        var cell = Record("Example.esp:000100", "CELL") with { DataFlags = 1 };
+        var catalog = new Catalog { Packs = [], ScriptPins = EmptyCatalog.ScriptPins,
+            Realms = new Dictionary<string, JsonObject> { [cell.Id] = new() { ["classification"] = "Conditional" } } };
+        Assert.Empty(Classifier.Run(Snapshot([cell]), catalog).Findings);
+    }
+    [Fact] public void PlayerMoveDiscoversAnUnreviewedInterior()
+    {
+        var cell = Record("Example.esp:000100", "CELL") with { DataFlags = 1 };
+        var target = Record("Example.esp:000200", "REFR") with { Cell = cell.Id };
+        var call = new CallEvidence("Teleport", "Example.esp:000300", "", "OnActivate", 0, "MoveTo",
+            new FormValue("Skyrim.esm:000014"), [new FormValue(target.Id)], "pin");
+        Assert.Contains(Classifier.Run(Snapshot([cell, target], calls: [call]), EmptyCatalog).Findings, f => f.Kind == "cells" && f.Id == cell.Id);
+    }
+    [Fact] public void ReviewedReturnableWorldCoversItsTeleportDestination()
+    {
+        var world = Record("Example.esp:000100");
+        var target = Record("Example.esp:000200", "REFR") with { World = world.Id };
+        var catalog = new Catalog { Packs = [], ScriptPins = EmptyCatalog.ScriptPins,
+            Realms = new Dictionary<string, JsonObject> { [world.Id] = new() { ["classification"] = "Returnable" } } };
+        var call = new CallEvidence("Teleport", "Example.esp:000300", "", "OnActivate", 0, "MoveTo",
+            new FormValue("Skyrim.esm:000014"), [new FormValue(target.Id)], "pin");
+        Assert.Empty(Classifier.Run(Snapshot([world, target], calls: [call]), catalog).Findings);
     }
     [Fact] public void CatalogContainsShippedPacksAndPins()
     {
