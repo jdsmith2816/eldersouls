@@ -113,12 +113,25 @@ def files_for(source: Path) -> list[Path]:
 def validate_lod_payload(asset: Asset, files: list[Path]) -> None:
     if asset.name != "Elder Souls - LOD Output":
         return
+    manifest = json.loads((ROOT / "tools/upgrade/lod_loose_overrides.json").read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or manifest.get("schema") != 1 or not isinstance(manifest.get("files"), dict):
+        raise ValueError("Unsupported pinned loose LOD manifest")
+    pins = manifest["files"]
+    loose = set()
     for file in files:
         relative = file.relative_to(asset.source)
         if file.suffix.casefold() == ".bsa" and file.stat().st_size >= 1_960_000_000:
             raise ValueError(f"LOD BSA must be below 1,960,000,000 bytes: {file}")
         if relative.parts[0].casefold() in {"meshes", "textures"}:
-            raise ValueError(f"Pack LOD meshes and textures into BSAs before release packaging: {file}")
+            key = relative.as_posix().casefold()
+            if key not in pins:
+                raise ValueError(f"Pack unpinned LOD meshes and textures into BSAs before release packaging: {file}")
+            if sha256(file) != pins[key]:
+                raise ValueError(f"Pinned loose LOD bytes changed: {file}")
+            loose.add(key)
+    missing = set(pins) - loose
+    if missing:
+        raise ValueError(f"Missing {len(missing)} pinned loose LOD files, including {min(missing)}")
 
 
 def partition(files: list[Path], budget: int) -> list[list[Path]]:

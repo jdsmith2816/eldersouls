@@ -1,8 +1,8 @@
 """Pack verified LOD into SSE BSAs without changing any DynDOLOD plugin.
 
 pack reads installed loose output and writes only Outputs/LOD/BSA. verify reads
-back every BSA member. install replaces archived loose assets with the verified
-BSAs and light-flagged empty loaders. Keep generator layers for reproducibility.
+back every BSA member. install retains pinned loose overrides and compares every
+generated path's VFS provider and bytes before and after installing the BSAs.
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ MAX_BYTES = 1_960_000_000
 BUDGET = MAX_BYTES - 10_000_000
 PREFIX = "Elder Souls - LOD"
 STAGE = ROOT / "Outputs" / "LOD" / "BSA"
+LOOSE_MANIFEST = ROOT / "tools/upgrade/lod_loose_overrides.json"
 
 
 def partitions(rows: list[dict], budget: int = BUDGET) -> list[list[dict]]:
@@ -47,6 +48,26 @@ def source_rows() -> list[dict]:
     return [{"path": p.relative_to(source).as_posix(), "bytes": p.stat().st_size, "sha256": chain.digest(p)}
             for folder in (source / "meshes", source / "textures")
             for p in sorted(folder.rglob("*")) if p.is_file()]
+
+
+def retained_loose(rows: list[dict]) -> dict[str, str]:
+    document = json.loads(LOOSE_MANIFEST.read_text(encoding="utf-8"))
+    if document.get("schema") != 1 or not isinstance(document.get("files"), dict):
+        raise ValueError("Unsupported pinned loose LOD manifest")
+    pins = document["files"]
+    source = {row["path"].casefold(): row["sha256"] for row in rows}
+    changed = [name for name, expected in pins.items() if source.get(name) != expected]
+    if changed:
+        raise ValueError(f"Missing or changed pinned loose LOD files: {changed[:5]}")
+    return pins
+
+
+def manifest_record() -> dict:
+    return {"path": LOOSE_MANIFEST.relative_to(ROOT).as_posix(), "sha256": chain.digest(LOOSE_MANIFEST)}
+
+
+def packed_rows(rows: list[dict], retained: dict[str, str]) -> list[dict]:
+    return [row for row in rows if row["path"].casefold() not in retained]
 
 
 def shadow_report(rows: list[dict]) -> dict:
@@ -82,21 +103,93 @@ def shadow_report(rows: list[dict]) -> dict:
     return {"profiles": result}
 
 
-def check_shadows(rows: list[dict], stage: Path, approval: Path | None) -> dict:
+def check_shadows(rows: list[dict], stage: Path) -> dict:
     chain.require_clean_inputs()
     report = shadow_report(rows)
     fingerprint = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
     count = sum(len(profile["shadows"]) for profile in report["profiles"])
-    chain.save(stage / "loose-shadows.json", {**report, "fingerprint": fingerprint, "count": count})
+    chain.save(stage / "unprotected-loose-shadows.json", {**report, "fingerprint": fingerprint, "count": count})
     if count:
-        reviewed = json.loads(approval.read_text()) if approval else {}
-        if (reviewed.get("fingerprint") != fingerprint or reviewed.get("approved") is not True
-                or not reviewed.get("reason", "").strip()):
-            raise ValueError(f"{count} active loose-file shadows require a hash-pinned review: {stage / 'loose-shadows.json'}")
-    return {"fingerprint": fingerprint, "count": count, "approval": str(approval.resolve()) if approval else None}
+        raise ValueError(f"{count} unpinned loose-file shadows would change packed winners")
+    return {"fingerprint": fingerprint, "count": count}
 
 
-def pack(stage: Path, approval: Path | None = None) -> None:
+def generated_rows() -> list[dict]:
+    source = MO2 / "mods" / chain.OUTPUT_MOD
+    return [{"path": p.relative_to(source).as_posix(), "bytes": p.stat().st_size, "sha256": chain.digest(p)}
+            for p in sorted(source.rglob("*")) if p.is_file() and p.name.casefold() != "meta.ini"]
+
+
+def vfs_winners(rows: list[dict]) -> dict:
+    """Resolve mounted archives, then loose MO2 priority, for every generated path."""
+    sys.path.insert(0, str(ROOT))
+    from tools.audit.script_conflicts import release
+
+    wanted = {row["path"].casefold() for row in rows}
+    directories = {name.split("/", 1)[0] for name in wanted if "/" in name}
+    loose_cache, hash_cache, archive_cache = {}, {}, {}
+    profiles = {}
+    for profile in sorted((MO2 / "profiles").iterdir()):
+        modlist = profile / "modlist.txt"
+        if (profile.name == chain.PROFILE or not modlist.is_file()
+                or "+" + chain.OUTPUT_MOD not in chain.read_lines(modlist)):
+            continue
+        layout = release(MO2, profile.name)
+        winners = {}
+        for archive in layout["archives"]:
+            if not archive["vfs_visible"]:
+                continue
+            path = ROOT / archive["path"]
+            if path not in archive_cache:
+                reader = BsaReader(path)
+                try:
+                    archive_cache[path] = {
+                        name.replace("\\", "/").casefold(): hashlib.sha256(reader.read(name)).hexdigest()
+                        for name in reader.files if name.replace("\\", "/").casefold() in wanted}
+                finally:
+                    reader.close()
+            for name, sha in archive_cache[path].items():
+                winners[name] = {"mod": archive["mod"], "sha256": sha}
+        for mod, root in layout["roots"]:
+            if root not in loose_cache:
+                matches = {}
+                candidates = [p for p in root.iterdir() if p.is_file()] if root.is_dir() else []
+                for directory in directories:
+                    candidates.extend(p for p in (root / directory).rglob("*") if p.is_file())
+                for path in candidates:
+                    name = path.relative_to(root).as_posix().casefold()
+                    if name in wanted:
+                        matches[name] = path
+                loose_cache[root] = matches
+            for name, path in loose_cache[root].items():
+                if path not in hash_cache:
+                    hash_cache[path] = chain.digest(path)
+                winners[name] = {"mod": mod, "sha256": hash_cache[path]}
+        missing = wanted - set(winners)
+        if missing:
+            raise ValueError(f"Missing generated VFS winner in {profile.name}: {min(missing)}")
+        profiles[profile.name] = dict(sorted(winners.items()))
+    if chain.RELEASE not in profiles:
+        raise ValueError("Release profile does not enable the LOD output")
+    return profiles
+
+
+def compare_winners(stage: Path, rows: list[dict]) -> None:
+    before = json.loads((stage / "vfs-before.json").read_text())
+    after = vfs_winners(rows)
+    changes = [{"profile": profile, "path": name, "before": before.get(profile, {}).get(name),
+                "after": after.get(profile, {}).get(name)}
+               for profile in sorted(set(before) | set(after))
+               for name in sorted(set(before.get(profile, {})) | set(after.get(profile, {})))
+               if before.get(profile, {}).get(name) != after.get(profile, {}).get(name)]
+    chain.save(stage / "vfs-after.json", after)
+    chain.save(stage / "vfs-comparison.json", {"profiles": len(after), "paths_per_profile": len(rows),
+                                             "changes": changes})
+    if changes:
+        raise ValueError(f"{len(changes)} generated VFS winners changed; inspect vfs-comparison.json")
+
+
+def pack(stage: Path) -> None:
     chain.closed()
     if not (chain.STATE / "finished.json").is_file():
         raise ValueError("Complete the verified loose LOD installation before packing")
@@ -107,11 +200,15 @@ def pack(stage: Path, approval: Path | None = None) -> None:
     if plan_path.exists() and json.loads(plan_path.read_text())["files"] != rows:
         raise ValueError("BSA stage has different inputs; choose a new --stage")
     stage.mkdir(parents=True, exist_ok=True)
-    review = check_shadows(rows, stage, approval)
+    retained = retained_loose(rows)
+    archived = packed_rows(rows, retained)
+    review = check_shadows(archived, stage)
+    generated = generated_rows()
+    chain.save(stage / "vfs-before.json", vfs_winners(generated))
     source = MO2 / "mods" / chain.OUTPUT_MOD
     expected = []
     for texture in (False, True):
-        selected = [row for row in rows if row["path"].lower().startswith("textures/") == texture]
+        selected = [row for row in archived if row["path"].lower().startswith("textures/") == texture]
         for index, chunk in enumerate(partitions(selected), 1):
             stem = f"{PREFIX}{index:03}"
             name = stem + (" - Textures" if texture else "") + ".bsa"
@@ -125,6 +222,8 @@ def pack(stage: Path, approval: Path | None = None) -> None:
             expected.append({"name": name, "loader": stem + ".esp", "sha256": chain.digest(target),
                              "bytes": target.stat().st_size})
     chain.save(plan_path, {"instance": str(MO2), "files": rows, "archives": expected, "loose_shadows": review,
+                           "retained_loose": retained, "loose_overrides_manifest": manifest_record(),
+                           "generated_files": generated,
                            "generated_plugins": {name: chain.digest(source / name)
                             for name in ("DynDOLOD.esm", "DynDOLOD.esp", "Occlusion.esp")}})
     verify(stage)
@@ -132,7 +231,10 @@ def pack(stage: Path, approval: Path | None = None) -> None:
 
 def verify(stage: Path) -> dict:
     plan = json.loads((stage / "plan.json").read_text())
-    expected = {row["path"].lower().replace("/", "\\"): row for row in plan["files"]}
+    retained = retained_loose(plan["files"])
+    if retained != plan["retained_loose"] or plan["loose_overrides_manifest"] != manifest_record():
+        raise ValueError("Pinned loose LOD manifest changed after packing")
+    expected = {row["path"].lower().replace("/", "\\"): row for row in packed_rows(plan["files"], retained)}
     found = set()
     for archive in plan["archives"]:
         path = stage / archive["name"]
@@ -154,8 +256,9 @@ def verify(stage: Path) -> dict:
             reader.close()
     if found != set(expected):
         raise ValueError(f"BSA contents are incomplete: {len(set(expected) - found)} missing")
-    chain.save(stage / "verified.json", {"files": len(found), "archives": plan["archives"]})
-    print(f"Verified {len(found)} unchanged LOD files in {len(plan['archives'])} SSE BSAs")
+    chain.save(stage / "verified.json", {"files": len(found), "retained_loose_files": len(retained),
+                                       "archives": plan["archives"]})
+    print(f"Verified {len(found)} unchanged LOD files in {len(plan['archives'])} SSE BSAs; {len(retained)} pinned files stay loose")
     return plan
 
 
@@ -166,8 +269,9 @@ def install(stage: Path) -> None:
         raise ValueError("BSA plan belongs to another instance")
     if source_rows() != plan["files"]:
         raise ValueError("Installed loose output changed after BSA packing")
-    review = plan["loose_shadows"]["approval"]
-    check_shadows(plan["files"], stage, Path(review) if review else None)
+    check_shadows(packed_rows(plan["files"], plan["retained_loose"]), stage)
+    if vfs_winners(plan["generated_files"]) != json.loads((stage / "vfs-before.json").read_text()):
+        raise ValueError("Generated VFS winners changed after packing")
     source = MO2 / "mods" / chain.OUTPUT_MOD
     for name, expected in plan["generated_plugins"].items():
         if chain.digest(source / name) != expected:
@@ -207,15 +311,15 @@ def install(stage: Path) -> None:
         pending.replace(source / loader)
     for path, lines in profile_updates:
         chain.write_lines(path, lines)
-    # The retained generator layers and verified BSAs contain every removed byte.
-    for folder in (source / "meshes", source / "textures"):
-        shutil.rmtree(folder)
+    for row in packed_rows(plan["files"], plan["retained_loose"]):
+        (source / row["path"]).unlink()
     for name, expected in plan["generated_plugins"].items():
         if chain.digest(source / name) != expected:
             raise ValueError(f"Generated plugin changed during packaging: {name}")
     chain.save(stage / "installed.json", {"archives": plan["archives"], "loaders": loaders,
                 "loader_sha256": hashlib.sha256(dummy).hexdigest(),
                 "generated_plugins": plan["generated_plugins"],
+                "retained_loose": plan["retained_loose"], "loose_overrides_manifest": plan["loose_overrides_manifest"],
                 "profiles": sorted({path.parent.name for path, _ in profile_updates})})
     print("Installed verified BSAs and light empty loaders; DynDOLOD plugins are unchanged")
     installed(stage)
@@ -224,8 +328,12 @@ def install(stage: Path) -> None:
 def installed(stage: Path) -> None:
     receipt = json.loads((stage / "installed.json").read_text())
     plan = json.loads((stage / "plan.json").read_text())
-    review = plan["loose_shadows"]["approval"]
-    check_shadows(plan["files"], stage, Path(review) if review else None)
+    retained = retained_loose(plan["files"])
+    if (receipt["retained_loose"] != retained or plan["retained_loose"] != retained
+            or receipt["loose_overrides_manifest"] != manifest_record()
+            or plan["loose_overrides_manifest"] != manifest_record()):
+        raise ValueError("Installed loose LOD policy differs from the pinned manifest")
+    check_shadows(packed_rows(plan["files"], retained), stage)
     source = MO2 / "mods" / chain.OUTPUT_MOD
     for row in receipt["archives"]:
         path = source / row["name"]
@@ -248,23 +356,30 @@ def installed(stage: Path) -> None:
             prefix = "*" if filename == "plugins.txt" else ""
             if any(prefix + loader not in lines for loader in receipt["loaders"]):
                 raise ValueError(f"Archive loader is not active in {name}/{filename}")
-            if lines.index(prefix + "Occlusion.esp") != lines.index(prefix + "DynDOLOD.esp") + 1:
+            occlusion = prefix + "Occlusion.esp"
+            if name in (chain.RELEASE, "Dev - Classic") and occlusion not in lines:
+                raise ValueError(f"Occlusion is not active in {name}/{filename}")
+            if occlusion in lines and lines.index(occlusion) != lines.index(prefix + "DynDOLOD.esp") + 1:
                 raise ValueError(f"Occlusion must follow DynDOLOD in {name}/{filename}")
-    if any((source / folder).exists() for folder in ("meshes", "textures")):
-        raise ValueError("Installed packed LOD still has loose meshes or textures")
-    print("Verified installed BSA hashes, unchanged generated plugins, and active light loaders")
+    actual = {row["path"].casefold(): row["sha256"] for row in source_rows()}
+    if actual != retained:
+        raise ValueError("Installed loose meshes/textures differ from the exact pinned set")
+    compare_winners(stage, plan["generated_files"])
+    print(f"Verified installed BSAs, unchanged generated plugins, light loaders, and {len(retained)} pinned loose files")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("audit", "pack", "verify", "install", "installed"))
     parser.add_argument("--stage", type=Path, default=STAGE)
-    parser.add_argument("--review", type=Path, help="Approval naming the exact loose-shadow report fingerprint and reason")
     args = parser.parse_args()
     if args.action == "audit":
-        check_shadows(source_rows(), args.stage.resolve(), args.review)
+        rows = source_rows()
+        retained = retained_loose(rows)
+        check_shadows(packed_rows(rows, retained), args.stage.resolve())
+        print(f"Protected {len(retained)} pinned loose overrides; remaining packed paths passed the shadow check")
     elif args.action == "pack":
-        pack(args.stage.resolve(), args.review)
+        pack(args.stage.resolve())
     else:
         {"verify": verify, "install": install, "installed": installed}[args.action](args.stage.resolve())
 

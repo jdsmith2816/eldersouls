@@ -25,6 +25,8 @@ A `CreateBSA` with zero `TEMP_BSA_FILES` directives means stale rows in Wabbajac
 
 Name release assets with letters, digits and dashes only. GitHub collapses repeated dots in asset names, and the stored URL then returns 404.
 
+The LOD release guard requires every loose mesh and texture pinned in `tools/upgrade/lod_loose_overrides.json`, with matching SHA-256 hashes. It rejects other loose meshes and textures and BSAs at or above 1,960,000,000 bytes. Required loose SKSE data remains allowed.
+
 `Elder Souls - Death - Recovery Animations` is never hosted. `NEVER_HOST` in `package_assets.py` excludes it from inventories and patch-failure fallbacks even when its manifest entry has been removed.
 
 Package the enabled Death mods separately with `python tools/wabbajack/package_assets.py --death-only --pack --source-commit <SHA> --tag classic-assets-2026-12-03 --stage-downloads`. Build and install that commit first with diagnostics disabled. The command reruns the installer's verify gate and compares every installed payload against its plan and `installed.json` receipt. It rejects unplanned files, reconstruction dummies, and HKX files.
