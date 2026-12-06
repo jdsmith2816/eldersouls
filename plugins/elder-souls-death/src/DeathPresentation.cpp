@@ -1,4 +1,5 @@
 #include "DeathPresentation.h"
+#include "DeathTasks.h"
 #include <array>
 #include <cstring>
 #include <mutex>
@@ -32,7 +33,7 @@ namespace DeathPresentation
 			{
 				if (event && ((!event->opening && event->menuName == menuName) ||
 					event->menuName == RE::LoadingMenu::MENU_NAME || (event->opening && event->menuName == RE::HUDMenu::MENU_NAME))) {
-					SKSE::GetTaskInterface()->AddTask(EnsureOpen);
+					DeathTasks::queue.Push(EnsureOpen);
 				}
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -134,7 +135,7 @@ namespace DeathPresentation
 			for (std::size_t i = 0; i < names.size(); ++i) {
 				if (_stricmp(name.c_str(), names[i]) == 0) {
 					layers[i] = { std::clamp(alpha, 0.0F, 1.0F), std::max(0.0F, seconds) * 1000.0F, ++nextRequest, 0 };
-					SKSE::GetTaskInterface()->AddTask(EnsureOpen);
+					DeathTasks::queue.Push(EnsureOpen);
 					return nextRequest;
 				}
 			}

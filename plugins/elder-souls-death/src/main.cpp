@@ -6,6 +6,7 @@
 #include "RE/U/UIMessageQueue.h"
 #include "BedActivation.h"
 #include "DeathPresentation.h"
+#include "DeathTasks.h"
 #include "EntryWarnings.h"
 #include "QuestRunning.h"
 #include "StageConfirms.h"
@@ -244,7 +245,7 @@ namespace
 		Returned(std::uint64_t token, bool shutdown) : token(token), shutdown(shutdown) {}
 		void operator()(RE::BSScript::Variable) override
 		{
-			SKSE::GetTaskInterface()->AddTask([token = token, shutdown = shutdown] {
+			DeathTasks::queue.Push([token = token, shutdown = shutdown] {
 				if (token != generation) return;
 				if (shutdown) {
 					shutdownPending = false;
@@ -392,7 +393,7 @@ namespace
 			savingBeforeProtection = CharGenFlagSet(CharGenFlag::kDisableSaving);
 			state = {};
 			state.flags = kActive;
-			SKSE::GetTaskInterface()->AddTask(DeathPresentation::EnsureOpen);
+			DeathTasks::queue.Push(DeathPresentation::EnsureOpen);
 			if (killMove) state.previousKillMove = killMove->value;
 			protectedPlayer.store(true);
 			SetSavingBlocked(nullptr, true);
@@ -642,7 +643,7 @@ namespace
 	{
 		if (expectedLoad != loadGeneration.load()) return;
 		const auto token = generation;
-		SKSE::GetTaskInterface()->AddTask([token, expectedLoad] {
+		DeathTasks::queue.Push([token, expectedLoad] {
 			if (expectedLoad != loadGeneration.load() || token != generation || !(state.flags & kActive)) return;
 			auto player = RE::PlayerCharacter::GetSingleton();
 			auto attacker = RE::TESForm::LookupByID<RE::Actor>(state.attacker);
@@ -726,7 +727,7 @@ namespace
 	void QueuePlayerDeath(RE::PlayerCharacter* player, RE::Actor* attacker, float damage, bool sendEvent, bool ragdollInstant)
 	{
 		const auto expectedLoad = loadGeneration.load();
-		SKSE::GetTaskInterface()->AddTask([player, attacker = RE::NiPointer<RE::Actor>{ attacker }, damage, sendEvent, ragdollInstant, expectedLoad] {
+		DeathTasks::queue.Push([player, attacker = RE::NiPointer<RE::Actor>{ attacker }, damage, sendEvent, ragdollInstant, expectedLoad] {
 			if (expectedLoad != loadGeneration.load() || player != RE::PlayerCharacter::GetSingleton()) return;
 			TakePlayerDeath(player, attacker.get(), damage, sendEvent, ragdollInstant);
 		});
@@ -823,7 +824,7 @@ namespace
 		if (!controls) return;
 		auto handler = deathMenuSwallow.Handler();
 		controls->RegisterHandler(handler);
-		SKSE::GetTaskInterface()->AddTask([handler] {
+		DeathTasks::queue.Push([handler] {
 			auto controls = RE::MenuControls::GetSingleton();
 			if (!controls) return;
 			auto& handlers = controls->handlers;
@@ -846,14 +847,14 @@ namespace
 				(event->menuName == RE::JournalMenu::MENU_NAME || event->menuName == RE::TweenMenu::MENU_NAME)) {
 				RE::BSFixedString name = event->menuName;
 				logger::info("Closed {} opened during death protection", name.c_str());
-				SKSE::GetTaskInterface()->AddTask([name] {
+				DeathTasks::queue.Push([name] {
 					if (protectedPlayer.load()) {
 						RE::UIMessageQueue::GetSingleton()->AddMessage(name, RE::UI_MESSAGE_TYPE::kHide, nullptr);
 					}
 				});
 			}
 			if (event && event->opening && event->menuName == RE::HUDMenu::MENU_NAME) {
-				SKSE::GetTaskInterface()->AddTask(ShowHookNotices);
+				DeathTasks::queue.Push(ShowHookNotices);
 			}
 			return RE::BSEventNotifyControl::kContinue;
 		}
@@ -1035,7 +1036,7 @@ namespace
 	std::int32_t QueuePresentationProbe(RE::StaticFunctionTag*, std::int32_t requestedCamera)
 	{
 		const auto request = ++nextProbeRequest;
-		SKSE::GetTaskInterface()->AddTask([request, requestedCamera] {
+		DeathTasks::queue.Push([request, requestedCamera] {
 			auto camera = RE::PlayerCamera::GetSingleton();
 			const auto before = camera && camera->currentState ? static_cast<int>(camera->currentState->id) : -1;
 			if (camera && (requestedCamera == 0 || requestedCamera == 9)) {
@@ -1219,6 +1220,9 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
 	SKSE::Init(skse, { .logName = "ElderSoulsDeath", .trampoline = true, .trampolineSize = 1024 });
 	if (REL::Module::get().version() < SKSE::RUNTIME_SSE_1_6_1170) return false;
+	if (!ES::InstallMainUpdate([] {
+		DeathTasks::queue.Drain([](auto& task) { task(); });
+	})) return false;
 	InstallHooks();
 	LoadSettings();
 	auto serial = SKSE::GetSerializationInterface();
@@ -1264,9 +1268,9 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 		}
 		if (message->type == SKSE::MessagingInterface::kPostLoadGame || message->type == SKSE::MessagingInterface::kNewGame) {
 			gameStarted = true;
-			SKSE::GetTaskInterface()->AddTask(DeathPresentation::EnsureOpen);
+			DeathTasks::queue.Push(DeathPresentation::EnsureOpen);
 			if (entryWarningsAvailable) EntryWarnings::WorldLoaded();
-			SKSE::GetTaskInterface()->AddTask(ShowHookNotices);
+			DeathTasks::queue.Push(ShowHookNotices);
 		}
 	});
 	return SKSE::GetPapyrusInterface()->Register(Register);
