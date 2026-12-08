@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="What changed in each release, Elder Souls 1.6 first." name="description"/>
+<title>Changelog | Elder Souls</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --frame: #171410; --frame-raised: #231e18; --frame-ink: #e6dcc6; --frame-muted: #b3a68c; --frame-rule: #3d342a;
+  --page: #efe6d1; --page-edge: rgba(122, 88, 44, .2); --page-deep: #e5d9bd; --ink: #2b2219; --ink-muted: #5b4d3b;
+  --rule: #c2b08c; --link: #2c4f63; --link-strong: #1b3646; --ribbon: #33586b; --ribbon-frame: #4f8197; --focus: #2a6f8e; --selection: #c6d9df;
+  --font-book: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, "TeX Gyre Pagella", Georgia, serif;
+  --font-label: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --measure: 32em;
+  --wide: 76rem;
+  --vellum: radial-gradient(60% 45% at 0% 0%, var(--page-edge), transparent 70%), radial-gradient(45% 60% at 100% 100%, var(--page-edge), transparent 72%),
+    radial-gradient(35% 25% at 97% 6%, var(--page-edge), transparent 75%), radial-gradient(40% 30% at 3% 94%, var(--page-edge), transparent 72%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frame: #0d0b09; --frame-raised: #19150f; --frame-ink: #e6dcc6; --frame-muted: #ab9e85; --frame-rule: #352d24;
+    --page: #1f1a14; --page-edge: rgba(0, 0, 0, .35); --page-deep: #2a231b; --ink: #e9e0cd; --ink-muted: #b9ab91;
+    --rule: #4b3f31; --link: #a9cddb; --link-strong: #cfe6ee; --ribbon: #4f8197; --ribbon-frame: #5d93aa; --focus: #8fc4d8; --selection: #2f4b57;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; scrollbar-color: var(--frame-muted) var(--frame); }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 1.0625rem/1.7 var(--font-book); font-variant-numeric: oldstyle-nums proportional-nums; -webkit-text-size-adjust: 100%; }
+::selection { background: var(--selection); color: var(--ink); }
+a { color: var(--link); text-decoration-thickness: .06em; text-underline-offset: .22em; }
+a:hover { color: var(--link-strong); text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 1px; }
+img { max-width: 100%; height: auto; }
+.skip { position: absolute; top: -6rem; left: 1rem; z-index: 3; padding: .5rem 1rem; background: var(--page); color: var(--link); font-family: var(--font-label); }
+.skip:focus { top: .75rem; }
+
+/* Masthead: the dark frame above the page, every destination present, the current one marked by a ribbon. */
+.site { position: relative; z-index: 2; border-bottom: 1px solid var(--frame-rule); background: var(--frame); }
+.site-inner { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 0 2rem; max-width: var(--wide); margin: auto; padding: 0 2rem; }
+.wordmark { display: flex; align-items: baseline; gap: .7rem; padding: 1.05rem 0 1rem; color: var(--frame-ink); text-decoration: none; white-space: nowrap; }
+.wordmark:hover { color: var(--frame-ink); }
+.wordmark b { font: 400 1.3rem/1 var(--font-book); letter-spacing: .2em; text-transform: uppercase; }
+.wordmark span { font: 500 .78rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; color: var(--frame-muted); }
+.site-nav ul { display: flex; flex-wrap: wrap; height: 100%; margin: 0; padding: 0; list-style: none; }
+.site-nav li { margin: 0; padding: 0; }
+.site-nav a { position: relative; display: flex; align-items: center; height: 100%; min-height: 2.75rem; padding: 0 .85rem; color: var(--frame-muted); font: 500 .8125rem/1.2 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.site-nav a:hover { color: var(--frame-ink); background: var(--frame-raised); }
+.site-nav a[aria-current="page"] { color: var(--frame-ink); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; top: 100%; width: .85rem; height: 2.9rem; translate: -50% 0; background: var(--ribbon-frame); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+
+/* Guide pages: contents rail on the frame, one vellum sheet holding the title and the column. */
+.layout { position: relative; isolation: isolate; display: grid; grid-template-columns: 13.5rem minmax(0, calc(var(--measure) + 8rem)); grid-template-rows: auto 1fr; column-gap: 3rem; justify-content: center; max-width: var(--wide); margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.layout::before { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: -1; box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, .45), 0 .2rem .5rem rgba(0, 0, 0, .3); }
+.layout::after { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: 1; pointer-events: none; background: var(--vellum); }
+.intro { grid-column: 2; grid-row: 1; min-width: 0; padding: 3.5rem 4rem 2rem; background: var(--page); }
+.intro > * { max-width: var(--measure); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.6; color: var(--ink-muted); }
+.intro .source-note { font-size: .9rem; color: var(--ink-muted); }
+main { grid-column: 2; min-width: 0; padding: 0 4rem 4rem; background: var(--page); }
+.layout > main { grid-row: 1 / 3; padding-top: 3.5rem; }
+.layout > .intro ~ main { grid-row: 2; padding-top: 0; }
+main > * { max-width: var(--measure); }
+main > .table-scroll, main > details, main > figure { max-width: none; }
+.layout > nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; margin-top: 3.5rem; scrollbar-color: var(--frame-rule) var(--frame); font: .9rem/1.45 var(--font-book); }
+.layout > nav p { margin: 0 0 1rem; color: var(--frame-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; }
+.layout > nav ul { margin: 0; padding: 0; list-style: none; }
+.layout > nav ul ul { margin: .1rem 0 .5rem; padding-left: .8rem; border-left: 1px solid var(--frame-rule); font-size: .95em; }
+.layout > nav li { margin: 0; padding: 0; }
+.layout > nav a { display: block; padding: .32rem 0; color: var(--frame-ink); text-decoration: none; }
+.layout > nav ul ul a { color: var(--frame-muted); }
+.layout > nav a:hover { color: var(--frame-ink); text-decoration: underline; }
+
+/* Reading column: one book serif carries the hierarchy on a strict scale. */
+h1, h2, h3, h4 { font-family: var(--font-book); font-weight: 400; color: var(--ink); text-wrap: balance; }
+h1 { font-size: 2.75rem; line-height: 1.12; letter-spacing: -.01em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.75rem; line-height: 1.25; margin: 3.25rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+main > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+h3 { font-size: 1.25rem; line-height: 1.35; margin: 2.25rem 0 .75rem; font-weight: 700; }
+h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; font-weight: 700; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol, dl { margin: 1rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .45rem 0; padding-left: .2rem; }
+li::marker { color: var(--ink-muted); }
+ol > li::marker { font-variant-numeric: lining-nums; }
+strong { font-weight: 700; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--rule); font-size: 1.2rem; font-style: italic; line-height: 1.55; }
+blockquote p { margin: .5rem 0; }
+code, pre, kbd { font-family: var(--font-code); font-size: .84em; font-variant-numeric: normal; }
+code { padding: .08rem .3rem; background: var(--page-deep); border-radius: 2px; overflow-wrap: anywhere; }
+pre { padding: 1rem 1.2rem; overflow-x: auto; background: var(--page-deep); border-block: 1px solid var(--rule); line-height: 1.55; scrollbar-color: var(--rule) var(--page-deep); }
+pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+.table-scroll { margin: 1.5rem 0; overflow-x: auto; scrollbar-color: var(--rule) var(--page); }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: .6rem .75rem .6rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+th { color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid var(--ink-muted); }
+details { margin: 1.5rem 0; padding: .75rem 0; border-block: 1px solid var(--rule); }
+summary { cursor: pointer; color: var(--link); font-weight: 700; padding: .3rem 0; }
+summary:hover { text-decoration: underline; text-underline-offset: .22em; }
+details[open] > summary { margin-bottom: .75rem; }
+main footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink-muted); font-size: .9rem; }
+
+/* The illuminated initial: once per page, on the opening paragraph. */
+.intro > p:first-of-type::first-letter, .opening::first-letter { float: left; margin: .38rem .7rem 0 0; padding: .42rem .52rem .3rem; background: var(--page-deep); border: 1px solid var(--ink-muted); outline: 1px solid var(--ink-muted); outline-offset: 2px; color: var(--link); font-size: 3.3em; line-height: .8; font-style: normal; }
+
+/* Mod catalogue: name, then what it does. */
+.catalogue dt { margin: 1.5rem 0 .25rem; font-size: 1.2rem; }
+.catalogue dd { margin: 0; }
+
+/* Plates: every capture is numbered on its page and keeps its caption. */
+body { counter-reset: plate; }
+.plate { margin: 2rem 0; counter-increment: plate; }
+.plate img, .plate video { display: block; width: 100%; height: auto; background: var(--frame); outline: 1px solid var(--ink-muted); outline-offset: 4px; }
+.plate [hidden] { display: none; }
+.plate figcaption { margin-top: .9rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.5; }
+.plate figcaption::before { content: "Plate " counter(plate) ". "; color: var(--ink); font: 500 .75rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Route stations: numbered stops on one line, on the home routes and at the foot of guide pages. */
+.stations { position: relative; margin: 0; padding: 0 0 0 2.1rem; list-style: none; counter-reset: station; }
+.stations::before { content: ""; position: absolute; left: .6rem; top: .95rem; bottom: .95rem; width: 2px; background: var(--ribbon); }
+.stations li { position: relative; margin: 0; padding: 0; counter-increment: station; }
+.stations li::before { content: counter(station); position: absolute; left: -2.1rem; top: .4rem; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 2px solid var(--ribbon); border-radius: 50%; background: var(--page); color: var(--ink); font: 600 .7rem/1 var(--font-label); font-variant-numeric: lining-nums; }
+.stations a { display: block; padding: .3rem 0; line-height: 1.4; }
+.next { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ink-muted); }
+.next p { margin: 0 0 .75rem; color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Site footer on the frame. */
+.site-footer { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 2rem 3rem; color: var(--frame-muted); font: .9rem/1.6 var(--font-book); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.site-footer li { margin: 0; padding: 0; }
+.site-footer a { color: var(--frame-ink); }
+.toc-phone { display: none; margin: 0; padding: 0 1.5rem; background: var(--page); border: 0; }
+
+@media (max-width: 56em) {
+  .site-inner { padding: 0 1.25rem; }
+  .wordmark { padding: .9rem 0 .35rem; }
+  .site-nav { width: 100%; margin: 0 -.6rem; }
+  .site-nav a { min-height: 2.75rem; padding: 0 .6rem; }
+  .site-nav a[aria-current="page"]::after { top: auto; bottom: .2rem; width: .9rem; height: .55rem; }
+  .layout { display: block; max-width: calc(var(--measure) + 5rem); padding: 1.5rem 0 3rem; }
+  .layout::before, .layout::after { display: none; }
+  .intro, .layout > nav, main { background: var(--page); }
+  .intro { padding: 2.25rem 1.5rem 1.25rem; box-shadow: 0 -.2rem .5rem rgba(0, 0, 0, .3); }
+  .layout > nav { position: static; max-height: none; margin: 0; padding: 0 1.5rem 1.5rem; font-size: 1rem; }
+  .layout > nav p { color: var(--ink-muted); }
+  .layout > nav a, .layout > nav ul ul a { min-height: 2.75rem; padding: .55rem 0; color: var(--link); }
+  .layout > nav a:hover { color: var(--link-strong); }
+  .layout > nav ul ul { display: none; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 2; column-gap: 1.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
+  .layout > nav li { break-inside: avoid; }
+  .layout > nav.rail { display: none; }
+  .toc-phone { display: block; }
+  .toc-phone summary { min-height: 2.75rem; padding: .7rem 0; border-block: 1px solid var(--rule); color: var(--ink-muted); font: 500 .8125rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+  .toc-phone[open] summary { margin: 0; }
+  .toc-phone ul { margin: .25rem 0 0; padding: 0 0 .75rem; list-style: none; border-bottom: 1px solid var(--rule); }
+  .toc-phone ul ul { display: none; }
+  .toc-phone li { margin: 0; padding: 0; }
+  .toc-phone a { display: block; padding: .55rem 0; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.5rem 1.5rem 3rem; }
+  h1 { font-size: 2.35rem; }
+}
+@media (max-width: 34em) {
+  body { font-size: 1rem; }
+  .wordmark b { font-size: 1.15rem; letter-spacing: .16em; }
+  .site-nav a { letter-spacing: .1em; padding: 0 .5rem; }
+  .intro { padding: 1.75rem 1.25rem 1rem; }
+  .toc-phone { padding: 0 1.25rem; }
+  .layout > nav { padding: 0 1.25rem 1.25rem; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 1; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.25rem 1.25rem 2.5rem; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.5rem; }
+  .intro > p:first-of-type { font-size: 1.1rem; }
+  th, td { padding: .55rem .6rem .55rem 0; }
+  table { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media print {
+  :root { --frame: white; --page: white; --page-edge: transparent; --ink: black; --ink-muted: #333; --rule: #bbb; --link: black; --page-deep: #eee; }
+  .site, .site-footer, .skip, .layout > nav, .next { display: none; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .layout::before, .layout::after { display: none; }
+  .intro, main { padding: 0; }
+  h2, h3 { break-after: avoid; }
+  pre { white-space: pre-wrap; }
+  .table-scroll { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="site"><div class="site-inner"><a class="wordmark" href="index.html"><b>Elder Souls</b><span>1.6</span></a><nav aria-label="Site" class="site-nav"><ul><li><a href="install.html">Install</a></li><li><a href="playing.html">Playing</a></li><li><a href="mods.html">Mods</a></li><li><a href="death/index.html">Death guide</a></li><li><a aria-current="page" href="changelog.html">Changelog</a></li><li><a href="index.html#report-a-problem">Report a problem</a></li></ul></nav></div></header>
+<div class="layout">
+<header class="intro"><h1 id="changelog">Changelog</h1>
+<p>What changed in each release, Elder Souls 1.6 first.</p></header>
+<nav aria-label="Contents" class="rail"><p>On this page</p><div class="toc"><ul><li><a href="#16">1.6</a></li><li><a href="#153-hygiene-update-savefile-safe">1.5.3: Hygiene Update (Savefile Safe)</a><ul><li><a href="#mods-updated">Mods Updated</a></li><li><a href="#mods-removed">Mods Removed</a></li><li><a href="#tools-updated">Tools Updated</a></li></ul></li><li><a href="#15-fixes-and-updates">1.5: Fixes and Updates</a></li><li><a href="#14-fixes-and-updates">1.4: Fixes and Updates</a></li><li><a href="#130-changed-all-the-things">1.3.0: Changed All The Things</a></li><li><a href="#1112-various-mod-updates">1.1.12: Various Mod Updates</a></li><li><a href="#1111-various-mod-updates">1.1.11: Various Mod Updates</a></li><li><a href="#1110-various-mod-updates">1.1.10: Various Mod Updates</a></li><li><a href="#119-various-mod-updates">1.1.9: Various Mod Updates</a></li><li><a href="#118-various-mod-updates">1.1.8: Various Mod Updates</a></li><li><a href="#117-lots-of-fixes">1.1.7: Lots of Fixes</a></li><li><a href="#116-various-mod-updates">1.1.6: Various Mod Updates</a></li><li><a href="#115-various-mod-updates">1.1.5: Various Mod Updates</a></li><li><a href="#114-loot-overhaul-1">1.1.4: Loot Overhaul #1</a></li><li><a href="#113-various-fixes">1.1.3: Various Fixes</a></li><li><a href="#112-various-fixes">1.1.2: Various Fixes</a></li><li><a href="#111-fix-the-gravemarker">1.1.1: Fix the Gravemarker</a></li><li><a href="#110-gold-on-corpses">1.1.0: Gold on Corpses</a></li><li><a href="#103-various-fixes">1.0.3: Various Fixes</a></li><li><a href="#102-no-moar-bsas">1.0.2: No Moar BSAs</a></li><li><a href="#101-minor-update-due-to-mod-changes">1.0.1: Minor update due to mod changes</a></li><li><a href="#100-initial-release">1.0.0: Initial Release</a></li></ul></div></nav>
+<details class="toc-phone"><summary>On this page</summary><nav aria-label="Contents"><ul><li><a href="#16">1.6</a></li><li><a href="#153-hygiene-update-savefile-safe">1.5.3: Hygiene Update (Savefile Safe)</a><ul><li><a href="#mods-updated">Mods Updated</a></li><li><a href="#mods-removed">Mods Removed</a></li><li><a href="#tools-updated">Tools Updated</a></li></ul></li><li><a href="#15-fixes-and-updates">1.5: Fixes and Updates</a></li><li><a href="#14-fixes-and-updates">1.4: Fixes and Updates</a></li><li><a href="#130-changed-all-the-things">1.3.0: Changed All The Things</a></li><li><a href="#1112-various-mod-updates">1.1.12: Various Mod Updates</a></li><li><a href="#1111-various-mod-updates">1.1.11: Various Mod Updates</a></li><li><a href="#1110-various-mod-updates">1.1.10: Various Mod Updates</a></li><li><a href="#119-various-mod-updates">1.1.9: Various Mod Updates</a></li><li><a href="#118-various-mod-updates">1.1.8: Various Mod Updates</a></li><li><a href="#117-lots-of-fixes">1.1.7: Lots of Fixes</a></li><li><a href="#116-various-mod-updates">1.1.6: Various Mod Updates</a></li><li><a href="#115-various-mod-updates">1.1.5: Various Mod Updates</a></li><li><a href="#114-loot-overhaul-1">1.1.4: Loot Overhaul #1</a></li><li><a href="#113-various-fixes">1.1.3: Various Fixes</a></li><li><a href="#112-various-fixes">1.1.2: Various Fixes</a></li><li><a href="#111-fix-the-gravemarker">1.1.1: Fix the Gravemarker</a></li><li><a href="#110-gold-on-corpses">1.1.0: Gold on Corpses</a></li><li><a href="#103-various-fixes">1.0.3: Various Fixes</a></li><li><a href="#102-no-moar-bsas">1.0.2: No Moar BSAs</a></li><li><a href="#101-minor-update-due-to-mod-changes">1.0.1: Minor update due to mod changes</a></li><li><a href="#100-initial-release">1.0.0: Initial Release</a></li></ul></nav></details>
+<main id="content" tabindex="-1">
+<h2 id="16">1.6</h2>
+<ul>
+<li>
+<p>Enabled Crash Fix Compendium's path-follower race fix to prevent crashes during waits, fast travel and distant NPC movement. Its other fixes stay off.</p>
+</li>
+<li>
+<p>Updated the 1.5.3 list to Skyrim runtime 1.6.1170 and Wabbajack 4, with its mechanics retained.</p>
+</li>
+<li>
+<p>Replaced the flat main-menu wallpaper with a 3D Nordic hall and silver iron Elder Souls sign. Smaller rear pillars carry its strike-line bar, and the letter faces have even shine across both words. Alduin and the knight move: every 30 seconds Alduin turns to the knight and breathes fire onto the steps. The menu adapts to wide displays and stays black until the scene is ready.</p>
+</li>
+<li>
+<p>Gave the Statue of Mara one original voice for its dialogue and unsafe-start warnings in Live Another Life and New Beginnings.</p>
+</li>
+<li>
+<p>Enabled Crash Fix Compendium's path-follower race fix to prevent crashes during waits, fast travel and distant NPC movement. Its other fixes stay off.</p>
+</li>
+<li>
+<p>Corrected collision material indexes in 377 meshes to prevent crashes when objects touch them, including the MineBarrow in Glenmoril's Romion's Workshop.</p>
+</li>
+</ul>
+<h2 id="153-hygiene-update-savefile-safe">1.5.3: Hygiene Update (Savefile Safe)</h2>
+<p>The goal of this release is to restore functionality to the installer
+and update several stale mods.</p>
+<p>This release should be savefile safe.</p>
+<h3 id="mods-updated">Mods Updated</h3>
+<ul>
+<li>Aetherius 2.4.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>Adamant 4.2.8 (23 GAMEPLAY OVERHAULS)</li>
+<li>Arena 1.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>Assorted Mesh Fixes 0.17 (01 ESSENTIAL MODS)</li>
+<li>Blackreach Railroad 1.7c (30 CONTENT ADDON)</li>
+<li>Blade and Blunt 1.3.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>Bug Fixes 3.0 (02 FIXES)</li>
+<li>Castle Volkihar Rebuilt 2.0.6 (11 VANILLA LOCATIONS)</li>
+<li>Copy and Paste in Console 1.0.1 (34 UTILITIES)</li>
+<li>Custom Skills - VIGILANT 1.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>Custom Skills - VIGILANT - English Translation 1.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>Dynamic Volumetric Lighting and Sun Shadows 1.0.2 (06 WEATHER)</li>
+<li>Eyes and Staves of Magnus HD 1.2 (20 UNIQUE ARTIFACTS)</li>
+<li>Flinching 1.36 (28 MISCELLANEOUS)</li>
+<li>Guard Dialogue Overhaul 2.16 (24 NON PLAYER CHARACTERS)</li>
+<li>High Poly Blackreach Mushrooms 1.1 (09 TREES &amp; PLANTS)</li>
+<li>Improved Dwemer Glass 1.1 (14 MISC STRUCTURES)</li>
+<li>Improved Sparks 3.0 (08 VISUAL FX)</li>
+<li>Landscape Fixes For Grass Mods 4.8 (02 FIXES)</li>
+<li>Lightweight Smithing Tweaks 2.3 (27 BALANCING)</li>
+<li>Lucien 1.6.2 (30 CONTENT ADDON)</li>
+<li>Manbeast 1.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>More to Say 7.0.6 (24 NON PLAYER CHARACTERS)</li>
+<li>Mundus 1.5.1 (23 GAMEPLAY OVERHAULS)</li>
+<li>Mysticism - A Magic Overhaul 1.1.6 (23 GAMEPLAY OVERHAULS)</li>
+<li>NPC AI Process Position Fix 4.03c (02 FIXES)</li>
+<li>OnHit Animations Framework 1.15 (28 MISCELLANEOUS)</li>
+<li>Papyrus Extended 4.3.5 (34 UTILITIES)</li>
+<li>Rally's Raven Rock 1.1 (13 ARCHITECTURE)</li>
+<li>Reliquary of Myth - Artifact Overhaul 3.8 (27 BALANCING)</li>
+<li>Royal Armory - New Artifacts Plugin Replacer 1.3.2 (29 NEW GEAR)</li>
+<li>Serana Dialogue Addon 2.4.3 (24 NON PLAYER CHARACTERS)</li>
+<li>Skyrim Landscape and Water Fixes 6.0 (02 FIXES)</li>
+<li>Skyrim Souls RE 2.2 (04 INTERFACE)</li>
+<li>Smooth Windhelm Ground Meshes 1.3.1 (10 LANDSCAPE)</li>
+<li>SmoothCam - Modern Camera PReset 1.3.2 (04 INTERFACE)</li>
+<li>Spell Perk Item Distributor 4.4 (34 UTILITIES)</li>
+<li>Stagger Direction Fix 2.02a (02 FIXES)</li>
+<li>Storm Lightning 1.4.9 (06 WEATHER)</li>
+<li>Teldryn Serious Patch 1.1.2 (25 IMPROVED VANILLA QUESTS)</li>
+<li>The Tools of Kagrenac 1.5.8 (30 CONTENT ADDON)</li>
+<li>The Wheels of Lull 5.0.1 (30 CONTENT ADDON)</li>
+<li>VIGILANT - Armors Retexture 0.11 (30 CONTENT ADDON)</li>
+<li>WACCF - Armor and Clothing Extension 1.2 (29 NEW GEAR)</li>
+</ul>
+<h3 id="mods-removed">Mods Removed</h3>
+<ul>
+<li>High Poly Project 4.8 (05 GRAPHICS BASELINE)</li>
+<li>Simple Offence Suppression 1.1 (24 NON PLAYER CHARACTERS)</li>
+</ul>
+<h3 id="tools-updated">Tools Updated</h3>
+<ul>
+<li>DynDOLOD</li>
+<li>ENB Series</li>
+<li>Mod Organizer 2</li>
+<li>xEdit</li>
+</ul>
+<h2 id="15-fixes-and-updates">1.5: Fixes and Updates</h2>
+<p><strong>Released at</strong>: <code>30.01.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p><strong>Notes</strong>:</p>
+<ul>
+<li>Mihail conjuration spells removed from vendors; if you want them find them.</li>
+<li>Glenmoril weapons have been properly patched and rebalanced for Animated Armory.</li>
+<li>There's a strange idol in your inventory now...</li>
+<li>Shout's have been overhauled... get to shouting and seek out an akaviri pillar near skyhaven temple.</li>
+<li>Glowing tinkling lights mark the locations of interesting content... piece it all together dark souls style and keep an open mind.</li>
+</ul>
+<p>You <em><strong>must</strong></em> copy Game Folder Files again.
+You <em><strong>must</strong></em> start a new game!!</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Issues - Fixed</p>
+</li>
+<li>
+<p>Mods - Added</p>
+<ul>
+<li>4th - Clannfears</li>
+<li>4th - Durzogs</li>
+<li>4th - Echatere</li>
+<li>4th - Guars</li>
+<li>4th - Hungers</li>
+<li>4th - Kwama Creatures</li>
+<li>4th - Scamps</li>
+<li>4th - Welwas- GLENMORIL - Gun Replacer</li>
+<li>All Geared Up Derivative - JS Purses and Septims Patch</li>
+<li>Aquatic Jungle</li>
+<li>aMidianBorn Armor Variants Lite</li>
+<li>Ave's Unique Jewelry Replacer (All Except Necklaces)</li>
+<li>Better Hallowed Remains Texture for Wintersun</li>
+<li>Better Stealth AI for Followers</li>
+<li>Bosmer NPCs Have Antlers</li>
+<li>Craftable Lockpicks Option</li>
+<li>Craftable Torches</li>
+<li>Custom Skills Framework</li>
+<li>Custom Skills - VIGILANT</li>
+<li>Dear Diary - Wood and Paper Skin</li>
+<li>Draconic Brigand Axe Reborn</li>
+<li>Draugr Slayer Greatsword Reborn</li>
+<li>Dynamic Volumetric Lighting and Sun Shadows</li>
+<li>DynDOLOD Resources - Better Red Mountain Plume</li>
+<li>ENB Light - Ingredients</li>
+<li>Falmer Eye Gem Retexture</li>
+<li>Faster Mining Plus</li>
+<li>First Person Combat Animations Overhaul</li>
+<li>Followers Don't Draw Weapons</li>
+<li>Follower Trap Safety</li>
+<li>Forceful Tongue - Dragonborn Perk Tree</li>
+<li>Forceful Tongue - Shouts Overhaul</li>
+<li>Hag's Breath (Modified to be a Nettlebane Replacer)</li>
+<li>HD Reworked Shellbug</li>
+<li>Improved Atmosphere Mesh</li>
+<li>Improved Clouds Mesh</li>
+<li>Improved Dwemer Glass</li>
+<li>Manbeast - A Werewolf Overhaul</li>
+<li>Markarth - A Mountainous Experience</li>
+<li>Markarth - A Reflective Experience</li>
+<li>Masterhood</li>
+<li>MM - Giantesses</li>
+<li>MM - Mourning Souls</li>
+<li>MM - Skaafin</li>
+<li>Project Clarity - Architecture Textures Redone</li>
+<li>Simple Offence Suppression</li>
+<li>Simple Offence Suppression MCM - Block Friendly Fire</li>
+<li>Simple Werewolf Favourite Howls Menu</li>
+<li>Solitude Mesh Fixes</li>
+<li>Swamp fungal pod</li>
+<li>Thunder Sounds - WiZkiD Mix-</li>
+<li>Unplayable Faction Armors</li>
+<li>Verdant's Axe</li>
+<li>VIGILANT - Armors Retexture</li>
+<li>VIGILANT - Covered Female Robes</li>
+<li>VIGILANT - HiRes Textures</li>
+<li>VIGILANT - Stendarr Statue Replacer</li>
+<li>VIGILANT - Witch Hunter Armor Retexture</li>
+<li>Werewolf Claws AFfect Spider Webs</li>
+<li>Whiterun Skyforge - Reforged</li>
+<li>Winterhold Statue - Animated with ENB Lights</li>
+<li>Wonders of Weather - Less Opaque Rain Splashes</li>
+</ul>
+</li>
+<li>
+<p>Mods - Removed</p>
+<ul>
+<li>Ars Metallica</li>
+<li>aMidianBorn Content Addon</li>
+<li>Ashbound</li>
+<li>Beards of Power - NPC Replacer</li>
+<li>Bright Snow Fix</li>
+<li>Draconic Brigand Axe</li>
+<li>Draugr Slayer Greatsword</li>
+<li>Expressive Werebeasts</li>
+<li>Flora Mod Collection - Swamp Fungal Pod</li>
+<li>Growl - Werebeasts of Skyrim</li>
+<li>Hide Those Futile Quests</li>
+<li>Reyliik do Skyrim</li>
+<li>Shout</li>
+<li>Unique Item Tweaks</li>
+<li>Unique Uniques</li>
+<li>VIGILANT - NPC Overhaul</li>
+</ul>
+</li>
+<li>
+<p>Mods - Updated</p>
+<ul>
+<li>Assorted Mesh Fixes</li>
+<li>Better Dynamic Ash</li>
+<li>Better Dynamic Snow</li>
+<li>Castle Volkihar Rebuilt</li>
+<li>Cathedral - 3D Mountain Flowers</li>
+<li>Cathedral Player and NPC Overhaul - HMB II</li>
+<li>Classic Sprinting Redone</li>
+<li>Dear Diary</li>
+<li>Dear Diary - Playstation Buttons Patch</li>
+<li>Drake Knight Greatsword</li>
+<li>DynDOLOD</li>
+<li>DynDOLOD - Resources</li>
+<li>Engine Fixes</li>
+<li>Enhanced Lights and FX - Dwemer Floor Footsteps Fix</li>
+<li>Enhanced Reanimation</li>
+<li>GLENMORIL</li>
+<li>GLENMORIL - English Translation</li>
+<li>GLENMORIL - Gun Replacer</li>
+<li>Guard Dialogue Overhaul</li>
+<li>Improved Traps</li>
+<li>Land of Vominheim</li>
+<li>Maximum Carnage</li>
+<li>MM - Barghets and Hell Hounds</li>
+<li>MM - Gravelords</li>
+<li>MM - Rotten Maidens</li>
+<li>MM - Taurus Demon</li>
+<li>MM - Watchers</li>
+<li>MM - Wraiths</li>
+<li>MM - Zombie Dogs and Skinned Hounds</li>
+<li>MM - Zombies</li>
+<li>moreHUD</li>
+<li>More to Say</li>
+<li>Mysticism - A Magic Overhaul</li>
+<li>NPC AI Process Position Fix</li>
+<li>OnHit Animations Framework</li>
+<li>Project Clarity - Clutter Textures Redone</li>
+<li>Project Clarity - Creature Textures Redone</li>
+<li>Reliquary of Myth - Artifact Overhaul</li>
+<li>Scion - A Vampire Overhaul</li>
+<li>Serana Dialogue Add-On</li>
+<li>Skyrim Souls RE</li>
+<li>Smooth Windhelm Ground Meshes</li>
+<li>Soulmancer Music Merge</li>
+<li>VIGILANT</li>
+<li>VIGILANT - Book Covers</li>
+<li>VIGILANT - Voiced</li>
+<li>WiZkiD Signs</li>
+<li>WOODFIRES - Redux</li>
+<li>XP32 Maximum Skeleton Special Extended</li>
+<li>zxlice Backstab and Parry</li>
+</ul>
+</li>
+</ul>
+<h2 id="14-fixes-and-updates">1.4: Fixes and Updates</h2>
+<p><strong>Released at</strong>: <code>29.12.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>This update <em><strong>is not savefile safe</strong></em> due to the Wheels of Lull update.</p>
+<p><strong>Notes</strong>:</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Regenerated</p>
+<ul>
+<li>ALLGUD Meshes</li>
+<li>ALLGUD Meshes - Dynamic</li>
+<li>DynDOLOD Output</li>
+<li>Grass Cache</li>
+<li>Nemesis Output</li>
+<li>TexGen Output</li>
+<li>xLODGen Output</li>
+</ul>
+</li>
+<li>
+<p>Issues - Fixed</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/174">Change the player knockdown from pounce attacks to a stagger</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/148">College of Winterhold dorm bed as respawn location</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/167">Crossbow is missing reloading sound</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/139">Faralda (College Entry Trail NPC) will not speak, cant join college</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/87">Massive Script Proliferation in Save File</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/140">New list of visual bugs</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/84">No gold on Follower/Summon kills </a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/79">Random CTD's after loading screenn when entering/exiting/fast travelling</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/50">Sabertooth cats Ragdoll Spam</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/169">Unspendable Perk Points</a></li>
+</ul>
+</li>
+<li>
+<p>Mods - Added</p>
+<ul>
+<li>Blackreach Tentacle Mesh Fix</li>
+<li>Cathedral - 3D Mountain Flowers</li>
+<li>Clams and Oysters Clipping Fix</li>
+<li>DAR - Dynamic Swimming</li>
+<li>Dear Diary</li>
+<li>Feral - Claw Unarmed Attacks for Beast Races - Vampires - Werewolves</li>
+<li>Jazbay by Mari</li>
+<li>Majestic Landscapes</li>
+<li>Maximum Carnage</li>
+<li>MiscFix</li>
+<li>New Beginnings - Live Another Life Extension</li>
+<li>Project Clarity - Clutter</li>
+<li>Stagger Direction Fix</li>
+<li>TESG Loadscreen Replacer</li>
+<li>The Wheels of Lull</li>
+<li>Windhelm Enhanced - 500 Companions Wall</li>
+<li>Wonders of Weather</li>
+<li>Wyrmstooth</li>
+<li>zxlice Backstab and Parry</li>
+</ul>
+</li>
+<li>
+<p>Mods - Removed</p>
+<ul>
+<li>Better Dynamic Majestic Mountains</li>
+<li>Beyond Reach - BDS Patch</li>
+<li>Bite - Wildlife Combat Enhancement</li>
+<li>Dear Diary - Dark Mode</li>
+<li>OCW_BDS_FEPatch</li>
+</ul>
+</li>
+<li>
+<p>Mods - Updated</p>
+<ul>
+<li>Alternate Start - Live Another Life</li>
+<li>Beards of Power - Sons of Skyrim</li>
+<li>Better Dynamic Snow</li>
+<li>DynDOLOD</li>
+<li>DweFarm01 Mesh Fix Replacer</li>
+<li>ELFX Fixes</li>
+<li>ENB Light - Bugs in a Jar</li>
+<li>MM - Foglings</li>
+<li>MM - Sea Giants</li>
+<li>MM - Zombie Dogs</li>
+<li>Monsters Merged</li>
+<li>Project Clarity - Effects</li>
+<li>Skyrim Souls RE</li>
+<li>Teldryn Serious Patch</li>
+<li>Weathers Merged</li>
+</ul>
+</li>
+</ul>
+<h2 id="130-changed-all-the-things">1.3.0: Changed All The Things</h2>
+<p><strong>Released at</strong>: <code>23.12.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>The primary goal of this update was to simplify maintenance of the list by cleaning up some really unfortunate cruft in the merges and consistency patches.  The ECTV section is gone.  In the process of making these changes many mods were also updated, removed and swapped out... The end result is that gameplay should basically be the same even though all the things around it are different.  Fun times...</p>
+<p>This update <em><strong>is NOT savefile safe</strong></em></p>
+<p><strong>Notes</strong>:</p>
+<ul>
+<li>Ensure that you copy the game folder files again for this update.</li>
+<li>If you had custom Display Tweaks settings don't forget to re-apply them.</li>
+<li>This changelog, long as it may be, is not exhaustive.  There are many more changes than reflected below.</li>
+</ul>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Mods - Added</p>
+<ul>
+<li>360 Walk and Run Plus</li>
+<li>3D Solitude Market Trellis</li>
+<li>A Lovely Letter Alternate Routes</li>
+<li>Al's Bust of The Gray Fox</li>
+<li>All-Maker Stones HD Retexture</li>
+<li>Andrealphus' Gameplay Tweaks - Harder Mara Quests</li>
+<li>Andrealphus' Gameplay Tweaks - Only Dead Lover's Cause Inheritance Letters</li>
+<li>Andrealphus' Gameplay Tweaks - Stones of Barenziah - Dawnguard</li>
+<li>Arcwind Point Dungeon</li>
+<li>Argonian Improvements</li>
+<li>ArteFakes</li>
+<li>Arvak Reborn</li>
+<li>Assorted mesh fixes</li>
+<li>Auto Hide Ammo</li>
+<li>Azura and Blackreach Crystals</li>
+<li>Batwing Demons</li>
+<li>Bed Head</li>
+<li>Believable Crime Report Radius</li>
+<li>Better Browner Bread</li>
+<li>Better Dynamic Snow - Patches</li>
+<li>Better Dynamic Snow in New Lands</li>
+<li>Blackreach Railroad</li>
+<li>Bounty Preview</li>
+<li>Bright Snow Fix</li>
+<li>Bright Waterfall Fix</li>
+<li>Burned Book Retexture</li>
+<li>Butterfly Improved</li>
+<li>Calcelmo Has Standards</li>
+<li>Capra Demons</li>
+<li>Carriage and Ferry Travel Overhaul - Fixes and Winterhold</li>
+<li>Cathedral Landscapes - 3D Pine Grass</li>
+<li>Cathedral Plants</li>
+<li>CC's Enhanced Ore Veins</li>
+<li>Charge Dialogue Fix</li>
+<li>Choose Your Own Arch-Mage</li>
+<li>Cleaned Skyrim SE Textures</li>
+<li>Circlet USSEP Fixes</li>
+<li>Cities of the North - Dawnstar</li>
+<li>Cities of the North - Morthal</li>
+<li>Cities of the North - Winterhold</li>
+<li>Copy and Paste in Console</li>
+<li>Corpse Burned</li>
+<li>Covetous Demon</li>
+<li>Critters Ain't Snitches</li>
+<li>D13 Faster GET UP STANDUP Animation</li>
+<li>Dawnguard Don't Hunt Cured Vampires</li>
+<li>Dawnguard Fortress Improved</li>
+<li>Deadly Spell Impacts - Transparency Fix</li>
+<li>Diverse Dragons Collection</li>
+<li>Diverse Skyrim</li>
+<li>Don't Talk With Your Mouth Full</li>
+<li>Dragons</li>
+<li>DragonStone Retexture</li>
+<li>Dwarven Defenders</li>
+<li>Dwarven Sentinels</li>
+<li>Dwemer Gates Don't Reset</li>
+<li>Dynamic Animation Replacer</li>
+<li>Ebony Weapons 2017 Retexture</li>
+<li>ElSopa - HD Keys</li>
+<li>ENB Particle Lights - Dwemer Lanterns - Ancient Dwemer Metal Patch</li>
+<li>Expressive Werebeasts</li>
+<li>Eyes and Staves of Magnus HD</li>
+<li>Falmer Weapons for aMidianBorn Book of Silence users</li>
+<li>Farmhouse Fences</li>
+<li>Faster Transform</li>
+<li>Faster Transform - Faster Werewolf Transition Effect</li>
+<li>Fast Travel Speed Multiplier</li>
+<li>Finding Susanna Alive</li>
+<li>Fire Halo Remover</li>
+<li>First Person Greatsword Idle Fix</li>
+<li>Fixed Dragon Stalking Fix</li>
+<li>Flame Turmoils</li>
+<li>FloraFixer - Mutagen Patcher and Data</li>
+<li>Flora Mod Collection - Fern</li>
+<li>Flora Mod Collection - Green Ivy</li>
+<li>Flora Mod Collection - Swamp Fungal Pod</li>
+<li>Fugitive Piss Off</li>
+<li>Gameplay Tweaks</li>
+<li>Gecko's Dwarven Ruins Textures</li>
+<li>Glacierslab</li>
+<li>Glorious Dummies</li>
+<li>Good Dog</li>
+<li>G.R.I.M</li>
+<li>Guard Dialogue Overhaul - UHDAP Patch</li>
+<li>Hall of the Dead Stained Glass Windows</li>
+<li>HD Dragonborn Skull</li>
+<li>HD High Poly Keys II</li>
+<li>HD Pond Fish</li>
+<li>HD Saw Dust</li>
+<li>HD Saerek Skull</li>
+<li>Helgen Keep Bandit Chief Executioner</li>
+<li>Here We Go Again</li>
+<li>Hermaeus Mora - Water and Tentacles</li>
+<li>High Poly Blackreach Mushrooms</li>
+<li>High Poly Gleamblossoms</li>
+<li>HQ Puddles</li>
+<li>HQ Solitude</li>
+<li>Hunters not Bandits</li>
+<li>Identity Crisis</li>
+<li>Immersive Animations</li>
+<li>Immersive Fallen Trees Patch</li>
+<li>Improved College Entry - UHDAP Patch</li>
+<li>Improved Container Names</li>
+<li>Improved Disabled Race Scaling</li>
+<li>Improved Sparks</li>
+<li>Jagged Crown - Replacer</li>
+<li>JS Lockpicking UI</li>
+<li>JS Purses and Septims</li>
+<li>Jump Behavior Overhaul</li>
+<li>Just Fangs from BVFE</li>
+<li>Kick Bash</li>
+<li>Less Ugly Tundragrass</li>
+<li>Lords of Necromancy</li>
+<li>Male Horns for Female Iron Helmet</li>
+<li>Meat Pie</li>
+<li>Metallurgy</li>
+<li>Misc Dialogue Edits - UHDP Patch</li>
+<li>More Lights for ENB - Mania Tileset</li>
+<li>Mount Anthor Dragon Fix</li>
+<li>Move it Dammit</li>
+<li>Movement Behavior Overhaul</li>
+<li>Necromaster Robes</li>
+<li>Nilheim</li>
+<li>Niyya's New Clothes</li>
+<li>No Heavy Muscular Walk</li>
+<li>No More Standing Too Close</li>
+<li>No Stretching</li>
+<li>No Thieves Guild Grind</li>
+<li>Nordic Ruins of Skyrim</li>
+<li>NPC AI Process Position Fix</li>
+<li>Northborn Scars</li>
+<li>OIL</li>
+<li>Organic Riften Leaves</li>
+<li>PAINTERLY</li>
+<li>Papyrus Extender</li>
+<li>Photoreal Foxes</li>
+<li>Pretty Combat Actions</li>
+<li>Project Clarity - Creature Textures Redone</li>
+<li>Pseudo Parry Animation</li>
+<li>Rain Barrel Fix and Retexture</li>
+<li>Rally's Bed Pillows HQ</li>
+<li>Rally's Jurgen Windcaller Tomb</li>
+<li>Rally's Nightingale Clutter</li>
+<li>Rally's Quill and Inkwell</li>
+<li>Rally's Solstheim Landscapes</li>
+<li>Rally's Tel Mithryn</li>
+<li>Rally's Werewolf Totems</li>
+<li>Random Encounter Tweaks</li>
+<li>Raven Rock - Fix Exit on Horseback</li>
+<li>REAL HAY - Redux</li>
+<li>Realistic Boat Bobbing</li>
+<li>Redbelly Mine VERY SERIOUS LORE Fixes</li>
+<li>Refractive Glass Armor and Weapons</li>
+<li>Relationship Dialogue Overhaul - MCM</li>
+<li>Relationship Dialogue Overhaul - UHDAP Patch</li>
+<li>Remiros' Dragonborn Alcohol</li>
+<li>Riften in High Definition</li>
+<li>Rude Imperial Soldiers Escort Prisoner Fix</li>
+<li>Rudy HQ - More Lights for ENB - Daedric Weapons</li>
+<li>Rudy HQ - More Lights for ENB - Glowing Mushrooms</li>
+<li>Run For Your Lives</li>
+<li>Rustic Nordic Murals</li>
+<li>Rustic Word Walls</li>
+<li>Sales Overflow Solved</li>
+<li>Salmon Roe Model Replacer</li>
+<li>Save the Icerunner - Lights Out Alternate Routes</li>
+<li>Scathecraw HD</li>
+<li>SD's Horn Candles SE</li>
+<li>Secret of the Blood Armory</li>
+<li>Serana's Hood Fix</li>
+<li>Shadow Atronachs</li>
+<li>Simple Home Improvements</li>
+<li>Skyland - Winterhold</li>
+<li>SkyRem - IRIS</li>
+<li>Skyrim 3D Landscapes</li>
+<li>Skysight Skins</li>
+<li>SLO - Stone Walls</li>
+<li>SLO - Stone Walls - Dave Textures</li>
+<li>Slofs Trotting Horse</li>
+<li>Smoking Torches and Candles</li>
+<li>Snazzy Model Ship</li>
+<li>Snazzy Quill of Gemination</li>
+<li>Source of Stalhrim Quest Fix</li>
+<li>Spell Perk Item Distributor</li>
+<li>Splendor - Dragon Variants</li>
+<li>Spiders</li>
+<li>Stalhrim Source</li>
+<li>Strange Runes</li>
+<li>STR - High Hrothgar</li>
+<li>STR - Sky Haven</li>
+<li>Sufficiently Optimized Snowberries 3D</li>
+<li>Taurus Demons</li>
+<li>Teldryn Serious</li>
+<li>Teldryn Serious Patch</li>
+<li>The Karthspire Giant</li>
+<li>The Rueful Retexture - A Better Rueful Axe</li>
+<li>Thrones of Skyrim</li>
+<li>Thugs not Assassins</li>
+<li>Torture Rack</li>
+<li>Toxic - A Venom Mod</li>
+<li>Toxin Doctor Laboratory</li>
+<li>True Nordic Farmhouses</li>
+<li>Underground</li>
+<li>Vanilla Makeup HD</li>
+<li>Vanilla NPCs Ruhmastered</li>
+<li>Verminous Fabricants</li>
+<li>Veydosebrom</li>
+<li>Water for ENB</li>
+<li>Weapon Speed Effects Fix</li>
+<li>Werebats</li>
+<li>Wheels of Lull</li>
+<li>WICO - Windsong Immersive Character Overhaul</li>
+<li>WoodElf - MaleHair - Fix</li>
+<li>WOODFIRES</li>
+<li>Word Wall Transparency Fix for ENB</li>
+<li>Zephyr Redone</li>
+</ul>
+</li>
+<li>
+<p>Mods - Updated</p>
+<ul>
+<li>.Net Script Framework</li>
+<li>Adamant</li>
+<li>Aetherius</li>
+<li>Better Dynamic Majestic Mountains</li>
+<li>BodySlide and Outfit Studios</li>
+<li>Bone Colossus</li>
+<li>Briraka's Draugr Overhaul</li>
+<li>CBBE</li>
+<li>Daedra-tastic Rune Spells</li>
+<li>Display Enemy Level</li>
+<li>Display Tweaks</li>
+<li>Draugr Upgrades and Improvements</li>
+<li>Dwemer Spectres</li>
+<li>ENB Series</li>
+<li>Enhanced textures detail (UV-tweaks)</li>
+<li>Forgotten Spawns</li>
+<li>Growl</li>
+<li>Improved College Entry</li>
+<li>JContainers</li>
+<li>Land of Vominheim</li>
+<li>Legendary Skyrim Crossbows and Bows</li>
+<li>Majestic Mountains</li>
+<li>Merchant Wares Variety</li>
+<li>More To Say</li>
+<li>Morskom Estate</li>
+<li>Mundus</li>
+<li>Mysticism Magic</li>
+<li>Nether's Follower Framework</li>
+<li>Ominous ENB</li>
+<li>Project Clarity - Vanilla Armor Textures Redone</li>
+<li>Project Clarity - Vanilla Weapon Textures Redone</li>
+<li>Quick Loot RE</li>
+<li>Race Menu</li>
+<li>Realistic Water Two</li>
+<li>Refracting Ice Form Debris</li>
+<li>Reliquary of Myth</li>
+<li>Simple Horse</li>
+<li>SmoothCam</li>
+<li>SmoothCam - Modern Camera Preset</li>
+<li>Steepfall Burrow - Revisited</li>
+<li>The Elder Songs</li>
+<li>The Eyes of Beauty</li>
+<li>The Paarthurnax Dilemma</li>
+<li>TK Children</li>
+<li>VIGILANT Voiced</li>
+<li>Warmonger Armory Tweaks</li>
+</ul>
+</li>
+<li>
+<p>Mods - Removed</p>
+<ul>
+<li>alduin wall retexture - concept art</li>
+<li>Alternate Alchemy</li>
+<li>Ancient Mausoleum</li>
+<li>Ancient Nord Pickaxe Replacer</li>
+<li>Ancient Nordic Pickaxe Retexture</li>
+<li>Another Daedric Voices</li>
+<li>Astral Aspect</li>
+<li>Auriels Statue &amp; Shrines</li>
+<li>Awesome Coinbags</li>
+<li>Bang'n Brows</li>
+<li>Bellyaches Animal and Creature Pack</li>
+<li>Bellyaches HD Dragon Replacer Pack</li>
+<li>Better Farmhouse Mushrooms</li>
+<li>Better Volkihar Secret Entrance</li>
+<li>Bijin Family - Salt and Wind Textures</li>
+<li>Bijin NPCs</li>
+<li>Bijin Warmaidens</li>
+<li>Bijin Wives</li>
+<li>Blended Roads Redone</li>
+<li>Bloodskal Blade Redone</li>
+<li>Bow Before the Dead</li>
+<li>Bug Fix Compilation</li>
+<li>Canalside Bunker</li>
+<li>Canis Root Textures HD</li>
+<li>CC's HQ Luxury Suite Textures</li>
+<li>City Entrances Overhaul - Markarth</li>
+<li>City Entrances Overhaul - Windhelm</li>
+<li>CL's Daedric Weapons</li>
+<li>Cleaner Bridges</li>
+<li>ClefJ's Dragon Bridge Enhanced</li>
+<li>Clockwork</li>
+<li>Coldhaven</li>
+<li>Curse of the Vampire</li>
+<li>Dark Brotherhood Reborn</li>
+<li>Darooz Whiterun Retexture</li>
+<li>Dawn of Skyrim</li>
+<li>Deathbell HD</li>
+<li>Detailing the Eldritch - Apocrypha</li>
+<li>dire HD High Hrothgar</li>
+<li>Distinct Interiors</li>
+<li>Diversity</li>
+<li>Dragons Tongue</li>
+<li>Dricks HD Eggs Sacks</li>
+<li>Dual Wield Improved Animation</li>
+<li>Ebongrove</li>
+<li>Ebony Weapon Replacer</li>
+<li>Elegant Circlets</li>
+<li>ElSopa HD - Akatosh Amulet</li>
+<li>ElSopa HD - Bonehawk Amulet</li>
+<li>ElSopa HD - Bristleback</li>
+<li>ElSopa HD - Meridia's Beacon</li>
+<li>Enigma Series</li>
+<li>Enhanced Interiors</li>
+<li>ESO Skyshards</li>
+<li>Expanded Towns and Cities - Darkwater Crossing</li>
+<li>Expanded Towns and Cities - Rorikstead</li>
+<li>Expanded Towns and Cities - Riverwood</li>
+<li>Expanded Towns and Cities - Old Version</li>
+<li>Extra Smooth Mesh Mod</li>
+<li>Eye Normal Map Fix</li>
+<li>Falmer Heavy Armor Retexture</li>
+<li>Fangs and Eyes - A Vampire Appearance Mod - Only Tris</li>
+<li>Fences of Skyrim</li>
+<li>Fresh Faces</li>
+<li>Gleamblossom Hollow</li>
+<li>GLENMORIL - Military Revolution</li>
+<li>Golz Nahlaas Safe House</li>
+<li>Grace Darkling Texture Pack and Clutter</li>
+<li>Greater Skaal Village</li>
+<li>Hagravens</li>
+<li>Halamshiral - Mage Tower</li>
+<li>HD Misc</li>
+<li>HD Model Ship</li>
+<li>HD Ruined Book Retexture</li>
+<li>HD Starry Eye of Magnus</li>
+<li>Hermit's Stump</li>
+<li>High Definition Ivy</li>
+<li>Hjerim</li>
+<li>Honed Metal</li>
+<li>Honed Metal - Adamant Patch</li>
+<li>Honed Metal - Voiced</li>
+<li>Horncandles.by.Kajuan</li>
+<li>Horns are Forever</li>
+<li>HQ College of Winterhold</li>
+<li>HQ Towns and Villages</li>
+<li>HR's Glass Weapons</li>
+<li>Hybrids HD Plants and Herbs Retexture</li>
+<li>Ingots</li>
+<li>Inns and Taverns</li>
+<li>JK's Skyrim</li>
+<li>Jurgen Windcallers Tomb HD</li>
+<li>Justin's Solitude Retexture</li>
+<li>Kalilies NPCs</li>
+<li>Kainalten Keep</li>
+<li>KD - Realistic Fireplaces</li>
+<li>KD - Realistic Fireplaces - Charred Logs</li>
+<li>Keys to Your Heart</li>
+<li>Khune - Redguard House</li>
+<li>Laboratorium</li>
+<li>Large Rain Barrel</li>
+<li>LC_Build Your Noble House</li>
+<li>LC_Build Your Noble House - Falkreath Banners</li>
+<li>Lockpicking Interface Redone</li>
+<li>Lokir's Ashes</li>
+<li>Lyngwi</li>
+<li>Millwater Retreat</li>
+<li>Mindrot's Rest</li>
+<li>Misc Retexture Project</li>
+<li>Modest Elderly</li>
+<li>More Dwemered Textures</li>
+<li>Mountain Flower</li>
+<li>Nether's Follower Framework</li>
+<li>Nightingale Hall Stone Circle Clutter &amp; Standing Stone</li>
+<li>No Grassias</li>
+<li>No More Swirl Effect From Absorb</li>
+<li>Northern Cathedral Grass</li>
+<li>Northern Encounters</li>
+<li>Northern Grass</li>
+<li>Odahving Enhanced</li>
+<li>Pandorable's Black-Briar Ladies</li>
+<li>Pandorable's NPCs - Dragonborn</li>
+<li>Pandorable's NPCs - Dawnguard</li>
+<li>Pandorable's NPCs - Dawnguard - Salt and Wind Textures</li>
+<li>Pandorable's NPCs</li>
+<li>Pandorable's NPCs - Salt and Wind Textures</li>
+<li>Parallax Pelts</li>
+<li>Pondfish and Salmon Replacer</li>
+<li>Priory of the Cape</li>
+<li>Private Profile Redirector</li>
+<li>Quick Loot RE</li>
+<li>Quiet Dog</li>
+<li>Ravenscale Cabin</li>
+<li>Ravenholm - Vampire House</li>
+<li>Real 3D Walls</li>
+<li>Real Bows</li>
+<li>Real Herbs</li>
+<li>Real Ice</li>
+<li>Realistic HD Baskets Remastered</li>
+<li>Realistic HD Beverages</li>
+<li>Realistic HD Blacksmith Remastered</li>
+<li>Realistic HD Food Remastered</li>
+<li>Realistic HD Ingots Remastered</li>
+<li>Realistic HD Misc Remastered</li>
+<li>Realistic HD Ores Remastered</li>
+<li>Realistic HD Pickaxe Remastered</li>
+<li>Realistic HD Woodcutter's Axe Remastered</li>
+<li>Realistic Smoke and Embers</li>
+<li>Realistic Water Two - Better Water</li>
+<li>Reduced Glow Fx</li>
+<li>Retex</li>
+<li>Riften HQ Textures</li>
+<li>Riverside Shack</li>
+<li>Rorikstead Basalt Cliffs</li>
+<li>Routa - Stormcloak and Warrior Cabin</li>
+<li>RUSTIC FROSTBITE SPIDER</li>
+<li>RUSTIC RELIEFS</li>
+<li>sacks retexture</li>
+<li>SavrenX Gore</li>
+<li>SavrenX Solstheim Creatures</li>
+<li>Sea of Spirits</li>
+<li>SeaPoint Settlement</li>
+<li>Septim HD</li>
+<li>Serious Mammoth Bone Retex HD</li>
+<li>Settlements Expanded</li>
+<li>Severin Manor Exterior Cleanup</li>
+<li>Severin Manor Improvements</li>
+<li>Severin Manor is Your Own Home</li>
+<li>Shamans Hut</li>
+<li>Shibui Skyrim</li>
+<li>Shovels</li>
+<li>Silverstead</li>
+<li>Simple Sacks</li>
+<li>Sky Haven Temple HD</li>
+<li>Skyrim 2020</li>
+<li>Skyrim 3D - Furniture</li>
+<li>Skyrim 3D - Signs</li>
+<li>Skyrim 3D - Stone Walls</li>
+<li>Skyrim HD</li>
+<li>Skyrim Redesigned</li>
+<li>SkySight - HD Hi-Res Pillow</li>
+<li>Snow Elf Hut</li>
+<li>Soulgem Stand Redone</li>
+<li>Spider Egg Retexture</li>
+<li>Strigoi</li>
+<li>Supreme Alduin</li>
+<li>Swamp Dwelling</li>
+<li>Tel Mos</li>
+<li>The Bottles of Solstheim</li>
+<li>The Decayed Dragon</li>
+<li>The Dripping Cauldron</li>
+<li>The Eyes of Beauty</li>
+<li>The Magic of Food and Drink Reborn</li>
+<li>The Men of Winter</li>
+<li>The Men of Winter - Salt and Wind Textures</li>
+<li>The Ordinary Women</li>
+<li>The Ordinary Women - Salt and Wind Textures</li>
+<li>The Useless Shop and Interior Overhaul</li>
+<li>Thieves Guild Requirements</li>
+<li>Thornrock</li>
+<li>Tobes Highres Textures</li>
+<li>Transparent and Refracting Icecicle</li>
+<li>Troll Skull</li>
+<li>Ultimate HD Torch</li>
+<li>Unique Zephyr</li>
+<li>UPOT</li>
+<li>VIGILANT - Enigma</li>
+<li>VIGILANT - Knight Errant</li>
+<li>Visible Windows</li>
+<li>Whistling Mine</li>
+<li>White Lighthouse</li>
+<li>White River House</li>
+<li>WMFF Revamped</li>
+<li>WOC's Paarthurnax Ehnanced</li>
+<li>Wreck of the Crown Petone</li>
+<li>Viking Towns of Skyrim</li>
+<li>Vlindrel Hall</li>
+<li>YeOlde - Hybrid Loot</li>
+<li>YY Anim Replacer - Zweihander</li>
+</ul>
+</li>
+</ul>
+<h2 id="1112-various-mod-updates">1.1.12: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>19.06.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>This update is only savefile safe if you perform a respec before you update and
+you clean the <code>ElderSouls_DeathScript</code> script from your character using Fallrim Tools.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Mods - Added</p>
+</li>
+<li>
+<p>Mods - Removed</p>
+<ul>
+<li>Best in Class++</li>
+<li>Dovahkriid</li>
+<li>Mum's the Word</li>
+</ul>
+</li>
+<li>
+<p>Mods - Updated</p>
+<ul>
+<li>Adamant</li>
+<li>Animated Armory</li>
+<li>Arctic - Frost Effects Redux</li>
+<li>Audio Overhaul Skyrim</li>
+<li>Audio Overhaul Skyrim ISC Patch</li>
+<li>Blade and Blunt</li>
+<li>Classic Sprinting Redone</li>
+<li>Display Tweaks</li>
+<li>Inferno</li>
+<li>Land of Vominheim</li>
+<li>Legendary Skyrim Crossbows and Bows</li>
+<li>Merchant Wares Variety</li>
+<li>More Dialogue Options</li>
+<li>Nether's Follower Framework</li>
+<li>Reliquary of Myth</li>
+<li>Rustic Amulets</li>
+<li>Serana Dialogue Addon</li>
+<li>Skyrim 3D High Hrothgar Steps</li>
+<li>Skyrim 3D Trees and Plants</li>
+<li>Skyrim Landscape and Water Fixes</li>
+<li>Soulmancer's Music Merge</li>
+<li>Tavern AI Fix</li>
+<li>The Magic of food and Drink Reborn</li>
+<li>The Tools of Kagrenac</li>
+<li>XP32 MAximum Skeleton</li>
+</ul>
+</li>
+<li>
+<p>Issues - Fixed</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/129">a chair clipping in a forge , whiterun, warmaiden's</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/94">Bound Bow FX</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/120">Crashes when selling items sometimes its a weapon like the Claw, other times its a Common Tunic (Clothing)</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/98">CTD after opening multiple instances of the training window</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/106">Darkend Dragons Difficulty</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/107">DISARM SHOUT EXISTS</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/112">Floating door outside Whiterun</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/117">Floating Skeever in Fort Dawnguard</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/95">High level dragon spawn over Ustengrav</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/92">Ivar (NPC Trader Outside Whiterun) Causing CTD</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/45">Massively Overleveled Dragon</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/122">Millwater Retreat and Dark Forests of Skyrim bug</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/103">Missing models in Khune</a></li>
+<li>Remove Crystal Ball from Farengar's Laboratory</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/115">Staff of Magnus Third Person Bug</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/126">typo in github</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/102">Various Issues at Shrine of Akatosh</a></li>
+</ul>
+</li>
+<li>
+<p>Issues - Unable To Reproduce</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/113">CTD after entering in interior cell</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/105">CTD every 2nd or 3rd load screen</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/96">CTD selling to Belethor in Whiterun</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/97">Pale, White Hands in Fist Person View</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/110">Staff of Shalidor 'Move into Staff' option causing CTD</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/111">Whiterun floating walls</a></li>
+</ul>
+</li>
+<li>
+<p>Issues - Won't Fix</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/71">Dual Wield Blocking</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/124">MCM menu for Elder Souls - Death</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/53">Summermyst Enchantments</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/123">Thematically fitting temple player home in solitude</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/72">Witchunter Spells</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="1111-various-mod-updates">1.1.11: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>03.06.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Just changes necessary to get the installer working again.</p>
+<p><em><strong>Totally savefile safe IF you
+follow the DynDOLOD update procedure...</strong></em></p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>DynDoLOD Rebuilt</li>
+</ul>
+<h2 id="1110-various-mod-updates">1.1.10: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>01.06.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Just changes necessary to get the installer working again.</p>
+<p><em><strong>Totally savefile safe IF you
+follow the DynDOLOD update procedure...</strong></em></p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Mods
+<ul>
+<li>Added
+<ul>
+<li>Skyrim 3D Trees</li>
+</ul>
+</li>
+<li>Removed
+<ul>
+<li>Skyrim 3D Plants</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="119-various-mod-updates">1.1.9: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>26.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Issues</p>
+<ul>
+<li>Fixed
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/38">Tilma the Haggard - NPC with no body</a></li>
+<li></li>
+</ul>
+</li>
+<li>Duplicate
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/109">Ancient Lich (Forgotten Magic Mod) doesn't give gold to player on enemy's death</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/101">No Gold Given From Kills Using "Rip and Tear" Skill</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Mods</p>
+<ul>
+<li>Added
+<ul>
+<li>Ice Cave Parallax Improved</li>
+<li>Modest Elderly</li>
+</ul>
+</li>
+<li>Updated
+<ul>
+<li>Abyssal Gaoler</li>
+<li>Blade &amp; Blunt</li>
+<li>Dragons Tongue by Mari</li>
+<li>Reliquary of Myth</li>
+<li>Tools of Kagrenac</li>
+<li>Transparent and Refracting Icicle and Frost Atronach</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="118-various-mod-updates">1.1.8: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>26.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Mods
+<ul>
+<li>Added
+<ul>
+<li>Ice Cave Parallax Improved</li>
+<li>Modest Elderly</li>
+</ul>
+</li>
+<li>Updated
+<ul>
+<li>Abyssal Gaoler</li>
+<li>Blade &amp; Blunt</li>
+<li>Dragons Tongue by Mari</li>
+<li>Reliquary of Myth</li>
+<li>Tools of Kagrenac</li>
+<li>Transparent and Refracting Icicle and Frost Atronach</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="117-lots-of-fixes">1.1.7: Lots of Fixes</h2>
+<p><strong>Released at</strong>: <code>21.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Issues</p>
+<ul>
+<li>
+<p>Duplicate</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/47">Tilma The Haggard Invisible Hands</a></li>
+</ul>
+</li>
+<li>
+<p>Fixed</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/33">Add Beds to Tagged</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/28">Aesthetics, Visuals, Trees, Assets, Sounds - Bugs</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/57">Auto Loot Gold and Gold Souls</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/40">Farengar's Orb Causes Framerate Drop</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/49">Floating Tree at Incautious Bather grove</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/83">Fortification talent Rank 1 Gives Wrong Armor Amount</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/82">Random tree in Millwater Retreat</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/77">Send charlie to get rid of the rats</a></li>
+</ul>
+</li>
+<li>
+<p>Can't Reproduce / Invalid / Won't Fix</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/70">Arcane Weapon Greatsword form missing texture</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/63">Broken visuals on specific Ghost</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/41">Crash when equipping poisoned crossbow</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/34">Crashing Upon Entering Windhelm (Elder Souls 1.0.2)</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/90">Failure to download all of the filles through wabbajack (always the same ones)</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/25">Grant level up on gaining dragon soul</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/31">Inigo Arrows Crash</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/73">Inventory-invisible items</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/74">Missing ship at Raven Rock dock</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/85">Skill trees</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Mods</p>
+<ul>
+<li>Added
+<ul>
+<li>Abyssal Gaoler</li>
+<li>Best in Class++</li>
+<li>No Grassias</li>
+<li>Project Clarity - Weapons</li>
+</ul>
+</li>
+<li>Removed</li>
+<li>Updated
+<ul>
+<li>aMidianborn Book of Silence</li>
+<li>Morrowloot Miscellania - Hybrid Loot</li>
+<li>Serana Dialogue Add-On</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="116-various-mod-updates">1.1.6: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>20.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Many bugs were fixed for 1.1.6 but ended up not being included since
+the installer was broken before these changes could be wrapped up.
+They will be included in 1.1.7.</p>
+<p>Fixing broken installer due to mod updates. While this upgrade is save
+safe there is absolutely no need to upgrade for this..</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Mods
+<ul>
+<li>Added</li>
+<li>Removed</li>
+<li>Updated
+<ul>
+<li>Refracting Icicle</li>
+<li>Tools of Kagrenac</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="115-various-mod-updates">1.1.5: Various Mod Updates</h2>
+<p><strong>Released at</strong>: <code>19.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Many bugs were fixed for 1.1.5 but ended up not being included since
+the installer was broken before these changes could be wrapped up.
+They will be included in 1.1.6.</p>
+<p>Fixing broken installer due to mod updates.  Includes a rather large
+change to Blade &amp; Blunt.  You should go read the mod page.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Mods
+<ul>
+<li>Added</li>
+<li>Removed</li>
+<li>Updated
+<ul>
+<li>Blade and Blunt</li>
+<li>Dwemer Spectres EBT Patch</li>
+<li>Project Clarity</li>
+<li>Reliquary of Myth</li>
+<li>Storm Lightning</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="114-loot-overhaul-1">1.1.4: Loot Overhaul #1</h2>
+<p><strong>Released at</strong>: <code>16.05.2020</code></p>
+<p><strong>Info</strong>:
+Forced update due to mod changes. Loot has been overhauled bringing it closer
+to the MLU style model of rarity.  Monsters still need to have their loot updated
+to make them fall in line... I didn't have time to do that before the installer
+stopped working.</p>
+<p>Midgame update should be safe but you might experience some missing items and
+such due to the loot list changes.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Mods
+<ul>
+<li>Added
+<ul>
+<li>aMidianBorn Content Addon</li>
+<li>HookShareSSE</li>
+<li>Morrowloot Miscellania - Hybrid Loot</li>
+<li>QuickLootRE</li>
+<li>QuickLootRe and HookShareSSE - Unofficial Update</li>
+</ul>
+</li>
+<li>Removed
+<ul>
+<li>Dynamic Dungeon Loot</li>
+<li>MisterB's Unique Treasures</li>
+<li>MisterB's Ultimate Loot Mod Patch</li>
+<li>Thematic Loot</li>
+</ul>
+</li>
+<li>Updated
+<ul>
+<li>Adamant</li>
+<li>Aetherius</li>
+<li>Briraka's Draugr Overhaul</li>
+<li>CK64Fixes</li>
+<li>Mundus</li>
+<li>SSE Display Tweaks</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="113-various-fixes">1.1.3: Various Fixes</h2>
+<p><strong>Released at</strong>: <code>14.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Forced update due to mod dependencies. Elder Souls - Death has been updated to
+grant gold on kill based on enemy level. In order for these changes to apply
+to your already existing characters you need to delete <code>ElderSouls_DeathScript</code>
+from your save using <code>Fallrim Tools</code></p>
+<p>There is no reason to update if you're happy with the current gold granting
+system in ESD. Wait for a new character.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Mods
+<ul>
+<li>Updated
+<ul>
+<li>Aetherious</li>
+<li>Elder Souls - Death</li>
+<li>Reliquary of Myths</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="112-various-fixes">1.1.2: Various Fixes</h2>
+<p><strong>Released at</strong>: <code>12.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Forced update due to mod dependencies.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Issues</p>
+<ul>
+<li>
+<p>Fixed</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/3">Auris Neck</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/64">Bugged Texture in Ragged Flagon</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/58">Pre-placed Corpses contain Bonus Gold</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/59">Whiterun Lod issues</a></li>
+</ul>
+</li>
+<li>
+<p>Won't Fix</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/60">Remove Crafting skills from the Purchase Skill Level screen</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/62">Skills leveling</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Mods</p>
+<ul>
+<li>Added
+<ul>
+<li>Song of the Green - Auri Replacer - Ella's version</li>
+</ul>
+</li>
+<li>Updated
+<ul>
+<li>Better Dynamic Majestic Mountains</li>
+<li>Reliquary of Myth</li>
+<li>Serana Dialogue Add-On</li>
+<li>SSE Display Tweaks</li>
+<li>SSE Engine Fixes</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="111-fix-the-gravemarker">1.1.1: Fix the Gravemarker</h2>
+<p><strong>Released at</strong>: <code>11.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>v1.1.0 suffered from a CTD caused by the new highly visible gravemarker. I have
+reverted to the original gravemarker and re-opened <a href="https://github.com/jdsmith2816/eldersouls/issues/7">Gravemaker map marker</a></p>
+<h2 id="110-gold-on-corpses">1.1.0: Gold on Corpses</h2>
+<p><strong>Released at</strong>: <code>10.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>The primary focus of this release is fixes and quality of life updates for the
+<code>Elder Souls - Death</code> mod. This release makes grave markers highly visible and
+ensures that all enemies now have an amount of liquid currency on their corpse.
+Additionally you can now disable <code>Elder Souls - Death</code> prior to creating your
+character if you wish to play without the custom character progression and death
+system.</p>
+<p><strong>This update is most likely <em>NOT</em> save-file safe. If you wish to continue playing
+with your current save then <em>DO NOT</em> update to v1.1.0</strong> No support will be given
+for those that choose to ignore this warning!</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Issues</p>
+<ul>
+<li>
+<p>Fixed</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/52">Black Mage Armor SE Mod</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/43">CTD upon entering Whiterun</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/46">DCR King Crusader Armor</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/24">Death waypoint</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/51">Disable Dark Souls Leveling for Crafting Skills Only</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/7">Gravemaker map marker</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/55">Halamshiral Missing Textures</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/37">Lock pick breaking adds skill xp</a></li>
+<li>Remove Glenmoril weapons from vanilla lists</li>
+<li>Remove Runes and Covenants from lists</li>
+<li>Vanila alternative weapons now populate the lists properly</li>
+</ul>
+</li>
+<li>
+<p>Won't Fix</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/44">Adding SKYTWEAK</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/54">Tomebound</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Mods</p>
+<ul>
+<li>
+<p>Added</p>
+<ul>
+<li>Arch-Knight Judicator Armor and Greatsword</li>
+<li>Black Mage Armor</li>
+<li>Blackened Steel</li>
+<li>DCR King Crusader Armor</li>
+<li>Dreaded Relics</li>
+<li>Dynamic Dungeon Loot - Retexture and Remesh for Exotic Weapons</li>
+<li>Ghouls</li>
+<li>Honed Metal</li>
+<li>Honed Metal - Voiced</li>
+<li>Morrowloot Miscellania - Bound Weapons</li>
+<li>Mortal Enemies</li>
+<li>Reaper Paladin Armor Set</li>
+<li>Reaper Weapon Kit</li>
+<li>Revenants of the Forbidden Order</li>
+<li>Sea Giants</li>
+<li>Skyrim 2020</li>
+<li>Stalhrim Paladin Armor</li>
+<li>Supreme Dwemer Spheres</li>
+<li>Thri-kreen Warriors</li>
+<li>Vampire Greatsword</li>
+</ul>
+</li>
+<li>
+<p>Removed</p>
+<ul>
+<li>Skyrim HD Environments</li>
+<li>Snow and Rock TEXTURES HD</li>
+<li>Upgrade for Large Imperial Tent</li>
+</ul>
+</li>
+<li>
+<p>Updated</p>
+<ul>
+<li>Briraka's Draugr Overhaul</li>
+<li>Dear Diary - Dark Mode</li>
+<li>Dear Diary - Dark Mode - 21x9</li>
+<li>DynDOLOD Resources</li>
+<li>Improved College Entry - Questline tweaks</li>
+<li>Majestic Mountains</li>
+<li>Men of Winter</li>
+<li>moreHUD</li>
+<li>moreHUD Inventory Edition</li>
+<li>Nether's Follower Framework</li>
+<li>Project Clarity - Vanilla Armor Textures Redone</li>
+<li>Reliquary of Myths</li>
+<li>SSE Display Tweaks</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="103-various-fixes">1.0.3: Various Fixes</h2>
+<p><strong>Released at</strong>: <code>04.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>Due to the unfortunate fact that there are a few stability problems currently I've
+edited <code>Elder Souls - Death</code> to provide one <code>Elder Scroll - Break</code> every fifteen
+minutes. This 'feature' will be removed once the stability concerns at hand are
+resolved.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Fixed</p>
+<ul>
+<li>Added another 61 possible respawn locations.</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/33">Add Beds to Tagged</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/35">Old Windmill Inn Untextured</a></li>
+<li>Patched Warmonger Armory belt-fastened dragon priest masks for Frankly HD Miraak</li>
+<li>Patched Warmonger Armory belt-fastened dragon priest masks for Masks of the Dovah Sonaak</li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/17">RaceMenu</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/18">SQM and Sneak Keybind after reload</a></li>
+</ul>
+</li>
+<li>
+<p>Won't Fix</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/32">Game save option</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/29">Switch from UNP to CBBE</a></li>
+</ul>
+</li>
+<li>
+<p>Added</p>
+<ul>
+<li>BodySlide and Outfit Studio</li>
+<li>CBBE</li>
+<li>Common Clothes and Armors - CBBE Patch</li>
+<li>Cover Khajiit</li>
+<li>Forgotten Argonian Roots</li>
+<li>Frankly HD Dawnguard Armor and Weapons - CBBE Patch</li>
+<li>Frankly HD Miraak - CBBE Patch</li>
+<li>Frankly HD Nightingale Armor and Weapons - CBBE Patch</li>
+<li>Practical Female Armors - CBBE Patch</li>
+<li>Pride of Valhalla - Niflheim - CBBE</li>
+<li>Prince and the Pauper - Orphan Clothes HD</li>
+<li>Project Clarity - Vanilla Armor and Textures Redone</li>
+<li>Rapid Rocks</li>
+<li>RUSTIC AMULETS</li>
+<li>SSE Display Tweaks</li>
+<li>Talisman of Treachery HD</li>
+<li>Talos Amulet SD</li>
+<li>WACCF CBBE Patch</li>
+<li>Warmonger's Armory Bodyslide Fil3s</li>
+</ul>
+</li>
+<li>
+<p>Removed</p>
+<ul>
+<li>Havok Fixes</li>
+<li>Modest Elderly</li>
+<li>Pride of Valhalla - Niflheim - UNP</li>
+<li>Remiro's Ancient Falmer Armor - UNP Patch</li>
+<li>UNP Body Fit Female Armors and Clothing</li>
+<li>UNP Female Body Renewal</li>
+</ul>
+</li>
+<li>
+<p>Updated</p>
+<ul>
+<li>Adamant - A Perk Overhaul</li>
+<li>Alternate Alchemy</li>
+<li>Better Dynamic Majestic Mountains</li>
+<li>Improved College Entry - Questline Tweaks</li>
+<li>Majestic Mountains - Cathedral Concept</li>
+<li>Majestic Mountains - Northside</li>
+<li>Misc Dialogue Edits</li>
+<li>Reliquary of Myth</li>
+</ul>
+</li>
+</ul>
+<h2 id="102-no-moar-bsas">1.0.2: No Moar BSAs</h2>
+<p><strong>Released at</strong>: <code>01.05.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>This release fixes missing textures and other problems with compressed archives. It requires more disk space and has longer load times.</p>
+<p>To ensure that your save file remains useable please perform the following procedure BEFORE you update:</p>
+<ol>
+<li>Open the DynDOLOD MCM and deactivate the mod</li>
+<li>Wait for the deactivation message</li>
+<li>Go into an interior cell</li>
+<li>Go back into the MCM and ensure that DynDOLOD shows as deactivated</li>
+<li>Save the game</li>
+<li>Update Elder Souls</li>
+<li>Load your game and head outside.</li>
+<li>DynDOLOD should now initialize itself; if it doesn't then activate it via MCM</li>
+<li>That's it.</li>
+</ol>
+<p>See below for the various other updates and changes included in this update.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>
+<p>Fixed</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/14">Bugged door in Helgen</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/5">Chest in tree</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/10">Dave's Whiterun in BSA Textures Not Loading Correctly.</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/21">Floating tree at Old Hroldan Inn</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/16">Floating tree outside Solitude</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/1">Link to Blade and Blunt actually goes to Storm and Steel in the README</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/15">Purple face texture on Balimund</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/6">Required gold to next level</a></li>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/11">Start player with an elder scroll + autosave after leaving cell</a></li>
+</ul>
+</li>
+<li>
+<p>Won't Fix</p>
+<ul>
+<li><a href="https://github.com/jdsmith2816/eldersouls/issues/23">Gameplay-only version?</a></li>
+</ul>
+</li>
+<li>
+<p>Removed</p>
+<ul>
+<li>Reyliik do Skyrim</li>
+</ul>
+</li>
+<li>
+<p>Updated</p>
+<ul>
+<li>Better Dynamic Snow</li>
+<li>Coldhaven</li>
+<li>Reliquary of Myth</li>
+</ul>
+</li>
+</ul>
+<h2 id="101-minor-update-due-to-mod-changes">1.0.1: Minor update due to mod changes</h2>
+<p><strong>Released at</strong>: <code>28.04.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>For some reason the installer was flagged to use 2.1.3?</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Updated
+<ul>
+<li>Adamant - A Perk Overhaul</li>
+<li>More to Say</li>
+<li>Undead Werewolves</li>
+</ul>
+</li>
+</ul>
+<h2 id="100-initial-release">1.0.0: Initial Release</h2>
+<p><strong>Released at</strong>: <code>27.04.2020</code></p>
+<p><strong>Info</strong>:</p>
+<p>This is the initial release of Elder Souls.</p>
+<p><strong>Changes</strong>:</p>
+<ul>
+<li>Added <strong>everything</strong></li>
+</ul>
+<nav aria-label="Next" class="next"><p>Next</p><ol class="stations"><li><a href="install.html#updating">Updating</a></li></ol></nav>
+</main>
+</div>
+<footer class="site-footer"><ul><li><a href="credits.html">Credits and license</a></li><li><a href="https://github.com/jdsmith2816/eldersouls">Player documentation on GitHub</a></li><li><a href="https://github.com/jdsmith2816/eldersouls/issues">Issue tracker</a></li></ul><a href="known-issues.html">Known issues</a></footer>
+</body>
+</html>

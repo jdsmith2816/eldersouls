@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Wyrmstooth | Elder Souls - Death</title>
+<style>
+/* BEGIN SITE THEME: tools/site/theme.css */
+:root {
+  color-scheme: light dark;
+  --frame: #171410; --frame-raised: #231e18; --frame-ink: #e6dcc6; --frame-muted: #b3a68c; --frame-rule: #3d342a;
+  --page: #efe6d1; --page-edge: rgba(122, 88, 44, .2); --page-deep: #e5d9bd; --ink: #2b2219; --ink-muted: #5b4d3b;
+  --rule: #c2b08c; --link: #2c4f63; --link-strong: #1b3646; --ribbon: #33586b; --ribbon-frame: #4f8197; --focus: #2a6f8e; --selection: #c6d9df;
+  --font-book: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, "TeX Gyre Pagella", Georgia, serif;
+  --font-label: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --measure: 32em;
+  --wide: 76rem;
+  --vellum: radial-gradient(60% 45% at 0% 0%, var(--page-edge), transparent 70%), radial-gradient(45% 60% at 100% 100%, var(--page-edge), transparent 72%),
+    radial-gradient(35% 25% at 97% 6%, var(--page-edge), transparent 75%), radial-gradient(40% 30% at 3% 94%, var(--page-edge), transparent 72%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frame: #0d0b09; --frame-raised: #19150f; --frame-ink: #e6dcc6; --frame-muted: #ab9e85; --frame-rule: #352d24;
+    --page: #1f1a14; --page-edge: rgba(0, 0, 0, .35); --page-deep: #2a231b; --ink: #e9e0cd; --ink-muted: #b9ab91;
+    --rule: #4b3f31; --link: #a9cddb; --link-strong: #cfe6ee; --ribbon: #4f8197; --ribbon-frame: #5d93aa; --focus: #8fc4d8; --selection: #2f4b57;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; scrollbar-color: var(--frame-muted) var(--frame); }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 1.0625rem/1.7 var(--font-book); font-variant-numeric: oldstyle-nums proportional-nums; -webkit-text-size-adjust: 100%; }
+::selection { background: var(--selection); color: var(--ink); }
+a { color: var(--link); text-decoration-thickness: .06em; text-underline-offset: .22em; }
+a:hover { color: var(--link-strong); text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 1px; }
+img { max-width: 100%; height: auto; }
+.skip { position: absolute; top: -6rem; left: 1rem; z-index: 3; padding: .5rem 1rem; background: var(--page); color: var(--link); font-family: var(--font-label); }
+.skip:focus { top: .75rem; }
+
+/* Masthead: the dark frame above the page, every destination present, the current one marked by a ribbon. */
+.site { position: relative; z-index: 2; border-bottom: 1px solid var(--frame-rule); background: var(--frame); }
+.site-inner { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 0 2rem; max-width: var(--wide); margin: auto; padding: 0 2rem; }
+.wordmark { display: flex; align-items: baseline; gap: .7rem; padding: 1.05rem 0 1rem; color: var(--frame-ink); text-decoration: none; white-space: nowrap; }
+.wordmark:hover { color: var(--frame-ink); }
+.wordmark b { font: 400 1.3rem/1 var(--font-book); letter-spacing: .2em; text-transform: uppercase; }
+.wordmark span { font: 500 .78rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; color: var(--frame-muted); }
+.site-nav ul { display: flex; flex-wrap: wrap; height: 100%; margin: 0; padding: 0; list-style: none; }
+.site-nav li { margin: 0; padding: 0; }
+.site-nav a { position: relative; display: flex; align-items: center; height: 100%; min-height: 2.75rem; padding: 0 .85rem; color: var(--frame-muted); font: 500 .8125rem/1.2 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.site-nav a:hover { color: var(--frame-ink); background: var(--frame-raised); }
+.site-nav a[aria-current="page"] { color: var(--frame-ink); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; top: 100%; width: .85rem; height: 2.9rem; translate: -50% 0; background: var(--ribbon-frame); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+
+/* Guide pages: contents rail on the frame, one vellum sheet holding the title and the column. */
+.layout { position: relative; isolation: isolate; display: grid; grid-template-columns: 13.5rem minmax(0, calc(var(--measure) + 8rem)); grid-template-rows: auto 1fr; column-gap: 3rem; justify-content: center; max-width: var(--wide); margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.layout::before { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: -1; box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, .45), 0 .2rem .5rem rgba(0, 0, 0, .3); }
+.layout::after { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: 1; pointer-events: none; background: var(--vellum); }
+.intro { grid-column: 2; grid-row: 1; min-width: 0; padding: 3.5rem 4rem 2rem; background: var(--page); }
+.intro > * { max-width: var(--measure); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.6; color: var(--ink-muted); }
+.intro .source-note { font-size: .9rem; color: var(--ink-muted); }
+main { grid-column: 2; min-width: 0; padding: 0 4rem 4rem; background: var(--page); }
+.layout > main { grid-row: 1 / 3; padding-top: 3.5rem; }
+.layout > .intro ~ main { grid-row: 2; padding-top: 0; }
+main > * { max-width: var(--measure); }
+main > .table-scroll, main > details, main > figure { max-width: none; }
+.layout > nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; margin-top: 3.5rem; scrollbar-color: var(--frame-rule) var(--frame); font: .9rem/1.45 var(--font-book); }
+.layout > nav p { margin: 0 0 1rem; color: var(--frame-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; }
+.layout > nav ul { margin: 0; padding: 0; list-style: none; }
+.layout > nav ul ul { margin: .1rem 0 .5rem; padding-left: .8rem; border-left: 1px solid var(--frame-rule); font-size: .95em; }
+.layout > nav li { margin: 0; padding: 0; }
+.layout > nav a { display: block; padding: .32rem 0; color: var(--frame-ink); text-decoration: none; }
+.layout > nav ul ul a { color: var(--frame-muted); }
+.layout > nav a:hover { color: var(--frame-ink); text-decoration: underline; }
+
+/* Reading column: one book serif carries the hierarchy on a strict scale. */
+h1, h2, h3, h4 { font-family: var(--font-book); font-weight: 400; color: var(--ink); text-wrap: balance; }
+h1 { font-size: 2.75rem; line-height: 1.12; letter-spacing: -.01em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.75rem; line-height: 1.25; margin: 3.25rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+main > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+h3 { font-size: 1.25rem; line-height: 1.35; margin: 2.25rem 0 .75rem; font-weight: 700; }
+h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; font-weight: 700; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol, dl { margin: 1rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .45rem 0; padding-left: .2rem; }
+li::marker { color: var(--ink-muted); }
+ol > li::marker { font-variant-numeric: lining-nums; }
+strong { font-weight: 700; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--rule); font-size: 1.2rem; font-style: italic; line-height: 1.55; }
+blockquote p { margin: .5rem 0; }
+code, pre, kbd { font-family: var(--font-code); font-size: .84em; font-variant-numeric: normal; }
+code { padding: .08rem .3rem; background: var(--page-deep); border-radius: 2px; overflow-wrap: anywhere; }
+pre { padding: 1rem 1.2rem; overflow-x: auto; background: var(--page-deep); border-block: 1px solid var(--rule); line-height: 1.55; scrollbar-color: var(--rule) var(--page-deep); }
+pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+.table-scroll { margin: 1.5rem 0; overflow-x: auto; scrollbar-color: var(--rule) var(--page); }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: .6rem .75rem .6rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+th { color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid var(--ink-muted); }
+details { margin: 1.5rem 0; padding: .75rem 0; border-block: 1px solid var(--rule); }
+summary { cursor: pointer; color: var(--link); font-weight: 700; padding: .3rem 0; }
+summary:hover { text-decoration: underline; text-underline-offset: .22em; }
+details[open] > summary { margin-bottom: .75rem; }
+main footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink-muted); font-size: .9rem; }
+
+/* The illuminated initial: once per page, on the opening paragraph. */
+.intro > p:first-of-type::first-letter, .opening::first-letter { float: left; margin: .38rem .7rem 0 0; padding: .42rem .52rem .3rem; background: var(--page-deep); border: 1px solid var(--ink-muted); outline: 1px solid var(--ink-muted); outline-offset: 2px; color: var(--link); font-size: 3.3em; line-height: .8; font-style: normal; }
+
+/* Mod catalogue: name, then what it does. */
+.catalogue dt { margin: 1.5rem 0 .25rem; font-size: 1.2rem; }
+.catalogue dd { margin: 0; }
+
+/* Plates: every capture is numbered on its page and keeps its caption. */
+body { counter-reset: plate; }
+.plate { margin: 2rem 0; counter-increment: plate; }
+.plate img, .plate video { display: block; width: 100%; height: auto; background: var(--frame); outline: 1px solid var(--ink-muted); outline-offset: 4px; }
+.plate [hidden] { display: none; }
+.plate figcaption { margin-top: .9rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.5; }
+.plate figcaption::before { content: "Plate " counter(plate) ". "; color: var(--ink); font: 500 .75rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Route stations: numbered stops on one line, on the home routes and at the foot of guide pages. */
+.stations { position: relative; margin: 0; padding: 0 0 0 2.1rem; list-style: none; counter-reset: station; }
+.stations::before { content: ""; position: absolute; left: .6rem; top: .95rem; bottom: .95rem; width: 2px; background: var(--ribbon); }
+.stations li { position: relative; margin: 0; padding: 0; counter-increment: station; }
+.stations li::before { content: counter(station); position: absolute; left: -2.1rem; top: .4rem; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 2px solid var(--ribbon); border-radius: 50%; background: var(--page); color: var(--ink); font: 600 .7rem/1 var(--font-label); font-variant-numeric: lining-nums; }
+.stations a { display: block; padding: .3rem 0; line-height: 1.4; }
+.next { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ink-muted); }
+.next p { margin: 0 0 .75rem; color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Site footer on the frame. */
+.site-footer { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 2rem 3rem; color: var(--frame-muted); font: .9rem/1.6 var(--font-book); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.site-footer li { margin: 0; padding: 0; }
+.site-footer a { color: var(--frame-ink); }
+.toc-phone { display: none; margin: 0; padding: 0 1.5rem; background: var(--page); border: 0; }
+
+@media (max-width: 56em) {
+  .site-inner { padding: 0 1.25rem; }
+  .wordmark { padding: .9rem 0 .35rem; }
+  .site-nav { width: 100%; margin: 0 -.6rem; }
+  .site-nav a { min-height: 2.75rem; padding: 0 .6rem; }
+  .site-nav a[aria-current="page"]::after { top: auto; bottom: .2rem; width: .9rem; height: .55rem; }
+  .layout { display: block; max-width: calc(var(--measure) + 5rem); padding: 1.5rem 0 3rem; }
+  .layout::before, .layout::after { display: none; }
+  .intro, .layout > nav, main { background: var(--page); }
+  .intro { padding: 2.25rem 1.5rem 1.25rem; box-shadow: 0 -.2rem .5rem rgba(0, 0, 0, .3); }
+  .layout > nav { position: static; max-height: none; margin: 0; padding: 0 1.5rem 1.5rem; font-size: 1rem; }
+  .layout > nav p { color: var(--ink-muted); }
+  .layout > nav a, .layout > nav ul ul a { min-height: 2.75rem; padding: .55rem 0; color: var(--link); }
+  .layout > nav a:hover { color: var(--link-strong); }
+  .layout > nav ul ul { display: none; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 2; column-gap: 1.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
+  .layout > nav li { break-inside: avoid; }
+  .layout > nav.rail { display: none; }
+  .toc-phone { display: block; }
+  .toc-phone summary { min-height: 2.75rem; padding: .7rem 0; border-block: 1px solid var(--rule); color: var(--ink-muted); font: 500 .8125rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+  .toc-phone[open] summary { margin: 0; }
+  .toc-phone ul { margin: .25rem 0 0; padding: 0 0 .75rem; list-style: none; border-bottom: 1px solid var(--rule); }
+  .toc-phone ul ul { display: none; }
+  .toc-phone li { margin: 0; padding: 0; }
+  .toc-phone a { display: block; padding: .55rem 0; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.5rem 1.5rem 3rem; }
+  h1 { font-size: 2.35rem; }
+}
+@media (max-width: 34em) {
+  body { font-size: 1rem; }
+  .wordmark b { font-size: 1.15rem; letter-spacing: .16em; }
+  .site-nav a { letter-spacing: .1em; padding: 0 .5rem; }
+  .intro { padding: 1.75rem 1.25rem 1rem; }
+  .toc-phone { padding: 0 1.25rem; }
+  .layout > nav { padding: 0 1.25rem 1.25rem; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 1; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.25rem 1.25rem 2.5rem; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.5rem; }
+  .intro > p:first-of-type { font-size: 1.1rem; }
+  th, td { padding: .55rem .6rem .55rem 0; }
+  table { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media print {
+  :root { --frame: white; --page: white; --page-edge: transparent; --ink: black; --ink-muted: #333; --rule: #bbb; --link: black; --page-deep: #eee; }
+  .site, .site-footer, .skip, .layout > nav, .next { display: none; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .layout::before, .layout::after { display: none; }
+  .intro, main { padding: 0; }
+  h2, h3 { break-after: avoid; }
+  pre { white-space: pre-wrap; }
+  .table-scroll { overflow: visible; }
+}
+/* END SITE THEME */
+table { table-layout: fixed; }
+th:first-child, td:first-child { width: 30%; }
+.table-hint { color: var(--ink-muted); font-size: .85rem; margin: 1rem 0 .5rem; }
+.table-hint + .table-scroll { margin-top: .5rem; }
+.narrow-hint { display: none; }
+.settings-table { min-width: 38rem; }
+.settings-table th:first-child, .settings-table td:first-child { width: 33%; }
+.settings-table th:nth-child(2), .settings-table td:nth-child(2) { width: 14%; }
+details table { min-width: 50rem; }
+details th:first-child, details td:first-child, details th:nth-child(2), details td:nth-child(2) { width: 22%; }
+@media (max-width: 700px) { .narrow-hint { display: block; } }
+@media print { .settings-table, details table { min-width: 0; } }
+</style>
+</head><body>
+<a class="skip" href="#guide">Skip to the guide</a><div class="layout">
+<header class="intro"><h1 id="wyrmstooth">Wyrmstooth</h1>
+</header>
+<nav aria-label="Contents"><p>Elder Souls - Death</p><ul><li><a href="../index.html#supported-mods">Supported mods</a></li><li><a href="#realms-and-entry-routes">Realms and entry routes</a></li></ul></nav>
+<main id="guide" tabindex="-1">
+<p><a href="../index.html">Elder Souls - Death guide</a> · Pack field reference</p>
+<p>Pack <code>wyrmstooth</code>. Required plugins: <code>Wyrmstooth.esp</code>.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/45565">Mod on Nexus</a></p>
+<p>Enter or Turn back is a choice before travel. An acknowledgement offers Continue only before travel. An after-arrival notice offers Continue after travel and cannot cancel the journey. Warnings are remembered after actual arrival. An unrecognized scripted route into an unwarned guarded realm retains the after-arrival notice.</p>
+<h2 id="realms-and-entry-routes">Realms and entry routes</h2>
+<p>This pack defines no named realms and adds no realm-entry choice, acknowledgement, or arrival notice of its own.</p>
+
+<nav aria-label="Next" class="next"><p>Next</p><ol class="stations"><li><a href="../index.html#supported-mods">Supported mods</a></li></ol></nav>
+</main></div></body></html>

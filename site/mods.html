@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="The mods made for Elder Souls, then the noteworthy mods the list includes." name="description"/>
+<title>Mods in Elder Souls | Elder Souls</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --frame: #171410; --frame-raised: #231e18; --frame-ink: #e6dcc6; --frame-muted: #b3a68c; --frame-rule: #3d342a;
+  --page: #efe6d1; --page-edge: rgba(122, 88, 44, .2); --page-deep: #e5d9bd; --ink: #2b2219; --ink-muted: #5b4d3b;
+  --rule: #c2b08c; --link: #2c4f63; --link-strong: #1b3646; --ribbon: #33586b; --ribbon-frame: #4f8197; --focus: #2a6f8e; --selection: #c6d9df;
+  --font-book: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, "TeX Gyre Pagella", Georgia, serif;
+  --font-label: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --measure: 32em;
+  --wide: 76rem;
+  --vellum: radial-gradient(60% 45% at 0% 0%, var(--page-edge), transparent 70%), radial-gradient(45% 60% at 100% 100%, var(--page-edge), transparent 72%),
+    radial-gradient(35% 25% at 97% 6%, var(--page-edge), transparent 75%), radial-gradient(40% 30% at 3% 94%, var(--page-edge), transparent 72%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frame: #0d0b09; --frame-raised: #19150f; --frame-ink: #e6dcc6; --frame-muted: #ab9e85; --frame-rule: #352d24;
+    --page: #1f1a14; --page-edge: rgba(0, 0, 0, .35); --page-deep: #2a231b; --ink: #e9e0cd; --ink-muted: #b9ab91;
+    --rule: #4b3f31; --link: #a9cddb; --link-strong: #cfe6ee; --ribbon: #4f8197; --ribbon-frame: #5d93aa; --focus: #8fc4d8; --selection: #2f4b57;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; scrollbar-color: var(--frame-muted) var(--frame); }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 1.0625rem/1.7 var(--font-book); font-variant-numeric: oldstyle-nums proportional-nums; -webkit-text-size-adjust: 100%; }
+::selection { background: var(--selection); color: var(--ink); }
+a { color: var(--link); text-decoration-thickness: .06em; text-underline-offset: .22em; }
+a:hover { color: var(--link-strong); text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 1px; }
+img { max-width: 100%; height: auto; }
+.skip { position: absolute; top: -6rem; left: 1rem; z-index: 3; padding: .5rem 1rem; background: var(--page); color: var(--link); font-family: var(--font-label); }
+.skip:focus { top: .75rem; }
+
+/* Masthead: the dark frame above the page, every destination present, the current one marked by a ribbon. */
+.site { position: relative; z-index: 2; border-bottom: 1px solid var(--frame-rule); background: var(--frame); }
+.site-inner { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 0 2rem; max-width: var(--wide); margin: auto; padding: 0 2rem; }
+.wordmark { display: flex; align-items: baseline; gap: .7rem; padding: 1.05rem 0 1rem; color: var(--frame-ink); text-decoration: none; white-space: nowrap; }
+.wordmark:hover { color: var(--frame-ink); }
+.wordmark b { font: 400 1.3rem/1 var(--font-book); letter-spacing: .2em; text-transform: uppercase; }
+.wordmark span { font: 500 .78rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; color: var(--frame-muted); }
+.site-nav ul { display: flex; flex-wrap: wrap; height: 100%; margin: 0; padding: 0; list-style: none; }
+.site-nav li { margin: 0; padding: 0; }
+.site-nav a { position: relative; display: flex; align-items: center; height: 100%; min-height: 2.75rem; padding: 0 .85rem; color: var(--frame-muted); font: 500 .8125rem/1.2 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.site-nav a:hover { color: var(--frame-ink); background: var(--frame-raised); }
+.site-nav a[aria-current="page"] { color: var(--frame-ink); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; top: 100%; width: .85rem; height: 2.9rem; translate: -50% 0; background: var(--ribbon-frame); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+
+/* Guide pages: contents rail on the frame, one vellum sheet holding the title and the column. */
+.layout { position: relative; isolation: isolate; display: grid; grid-template-columns: 13.5rem minmax(0, calc(var(--measure) + 8rem)); grid-template-rows: auto 1fr; column-gap: 3rem; justify-content: center; max-width: var(--wide); margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.layout::before { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: -1; box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, .45), 0 .2rem .5rem rgba(0, 0, 0, .3); }
+.layout::after { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: 1; pointer-events: none; background: var(--vellum); }
+.intro { grid-column: 2; grid-row: 1; min-width: 0; padding: 3.5rem 4rem 2rem; background: var(--page); }
+.intro > * { max-width: var(--measure); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.6; color: var(--ink-muted); }
+.intro .source-note { font-size: .9rem; color: var(--ink-muted); }
+main { grid-column: 2; min-width: 0; padding: 0 4rem 4rem; background: var(--page); }
+.layout > main { grid-row: 1 / 3; padding-top: 3.5rem; }
+.layout > .intro ~ main { grid-row: 2; padding-top: 0; }
+main > * { max-width: var(--measure); }
+main > .table-scroll, main > details, main > figure { max-width: none; }
+.layout > nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; margin-top: 3.5rem; scrollbar-color: var(--frame-rule) var(--frame); font: .9rem/1.45 var(--font-book); }
+.layout > nav p { margin: 0 0 1rem; color: var(--frame-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; }
+.layout > nav ul { margin: 0; padding: 0; list-style: none; }
+.layout > nav ul ul { margin: .1rem 0 .5rem; padding-left: .8rem; border-left: 1px solid var(--frame-rule); font-size: .95em; }
+.layout > nav li { margin: 0; padding: 0; }
+.layout > nav a { display: block; padding: .32rem 0; color: var(--frame-ink); text-decoration: none; }
+.layout > nav ul ul a { color: var(--frame-muted); }
+.layout > nav a:hover { color: var(--frame-ink); text-decoration: underline; }
+
+/* Reading column: one book serif carries the hierarchy on a strict scale. */
+h1, h2, h3, h4 { font-family: var(--font-book); font-weight: 400; color: var(--ink); text-wrap: balance; }
+h1 { font-size: 2.75rem; line-height: 1.12; letter-spacing: -.01em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.75rem; line-height: 1.25; margin: 3.25rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+main > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+h3 { font-size: 1.25rem; line-height: 1.35; margin: 2.25rem 0 .75rem; font-weight: 700; }
+h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; font-weight: 700; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol, dl { margin: 1rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .45rem 0; padding-left: .2rem; }
+li::marker { color: var(--ink-muted); }
+ol > li::marker { font-variant-numeric: lining-nums; }
+strong { font-weight: 700; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--rule); font-size: 1.2rem; font-style: italic; line-height: 1.55; }
+blockquote p { margin: .5rem 0; }
+code, pre, kbd { font-family: var(--font-code); font-size: .84em; font-variant-numeric: normal; }
+code { padding: .08rem .3rem; background: var(--page-deep); border-radius: 2px; overflow-wrap: anywhere; }
+pre { padding: 1rem 1.2rem; overflow-x: auto; background: var(--page-deep); border-block: 1px solid var(--rule); line-height: 1.55; scrollbar-color: var(--rule) var(--page-deep); }
+pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+.table-scroll { margin: 1.5rem 0; overflow-x: auto; scrollbar-color: var(--rule) var(--page); }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: .6rem .75rem .6rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+th { color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid var(--ink-muted); }
+details { margin: 1.5rem 0; padding: .75rem 0; border-block: 1px solid var(--rule); }
+summary { cursor: pointer; color: var(--link); font-weight: 700; padding: .3rem 0; }
+summary:hover { text-decoration: underline; text-underline-offset: .22em; }
+details[open] > summary { margin-bottom: .75rem; }
+main footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink-muted); font-size: .9rem; }
+
+/* The illuminated initial: once per page, on the opening paragraph. */
+.intro > p:first-of-type::first-letter, .opening::first-letter { float: left; margin: .38rem .7rem 0 0; padding: .42rem .52rem .3rem; background: var(--page-deep); border: 1px solid var(--ink-muted); outline: 1px solid var(--ink-muted); outline-offset: 2px; color: var(--link); font-size: 3.3em; line-height: .8; font-style: normal; }
+
+/* Mod catalogue: name, then what it does. */
+.catalogue dt { margin: 1.5rem 0 .25rem; font-size: 1.2rem; }
+.catalogue dd { margin: 0; }
+
+/* Plates: every capture is numbered on its page and keeps its caption. */
+body { counter-reset: plate; }
+.plate { margin: 2rem 0; counter-increment: plate; }
+.plate img, .plate video { display: block; width: 100%; height: auto; background: var(--frame); outline: 1px solid var(--ink-muted); outline-offset: 4px; }
+.plate [hidden] { display: none; }
+.plate figcaption { margin-top: .9rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.5; }
+.plate figcaption::before { content: "Plate " counter(plate) ". "; color: var(--ink); font: 500 .75rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Route stations: numbered stops on one line, on the home routes and at the foot of guide pages. */
+.stations { position: relative; margin: 0; padding: 0 0 0 2.1rem; list-style: none; counter-reset: station; }
+.stations::before { content: ""; position: absolute; left: .6rem; top: .95rem; bottom: .95rem; width: 2px; background: var(--ribbon); }
+.stations li { position: relative; margin: 0; padding: 0; counter-increment: station; }
+.stations li::before { content: counter(station); position: absolute; left: -2.1rem; top: .4rem; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 2px solid var(--ribbon); border-radius: 50%; background: var(--page); color: var(--ink); font: 600 .7rem/1 var(--font-label); font-variant-numeric: lining-nums; }
+.stations a { display: block; padding: .3rem 0; line-height: 1.4; }
+.next { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ink-muted); }
+.next p { margin: 0 0 .75rem; color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Site footer on the frame. */
+.site-footer { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 2rem 3rem; color: var(--frame-muted); font: .9rem/1.6 var(--font-book); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.site-footer li { margin: 0; padding: 0; }
+.site-footer a { color: var(--frame-ink); }
+.toc-phone { display: none; margin: 0; padding: 0 1.5rem; background: var(--page); border: 0; }
+
+@media (max-width: 56em) {
+  .site-inner { padding: 0 1.25rem; }
+  .wordmark { padding: .9rem 0 .35rem; }
+  .site-nav { width: 100%; margin: 0 -.6rem; }
+  .site-nav a { min-height: 2.75rem; padding: 0 .6rem; }
+  .site-nav a[aria-current="page"]::after { top: auto; bottom: .2rem; width: .9rem; height: .55rem; }
+  .layout { display: block; max-width: calc(var(--measure) + 5rem); padding: 1.5rem 0 3rem; }
+  .layout::before, .layout::after { display: none; }
+  .intro, .layout > nav, main { background: var(--page); }
+  .intro { padding: 2.25rem 1.5rem 1.25rem; box-shadow: 0 -.2rem .5rem rgba(0, 0, 0, .3); }
+  .layout > nav { position: static; max-height: none; margin: 0; padding: 0 1.5rem 1.5rem; font-size: 1rem; }
+  .layout > nav p { color: var(--ink-muted); }
+  .layout > nav a, .layout > nav ul ul a { min-height: 2.75rem; padding: .55rem 0; color: var(--link); }
+  .layout > nav a:hover { color: var(--link-strong); }
+  .layout > nav ul ul { display: none; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 2; column-gap: 1.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
+  .layout > nav li { break-inside: avoid; }
+  .layout > nav.rail { display: none; }
+  .toc-phone { display: block; }
+  .toc-phone summary { min-height: 2.75rem; padding: .7rem 0; border-block: 1px solid var(--rule); color: var(--ink-muted); font: 500 .8125rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+  .toc-phone[open] summary { margin: 0; }
+  .toc-phone ul { margin: .25rem 0 0; padding: 0 0 .75rem; list-style: none; border-bottom: 1px solid var(--rule); }
+  .toc-phone ul ul { display: none; }
+  .toc-phone li { margin: 0; padding: 0; }
+  .toc-phone a { display: block; padding: .55rem 0; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.5rem 1.5rem 3rem; }
+  h1 { font-size: 2.35rem; }
+}
+@media (max-width: 34em) {
+  body { font-size: 1rem; }
+  .wordmark b { font-size: 1.15rem; letter-spacing: .16em; }
+  .site-nav a { letter-spacing: .1em; padding: 0 .5rem; }
+  .intro { padding: 1.75rem 1.25rem 1rem; }
+  .toc-phone { padding: 0 1.25rem; }
+  .layout > nav { padding: 0 1.25rem 1.25rem; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 1; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.25rem 1.25rem 2.5rem; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.5rem; }
+  .intro > p:first-of-type { font-size: 1.1rem; }
+  th, td { padding: .55rem .6rem .55rem 0; }
+  table { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media print {
+  :root { --frame: white; --page: white; --page-edge: transparent; --ink: black; --ink-muted: #333; --rule: #bbb; --link: black; --page-deep: #eee; }
+  .site, .site-footer, .skip, .layout > nav, .next { display: none; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .layout::before, .layout::after { display: none; }
+  .intro, main { padding: 0; }
+  h2, h3 { break-after: avoid; }
+  pre { white-space: pre-wrap; }
+  .table-scroll { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="site"><div class="site-inner"><a class="wordmark" href="index.html"><b>Elder Souls</b><span>1.6</span></a><nav aria-label="Site" class="site-nav"><ul><li><a href="install.html">Install</a></li><li><a href="playing.html">Playing</a></li><li><a aria-current="page" href="mods.html">Mods</a></li><li><a href="death/index.html">Death guide</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="index.html#report-a-problem">Report a problem</a></li></ul></nav></div></header>
+<div class="layout">
+<header class="intro"><h1>Mods in Elder Souls</h1>
+<p>The mods made for Elder Souls, then the noteworthy mods the list includes.</p></header>
+<nav aria-label="Contents" class="rail"><p>On this page</p><div class="toc"><ul><li><a href="#elder-souls-mods">Elder Souls mods</a></li><li><a href="#noteworthy-mods">Noteworthy Mods</a><ul><li><a href="#elder-souls---death">Elder Souls - Death</a></li><li><a href="#elder-souls---ui">Elder Souls - UI</a></li><li><a href="#water-material-fix">Water material fix</a></li><li><a href="#navmesh-obstacle-fix">Navmesh obstacle fix</a></li><li><a href="#path-follower-race-fix">Path-follower race fix</a></li><li><a href="#camera">Camera</a></li><li><a href="#combat---melee">Combat - Melee</a></li><li><a href="#combat---archery">Combat - Archery</a></li><li><a href="#combat---magic">Combat - Magic</a></li><li><a href="#skills-perks-and-more">Skills, Perks and More</a></li><li><a href="#quest-and-encounter-mods">Quest and Encounter Mods</a></li><li><a href="#monster-mods">Monster Mods</a></li><li><a href="#npc-retextures">NPC Retextures</a></li><li><a href="#followers">Followers</a></li><li><a href="#audio-and-weather">Audio and Weather</a></li><li><a href="#new-equippables">New Equippables</a></li><li><a href="#enb-ominous">ENB: Ominous</a></li></ul></li></ul></div></nav>
+<details class="toc-phone"><summary>On this page</summary><nav aria-label="Contents"><ul><li><a href="#elder-souls-mods">Elder Souls mods</a></li><li><a href="#noteworthy-mods">Noteworthy Mods</a><ul><li><a href="#elder-souls---death">Elder Souls - Death</a></li><li><a href="#elder-souls---ui">Elder Souls - UI</a></li><li><a href="#water-material-fix">Water material fix</a></li><li><a href="#navmesh-obstacle-fix">Navmesh obstacle fix</a></li><li><a href="#path-follower-race-fix">Path-follower race fix</a></li><li><a href="#camera">Camera</a></li><li><a href="#combat---melee">Combat - Melee</a></li><li><a href="#combat---archery">Combat - Archery</a></li><li><a href="#combat---magic">Combat - Magic</a></li><li><a href="#skills-perks-and-more">Skills, Perks and More</a></li><li><a href="#quest-and-encounter-mods">Quest and Encounter Mods</a></li><li><a href="#monster-mods">Monster Mods</a></li><li><a href="#npc-retextures">NPC Retextures</a></li><li><a href="#followers">Followers</a></li><li><a href="#audio-and-weather">Audio and Weather</a></li><li><a href="#new-equippables">New Equippables</a></li><li><a href="#enb-ominous">ENB: Ominous</a></li></ul></li></ul></nav></details>
+<main id="content" tabindex="-1">
+<h2 id="elder-souls-mods">Elder Souls mods</h2>
+<dl class="catalogue"><dt><a href="death/index.html">Elder Souls - Death</a></dt><dd>Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.</dd><dt><a href="plugins/elder-souls-ui.html">Elder Souls - UI</a></dt><dd>Elder Souls - UI provides the main menu, HUD, and wide-screen menu layout. It changes presentation without changing gameplay values.</dd><dt><a href="plugins/water-material-fix.html">Water material fix</a></dt><dd>This plugin repairs a Skyrim engine use after free that can corrupt memory and cause crashes during saving, Papyrus string processing, or physics. It does not change water records or normal rendering parameters.</dd><dt><a href="plugins/navmesh-obstacle-fix.html">Navmesh obstacle fix</a></dt><dd>This plugin repairs a Skyrim engine bug that can crash the game after you quit to the main menu and load a save in the same session. It changes no navmesh record and no NPC behavior.</dd></dl>
+<h2 id="noteworthy-mods">Noteworthy Mods</h2>
+<h3 id="elder-souls---death">Elder Souls - Death</h3>
+<p>Read the <a href="death/index.html">Elder Souls - Death guide</a> for death, grave recovery, guarded-realm warnings, settings, and maintenance.</p>
+<p>This mod implements Soulsborne-style death and skill training. Gold replaces Souls. After an uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, check the remaining gold, then Confirm or Cancel. Loading the save that sleep made opens the panel again; Cancel or Escape closes it without spending gold or changing ranks. Each rank raises the next rank's price. Training books also increase skills.</p>
+<p>An uninterrupted sleep in an owned or rented bed sets your respawn point. Dungeon beds do not set a checkpoint unless their location is also marked as a player home. On an ordinary death, you lose the gold you carry and return to your respawn point. One grave holds the recoverable amount, with a pale soul flame, a matching light and the quest objective "Recover your lost gold". Recovering the grave pays once. Dying again replaces the previous grave and its gold.</p>
+<p>Some quest areas and jails cannot safely return you to a bed. A warning appears the first time you enter a guarded location. Defeat there, or while a quest disables fast travel, causes a normal death and reload without changing your previous grave.</p>
+<p>Saving is limited. An uninterrupted sleep saves after updating your respawn point; an interrupted sleep does neither. Reading the Elder Scroll (Break) saves where you stand and removes the scroll. You cannot read it in combat, while jumping or falling, or while a quest or another mod has disabled saving: the scroll stays in your inventory and a message says why. If the game cannot write the save, the scroll also stays and a message says so. A missing scroll returns about every 15 minutes of play, and an uninterrupted sleep also returns it. You never hold more than one. The game also saves when you start a new character, when you first reach a safe place after a jail or other unsafe start, and when you light a bonfire. Each of these saves is a new numbered save; none replaces an older one. To save normally instead, set <code>bRestrictSaving=0</code> in <code>SKSE\Plugins\ElderSoulsDeath.ini</code>; sleep and bonfires then still set your respawn point, and the scroll is removed.</p>
+<h3 id="elder-souls---ui">Elder Souls - UI</h3>
+<p><a href="plugins/elder-souls-ui.html">Elder Souls - UI</a> provides the 3D main-menu diorama, a vanilla-based start menu, and a black startup cover until the scene is ready.</p>
+<p>The HUD stays in a centered 16:9 area. Its bars scale with maximum health, magicka, and stamina. While riding, stamina shows the mount's value. An underwater breath meter appears below stamina. Active effects form a compact row under the bars, with notifications below them.</p>
+<p>Menus adapt to wide screens. A renderer fix keeps native menu backdrops from reversing on super-ultrawide displays.</p>
+<h3 id="water-material-fix">Water material fix</h3>
+<p>The <a href="plugins/water-material-fix.html">water material fix</a> repairs an engine memory-lifetime bug that can cause crashes during saving, script processing, or physics. It changes neither gameplay nor normal water rendering.</p>
+<h3 id="navmesh-obstacle-fix">Navmesh obstacle fix</h3>
+<p>The <a href="plugins/navmesh-obstacle-fix.html">navmesh obstacle fix</a> repairs an engine bug that can damage a cell's navmesh when you quit to the main menu, then crash the game after the next load. It changes neither navmesh records nor NPC behavior.</p>
+<h3 id="path-follower-race-fix">Path-follower race fix</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/198155">Crash Fix Compendium</a> prevents the path-clear race that can crash waits, fast travel and distant NPC movement. Elder Souls enables only <code>PathFollowerRace</code>. Its other fixes stay off.</p>
+<h3 id="camera">Camera</h3>
+<p>This little section will go over some of the installed mods that effect the camera in a subtle or substantial way. They get their own section because it can feel very weird playing with them for the first time.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/41252">SmoothCam</a> overhauls third person camera movement to make it feel more like a typical action adventure type camera. It's fully configurable via MCM; tweak it till things feel right.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/41636">SmoothCam - Modern Camera Preset</a> is an over the shoulder SmoothCam preset best suited for a modern action combat experience.</p>
+<h3 id="combat---melee">Combat - Melee</h3>
+<figure class="plate"><img alt="The player faces a hostile bandit with the Lock-On reticle centered on the bandit and its name visible." decoding="async" height="720" sizes="(max-width: 56em) 100vw, 36em" src="images/lock-on-1280x720.webp" srcset="images/lock-on-640x360.webp 640w, images/lock-on-1280x720.webp 1280w" width="1280"/><figcaption>Lock-On keeps a hostile target in view.</figcaption></figure>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/34549">Blade and Blunt</a> is a streamlined combat overhaul designed to enhance Skyrim’s difficulty and encourage active resource management. Unlike other combat overhauls, it does not seek to import mechanics from other games into Skyrim. Instead, it enhances the existing mechanics of Skyrim’s combat and focuses on tightening the gameplay to allow for more player skill and RPG-like character development.</p>
+<p>You should read this mod page.</p>
+<h3 id="combat---archery">Combat - Archery</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/8273">Legendary Skyrim Crossbows</a> adds in crossbows as a full crossbow weapon expansion to Skyrim. There are crossbows for each material type, artifact crossbows, faction crossbows and they have been added seamlessly into the whole of Skyrim. Enemies now have a chance of using crossbows and you will find them just like you would any other type of weapon.</p>
+<h3 id="combat---magic">Combat - Magic</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/27839">Mysticism</a> completely overhauls and rebalances vanilla magic while adding in 200ish new spells to flesh things out a bit.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/12711">Forgotten Magic Redone</a> provides a unique and build defining progression system for magic users. Additionally there are many new spells added by the various content mods ranging from summons to elemental based magic.</p>
+<h3 id="skills-perks-and-more">Skills, Perks and More</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/22506">Wintersun</a> adds religion and worship.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/30191">Adamant</a> overhauls perks and works with Mysticism and Blade and Blunt.</p>
+<p>Werewolves are overhauled by <a href="https://www.nexusmods.com/skyrimspecialedition/mods/31245">Growl</a> while <a href="https://www.nexusmods.com/skyrimspecialedition/mods/41639">Scion</a> takes care of our bloody friends of the night.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/26686">Aetherius</a> is a streamlined race overhaul designed to make races more meaningful without making them more restrictive.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/12149">Shout</a> improves upon all shouts in Skyrim in a fair and balanced way by cutting down the cooldown timer effects, thus allowing the player to use a host of shouts in innovative, devastating combinations.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/33411">Mundus</a> is a streamlined Standing Stone overhaul designed to ensure that every stone fills a niche and offers competitive bonuses to different playstyles.</p>
+<h3 id="quest-and-encounter-mods">Quest and Encounter Mods</h3>
+<p>Elder Souls comes with a wide variety of new quest and encounters.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/3008">Beyond Reach</a> is a DLC sized mod that takes place in the east of High Rock, commonly known as The Reach. Beyond Reach is a dark story of intrigue and conspiracies sown by both men and gods as well as the struggles of those in the most squalid of situations.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/10423">Darkend</a> allows you to travel to the new island of Pharos, explore detailed environments, fight new enemies and discover an Ancient set of weapons of incredible power. There is no quest or hand holding and is heavily inspired by the Soulsborne games.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/11849">Vigilant</a>, <a href="https://www.nexusmods.com/skyrimspecialedition/mods/32998">Glenmoril</a> and <a href="https://www.nexusmods.com/skyrimspecialedition/mods/11789">Unslaad</a> are an interconnected set of super mods that add a dark and awesome storyline with a ton of Soulsborne inspired content. Glenmoril is still in development but it's worth adding for the current content. Vigilant and Glenmoril creatures and items have been integrated into the rest of the game.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/449">Forgotten Dungeons</a> adds over sixty new radiant quest enabled dungeons with entirely new monsters to encounter. It has been updated to pull in additional monsters from the Elder Souls monster merge.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/32998">Glenmoril</a> is Vicn's second large quest mod, a sort of spiritual successor to VIGILANT and a prequel (possibly) to UNSLAAD.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/12186">Hammet's Dungeons</a> and <a href="https://www.nexusmods.com/skyrimspecialedition/mods/31472">Land of Vominheim</a> add another 60ish high quality dungeons and a landmass the size of solstheim to explore.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/17576?tab=files">Missives</a> adds a large number of localized radiant quests found at Missive Boards of varying difficulty and with varying rewards. Missives has been extended to Solstheim.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/9320">Skyrim Sewers</a> adds an accessible sewer system to the towns of Solitude, Whiterun, Windhelm and Markarth and also small sewage tunnels to Fort Sungard and Greenwall. Don't let the name fool you as this is by far some of the best made dungeon content available for Skyrim.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/33251">Bleak Falls Barrow - Revisited</a>, <a href="https://www.nexusmods.com/skyrimspecialedition/mods/34468">Embershard Mine - Revisited</a>, <a href="https://www.nexusmods.com/skyrimspecialedition/mods/39199">Halted Stream Camp - Revisited</a>, <a href="https://www.nexusmods.com/skyrimspecialedition/mods/34594">Steepfall Burrow - Revisited</a>, <a href="https://www.nexusmods.com/skyrimspecialedition/mods/33878">Ustengrav - Revisited</a> and <a href="https://www.nexusmods.com/skyrimspecialedition/mods/39294">White River Watch - Revisited</a> add some new spice to the tired old dungeons that we've all done a hundred times. Enjoy!</p>
+<h3 id="monster-mods">Monster Mods</h3>
+<p>Hand-placed monsters by mihail, opusglass, and other authors add dark fantasy and horror encounters. Monsters also appear in mod-added areas such as Forgotten Dungeons. See the modlist for the full list.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/35929">Here There Be Monsters</a> The Sea of Ghosts, they call it. An emptiness of ice and fog, lifeless and haunted. But the icy depths hide horrors even the Dragonborn has never faced. Legends tell of the beasts that dwell in the deep. Monsters of such immensity, that even the dragons fear them. And now, like the dragons, the monsters have awoken.</p>
+<p>Draugr's have been given an overhaul via <a href="https://www.nexusmods.com/skyrimspecialedition/mods/26188">Briraka's Draugr Overhaul</a>, <a href="https://www.nexusmods.com/skyrimspecialedition/mods/21238">Cannibal Draugr on Solstheim</a> and <a href="https://www.nexusmods.com/skyrimspecialedition/mods/21775">Draugr Upgrades and Improvements</a></p>
+<h3 id="npc-retextures">NPC Retextures</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/43293">Beards of Power - NPC Replacer</a> is a male npc replacer mod that also distributes beards from Beards of Power.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/38480">BeastHHBB - Beast Hair Horn Beard and Brow</a></p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/24174">Cathedral Player and NPC Overhaul - HMB II</a> is a lore friendly and compatible NPC overhaul that aims to preserve the rugged aesthetic of people in Skyrim.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/20575">Reyliik do Skyrim</a> is a npc replacer for females that attempts to mix and match npc diversity by its own to a big part of important and not-so-important important named npcs.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/22789">Simple Children</a> is a simple overhaul for children, giving them unique faces, new skin, a wider variety of hair, and unique eye colors.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/25574">VHR - Vanilla Hair Replacer</a> is a lore-friendly hair replacer that tries to stay true to the vanilla hairstyles with high-poly replacements. Made for men and mer.</p>
+<p>The priority looks like this (similar to MO2, the ones at the bottom overwrites the ones at the top):</p>
+<ol>
+<li>HMBII</li>
+<li>VHR</li>
+<li>Beards of Power - NPC Replacer</li>
+<li>BeastHHBB</li>
+<li>Reyliik do Skyrim</li>
+<li>Simple Children</li>
+<li>Simple Children</li>
+</ol>
+<h3 id="followers">Followers</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/21728/">Daanik the Returned</a> is a powerful lich boss that you can summon to fight for you assuming that you can defeat him in combat.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/1461">Inigo</a> is a fully voiced khajiit adventuring companion with over 7000 lines of unique dialogue - much of it about you. He'll level alongside you and avoid most traps. If you're sneaking he won't chatter and he'll whisper if you talk to him. He can run out of arrows. He's highly skilled in archery, one-handed, and sneak.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/20035">Lucien</a> is a fully voiced Imperial follower with around 3000 lines of immersive, lore-friendly dialogue. Though he arrives in Skyrim as a cowardly scholar, he'll gradually gain strength and confidence by your side until he grows into a hero in his own right.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/11278">Song of the Green - Auri Follower</a> is a fully voiced follower and quest mod, which centers around Bosmer culture and tradition. Auri, a traditionalist Wood Elf archer, will follow you, do your bidding, and offer occasional snarky commentary about your surroundings and actions.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/21003">The Pale Lord</a> is a uniquely designed vampire follower with both a custom appearance featuring claws and a black textured outfit as well as scripted powers which include the ability to transform into a swarm of bats as well as being able to assume a monstrous War-form.</p>
+<p>In addition to the above custom followers all of the vanilla followers have been overhauled by <a href="https://www.nexusmods.com/skyrimspecialedition/mods/7622">Special Edition Followers</a> to fill unique roles as combat companions.</p>
+<h3 id="audio-and-weather">Audio and Weather</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/12466">Audio Overhaul Skyrim</a> and <a href="https://www.nexusmods.com/skyrimspecialedition/mods/523">Immersive Sounds Compendium</a> offer an amazing base for skyrim's ambiance and foley.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/22551">Soulmancer Music Merge</a> thoughtfully merges soundtracks of Celtic Music, Extra Music, Musical Lore, Hun Lovaas, Still, Melodies of Civilization, Vindsvept, Northern &amp; Southern Diaries, Fanmade Nordic Music, Dreams and Nightmares, Elder Songs, Dawn of Hope, and JDR. Additional tracks from Enderal, Two Step's From Hell, Icewind Dale and Baldur's Gate series!</p>
+<p>Elder Souls 1.6's main menu is a 3D Nordic hall with a silver iron Elder Souls sign. Smaller rear pillars carry its strike-line bar, and the letter faces have even shine across both words. The scene expands horizontally on wide screens, with the menu below the sign and startup covered until the renderer is ready. <a href="https://www.nexusmods.com/skyrimspecialedition/mods/23180">Dark Souls 3 Main Menu Replacer</a> and <a href="https://www.loverslab.com/files/file/990-dark-souls-sound-overhaul/">Dark Souls Sound Overhaul</a> still supply the main-menu music and various UI sounds.</p>
+<p>The full Enigma series minus Disciple of Molag Bal from <a href="https://www.nexusmods.com/skyrimspecialedition/users/21706239?tab=user+files">Satafinix</a> is used to overhaul dragonic and daedric voices. While other odds and ends update draugr voices, skeleton sounds and the like.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/12125">Obsidian Weathers and Seasons</a> provides sharp, ominous, and atmospheric weathers that accentuate proximal detail while obscuring distant landscapes with mysterious fogs.</p>
+<h3 id="new-equippables">New Equippables</h3>
+<p>All of the Dark Souls weapons from <a href="https://www.nexusmods.com/skyrimspecialedition/users/31528195">FunkyGandalfCat</a> have been added as well as those from the <a href="https://www.loverslab.com/files/file/6203-dark-souls-3-weapon-pack/">Dark Souls 3 Weapon Pack</a> Currently the DS3 weapon pack is craft only but will eventually become loot hand placed in the various new dungeons.</p>
+<p>In addition to the above Glenmoril, Darkend, Unslaad and Vigilant add in many more Soulsborne flavored weapons, armor and jewelry.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/15394">Heavy Armory</a> adds nearly 100 new weapons to Skyrim. You will find all new Halberds, Spears, Glaives, Shortswords, Quarter staves, Mauls, Hatchets and Clubs. These weapons are fully integrated into the rest of the game.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/15394">Animated Armoury</a> adds halberds, rapiers, claws, pikes, quarterstaves and chain whips along with entirely new third and first person animations for each. These new animations have been extended to the relevant weapons from Heavy Armory and other content. All of these weapons have been fully integrated into the game.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/32500">Skyrim Weapon Expansion</a> integrates over 100 high quality and balanced weapon variants into the vanilla game through crafting and leveled lists.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/8273">Legendary Skyrim Crossbows</a> is a full crossbow expansion for Skyrim. There are crossbows for each material type, artifact crossbows, faction crossbows and they have been added seamlessly into the whole of Skyrim. Enemies will now have a chance of using crossbows and you will find them just like you would any other type of weapon.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/17809">Warmonger Armory</a> aims to add immersion to your Skyrim experience adding new lore friendly Armors, Weapons and Clothes for both Vanilla Game and DLCs. All the added content is inspired from the classic Elder Scrolls Archetypes and is made with compatibility in mind.</p>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/21305">Common Clothes and Armors</a> is a combined and continued version of Common Clothes and Brigandage. It features 51 new armors and 80 new clothes, created by Franklin Zunge. The clothes are worn by the common people of Skyrim: Farmers, merchants, miners, patrons, workers and some of the wealthier citizens. They can also be bought at Radiant Raiment. The armors are worn by bandits. Since all new armors cover the whole body, half-naked bandits chilling in the cold climate of Skyrim are almost completely eliminated. The armors can be improved at a workbench, but they cannot be crafted or bought.</p>
+<h3 id="enb-ominous">ENB: Ominous</h3>
+<p><a href="https://www.nexusmods.com/skyrimspecialedition/mods/27333">Ominous</a> brings a grim feel to the world of Skyrim with its gloomy color palette, subtle lighting and dark skies.</p>
+<nav aria-label="Next" class="next"><p>Next</p><ol class="stations"><li><a href="death/index.html">Elder Souls - Death guide</a></li><li><a href="playing.html">Playing Elder Souls</a></li></ol></nav>
+</main>
+</div>
+<footer class="site-footer"><ul><li><a href="credits.html">Credits and license</a></li><li><a href="https://github.com/jdsmith2816/eldersouls">Player documentation on GitHub</a></li><li><a href="https://github.com/jdsmith2816/eldersouls/issues">Issue tracker</a></li></ul><a href="known-issues.html">Known issues</a></footer>
+</body>
+</html>

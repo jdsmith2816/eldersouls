@@ -1,200 +1,141 @@
-# Elder Souls
+# Elder Souls 1.6
 
-- [Elder Souls](#elder-souls)
-- [Preamble](#preamble)
+- [About Elder Souls](#about-elder-souls)
 - [Installation](#installation)
-  - [Pre-Installation](#pre-installation)
-    - [Installing Microsoft Visual C++ Redistributable Package](#installing-microsoft-visual-c-redistributable-package)
-    - [Steam Config](#steam-config)
-      - [Disable the Steam Overlay](#disable-the-steam-overlay)
-      - [Change Steams Update Behavior](#change-steams-update-behavior)
-      - [Set the Game language to English](#set-the-game-language-to-english)
-    - [Clean Skyrim](#clean-skyrim)
-    - [Start Skyrim](#start-skyrim)
-  - [Using Wabbajack](#using-wabbajack)
-    - [Preparations](#preparations)
-    - [Downloading and Installing](#downloading-and-installing)
-      - [Problems with Wabbajack](#problems-with-wabbajack)
-  - [Post-Installation](#post-installation)
-    - [Copy Game Folder Files](#copy-game-folder-files)
-- [Starting the Game](#starting-the-game)
+  - [Requirements](#requirements)
+  - [Prepare Skyrim](#prepare-skyrim)
+  - [Install with Wabbajack 4](#install-with-wabbajack-4)
+  - [Display settings](#display-settings)
+  - [Installation problems](#installation-problems)
+- [Starting the game](#starting-the-game)
 - [Updating](#updating)
 - [Noteworthy Mods](#noteworthy-mods)
-  - [Elder Souls - Death](#elder-souls---death)
-  - [Camera](#camera)
-  - [Combat - Melee](#combat---melee)
-  - [Combat - Archery](#combat---archery)
-  - [Combat - Magic](#combat---magic)
-  - [Skills, Perks and More](#skills-perks-and-more)
-  - [Quest and Encounter Mods](#quest-and-encounter-mods)
-  - [Monster Mods](#monster-mods)
-  - [NPC Retextures](#npc-retextures)
-  - [Followers](#followers)
-  - [Audio and Weather](#audio-and-weather)
-  - [New Equippables](#new-equippables)
-  - [ENB: Ominous](#enb-ominous)
-- [In-Game MCM Options](#in-game-mcm-options)
-  - [All Geared Up Derivative](#all-geared-up-derivative)
-  - [The Ultimate Dodge Mod](#the-ultimate-dodge-mod)
-  - [Less Intrusive HUD](#less-intrusive-hud)
-  - [Simple Offense Suppression](#Simple-Offense-Suppression)
-  - [SmoothCam](#smoothcam)
+- [Controls and MCM settings](#controls-and-mcm-settings)
 - [Creating your Character](#creating-your-character)
-- [FAQ](#faq)
 - [Tweaking Performance](#tweaking-performance)
-  - [Tweaking the ENB](#tweaking-the-enb)
-  - [Tweaking the Game Settings](#tweaking-the-game-settings)
-- [Removing the Modlist](#removing-the-modlist)
+- [Removing the modlist](#removing-the-modlist)
+- [License](#license)
 - [Credits and Thanks](#credits-and-thanks)
 - [Contact](#contact)
 - [Contributing](#contributing)
+- [Known issues](KNOWN_ISSUES.md)
 - [Changelog](#changelog)
 
-# Preamble
+## About Elder Souls
 
-![elder-souls-banner](extra/elder-souls.png)
+![elder-souls-banner](list/elder-souls.png)
 
-Elder Souls is an attempt to bring some Soulsborne flavor to Skyrim.
+Elder Souls brings Soulsborne flavor to Skyrim. Elder Souls 1.6 updates the 1.5.3 list to Skyrim runtime 1.6.1170 and keeps its mechanics.
 
 You should expect challenging but fair combat, an awesome dark fantasy vibe and a plethora of new content.
 
-Among this new content you will find a variety of new hand placed monster types, atleast four player houses per hold and many new dungeons and quests.
+Among this new content you will find a variety of new hand placed monster types, more than twenty player homes across Skyrim and beyond, and many new dungeons and quests.
 
 Leveling and death are modelled after the Dark Souls system but utilizing gold rather than souls. Sleep to raise skills and level up.
 
-# Installation
+## Installation
 
-## Pre-Installation
+### Requirements
 
-These steps are only needed if you install this Modlist for the first time. If you update the Modlist, jump straight to [Updating](#updating).
+- A current, English-language Steam installation of Skyrim Special Edition.
+- [Wabbajack 4](https://github.com/wabbajack-tools/wabbajack/releases).
+- The latest [Microsoft Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+- An SSD with space for the list, its separate game folder, and the downloaded archives.
+- A Nexus Mods account and accounts for any other download sites that Wabbajack requests.
 
-### Installing Microsoft Visual C++ Redistributable Package
+### Prepare Skyrim
 
-I doubt you need to do this since you likely already have this installed. The package is required for MO2 and you can download it from [Microsoft](https://support.microsoft.com/en-us/help/2977003/the-latest-supported-visual-c-downloads). Download the x64 version under "Visual Studio 2015, 2017 and 2019". [Direct link](https://aka.ms/vs/16/release/vc_redist.x64.exe) if you can't find it.
+1. Update Skyrim Special Edition through Steam. Do not downgrade it or install SKSE or ENB into the Steam game folder.
+2. In Skyrim's Steam properties, set the game language to **English**.
+3. If you have manually installed mods into the Steam game folder, restore a clean installation before continuing.
+4. Start Skyrim from Steam once, reach the main menu, and exit.
+5. Disable the Steam Overlay for Skyrim in its Steam properties to avoid conflicts with ENB.
 
-### Steam Config
+Wabbajack prepares a separate `Stock Game` folder inside your Elder Souls installation. Elder Souls 1.6 runs Skyrim 1.6.1170 from that folder. Your Steam installation can stay current. Do not copy files between the two game folders.
 
-#### Disable the Steam Overlay
+### Install with Wabbajack 4
 
-The Steam Overlay can cause issues with ENB and is recommended to be turned off.
+1. Install Wabbajack 4 in its own folder, outside your Skyrim and Elder Souls folders.
+2. Open the Elder Souls 1.6 `.wabbajack` file in Wabbajack.
+3. Choose an empty installation folder outside your Steam library, Wabbajack folder, and Windows-protected folders.
+4. Choose a downloads folder. You can reuse an existing Wabbajack downloads folder.
+5. Start the installation. Sign in to download sites and complete manual downloads when Wabbajack requests them.
+6. Wait for Wabbajack to report that installation is complete.
 
-Open the Properties window (right click the game in your Library->Properties), navigate to the _General_ tab and un-tick the _Enable the Steam Overlay while in-game_ checkbox.
+Keep manual downloads in the downloads folder you selected, with their original filenames. Use the exact files Wabbajack requests, not newer versions.
 
-#### Change Steams Update Behavior
+SKSE, the ENB binaries, and the Ominous ENB preset are included. No manual game-folder copy or separate ENB installation is needed.
 
-SSE is still being updated by Bethesda (they only add Creation Club content). Whenever the game updates, the entire modding community goes silent for the next one or two weeks because some mods need to be updated to the latest game runtime version.
+### Display settings
 
-To ensure that Steam does not automatically updates the game for you, head over to the Properties window, navigate to the _Updates_ tab and change _Automatic updates_ to _Only update this game when I launch it_. You should also disable the Steam Cloud while you're at it.
+Wabbajack's graphical installer sets the game resolution to your primary monitor's resolution. A command-line installation uses the shipped **2560×1440** default. The game uses borderless mode.
 
-#### Set the Game language to English
+To change the resolution after installation:
 
-Just do it. This entire Modlist is in English and 99% of all mods you will find are also in English. I highly recommend playing the game in English and **I will not give support to people with a non-English game**.
+1. Open `mods/Display Tweaks - ES Config/SKSE/Plugins/SSEDisplayTweaks.ini` inside your Elder Souls installation.
+2. Set `Resolution` under `[Render]` to your desired width and height, such as `Resolution=1920x1080`.
+3. Set `iSize W` and `iSize H` under `[Display]` in `profiles/1. Elder Souls/SkyrimPrefs.ini` to the same width and height.
 
-Open the Steam Properties window, navigate to the _Language_ tab and select _English_ from the dropdown menu.
+Display Tweaks takes precedence over the profile's resolution settings. Elder Souls 1.6's HUD and main menu adapt to the screen shape without optional widescreen configuration mods.
 
-### Clean Skyrim
+### Installation problems
 
-I highly recommend uninstalling the game through Steam, deleting the game folder and reinstalling it. You should also clean up the `Skyrim Special Edition` folder in `Documents/My Games/`.
+If installation fails, keep the installation and downloads folders and run the same list again. Wabbajack reuses completed downloads and installed files.
 
-### Start Skyrim
+If a download fails, follow Wabbajack's manual-download prompt and retry. Do not substitute another mod version. If the requested file is unavailable, report its filename and the Wabbajack error in the [issue tracker](https://github.com/jdsmith2816/eldersouls/issues).
 
-After you have done everything above and got a clean SSE installation ready, start the Launcher and open the _Options_ menu.
+If Wabbajack cannot find Skyrim, confirm that the Steam version is installed and has reached its main menu once.
 
-1. Click on _High_
-2. Set the _Aspect Ratio_ and _Resolution_ to your monitor's native values
-3. Set _Antialiasing_ to _Off_
-4. Check _Windowed Mode_ and _Borderless_
+## Starting the game
 
-Start the game and exit once you're in the main menu.
+1. Open `ModOrganizer.exe` in your Elder Souls installation folder.
+2. Select the **1. Elder Souls** profile.
+3. Select **SKSE** in the executable list and click **Run**.
+4. After you start a new game or load a save, wait for **Elder Souls initialization complete** before you configure mods or begin play.
 
-## Using Wabbajack
+Always launch through this Mod Organizer installation, not Steam or the Skyrim launcher. Leave the release profile's enabled mods and order unchanged. Do not use a `Dev -` profile.
 
-### Preparations
+## Updating
 
-Grab the latest release of Wabbajack from [here](https://github.com/wabbajack-tools/wabbajack/releases) and place the `Wabbajack.exe` file in a blank folder on the root of your drive such as C:/Wabbajack. This is your _working folder_ when the term is used again.
+Read the [changelog](CHANGELOG.md) before updating. Follow any new-game requirement for that release, and back up your saves first.
 
-Go to (NSFW warning) https://www.Loverslab.com and register an account in order to download the mods that come from this website.
+Close the game and Mod Organizer. Open the new Elder Souls 1.6 `.wabbajack` file in Wabbajack 4, select your existing installation and downloads folders, and allow Wabbajack to overwrite the installation.
 
-Go to (NSFW warning) https://www.loverslab.com/files/file/6203-dark-souls-3-weapon-pack/ and register for a Lovers Lab account so you can download the file DS3WeaponPack1.1.3.rar. This file should be placed in the downloads folder you use for the installation of the list. Yes it is the LE version of the mod, don't worry about it. This is a temporary workaround till the SE version comes back. 
-
-
-Let's get to the actual installation. Grab the latest release of Elder Souls by running Wabbajack and selecting Browse Modlists.
-
-If Downloading From Browse Modlists
-After clicking Browse Modlists, scroll until you find Elder Souls and click the download modlist button, an arrow pointing down with a horizontal arrow. After downloading it will take you to a new screen to select Download Location and Installation Location.
-
-
-### Downloading and Installing
-
-The download and installation process can take a very long time depending on your system specs. Wabbajack will calculate the amount of threads it will use at the start of the installation. To have the highest amount of threads and thus the fastest speed, it is advised to have the working folder on an SSD.
-
-1. Open Wabbajack
-2. Load the Modlist by clicking the download button on the Browse Modlists page inside the Wabbajack app. 
-3. Adjust the download and installation paths to where you wish to have the list installed and for its downloads to be stored. A single download location can be used for multiple lists if you wish to do so.
-4. Click the Go/Begin button
-5. Wait for Wabbajack to finish
-
-The Installation Location must NOT be your Skyrim folder. Your Download Location by default will be a folder inside your Installation Location. Using the same Download Location for multiple lists will help prevent downloading mods shared by the lists multiple times but is not necessary.
-
-#### Problems with Wabbajack
-
-There are a lot of different scenarios where Wabbajack will produce an error. I recommend re-running Wabbajack before posting anything. Wabbajack will continue where it left off so you loose no progress.
-
-**Could not download x**:
-
-If a mod updated and the old files got deleted, it is impossible to download them. In this case just wait till I update the Modlist. Some mods are known to have difficulty downloading through Wabbajack for some people and are linked here for convenience.
-
-[SHIT Mod](https://www.loverslab.com/files/file/6981-shit-mod-mesh-improvement-mod/?do=download&r=714144&confirm=1&t=1)
-
-[DS3 Weapon Pack](https://www.loverslab.com/files/file/8567-ds3-weapon-pack-se/?do=download&r=701641&confirm=1&t=1)
-
-[Dark Souls Sound Overhaul](https://www.loverslab.com/files/file/990-dark-souls-sound-overhaul/?do=download&r=100225&confirm=1&t=1)
-
-**x is not a whitelisted download**:
-
-This can happen when I update the modlist. Check if a new update is available and wait if there is none.
-
-**Wabbajack could not find my game folder**:
-
-Wabbajack will not work with a pirated version of the game. If you own the game on Steam, go back to the [Pre-Installation](#pre-installation) step.
-
-## Post-Installation
-
-### Copy Game Folder Files
-
-Download the latest ENB Series from [here](http://enbdev.com/download_mod_tesskyrimse.htm) and copy `d3d11.dll` and `d3dcompiler_46e.dll` from it to your game folder.
-
-Inside of your Elder Souls installation folder is a folder named 'Game Folder Files.' Copy the all of the files from the 'Game Folder Files' directory into your Skyrim Special Edition folder. If you see skse64+loader.exe in the folder, you're in the right folder.
-
-
-# Starting the Game
-
-Go into the list's instalation folder and find modorganizer.exe. Run this program to launch Mod Organizer 2. Once open, you can launch Elder Souls by selecting "THE GAME (AKA SKSE)" in the dropdown menu next to the Run button and than pressing run. The game may take a few moments to actually open after hitting run, this is normal.
-If you have a 21x9 aspect ratio monitor, enable the following mods in Mod Organizer 2's left panel before running the game.
-  EZ2C Diaglogue Menu - 21x9
-  Race Menu - Complete Widescreen Fix - 21x9
-  Dear Diary - Dark Mode - 21x9
-  Elder Souls - MCM Configuration - 21x9
-
-# Updating
-
-If this Modlist receives an update please check the Changelog before doing anything. Always backup your saves or start a new game after updating.
-
-**Wabbajack will delete all files that are not part of the Modlist when updating!**
-
-This means that any additional mods you have installed on top of the Modlist will be deleted. Your downloads folder will not be touched!
-
-Updating is like installing. You only have to make sure that you select the same path and tick the _overwrite existing Modlist_ button.
+Back up any personal changes before updating. Wabbajack can replace or remove files in the installation folder. Keep your downloaded archives so the installer can reuse them.
 
 # Noteworthy Mods
 
 ## Elder Souls - Death
 
-This mod implements the Soulsborne-style leveling and death system into Skyrim. Gold is used as a substitute for Souls. When you sleep in a bed, you will be able to spend your current gold to level up your skills. You may also use training books to increase your skills. To level up, you must sleep in a bed.
+Read the [Elder Souls - Death guide](plugins/elder-souls-death/docs/index.html) for death, grave recovery, guarded-realm warnings, settings, and maintenance.
 
-Additionally, upon sleeping in an owned or rented bed, that location will be marked as your current Respawn Point. On death, a Gravemarker will be spawned at your location containing all of your currently held gold, and you will be teleported to your most recent Respawn Point. If you die again, your previous Gravemarker will be replaced, and the original Gravemarker will be unobtainable.
+This mod implements Soulsborne-style death and skill training. Gold replaces Souls. After an uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, check the remaining gold, then Confirm or Cancel. Loading the save that sleep made opens the panel again; Cancel or Escape closes it without spending gold or changing ranks. Each rank raises the next rank's price. Training books also increase skills.
 
-Your ability to save is limited as well. There are two ways to save the game. The first way to save the game, you must sleep in a bed. When you activate a bed, you will be given an item called Elder Scroll - Break. This is a one-time consumable that will allow you to save once wherever you wish. The other allows for one "Elder Scroll - Break" to be added within 15 minutes. It does not stack. You wont get another scroll until you use the current one in your inventory after that another will be added in 15 minutes unless you find a bed before that. This was added to insure you could save when in a long dungeon with no beds present.
+An uninterrupted sleep in an owned or rented bed sets your respawn point. Dungeon beds do not set a checkpoint unless their location is also marked as a player home. On an ordinary death, you lose the gold you carry and return to your respawn point. One grave holds the recoverable amount, with a pale soul flame, a matching light and the quest objective "Recover your lost gold". Recovering the grave pays once. Dying again replaces the previous grave and its gold.
+
+Some quest areas and jails cannot safely return you to a bed. A warning appears the first time you enter a guarded location. Defeat there, or while a quest disables fast travel, causes a normal death and reload without changing your previous grave.
+
+Saving is limited. An uninterrupted sleep saves after updating your respawn point; an interrupted sleep does neither. Reading the Elder Scroll (Break) saves where you stand and removes the scroll. You cannot read it in combat, while jumping or falling, or while a quest or another mod has disabled saving: the scroll stays in your inventory and a message says why. If the game cannot write the save, the scroll also stays and a message says so. A missing scroll returns about every 15 minutes of play, and an uninterrupted sleep also returns it. You never hold more than one. The game also saves when you start a new character, when you first reach a safe place after a jail or other unsafe start, and when you light a bonfire. Each of these saves is a new numbered save; none replaces an older one. To save normally instead, set `bRestrictSaving=0` in `SKSE\Plugins\ElderSoulsDeath.ini`; sleep and bonfires then still set your respawn point, and the scroll is removed.
+
+## Elder Souls - UI
+
+[Elder Souls - UI](plugins/elder-souls-ui/README.md) provides the 3D main-menu diorama, a vanilla-based start menu, and a black startup cover until the scene is ready.
+
+The HUD stays in a centered 16:9 area. Its bars scale with maximum health, magicka, and stamina. While riding, stamina shows the mount's value. An underwater breath meter appears below stamina. Active effects form a compact row under the bars, with notifications below them.
+
+Menus adapt to wide screens. A renderer fix keeps native menu backdrops from reversing on super-ultrawide displays.
+
+## Water material fix
+
+The [water material fix](plugins/water-material-fix/README.md) repairs an engine memory-lifetime bug that can cause crashes during saving, script processing, or physics. It changes neither gameplay nor normal water rendering.
+
+## Navmesh obstacle fix
+
+The [navmesh obstacle fix](plugins/navmesh-obstacle-fix/README.md) repairs an engine bug that can damage a cell's navmesh when you quit to the main menu, then crash the game after the next load. It changes neither navmesh records nor NPC behavior.
+
+## Path-follower race fix
+
+[Crash Fix Compendium](https://www.nexusmods.com/skyrimspecialedition/mods/198155) prevents the path-clear race that can crash waits, fast travel and distant NPC movement. Elder Souls enables only `PathFollowerRace`. Its other fixes stay off.
 
 ## Camera
 
@@ -224,7 +165,7 @@ You should read this mod page.
 
 [Wintersun](https://www.nexusmods.com/skyrimspecialedition/mods/22506) adds religion and worship.
 
-I chose [Adamant](https://www.nexusmods.com/skyrimspecialedition/mods/30191) for our perk overhaul since it pairs so very nicely with both Mysticism and Blade and Blunt by the same author.
+[Adamant](https://www.nexusmods.com/skyrimspecialedition/mods/30191) overhauls perks and works with Mysticism and Blade and Blunt.
 
 Werewolves are overhauled by [Growl](https://www.nexusmods.com/skyrimspecialedition/mods/31245) while [Scion](https://www.nexusmods.com/skyrimspecialedition/mods/41639) takes care of our bloody friends of the night.
 
@@ -258,7 +199,7 @@ Elder Souls comes with a wide variety of new quest and encounters.
 
 ## Monster Mods
 
-I've included a variety of hand placed monster encounters from various people including mihail and opusglass. I mostly focused on dark fantasy, horror, soulsborne type content when possible. There are too many mods to list them all out here so just check the modlist itself. Monsters from this massive monster merge have been distributed all throughout the game including some of the mod added content like Forgotten Dungeons.
+Hand-placed monsters by mihail, opusglass, and other authors add dark fantasy and horror encounters. Monsters also appear in mod-added areas such as Forgotten Dungeons. See the modlist for the full list.
 
 [Here There Be Monsters](https://www.nexusmods.com/skyrimspecialedition/mods/35929) The Sea of Ghosts, they call it. An emptiness of ice and fog, lifeless and haunted. But the icy depths hide horrors even the Dragonborn has never faced. Legends tell of the beasts that dwell in the deep. Monsters of such immensity, that even the dragons fear them. And now, like the dragons, the monsters have awoken.
 
@@ -308,7 +249,7 @@ In addition to the above custom followers all of the vanilla followers have been
 
 [Soulmancer Music Merge](https://www.nexusmods.com/skyrimspecialedition/mods/22551) thoughtfully merges soundtracks of Celtic Music, Extra Music, Musical Lore, Hun Lovaas, Still, Melodies of Civilization, Vindsvept, Northern & Southern Diaries, Fanmade Nordic Music, Dreams and Nightmares, Elder Songs, Dawn of Hope, and JDR. Additional tracks from Enderal, Two Step's From Hell, Icewind Dale and Baldur's Gate series!
 
-[Dark Souls 3 Main Menu Replacer](https://www.nexusmods.com/skyrimspecialedition/mods/23180) and [Dark Souls Sound Overhaul](https://www.loverslab.com/files/file/990-dark-souls-sound-overhaul/) replace the main menu background, main menu music and various UI sounds with those from Dark Souls.
+Elder Souls 1.6's main menu is a 3D Nordic hall with a silver iron Elder Souls sign. Smaller rear pillars carry its strike-line bar, and the letter faces have even shine across both words. The scene expands horizontally on wide screens, with the menu below the sign and startup covered until the renderer is ready. [Dark Souls 3 Main Menu Replacer](https://www.nexusmods.com/skyrimspecialedition/mods/23180) and [Dark Souls Sound Overhaul](https://www.loverslab.com/files/file/990-dark-souls-sound-overhaul/) still supply the main-menu music and various UI sounds.
 
 The full Enigma series minus Disciple of Molag Bal from [Satafinix](https://www.nexusmods.com/skyrimspecialedition/users/21706239?tab=user+files) is used to overhaul dragonic and daedric voices. While other odds and ends update draugr voices, skeleton sounds and the like.
 
@@ -336,61 +277,39 @@ In addition to the above Glenmoril, Darkend, Unslaad and Vigilant add in many mo
 
 [Ominous](https://www.nexusmods.com/skyrimspecialedition/mods/27333) brings a grim feel to the world of Skyrim with its gloomy color palette, subtle lighting and dark skies.
 
-# In-Game MCM Options
+## Controls and MCM settings
 
-Everything not listed below is already configured for you. Feel free to peruse the settings and change them as you like.
-     
-## All Geared Up Derivative
- - Weapons - Player
-  - Staff, Disabledd or set to a number not from 52 to 54.
-  - Two-Hander, Disabledd or set to a number not from 52 to 54.
- 
- ## The Ultimate Dodge Mod
- - You can change the button you use to sneak here. The one in the normal settings menu is instead used for dodging.
- - One keybind is to set G. This is used to swap between dodge rolls, side steps, and both. Rebind it a different button to no longer conflict with the Souls Like Quick Menu
- 
- ## Less Intrusive HUD
- - Turn on Show Alternate Sneak Crosshair. This allows your crosshair to remain while you're sneaking.
+Elder Souls 1.6 includes its MCM presets. No additional HUD setup is required.
 
-## Simple Offense Suppression
- - Turn it on.
+The keyboard defaults differ from vanilla Skyrim:
 
-## SmoothCam
-- Presets
-  - Load preset
-    - On the ***right page*** click `Slot 4: Modern Preset`
+| Action | Default |
+|---|---|
+| Jump | Left Shift |
+| Sprint | Left Alt |
+| Dodge | Space |
+| Sneak | Left Ctrl |
+| Cycle the Souls Quick Menu shout slot | X |
+| Cycle the Souls Quick Menu potion slot | B |
+| Cycle the Souls Quick Menu left-hand slot | C |
+| Cycle the Souls Quick Menu right-hand slot | V |
+| Consume the selected Souls Quick Menu item or potion | G |
 
-# Creating your Character
+The Ultimate Dodge Mod uses Skyrim's **Sneak** control for dodging. Change the dodge binding in **System > Controls > Sneak**. Change the actual sneak binding in The Ultimate Dodge Mod's MCM. Its dodge-style toggle is unbound by default. G consumes the selected Souls Quick Menu item or potion; it does not reset dodging.
 
-Simply step up to the statue of mara and choose a start.
+Use each mod's MCM to change its extra bindings. Existing saves keep their saved MCM settings.
 
-# FAQ
+## Creating your character
 
-- My character is stuck dodging
-
-  - This happens occasionally on load but rarely in gameplay. Press 'G' to fix it.
-
-- I'm a 21:9 resolution user and my screen looks weird
-  - Search 21x9 in mod organizer and activate all of those mods. Do this before creating your character or you'll need to do alot of configuration to get the UI looking right!!
+Choose **New** from the main menu. After initialization completes, speak to the Statue of Mara and choose a start.
 
 # Tweaking Performance
 
-My Setup:
-
-- Intel i7-8700k
-- 2080ti
-- 32GB DDR4-3200 RAM (CL 14)
-- Game and MO2 running on a Samsung 860 EVO SSD
+ENB effects and shadow settings affect performance. Change one setting at a time and compare the same location.
 
 ## Tweaking the ENB
 
-This should always be the first thing you tweak. Disabling the ENB entirely can give you anything from 20 to >70 FPS. The ENB this Modlist comes with (see [ENB: Ominous](#enb-ominous)) is rather performance intensive. Open the ENB GUI using `Right Shift + Enter` (`Right Shift` is under the `Enter` key). This will open up the ENB GUI where you can enable and disable certain effects in the left panel.
-
-- `Bloom`: Can give you up to 3 FPS, will make light sources less bright
-- `DepthOfField`: Can give you up to 10 FPS, disabled by default and not really suited for gameplay
-- `Ambient Occlusion`: This one is a big hitter. You can get up to 20 FPS by disabling this but the effect is very noticeable
-- `Distant/DetailedShadow`: Those two can really give you a lot of FPS back depending on your shader settings (game settings). They are very noticeable.
-- `ComplexFire/ParticleLights`: You won't see a lot of difference at first when disabling those two, but when particles are on screen (eg using magic or near light sources such as fires), they can _burn_ through your FPS
+The list includes the [Ominous ENB preset](#enb-ominous). Press `Shift + Enter` to open the ENB settings. Disable individual effects in the left panel to reduce their cost. Ambient occlusion, shadows, and complex particle lights are useful settings to compare.
 
 ## Tweaking the Game Settings
 
@@ -401,9 +320,16 @@ I highly recommend using [BethINI](https://www.nexusmods.com/skyrimspecialeditio
 - `Detailed Draw Distance`: Maybe try `2000` instead of `2800` but you won't notice a lot of FPS gain (maybe 1-3)
 - `Remove Shadows`: If you really struggle, use this. This will disable all Shadows (not recommended)
 
-# Removing the Modlist
+## Removing the modlist
 
-You can just remove the MO2 folder and be done with it. SKSE and ENB files will still be in your game folder so I recommend using [ENB and ReShade Manager](https://www.nexusmods.com/skyrimspecialedition/mods/4143) if you want to remove the ENB.
+Back up any saves you want to keep, then delete your Elder Souls installation folder. Its `Stock Game`, SKSE, and ENB files are inside that folder; your Steam Skyrim installation is separate. Delete the downloads folder only if no other list uses it and you no longer need the archives.
+
+# License
+
+Elder Souls-owned source and content use [MIT-0 (MIT No Attribution)](LICENSE.md). Attribution is not required for our work. Packaged native DLLs link CommonLibSSE-NG and retain the combined GPL-3.0 license with its modding and linking exceptions, dependency notices, and corresponding source. Other authors' code, game files, mod content, and derivatives retain their original terms.
+
+
+Native release archives include `SOURCE.zip`, their license, and dependency notices. Download the matching archive and the linked CommonLibSSE-NG source archive from [public releases](https://github.com/jdsmith2816/eldersouls/releases). The working development repository is private.
 
 # Credits and Thanks
 
@@ -413,9 +339,28 @@ You can just remove the MO2 folder and be done with it. SKSE and ENB files will 
 - Total - Being a really helpful guy.
 - Halgari and everyone the WJ Team - Wabbajack is awesome and so are you
 
+Additional credits:
+
+- BriDO - Cannibal Draugr Patch by Briraka, with Cannibal Draugr meshes by opusGlass
+- Sovngarde HD by LoD7995
+- Dwemer Gates Don't Reset by tarlazo
+- Forceful Tongue - Dragonborn Perk Tree by Delta
+- Nilheim by tarlazo
+- Skyrim Particle Patch for ENB by mindflux
+- Markarth HD and Windhelm HD by elecgs
+
+Elder Souls - UI adapts other authors' work:
+
+- Horse Stamina HUD by Parapets ([source](https://github.com/Exit-9B/Horse-Stamina-HUD), MIT license) - the mount stamina meter hook in `ElderSoulsUI.dll`
+- Breath Meter by Ckw25 - the idea of a breath bar; no code or art is used
+
+Elder Souls - Death adapts other authors' work:
+
+- [You Died SE](https://www.nexusmods.com/skyrimspecialedition/mods/22463) by PhysicsFish - the Soulsborne Replacer, optional file 77757, with lettering by butidigress
+
 # Contact
 
-While I'm always available on the [Wabbajack Discord](https://discord.gg/wabbajack), I would advise checking the [Issues](https://github.com/jdsmith2816/eldersouls/issues) (open **and** closed ones) on GitHub first if you have any problems. The same goes for _Enhancements_ or _Feature/Mod Requests_. **DO NOT DM ME ON DISCORD. I WILL NOT PROVIDE SUPPORT FOR YOU IN DMS AND I WILL BLOCK YOU**.
+While I'm always available on the [Wabbajack Discord](https://discord.gg/wabbajack), I would advise checking the [Issues](https://github.com/jdsmith2816/eldersouls/issues) (open **and** closed ones) on GitHub first if you have any problems. The same goes for _Enhancements_ or _Feature/Mod Requests_. Do not DM me on Discord. I will not provide support in DMs, and I will block you.
 
 # Contributing
 

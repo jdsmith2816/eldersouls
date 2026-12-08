@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Elder Souls - Death player guide and mod integration reference." name="description"/>
+<title>Elder Souls - Death guide</title>
+<style>
+/* BEGIN SITE THEME: tools/site/theme.css */
+:root {
+  color-scheme: light dark;
+  --frame: #171410; --frame-raised: #231e18; --frame-ink: #e6dcc6; --frame-muted: #b3a68c; --frame-rule: #3d342a;
+  --page: #efe6d1; --page-edge: rgba(122, 88, 44, .2); --page-deep: #e5d9bd; --ink: #2b2219; --ink-muted: #5b4d3b;
+  --rule: #c2b08c; --link: #2c4f63; --link-strong: #1b3646; --ribbon: #33586b; --ribbon-frame: #4f8197; --focus: #2a6f8e; --selection: #c6d9df;
+  --font-book: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, "TeX Gyre Pagella", Georgia, serif;
+  --font-label: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --measure: 32em;
+  --wide: 76rem;
+  --vellum: radial-gradient(60% 45% at 0% 0%, var(--page-edge), transparent 70%), radial-gradient(45% 60% at 100% 100%, var(--page-edge), transparent 72%),
+    radial-gradient(35% 25% at 97% 6%, var(--page-edge), transparent 75%), radial-gradient(40% 30% at 3% 94%, var(--page-edge), transparent 72%);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --frame: #0d0b09; --frame-raised: #19150f; --frame-ink: #e6dcc6; --frame-muted: #ab9e85; --frame-rule: #352d24;
+    --page: #1f1a14; --page-edge: rgba(0, 0, 0, .35); --page-deep: #2a231b; --ink: #e9e0cd; --ink-muted: #b9ab91;
+    --rule: #4b3f31; --link: #a9cddb; --link-strong: #cfe6ee; --ribbon: #4f8197; --ribbon-frame: #5d93aa; --focus: #8fc4d8; --selection: #2f4b57;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; scrollbar-color: var(--frame-muted) var(--frame); }
+body { margin: 0; background: var(--frame); color: var(--ink); font: 1.0625rem/1.7 var(--font-book); font-variant-numeric: oldstyle-nums proportional-nums; -webkit-text-size-adjust: 100%; }
+::selection { background: var(--selection); color: var(--ink); }
+a { color: var(--link); text-decoration-thickness: .06em; text-underline-offset: .22em; }
+a:hover { color: var(--link-strong); text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 1px; }
+img { max-width: 100%; height: auto; }
+.skip { position: absolute; top: -6rem; left: 1rem; z-index: 3; padding: .5rem 1rem; background: var(--page); color: var(--link); font-family: var(--font-label); }
+.skip:focus { top: .75rem; }
+
+/* Masthead: the dark frame above the page, every destination present, the current one marked by a ribbon. */
+.site { position: relative; z-index: 2; border-bottom: 1px solid var(--frame-rule); background: var(--frame); }
+.site-inner { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 0 2rem; max-width: var(--wide); margin: auto; padding: 0 2rem; }
+.wordmark { display: flex; align-items: baseline; gap: .7rem; padding: 1.05rem 0 1rem; color: var(--frame-ink); text-decoration: none; white-space: nowrap; }
+.wordmark:hover { color: var(--frame-ink); }
+.wordmark b { font: 400 1.3rem/1 var(--font-book); letter-spacing: .2em; text-transform: uppercase; }
+.wordmark span { font: 500 .78rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; color: var(--frame-muted); }
+.site-nav ul { display: flex; flex-wrap: wrap; height: 100%; margin: 0; padding: 0; list-style: none; }
+.site-nav li { margin: 0; padding: 0; }
+.site-nav a { position: relative; display: flex; align-items: center; height: 100%; min-height: 2.75rem; padding: 0 .85rem; color: var(--frame-muted); font: 500 .8125rem/1.2 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.site-nav a:hover { color: var(--frame-ink); background: var(--frame-raised); }
+.site-nav a[aria-current="page"] { color: var(--frame-ink); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; top: 100%; width: .85rem; height: 2.9rem; translate: -50% 0; background: var(--ribbon-frame); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+
+/* Guide pages: contents rail on the frame, one vellum sheet holding the title and the column. */
+.layout { position: relative; isolation: isolate; display: grid; grid-template-columns: 13.5rem minmax(0, calc(var(--measure) + 8rem)); grid-template-rows: auto 1fr; column-gap: 3rem; justify-content: center; max-width: var(--wide); margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.layout::before { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: -1; box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, .45), 0 .2rem .5rem rgba(0, 0, 0, .3); }
+.layout::after { content: ""; grid-column: 2; grid-row: 1 / 3; z-index: 1; pointer-events: none; background: var(--vellum); }
+.intro { grid-column: 2; grid-row: 1; min-width: 0; padding: 3.5rem 4rem 2rem; background: var(--page); }
+.intro > * { max-width: var(--measure); }
+.intro > p:first-of-type { font-size: 1.2rem; line-height: 1.6; color: var(--ink-muted); }
+.intro .source-note { font-size: .9rem; color: var(--ink-muted); }
+main { grid-column: 2; min-width: 0; padding: 0 4rem 4rem; background: var(--page); }
+.layout > main { grid-row: 1 / 3; padding-top: 3.5rem; }
+.layout > .intro ~ main { grid-row: 2; padding-top: 0; }
+main > * { max-width: var(--measure); }
+main > .table-scroll, main > details, main > figure { max-width: none; }
+.layout > nav { grid-column: 1; grid-row: 1 / 3; align-self: start; position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; margin-top: 3.5rem; scrollbar-color: var(--frame-rule) var(--frame); font: .9rem/1.45 var(--font-book); }
+.layout > nav p { margin: 0 0 1rem; color: var(--frame-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .16em; text-transform: uppercase; }
+.layout > nav ul { margin: 0; padding: 0; list-style: none; }
+.layout > nav ul ul { margin: .1rem 0 .5rem; padding-left: .8rem; border-left: 1px solid var(--frame-rule); font-size: .95em; }
+.layout > nav li { margin: 0; padding: 0; }
+.layout > nav a { display: block; padding: .32rem 0; color: var(--frame-ink); text-decoration: none; }
+.layout > nav ul ul a { color: var(--frame-muted); }
+.layout > nav a:hover { color: var(--frame-ink); text-decoration: underline; }
+
+/* Reading column: one book serif carries the hierarchy on a strict scale. */
+h1, h2, h3, h4 { font-family: var(--font-book); font-weight: 400; color: var(--ink); text-wrap: balance; }
+h1 { font-size: 2.75rem; line-height: 1.12; letter-spacing: -.01em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.75rem; line-height: 1.25; margin: 3.25rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+main > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+h3 { font-size: 1.25rem; line-height: 1.35; margin: 2.25rem 0 .75rem; font-weight: 700; }
+h4 { font-size: 1.0625rem; margin: 1.75rem 0 .5rem; font-weight: 700; }
+h2:target, h3:target { color: var(--link); }
+p, ul, ol, dl { margin: 1rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: .45rem 0; padding-left: .2rem; }
+li::marker { color: var(--ink-muted); }
+ol > li::marker { font-variant-numeric: lining-nums; }
+strong { font-weight: 700; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+blockquote { margin: 1.75rem 0; padding: .5rem 1.5rem; border-block: 1px solid var(--rule); font-size: 1.2rem; font-style: italic; line-height: 1.55; }
+blockquote p { margin: .5rem 0; }
+code, pre, kbd { font-family: var(--font-code); font-size: .84em; font-variant-numeric: normal; }
+code { padding: .08rem .3rem; background: var(--page-deep); border-radius: 2px; overflow-wrap: anywhere; }
+pre { padding: 1rem 1.2rem; overflow-x: auto; background: var(--page-deep); border-block: 1px solid var(--rule); line-height: 1.55; scrollbar-color: var(--rule) var(--page-deep); }
+pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+.table-scroll { margin: 1.5rem 0; overflow-x: auto; scrollbar-color: var(--rule) var(--page); }
+table { width: 100%; border-collapse: collapse; font-size: .94rem; line-height: 1.55; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: .6rem .75rem .6rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+th { color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid var(--ink-muted); }
+details { margin: 1.5rem 0; padding: .75rem 0; border-block: 1px solid var(--rule); }
+summary { cursor: pointer; color: var(--link); font-weight: 700; padding: .3rem 0; }
+summary:hover { text-decoration: underline; text-underline-offset: .22em; }
+details[open] > summary { margin-bottom: .75rem; }
+main footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink-muted); font-size: .9rem; }
+
+/* The illuminated initial: once per page, on the opening paragraph. */
+.intro > p:first-of-type::first-letter, .opening::first-letter { float: left; margin: .38rem .7rem 0 0; padding: .42rem .52rem .3rem; background: var(--page-deep); border: 1px solid var(--ink-muted); outline: 1px solid var(--ink-muted); outline-offset: 2px; color: var(--link); font-size: 3.3em; line-height: .8; font-style: normal; }
+
+/* Mod catalogue: name, then what it does. */
+.catalogue dt { margin: 1.5rem 0 .25rem; font-size: 1.2rem; }
+.catalogue dd { margin: 0; }
+
+/* Plates: every capture is numbered on its page and keeps its caption. */
+body { counter-reset: plate; }
+.plate { margin: 2rem 0; counter-increment: plate; }
+.plate img, .plate video { display: block; width: 100%; height: auto; background: var(--frame); outline: 1px solid var(--ink-muted); outline-offset: 4px; }
+.plate [hidden] { display: none; }
+.plate figcaption { margin-top: .9rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.5; }
+.plate figcaption::before { content: "Plate " counter(plate) ". "; color: var(--ink); font: 500 .75rem/1 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+
+/* Route stations: numbered stops on one line, on the home routes and at the foot of guide pages. */
+.stations { position: relative; margin: 0; padding: 0 0 0 2.1rem; list-style: none; counter-reset: station; }
+.stations::before { content: ""; position: absolute; left: .6rem; top: .95rem; bottom: .95rem; width: 2px; background: var(--ribbon); }
+.stations li { position: relative; margin: 0; padding: 0; counter-increment: station; }
+.stations li::before { content: counter(station); position: absolute; left: -2.1rem; top: .4rem; display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 2px solid var(--ribbon); border-radius: 50%; background: var(--page); color: var(--ink); font: 600 .7rem/1 var(--font-label); font-variant-numeric: lining-nums; }
+.stations a { display: block; padding: .3rem 0; line-height: 1.4; }
+.next { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--ink-muted); }
+.next p { margin: 0 0 .75rem; color: var(--ink-muted); font: 500 .75rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Site footer on the frame. */
+.site-footer { max-width: var(--wide); margin: 0 auto; padding: 1.5rem 2rem 3rem; color: var(--frame-muted); font: .9rem/1.6 var(--font-book); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.site-footer li { margin: 0; padding: 0; }
+.site-footer a { color: var(--frame-ink); }
+.toc-phone { display: none; margin: 0; padding: 0 1.5rem; background: var(--page); border: 0; }
+
+@media (max-width: 56em) {
+  .site-inner { padding: 0 1.25rem; }
+  .wordmark { padding: .9rem 0 .35rem; }
+  .site-nav { width: 100%; margin: 0 -.6rem; }
+  .site-nav a { min-height: 2.75rem; padding: 0 .6rem; }
+  .site-nav a[aria-current="page"]::after { top: auto; bottom: .2rem; width: .9rem; height: .55rem; }
+  .layout { display: block; max-width: calc(var(--measure) + 5rem); padding: 1.5rem 0 3rem; }
+  .layout::before, .layout::after { display: none; }
+  .intro, .layout > nav, main { background: var(--page); }
+  .intro { padding: 2.25rem 1.5rem 1.25rem; box-shadow: 0 -.2rem .5rem rgba(0, 0, 0, .3); }
+  .layout > nav { position: static; max-height: none; margin: 0; padding: 0 1.5rem 1.5rem; font-size: 1rem; }
+  .layout > nav p { color: var(--ink-muted); }
+  .layout > nav a, .layout > nav ul ul a { min-height: 2.75rem; padding: .55rem 0; color: var(--link); }
+  .layout > nav a:hover { color: var(--link-strong); }
+  .layout > nav ul ul { display: none; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 2; column-gap: 1.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
+  .layout > nav li { break-inside: avoid; }
+  .layout > nav.rail { display: none; }
+  .toc-phone { display: block; }
+  .toc-phone summary { min-height: 2.75rem; padding: .7rem 0; border-block: 1px solid var(--rule); color: var(--ink-muted); font: 500 .8125rem/1.3 var(--font-label); font-stretch: 87.5%; letter-spacing: .14em; text-transform: uppercase; }
+  .toc-phone[open] summary { margin: 0; }
+  .toc-phone ul { margin: .25rem 0 0; padding: 0 0 .75rem; list-style: none; border-bottom: 1px solid var(--rule); }
+  .toc-phone ul ul { display: none; }
+  .toc-phone li { margin: 0; padding: 0; }
+  .toc-phone a { display: block; padding: .55rem 0; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.5rem 1.5rem 3rem; }
+  h1 { font-size: 2.35rem; }
+}
+@media (max-width: 34em) {
+  body { font-size: 1rem; }
+  .wordmark b { font-size: 1.15rem; letter-spacing: .16em; }
+  .site-nav a { letter-spacing: .1em; padding: 0 .5rem; }
+  .intro { padding: 1.75rem 1.25rem 1rem; }
+  .toc-phone { padding: 0 1.25rem; }
+  .layout > nav { padding: 0 1.25rem 1.25rem; }
+  .layout > nav .toc > ul, .layout > nav > ul { columns: 1; }
+  main, .layout > main, .layout > .intro ~ main { padding: 1.25rem 1.25rem 2.5rem; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.5rem; }
+  .intro > p:first-of-type { font-size: 1.1rem; }
+  th, td { padding: .55rem .6rem .55rem 0; }
+  table { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media print {
+  :root { --frame: white; --page: white; --page-edge: transparent; --ink: black; --ink-muted: #333; --rule: #bbb; --link: black; --page-deep: #eee; }
+  .site, .site-footer, .skip, .layout > nav, .next { display: none; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .layout::before, .layout::after { display: none; }
+  .intro, main { padding: 0; }
+  h2, h3 { break-after: avoid; }
+  pre { white-space: pre-wrap; }
+  .table-scroll { overflow: visible; }
+}
+/* END SITE THEME */
+table { table-layout: fixed; }
+th:first-child, td:first-child { width: 30%; }
+.table-hint { color: var(--ink-muted); font-size: .85rem; margin: 1rem 0 .5rem; }
+.table-hint + .table-scroll { margin-top: .5rem; }
+.narrow-hint { display: none; }
+.settings-table { min-width: 38rem; }
+.settings-table th:first-child, .settings-table td:first-child { width: 33%; }
+.settings-table th:nth-child(2), .settings-table td:nth-child(2) { width: 14%; }
+details table { min-width: 50rem; }
+details th:first-child, details td:first-child, details th:nth-child(2), details td:nth-child(2) { width: 22%; }
+@media (max-width: 700px) { .narrow-hint { display: block; } }
+@media print { .settings-table, details table { min-width: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#guide">Skip to the guide</a>
+<div class="layout">
+<header class="intro">
+<h1 id="elder-souls-death">Elder Souls - Death</h1>
+<p>Elder Souls - Death replaces ordinary death with a return to your last safe checkpoint. Gold replaces Souls for recovery and skill training.</p>
+<p class="source-note">This guide also has a <a href="../README.md">README text reference</a>. Save this HTML file for offline reading. Supporting source links need the repository or an internet connection.</p>
+</header>
+<nav aria-label="Contents"><p>Elder Souls - Death</p><div class="toc">
+<ul>
+<li><a href="#kill-rewards">Kill rewards</a></li>
+<li><a href="#when-you-die">When you die</a></li>
+<li><a href="#guarded-realms-and-entry-warnings">Guarded realms and entry warnings</a><ul>
+<li><a href="#which-places-are-guarded">Which places are guarded</a></li>
+<li><a href="#enter-or-turn-back">Enter or Turn back</a></li>
+<li><a href="#acknowledgements-without-turn-back">Acknowledgements without Turn back</a></li>
+<li><a href="#after-arrival-notices">After-arrival notices</a></li>
+</ul>
+</li>
+<li><a href="#supported-mods">Supported mods</a></li>
+<li><a href="#training-and-saving">Training and saving</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#requirements-and-compatibility">Requirements and compatibility</a></li>
+<li><a href="#warning-limits">Warning limits</a></li>
+
+<li><a href="#credits">Credits</a></li>
+
+</ul>
+</div>
+</nav>
+<main aria-labelledby="elder-souls-death" id="guide" tabindex="-1">
+<h2 id="kill-rewards">Kill rewards</h2>
+<p>Direct kills and player-attributed damage-over-time kills award gold. Kills by your summons and reanimated thralls also award gold, because Skyrim credits a commanded actor's kill to you. A follower's own kill awards nothing, as in 1.5.3: Skyrim names the follower as the killer, and the reward requires the player.</p>
+<p>If Skyrim reports no killer, you receive the normal reward only when the victim took player-owned damage within the last 15 seconds of unpaused play. Player-owned damage includes damage from your current followers and commanded actors. A known non-player killer never receives this extra credit. Damage records are cleared when the victim dies or unloads, and when you load a game.</p>
+<p>This rule covers bleeds such as Rip and Tear. An effect that kills more than 15 seconds after the last player-owned damage does not qualify through the no-killer rule. Gold amounts and excluded targets are unchanged.</p>
+<h2 id="when-you-die">When you die</h2>
+<ol>
+<li>Your character collapses and the <strong>YOU DIED</strong> title appears over the scene.</li>
+<li>The screen turns black while the mod places your grave, restores health, and returns you to your checkpoint.</li>
+<li>The world returns only after your character is standing and the camera is ready. Saving, the pause menu, the Journal, and the Tween menu stay blocked during recovery. The console remains available.</li>
+</ol>
+<p>Recovery removes temporary active effects marked hostile or detrimental, restores health and stamina, and cures disease. Blessings, Standing Stones, worn enchantments, and permanent abilities remain.</p>
+<p>The grave holds the gold you carried at death. Follow its compass or map marker and the <strong>Recover your lost gold</strong> objective. Activate the grave to recover the gold once. A second ordinary death moves the same grave and replaces its recoverable gold. The old amount is lost.</p>
+<p>The tombstone has a pale, soul-tinted fire and a matching 200-unit point light. There is no sky beam. The grave uses nearby navmesh. If water or a large height correction makes that position unsuitable, the mod can use your last dry, grounded position in the same area. A notification identifies that fallback.</p>
+<p>An uninterrupted sleep in an owned, rented, or qualifying faction bed sets your checkpoint. Unowned beds and dungeon beds do not qualify, unless the location is also a player home. Ownership is recorded when sleep starts, so a rental that expires during sleep does not invalidate that checkpoint.</p>
+<p>The authored sleep-checkpoint places are exceptions. In those cells, any bed sets your checkpoint, even after interrupted sleep, without an ownership or dungeon test. Outside an active guarded realm, their checkpoints also ignore fast-travel vetoes.</p>
+<p>Darkend's inherited worldspace entry now matches your worldspace instead of your parent cell. This fixes the original entry's failure to recognize exterior beds. The other authored entries still match individual cells.</p>
+<p>In Coldharbour, use <strong>Light bonfire</strong> beside your arrival to earn the local checkpoint. Death before lighting it reloads a save. Death afterward returns you to that bonfire. Leaving restores your previous outside checkpoint, and returning selects the lit bonfire again.</p>
+<p>A new character receives a checkpoint after reaching safety. The vanilla Helgen start waits until you escape Helgen. Until a checkpoint exists, death reloads a save. See <a href="#supported-mods">Supported mods</a> for alternate-start rules.</p>
+<p>Werewolf and vampire lord deaths use their owning transformation scripts to return you to normal form under black. A death during the wind-up, before the change of form, cancels the transformation. Learned powers and perks remain. A reversion failure does not deliberately kill you. Recovery attempts arrival in the current form instead.</p>
+<h2 id="guarded-realms-and-entry-warnings">Guarded realms and entry warnings</h2>
+<p>Some places cannot safely return you to an outside bed. In a guarded place, death uses Skyrim's ordinary death and reload without replacing your previous grave. A quest's temporary fast-travel block can also prevent respawn. The transformation quests' own fast-travel block is excluded.</p>
+<h3 id="which-places-are-guarded">Which places are guarded</h3>
+<p>The policy checks individual worlds, cells, locations, quest stages, and locked exits. A guarded realm can be a small interior or a temporary quest interval, not an entire map.</p>
+<p>The installed core pack covers these places in Skyrim and its official DLC:</p>
+<div aria-label="Guarded places" class="table-scroll" role="region" tabindex="0">
+<table>
+<thead><tr><th>Content</th><th>Guarded places or intervals</th></tr></thead>
+<tbody>
+<tr><td>Skyrim</td><td>Azura's Star, Pelagius's mind, Nightcaller Temple, Skuldafn, Sovngarde and the Hall of Valor, Japhet's Folly, the Thalmor Embassy, Irkngthand, and Cidhna Mine. Some guards apply only during quest intervals.</td></tr>
+<tr><td>Dawnguard</td><td>The Soul Cairn and its guarded interiors.</td></tr>
+<tr><td>Dragonborn</td><td>Apocrypha warns on Black Book entry, but the Black Book quest keeps its own death recovery.</td></tr>
+<tr><td>Other guards</td><td>Jail locations and supported prison cells, plus worlds with the no-fast-travel flag unless explicitly allowed.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Brawls and the Companions rampage retain their own recovery where applicable. Sovngarde has no local respawn.</p>
+<p>The realm policy and guard policy define the exact conditions. Mod-specific realms and exceptions appear under <a href="#supported-mods">Supported mods</a>.</p>
+<h3 id="enter-or-turn-back">Enter or Turn back</h3>
+<p>Before an unwarned guarded door or supported portal takes you through, the mod asks:</p>
+<blockquote>
+<p>Death here is final. No fire will call you back.</p>
+</blockquote>
+<p>Coldharbour instead explains its earned checkpoint:</p>
+<blockquote><p>Light the bonfire at your arrival to earn a respawn point. Until then, death here is final.</p></blockquote>
+<p>Choose <strong>Enter</strong> to continue the original interaction once. Choose <strong>Turn back</strong> to stay outside. Cancellation preserves the quest stage, inventory, equipment, linked references, and one-shot trigger state. The Nightcaller potion is refunded if you turn back. Patched dialogue remains available for another attempt.</p>
+<p>Automatic doors show the same choice before travel. After <strong>Turn back</strong>, walk out of the door's activation range and approach again. Standing on its threshold does not repeat the prompt.</p>
+<p>Scripted trips warn at the player decision that starts the trip. These include dialogue, Black Book reads, potions, transport menus, and supported walk-in triggers. Cancelling leaves the quest and travel state unchanged.</p>
+<p>Warnings are remembered per domain after you actually arrive, not merely after you press <strong>Enter</strong>. A locked door or cancelled continuation does not consume the warning. Nested domains retain separate confirmations. Returning within an already warned domain does not repeat its warning. Outside a defined domain, an arrival notice is remembered for the location, or for the worldspace if the exterior has no location. An interior without a location uses its cell.</p>
+<h3 id="acknowledgements-without-turn-back">Acknowledgements without Turn back</h3>
+<p>Where turning back would strand a quest, the warning offers <strong>Continue</strong> only. This acknowledgement informs you before travel, then lets the committed quest action finish. An accepted acknowledgement does not add another notice on arrival.</p>
+<h3 id="after-arrival-notices">After-arrival notices</h3>
+<p>If a guarded journey has no earlier interception, the mod shows a <strong>Continue</strong> notice after arrival. This notice cannot undo the journey. The realm's death rules still apply. A new integration can rely on this notice until its scripted entry has a safe pre-entry warning.</p>
+<p>Entry effect shaders default to off. Doors and portals do not need a glow to show their warning. The grave's fire and light are separate and remain enabled.</p>
+<h2 id="supported-mods">Supported mods</h2>
+<p>Each page lists the shipped pack's realms, entry handling, and special rules. Packs without named realms can still supply prison guards, recovery owners, start rules, or world-flag exceptions. A pack loads only when all its required plugins are active.</p>
+<!-- BEGIN GENERATED SUPPORTED MODS -->
+<div aria-label="Pack reference" class="table-scroll" role="region" tabindex="0">
+<table><thead><tr><th>Mod and integration notes</th><th>Pack scope</th></tr></thead><tbody>
+<tr><td><a href="mods/lal.html">Alternate Start - Live Another Life</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/272">Nexus</a></td><td>No named realms. Initialization gates.</td></tr>
+<tr><td><a href="mods/new-beginnings.html">Alternate Start - New Beginnings</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/4939">Nexus</a></td><td>No named realms.</td></tr>
+<tr><td><a href="mods/artifactsofboethiah.html">Artifacts - The Tournament of the Ten Bloods</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/15264">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/arnima.html">Beyond Reach</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/3008">Nexus</a></td><td>3 named realms. Prison cells that block ordinary respawn; Authored any-bed sleep checkpoint cells.</td></tr>
+<tr><td><a href="mods/darkend.html">Darkend</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/10423">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells; Authored any-bed sleep checkpoint worlds.</td></tr>
+<tr><td><a href="mods/pit-fighter.html">Faction - Pit Fighter and Travels</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/22513">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/forgotten-dungeonssse.html">Forgotten Dungeons</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/449">Nexus</a></td><td>No named realms. Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/forgottenmagic-redone.html">Forgotten Magic Redone</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/12711">Nexus</a></td><td>No named realms. Actors or bases excluded from kill-gold rewards.</td></tr>
+<tr><td><a href="mods/grimmerreaper.html">G.R.I.M</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/41816">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/glenmoril.html">GLENMORIL</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/32998">Nexus</a></td><td>3 named realms.</td></tr>
+<tr><td><a href="mods/hammetdungeons.html">Hammet's Dungeon Packs</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/12186">Nexus</a></td><td>No named realms. Prison cells that block ordinary respawn; Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/king-of-worms.html">King of Worms, Queen of Dawn</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/35779">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells.</td></tr>
+<tr><td><a href="mods/krovaxis.html">Krovaxis</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/34750">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells.</td></tr>
+<tr><td><a href="mods/vominheim.html">Land of Vominheim</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/31472">Nexus</a></td><td>No named realms. Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/lucien.html">Lucien</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/20035">Nexus</a></td><td>1 named realm. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/college.html">Obscure's College of Winterhold</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/20514">Nexus</a></td><td>No named realms. Quest recovery owners.</td></tr>
+<tr><td><a href="mods/providence-and-pestilence.html">Providence and Pestilence</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/35237">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells.</td></tr>
+<tr><td><a href="mods/relicsofhyruledragonborn.html">Relics of Hyrule</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/12244">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/akskyrimunderground.html">Skyrim Underground</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/131">Nexus</a></td><td>No named realms. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/tsr-teldrynserious.html">Teldryn Serious</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/5541">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/tsatampra-xiros.html">The Tale of Tsatampra Xiros</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/36707">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells.</td></tr>
+<tr><td><a href="mods/tools-of-kagrenac.html">The Tools of Kagrenac</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/14168">Nexus</a></td><td>2 named realms.</td></tr>
+<tr><td><a href="mods/wheelsoflull.html">The Wheels of Lull</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/748">Nexus</a></td><td>2 named realms. Prison cells that block ordinary respawn.</td></tr>
+<tr><td><a href="mods/unslaad.html">UNSLAAD</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/11789">Nexus</a></td><td>1 named realm.</td></tr>
+<tr><td><a href="mods/vigilant.html">VIGILANT</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/11849">Nexus</a></td><td>24 named realms. Prison cells that block ordinary respawn; Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/waking-nightmare.html">Waking Nightmare</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/34329">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells.</td></tr>
+<tr><td><a href="mods/wyrmstooth.html">Wyrmstooth</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/45565">Nexus</a></td><td>No named realms. Prison cells that block ordinary respawn; Worlds exempt from the no-fast-travel-flag guard.</td></tr>
+<tr><td><a href="mods/zulfardin.html">Zulfardin, the Wretched Hive</a> · <a href="https://www.nexusmods.com/skyrimspecialedition/mods/33889">Nexus</a></td><td>No named realms. Authored any-bed sleep checkpoint cells.</td></tr>
+</tbody></table></div>
+<!-- END GENERATED SUPPORTED MODS -->
+<h2 id="training-and-saving">Training and saving</h2>
+<p>After uninterrupted sleep, the training panel lists all 18 skills. Add or remove pending ranks, review the gold total, then choose <strong>Confirm</strong> or <strong>Cancel</strong>. Each rank increases the next price. Only ranks actually gained cost gold. Cancel and Escape spend nothing.</p>
+<p>With the default save restriction, sleep saves after updating the checkpoint. Outside authored sleep-checkpoint places, interrupted sleep does neither. The Elder Scroll (Break) saves where you stand and is consumed only after a successful save. Combat, jumping or falling, and another script's save block prevent its use and leave the scroll intact. A failed save also leaves the scroll intact and shows a notice.</p>
+<p>A missing scroll returns about every 15 minutes of play and after uninterrupted sleep. The mod also saves at character initialization, at the first safe checkpoint after a deferred start, and at a successfully lit checkpoint brazier. These are numbered saves, not quicksaves. Loading a sleep save reopens training, which you can dismiss without buying anything.</p>
+<h2 id="settings">Settings</h2>
+<p>Edit <code>Data/SKSE/Plugins/ElderSoulsDeath.ini</code> in the winning mod, then restart Skyrim. The tracked defaults are in ElderSoulsDeath.ini. The installer replaces stale settings with that file.</p>
+<p class="table-hint narrow-hint">Scroll horizontally to read all columns.</p>
+<div aria-label="Settings. Scroll horizontally on narrow screens." class="table-scroll" role="region" tabindex="0">
+<table class="settings-table">
+<thead>
+<tr>
+<th>Section and key</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[Gold] bGoldOnKill</code></td>
+<td><code>1</code></td>
+<td>Award gold for qualifying kills. Set <code>0</code> to stop these rewards.</td>
+</tr>
+<tr>
+<td><code>[Gold] bSkillTraining</code></td>
+<td><code>1</code></td>
+<td>Use gold-based training after sleep. Set <code>0</code> to hide the panel and leave skill-use gains and trainer limits to the winning load-order records.</td>
+</tr>
+<tr>
+<td><code>[Gold] bGraveHoldsGold</code></td>
+<td><code>1</code></td>
+<td>Lose carried gold on ordinary death and recover it at the grave. Set <code>0</code> to keep the gold.</td>
+</tr>
+<tr>
+<td><code>[Saving] bRestrictSaving</code></td>
+<td><code>1</code></td>
+<td>Limit saving to the mod's save routes. Set <code>0</code> for vanilla saving outside recovery. Sleep and bonfires still set checkpoints but do not save, and the scroll is removed.</td>
+</tr>
+<tr>
+<td><code>[Death] bBlockPlayerKillmoves</code></td>
+<td><code>1</code></td>
+<td>Block player decapitation while the death system is armed. This does not block your killmoves against NPCs or hostile paired idles against a healthy player. Accepted deaths still reject paired idles involving you.</td>
+</tr>
+<tr>
+<td><code>[Death] bQuestReloadDeaths</code></td>
+<td><code>1</code></td>
+<td>Preserve supported quests' deliberate reload deaths. Each requires the matching recent stage event and a null attacker. See the per-mod notes.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Door</code></td>
+<td><code>0</code></td>
+<td>Load-door shaders default to off.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Portal</code></td>
+<td><code>0</code></td>
+<td>Portal shaders default to off.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Book</code></td>
+<td><code>0</code></td>
+<td>Black Book shaders default to off.</td>
+</tr>
+<tr>
+<td><code>[EntryShaders] Precursor</code></td>
+<td><code>0</code></td>
+<td>Other entry shaders default to off.</td>
+</tr>
+<tr>
+<td><code>[EntryShaderOverrides]</code></td>
+<td>Empty</td>
+<td>Optional placed-reference overrides. Use <code>Plugin.esp:LOCALID=ShaderPlugin.esm:LOCALID</code>, or <code>=0</code> to exclude that reference.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The boolean switches default to <code>1</code> when absent. Shader values accept an effect shader's <code>plugin:local-ID</code> or <code>0</code>. The shipped shader values are all <code>0</code>.</p>
+<p>Turning all three gold switches off leaves respawn, YOU DIED, the grave's fire and light, its objective, and guarded-realm handling active. Saving is independent. While training is enabled, the mod suppresses use gains for its trained skills and disables ordinary trainer purchases. Turning training off restores the active load order's rules rather than invented replacement values.</p>
+<h2 id="requirements-and-compatibility">Requirements and compatibility</h2>
+<p>Elder Souls - Death requires Skyrim runtime <strong>1.6.1170</strong> and <strong>SKSE 2.2.8</strong>, with matching SKSE scripts and Address Library data. The plugin rejects runtimes older than 1.6.1170. Later runtimes are not tested. Skyrim 1.5.x and VR are not supported.</p>
+<p>Install the complete Death mod, not the DLL alone. It needs SKSE and Papyrus Extender scripts. The training movie needs Dear Diary resources. Optional record packs need their masters. Packs with missing requirements are skipped.</p>
+<p>Essential and protected recovery owners keep the engine's recovery path. Transformations from other mods must keep the corresponding vanilla transformation quest and recorded normal-race contract. The plugin does not assume a default race.</p>
+<p>Death protection temporarily suppresses the global KillMove selector, which also prevents ordinary NPC-on-NPC killmoves during recovery. It restores the prior value afterward. An idle save retains its own VioLens setting. Unsupported native death records from unreleased builds are discarded, not migrated.</p>
+<p>Each hook validates its own address and instruction boundary. A rejected hook disables its feature and logs the failure. Core hook failures produce an <strong>Elder Souls - Death:</strong> safety message after the HUD opens. If death interception is unavailable, deaths use Skyrim's normal reload. The automatic-door hook has separate validation and logging; its failure does not remove picked-door interception.</p>
+<h2 id="warning-limits">Warning limits</h2>
+<p>Warnings have the following timing and installation limits.</p>
+<div aria-label="Warning limits" class="table-scroll" role="region" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>What you might see</th>
+<th>Why it is harmless</th>
+<th>What it takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No arrival reminder after a realm entry.</td>
+<td>You already chose <strong>Enter</strong>. The realm's death rules still apply; only the reminder is missing.</td>
+<td>Saving or loading in the same instant you confirm an entry.</td>
+</tr>
+<tr>
+<td>An old warning box reappears after a load.</td>
+<td>Answer it as usual. Travel only happens through the door or portal you actually use.</td>
+<td>Loading a save made while a warning was open, then opening another warning straight away.</td>
+</tr>
+<tr>
+<td>An automatic door shows the after-arrival <strong>Continue</strong> notice instead of <strong>Enter</strong> or <strong>Turn back</strong>.</td>
+<td>The realm's death rules apply. The notice cannot undo travel.</td>
+<td>Walking through the door while the area around it is still loading.</td>
+</tr>
+<tr>
+<td>Two warning boxes at once.</td>
+<td>Answer both. Each applies to its own entry.</td>
+<td>A quest's realm warning and a door warning in the same instant.</td>
+</tr>
+<tr>
+<td>A late warning for a door you already left, and accepting it does nothing.</td>
+<td>The old travel is discarded, so nothing moves you.</td>
+<td>Fast travelling within a fraction of a second of touching a guarded door.</td>
+</tr>
+<tr>
+<td>A second guarded door does nothing while another warning is open.</td>
+<td>Press the door again after the first warning closes.</td>
+<td>Using a second guarded door while a warning is pending.</td>
+</tr>
+<tr>
+<td>A guarded door cancels without a message.</td>
+<td>Nothing changes in your game. Reinstalling the mod restores the warning.</td>
+<td>A damaged or mismatched installation of the mod.</td>
+</tr>
+<tr>
+<td>An extra arrival notice for an unfamiliar destination.</td>
+<td>Press <strong>Continue</strong>. It is a safety reminder, not a block.</td>
+<td>An incomplete integration for a third-party mod.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="credits">Credits</h2>
+<p>YOU DIED lettering: <a href="https://www.nexusmods.com/skyrimspecialedition/mods/22463">You Died SE</a> by PhysicsFish, Soulsborne Replacer, with lettering by butidigress.</p>
+<p>Death and recovery techniques: <a href="https://github.com/DavidJCobb/tesv-eso-death">ESO Death and Resurrection</a> by DavidJCobb.</p>
+<footer><a href="#guide">Back to the guide</a> · <a href="../README.md">README text reference</a></footer>
+</main>
+</div>
+</body>
+</html>

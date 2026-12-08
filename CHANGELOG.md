@@ -1,7 +1,8 @@
 # Changelog
 
 - [Changelog](#changelog)
-  - [1.5.3: Hygiene Update](#153-hygiene-updatesavefile-safe)
+  - [1.6](#16)
+  - [1.5.3: Hygiene Update](#153-hygiene-update-savefile-safe)
     - [Mods Updated](#mods-updated)
     - [Mods Removed](#mods-removed)
     - [Tools Updated](#tools-updated)
@@ -26,7 +27,17 @@
   - [1.0.1: Minor update due to mod changes](#101-minor-update-due-to-mod-changes)
   - [1.0.0: Initial Release](#100-initial-release)
 
-## 1.5.3: [Hygiene Update](Savefile Safe)
+## 1.6
+
+- Enabled Crash Fix Compendium's path-follower race fix to prevent crashes during waits, fast travel and distant NPC movement. Its other fixes stay off.
+
+- Updated the 1.5.3 list to Skyrim runtime 1.6.1170 and Wabbajack 4, with its mechanics retained.
+- Replaced the flat main-menu wallpaper with a 3D Nordic hall and silver iron Elder Souls sign. Smaller rear pillars carry its strike-line bar, and the letter faces have even shine across both words. Alduin and the knight move: every 30 seconds Alduin turns to the knight and breathes fire onto the steps. The menu adapts to wide displays and stays black until the scene is ready.
+- Gave the Statue of Mara one original voice for its dialogue and unsafe-start warnings in Live Another Life and New Beginnings.
+- Enabled Crash Fix Compendium's path-follower race fix to prevent crashes during waits, fast travel and distant NPC movement. Its other fixes stay off.
+- Corrected collision material indexes in 377 meshes to prevent crashes when objects touch them, including the MineBarrow in Glenmoril's Romion's Workshop.
+
+## 1.5.3: Hygiene Update (Savefile Safe)
 
 The goal of this release is to restore functionality to the installer 
 and update several stale mods.
@@ -35,55 +46,55 @@ This release should be savefile safe.
 
 ### Mods Updated
 
-- Aetherius [2.4.1](23 GAMEPLAY OVERHAULS)
-- Adamant [4.2.8](23 GAMEPLAY OVERHAULS)
-- Arena [1.1](23 GAMEPLAY OVERHAULS)
-- Assorted Mesh Fixes [0.17](01 ESSENTIAL MODS)
-- Blackreach Railroad [1.7c](30 CONTENT ADDON)
-- Blade and Blunt [1.3.1](23 GAMEPLAY OVERHAULS)
-- Bug Fixes [3.0](02 FIXES)
-- Castle Volkihar Rebuilt [2.0.6](11 VANILLA LOCATIONS)
-- Copy and Paste in Console [1.0.1](34 UTILITIES)
-- Custom Skills - VIGILANT [1.1](23 GAMEPLAY OVERHAULS)
-- Custom Skills - VIGILANT - English Translation [1.1](23 GAMEPLAY OVERHAULS)
-- Dynamic Volumetric Lighting and Sun Shadows [1.0.2](06 WEATHER)
-- Eyes and Staves of Magnus HD [1.2](20 UNIQUE ARTIFACTS)
-- Flinching [1.36](28 MISCELLANEOUS)
-- Guard Dialogue Overhaul [2.16](24 NON PLAYER CHARACTERS)
-- High Poly Blackreach Mushrooms [1.1](09 TREES & PLANTS)
-- Improved Dwemer Glass [1.1](14 MISC STRUCTURES)
-- Improved Sparks [3.0](08 VISUAL FX)
-- Landscape Fixes For Grass Mods [4.8](02 FIXES)
-- Lightweight Smithing Tweaks [2.3](27 BALANCING)
-- Lucien [1.6.2](30 CONTENT ADDON)
-- Manbeast [1.1](23 GAMEPLAY OVERHAULS)
-- More to Say [7.0.6](24 NON PLAYER CHARACTERS)
-- Mundus [1.5.1](23 GAMEPLAY OVERHAULS)
-- Mysticism - A Magic Overhaul [1.1.6](23 GAMEPLAY OVERHAULS)
-- NPC AI Process Position Fix [4.03c](02 FIXES)
-- OnHit Animations Framework [1.15](28 MISCELLANEOUS)
-- Papyrus Extended [4.3.5](34 UTILITIES)
-- Rally's Raven Rock [1.1](13 ARCHITECTURE)
-- Reliquary of Myth - Artifact Overhaul [3.8](27 BALANCING)
-- Royal Armory - New Artifacts Plugin Replacer [1.3.2](29 NEW GEAR)
-- Serana Dialogue Addon [2.4.3](24 NON PLAYER CHARACTERS)
-- Skyrim Landscape and Water Fixes [6.0](02 FIXES)
-- Skyrim Souls RE [2.2](04 INTERFACE)
-- Smooth Windhelm Ground Meshes [1.3.1](10 LANDSCAPE)
-- SmoothCam - Modern Camera PReset [1.3.2](04 INTERFACE)
-- Spell Perk Item Distributor [4.4](34 UTILITIES)
-- Stagger Direction Fix [2.02a](02 FIXES)
-- Storm Lightning [1.4.9](06 WEATHER)
-- Teldryn Serious Patch [1.1.2](25 IMPROVED VANILLA QUESTS)
-- The Tools of Kagrenac [1.5.8](30 CONTENT ADDON)
-- The Wheels of Lull [5.0.1](30 CONTENT ADDON)
-- VIGILANT - Armors Retexture [0.11](30 CONTENT ADDON)
-- WACCF - Armor and Clothing Extension [1.2](29 NEW GEAR)
+- Aetherius 2.4.1 (23 GAMEPLAY OVERHAULS)
+- Adamant 4.2.8 (23 GAMEPLAY OVERHAULS)
+- Arena 1.1 (23 GAMEPLAY OVERHAULS)
+- Assorted Mesh Fixes 0.17 (01 ESSENTIAL MODS)
+- Blackreach Railroad 1.7c (30 CONTENT ADDON)
+- Blade and Blunt 1.3.1 (23 GAMEPLAY OVERHAULS)
+- Bug Fixes 3.0 (02 FIXES)
+- Castle Volkihar Rebuilt 2.0.6 (11 VANILLA LOCATIONS)
+- Copy and Paste in Console 1.0.1 (34 UTILITIES)
+- Custom Skills - VIGILANT 1.1 (23 GAMEPLAY OVERHAULS)
+- Custom Skills - VIGILANT - English Translation 1.1 (23 GAMEPLAY OVERHAULS)
+- Dynamic Volumetric Lighting and Sun Shadows 1.0.2 (06 WEATHER)
+- Eyes and Staves of Magnus HD 1.2 (20 UNIQUE ARTIFACTS)
+- Flinching 1.36 (28 MISCELLANEOUS)
+- Guard Dialogue Overhaul 2.16 (24 NON PLAYER CHARACTERS)
+- High Poly Blackreach Mushrooms 1.1 (09 TREES & PLANTS)
+- Improved Dwemer Glass 1.1 (14 MISC STRUCTURES)
+- Improved Sparks 3.0 (08 VISUAL FX)
+- Landscape Fixes For Grass Mods 4.8 (02 FIXES)
+- Lightweight Smithing Tweaks 2.3 (27 BALANCING)
+- Lucien 1.6.2 (30 CONTENT ADDON)
+- Manbeast 1.1 (23 GAMEPLAY OVERHAULS)
+- More to Say 7.0.6 (24 NON PLAYER CHARACTERS)
+- Mundus 1.5.1 (23 GAMEPLAY OVERHAULS)
+- Mysticism - A Magic Overhaul 1.1.6 (23 GAMEPLAY OVERHAULS)
+- NPC AI Process Position Fix 4.03c (02 FIXES)
+- OnHit Animations Framework 1.15 (28 MISCELLANEOUS)
+- Papyrus Extended 4.3.5 (34 UTILITIES)
+- Rally's Raven Rock 1.1 (13 ARCHITECTURE)
+- Reliquary of Myth - Artifact Overhaul 3.8 (27 BALANCING)
+- Royal Armory - New Artifacts Plugin Replacer 1.3.2 (29 NEW GEAR)
+- Serana Dialogue Addon 2.4.3 (24 NON PLAYER CHARACTERS)
+- Skyrim Landscape and Water Fixes 6.0 (02 FIXES)
+- Skyrim Souls RE 2.2 (04 INTERFACE)
+- Smooth Windhelm Ground Meshes 1.3.1 (10 LANDSCAPE)
+- SmoothCam - Modern Camera PReset 1.3.2 (04 INTERFACE)
+- Spell Perk Item Distributor 4.4 (34 UTILITIES)
+- Stagger Direction Fix 2.02a (02 FIXES)
+- Storm Lightning 1.4.9 (06 WEATHER)
+- Teldryn Serious Patch 1.1.2 (25 IMPROVED VANILLA QUESTS)
+- The Tools of Kagrenac 1.5.8 (30 CONTENT ADDON)
+- The Wheels of Lull 5.0.1 (30 CONTENT ADDON)
+- VIGILANT - Armors Retexture 0.11 (30 CONTENT ADDON)
+- WACCF - Armor and Clothing Extension 1.2 (29 NEW GEAR)
 
 ### Mods Removed
 
-- High Poly Project [4.8](05 GRAPHICS BASELINE)
-- Simple Offence Suppression [1.1](24 NON PLAYER CHARACTERS)
+- High Poly Project 4.8 (05 GRAPHICS BASELINE)
+- Simple Offence Suppression 1.1 (24 NON PLAYER CHARACTERS)
 
 ### Tools Updated
 
@@ -268,16 +279,16 @@ This update ***is not savefile safe*** due to the Wheels of Lull update.
   - xLODGen Output
 
 - Issues - Fixed
-  - [Change the player knockdown from pounce attacks to a stagger](https://github.com/jdsmith2816/eldersouls/issues/177)
-  - [College of Winterhold dorm bed as respawn location](https://github.com/jdsmith2816/eldersouls/issues/149)
-  - [Crossbow is missing reloading sound](https://github.com/jdsmith2816/eldersouls/issues/170)
-  - [Faralda (College Entry Trail NPC) will not speak, cant join college](https://github.com/jdsmith2816/eldersouls/issues/140)
+  - [Change the player knockdown from pounce attacks to a stagger](https://github.com/jdsmith2816/eldersouls/issues/174)
+  - [College of Winterhold dorm bed as respawn location](https://github.com/jdsmith2816/eldersouls/issues/148)
+  - [Crossbow is missing reloading sound](https://github.com/jdsmith2816/eldersouls/issues/167)
+  - [Faralda (College Entry Trail NPC) will not speak, cant join college](https://github.com/jdsmith2816/eldersouls/issues/139)
   - [Massive Script Proliferation in Save File](https://github.com/jdsmith2816/eldersouls/issues/87)
-  - [New list of visual bugs](https://github.com/jdsmith2816/eldersouls/issues/141)
+  - [New list of visual bugs](https://github.com/jdsmith2816/eldersouls/issues/140)
   - [No gold on Follower/Summon kills ](https://github.com/jdsmith2816/eldersouls/issues/84)
   - [Random CTD's after loading screenn when entering/exiting/fast travelling](https://github.com/jdsmith2816/eldersouls/issues/79)
   - [Sabertooth cats Ragdoll Spam](https://github.com/jdsmith2816/eldersouls/issues/50)
-  - [Unspendable Perk Points](https://github.com/jdsmith2816/eldersouls/issues/172)
+  - [Unspendable Perk Points](https://github.com/jdsmith2816/eldersouls/issues/169)
 
 - Mods - Added
   - Blackreach Tentacle Mesh Fix
@@ -330,9 +341,7 @@ This update ***is not savefile safe*** due to the Wheels of Lull update.
 
 **Info**:
 
-The primary goal of this update was to simplify maintenance of the list by cleaning up some really unfortunate cruft in the merges and consistency patches.  For now the ECTV section is gone but it will be returning in a much improved format in the future.  In the process of making these changes many mods were also updated, removed and swapped out... The end result is that gameplay should basically be the same even though all the things around it are different.  Fun times...
-
-Future updates will focus on fixing some long standing bugs and balance concerns with hopefully less mod churn.
+The primary goal of this update was to simplify maintenance of the list by cleaning up some really unfortunate cruft in the merges and consistency patches.  The ECTV section is gone.  In the process of making these changes many mods were also updated, removed and swapped out... The end result is that gameplay should basically be the same even though all the things around it are different.  Fun times...
 
 This update ***is NOT savefile safe***
 
@@ -874,7 +883,7 @@ you clean the `ElderSouls_DeathScript` script from your character using Fallrim 
   - XP32 MAximum Skeleton
   
 - Issues - Fixed
-  - [a chair clipping in a forge , whiterun, warmaiden's](https://github.com/jdsmith2816/eldersouls/issues/130)
+  - [a chair clipping in a forge , whiterun, warmaiden's](https://github.com/jdsmith2816/eldersouls/issues/129)
   - [Bound Bow FX](https://github.com/jdsmith2816/eldersouls/issues/94)
   - [Crashes when selling items sometimes its a weapon like the Claw, other times its a Common Tunic (Clothing)](https://github.com/jdsmith2816/eldersouls/issues/120)
   - [CTD after opening multiple instances of the training window](https://github.com/jdsmith2816/eldersouls/issues/98)
@@ -889,7 +898,7 @@ you clean the `ElderSouls_DeathScript` script from your character using Fallrim 
   - [Missing models in Khune](https://github.com/jdsmith2816/eldersouls/issues/103)
   - Remove Crystal Ball from Farengar's Laboratory
   - [Staff of Magnus Third Person Bug](https://github.com/jdsmith2816/eldersouls/issues/115)
-  - [typo in github](https://github.com/jdsmith2816/eldersouls/issues/127)
+  - [typo in github](https://github.com/jdsmith2816/eldersouls/issues/126)
   - [Various Issues at Shrine of Akatosh](https://github.com/jdsmith2816/eldersouls/issues/102)
   
 - Issues - Unable To Reproduce
@@ -1343,7 +1352,7 @@ resolved.
 
 **Info**:
 
-Various people had serious issues with the compressed BSA files that shipped with the initial release of Elder Souls. The primary goal of this release is to revert back to a 'normal' installation to hopefully resolve the problems for those people. Unfortunately this will result in slower load times and significantly more hard drive space utilized by the game.
+This release fixes missing textures and other problems with compressed archives. It requires more disk space and has longer load times.
 
 To ensure that your save file remains useable please perform the following procedure BEFORE you update:
 
